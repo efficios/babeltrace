@@ -278,15 +278,6 @@ enum bt_trace_set_uid_status bt_trace_set_uid(bt_trace *trace, const char *uid)
 }
 
 static
-bool trace_has_environment_entry(const struct bt_trace *trace, const char *name)
-{
-	BT_ASSERT(trace);
-
-	return bt_attributes_borrow_field_value_by_name(
-		trace->environment, name);
-}
-
-static
 enum bt_trace_set_environment_entry_status set_environment_entry(
 		struct bt_trace *trace,
 		const char *name, struct bt_value *value, const char *api_func)
@@ -296,11 +287,9 @@ enum bt_trace_set_environment_entry_status set_environment_entry(
 	BT_ASSERT(trace);
 	BT_ASSERT(name);
 	BT_ASSERT(value);
-	BT_ASSERT_PRE_FROM_FUNC(api_func, "not-frozen:trace",
-		!trace->frozen ||
-			!trace_has_environment_entry(trace, name),
-		"Trace is frozen: cannot replace environment entry: "
+	BT_ASSERT_PRE_DEV_HOT_FROM_FUNC(api_func, "trace", trace, "Trace",
 		"%![trace-]+t, entry-name=\"%s\"", trace, name);
+
 	ret = bt_attributes_set_field_value(trace->environment, name,
 		value);
 	if (ret) {
