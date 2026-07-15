@@ -492,8 +492,8 @@ def _trim_docstring(docstring):
 # are dropped for __del__() to be called).
 class _UserComponentType(type):
     # __new__() is used to catch custom class parameters
-    def __new__(meta_cls, class_name, bases, attrs, **kwargs):
-        return super().__new__(meta_cls, class_name, bases, attrs)
+    def __new__(cls, class_name, bases, attrs, **kwargs):
+        return super().__new__(cls, class_name, bases, attrs)
 
     def __init__(cls, class_name, bases, namespace, **kwargs):
         super().__init__(class_name, bases, namespace)
@@ -569,37 +569,37 @@ class _UserComponentType(type):
         )
 
     @staticmethod
-    def _bt_set_iterator_class(cls, iter_cls):
+    def _bt_set_iterator_class(comp_cls, iter_cls):
         if iter_cls is None:
             raise IncompleteUserClass._create(
-                f"cannot create component class '{cls.__name__}': missing message iterator class"
+                f"cannot create component class '{comp_cls.__name__}': missing message iterator class"
             )
 
         if not issubclass(iter_cls, bt2_message_iterator.UserMessageIterator):
             raise IncompleteUserClass._create(
-                f"cannot create component class '{cls.__name__}': message iterator class does not inherit bt2.UserMessageIterator"
+                f"cannot create component class '{comp_cls.__name__}': message iterator class does not inherit bt2.UserMessageIterator"
             )
 
         if not hasattr(iter_cls, "__next__"):
             raise IncompleteUserClass._create(
-                f"cannot create component class '{cls.__name__}': message iterator class is missing a __next__() method"
+                f"cannot create component class '{comp_cls.__name__}': message iterator class is missing a __next__() method"
             )
 
         if hasattr(iter_cls, "_user_can_seek_ns_from_origin") and not hasattr(
             iter_cls, "_user_seek_ns_from_origin"
         ):
             raise IncompleteUserClass._create(
-                f"cannot create component class '{cls.__name__}': message iterator class implements _user_can_seek_ns_from_origin but not _user_seek_ns_from_origin"
+                f"cannot create component class '{comp_cls.__name__}': message iterator class implements _user_can_seek_ns_from_origin but not _user_seek_ns_from_origin"
             )
 
         if hasattr(iter_cls, "_user_can_seek_beginning") and not hasattr(
             iter_cls, "_user_seek_beginning"
         ):
             raise IncompleteUserClass._create(
-                f"cannot create component class '{cls.__name__}': message iterator class implements _user_can_seek_beginning but not _user_seek_beginning"
+                f"cannot create component class '{comp_cls.__name__}': message iterator class implements _user_can_seek_beginning but not _user_seek_beginning"
             )
 
-        cls._iter_cls = iter_cls
+        comp_cls._iter_cls = iter_cls
 
     @property
     def name(cls) -> str:
