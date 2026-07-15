@@ -37,7 +37,7 @@ enum field_xref_kind {
 struct bt_field_class {
 	struct bt_object base;
 	enum bt_field_class_type type;
-	bool frozen;
+	BT_IF_DEV_MODE(bool frozen);
 
 	/* Owned by this */
 	struct bt_value *user_attributes;
@@ -167,7 +167,7 @@ struct bt_named_field_class {
 	/* Owned by this */
 	struct bt_field_class *fc;
 
-	bool frozen;
+	BT_IF_DEV_MODE(bool frozen);
 };
 
 struct bt_field_class_structure_member;
@@ -356,18 +356,14 @@ struct bt_field_class_blob_dynamic {
 	const struct bt_field_location *length_fl;
 };
 
-void _bt_field_class_freeze(const struct bt_field_class *field_class);
-
 #ifdef BT_DEV_MODE
-# define bt_field_class_freeze		_bt_field_class_freeze
+void bt_field_class_freeze(const struct bt_field_class *field_class);
 #else
 # define bt_field_class_freeze(_fc)	((void) _fc)
 #endif
 
-void _bt_named_field_class_freeze(const struct bt_named_field_class *named_fc);
-
 #ifdef BT_DEV_MODE
-# define bt_named_field_class_freeze		_bt_named_field_class_freeze
+void bt_named_field_class_freeze(const struct bt_named_field_class *named_fc);
 #else
 # define bt_named_field_class_freeze(_named_fc)	((void) _named_fc)
 #endif

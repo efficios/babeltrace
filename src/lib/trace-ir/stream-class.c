@@ -478,7 +478,8 @@ end:
 	return status;
 }
 
-void _bt_stream_class_freeze(const struct bt_stream_class *stream_class)
+#ifdef BT_DEV_MODE
+void bt_stream_class_freeze(const struct bt_stream_class *stream_class)
 {
 	/* The field classes and default clock class are already frozen */
 	BT_ASSERT(stream_class);
@@ -488,6 +489,7 @@ void _bt_stream_class_freeze(const struct bt_stream_class *stream_class)
 	BT_LIB_LOGD("Freezing stream class: %!+S", stream_class);
 	((struct bt_stream_class *) stream_class)->frozen = true;
 }
+#endif
 
 BT_EXPORT
 enum bt_stream_class_set_default_clock_class_status

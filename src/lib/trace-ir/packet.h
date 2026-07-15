@@ -16,13 +16,11 @@ struct bt_packet {
 	struct bt_object base;
 	struct bt_field_structure *context_field;
 	struct bt_stream *stream;
-	bool frozen;
+	BT_IF_DEV_MODE(bool frozen);
 };
 
-void _bt_packet_set_is_frozen(const struct bt_packet *packet, bool is_frozen);
-
 #ifdef BT_DEV_MODE
-# define bt_packet_set_is_frozen	_bt_packet_set_is_frozen
+void bt_packet_set_is_frozen(const struct bt_packet *packet, bool is_frozen);
 #else
 # define bt_packet_set_is_frozen(_packet, _is_frozen)
 #endif /* BT_DEV_MODE */

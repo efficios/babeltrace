@@ -54,13 +54,11 @@ struct bt_trace {
 	GHashTable *stream_classes_stream_count;
 
 	GArray *destruction_listeners;
-	bool frozen;
+	BT_IF_DEV_MODE(bool frozen);
 };
 
-void _bt_trace_freeze(const struct bt_trace *trace);
-
 #ifdef BT_DEV_MODE
-# define bt_trace_freeze		_bt_trace_freeze
+void bt_trace_freeze(const struct bt_trace *trace);
 #else
 # define bt_trace_freeze(_trace)
 #endif

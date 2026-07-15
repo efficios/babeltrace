@@ -220,7 +220,8 @@ uint64_t bt_stream_get_id(const struct bt_stream *stream)
 	return stream->id;
 }
 
-void _bt_stream_freeze(const struct bt_stream *stream)
+#ifdef BT_DEV_MODE
+void bt_stream_freeze(const struct bt_stream *stream)
 {
 	BT_ASSERT(stream);
 	BT_LIB_LOGD("Freezing stream's user attributes: %!+v",
@@ -229,6 +230,7 @@ void _bt_stream_freeze(const struct bt_stream *stream)
 	BT_LIB_LOGD("Freezing stream: %!+s", stream);
 	((struct bt_stream *) stream)->frozen = true;
 }
+#endif
 
 BT_EXPORT
 const struct bt_value *bt_stream_borrow_user_attributes_const(

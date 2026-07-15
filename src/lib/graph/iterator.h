@@ -67,9 +67,16 @@ typedef enum bt_message_iterator_class_can_seek_beginning_method_status
 		void *, bt_bool *);
 
 struct bt_self_message_iterator_configuration {
-	bool frozen;
+	BT_IF_DEV_MODE(bool frozen);
 	bool can_seek_forward;
 };
+
+static inline
+void bt_self_message_iterator_configuration_freeze(
+	struct bt_self_message_iterator_configuration *config __attribute__((unused)))
+{
+	BT_IF_DEV_MODE(config->frozen = true);
+}
 
 struct bt_message_iterator {
 	struct bt_object base;

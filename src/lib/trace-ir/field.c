@@ -38,6 +38,7 @@ void reset_option_field(struct bt_field *field);
 static
 void reset_variant_field(struct bt_field *field);
 
+#ifdef BT_DEV_MODE
 static
 void set_single_field_is_frozen(struct bt_field *field, bool is_frozen);
 
@@ -52,6 +53,7 @@ void set_option_field_is_frozen(struct bt_field *field, bool is_frozen);
 
 static
 void set_variant_field_is_frozen(struct bt_field *field, bool is_frozen);
+#endif
 
 static
 bool single_field_is_set(const struct bt_field *field);
@@ -70,70 +72,70 @@ bool variant_field_is_set(const struct bt_field *field);
 
 static
 struct bt_field_methods bool_field_methods = {
-	.set_is_frozen = set_single_field_is_frozen,
+	BT_INIT_IF_DEV_MODE(.set_is_frozen = set_single_field_is_frozen)
 	.is_set = single_field_is_set,
 	.reset = reset_single_field,
 };
 
 static
 struct bt_field_methods bit_array_field_methods = {
-	.set_is_frozen = set_single_field_is_frozen,
+	BT_INIT_IF_DEV_MODE(.set_is_frozen = set_single_field_is_frozen)
 	.is_set = single_field_is_set,
 	.reset = reset_single_field,
 };
 
 static
 struct bt_field_methods integer_field_methods = {
-	.set_is_frozen = set_single_field_is_frozen,
+	BT_INIT_IF_DEV_MODE(.set_is_frozen = set_single_field_is_frozen)
 	.is_set = single_field_is_set,
 	.reset = reset_single_field,
 };
 
 static
 struct bt_field_methods real_field_methods = {
-	.set_is_frozen = set_single_field_is_frozen,
+	BT_INIT_IF_DEV_MODE(.set_is_frozen = set_single_field_is_frozen)
 	.is_set = single_field_is_set,
 	.reset = reset_single_field,
 };
 
 static
 struct bt_field_methods string_field_methods = {
-	.set_is_frozen = set_single_field_is_frozen,
+	BT_INIT_IF_DEV_MODE(.set_is_frozen = set_single_field_is_frozen)
 	.is_set = single_field_is_set,
 	.reset = reset_single_field,
 };
 
 static
 struct bt_field_methods structure_field_methods = {
-	.set_is_frozen = set_structure_field_is_frozen,
+	BT_INIT_IF_DEV_MODE(.set_is_frozen = set_structure_field_is_frozen)
 	.is_set = structure_field_is_set,
 	.reset = reset_structure_field,
 };
 
 static
 struct bt_field_methods array_field_methods = {
-	.set_is_frozen = set_array_field_is_frozen,
+	BT_INIT_IF_DEV_MODE(.set_is_frozen = set_array_field_is_frozen)
 	.is_set = array_field_is_set,
 	.reset = reset_array_field,
 };
 
 static
 struct bt_field_methods option_field_methods = {
-	.set_is_frozen = set_option_field_is_frozen,
+	BT_INIT_IF_DEV_MODE(.set_is_frozen = set_option_field_is_frozen)
 	.is_set = option_field_is_set,
 	.reset = reset_option_field,
 };
 
 static
 struct bt_field_methods variant_field_methods = {
-	.set_is_frozen = set_variant_field_is_frozen,
+	BT_INIT_IF_DEV_MODE(.set_is_frozen = set_variant_field_is_frozen)
 	.is_set = variant_field_is_set,
 	.reset = reset_variant_field,
 };
 
 static
 struct bt_field_methods blob_field_methods = {
-	.set_is_frozen = set_single_field_is_frozen,
+	BT_INIT_IF_DEV_MODE(.set_is_frozen = set_single_field_is_frozen)
 	.is_set = single_field_is_set,
 	.reset = reset_single_field,
 };
@@ -1720,6 +1722,7 @@ void reset_array_field(struct bt_field *field)
 	}
 }
 
+#ifdef BT_DEV_MODE
 static
 void set_single_field_is_frozen(struct bt_field *field, bool is_frozen)
 {
@@ -1809,6 +1812,7 @@ void _bt_field_set_is_frozen(const struct bt_field *field,
 	BT_ASSERT_DBG(field->methods->set_is_frozen);
 	field->methods->set_is_frozen((void *) field, is_frozen);
 }
+#endif
 
 static
 bool single_field_is_set(const struct bt_field *field)

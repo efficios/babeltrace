@@ -50,7 +50,8 @@ const struct bt_field *bt_packet_borrow_context_field_const(
 	return bt_packet_borrow_context_field((void *) packet);
 }
 
-void _bt_packet_set_is_frozen(const struct bt_packet *packet, bool is_frozen)
+#ifdef BT_DEV_MODE
+void bt_packet_set_is_frozen(const struct bt_packet *packet, bool is_frozen)
 {
 	if (!packet) {
 		return;
@@ -67,6 +68,7 @@ void _bt_packet_set_is_frozen(const struct bt_packet *packet, bool is_frozen)
 
 	((struct bt_packet *) packet)->frozen = is_frozen;
 }
+#endif
 
 static inline
 void reset_packet(struct bt_packet *packet)

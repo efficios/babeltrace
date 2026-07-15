@@ -36,13 +36,11 @@ struct bt_integer_range_set {
 	/* Array of `struct bt_integer_range` */
 	GArray *ranges;
 
-	bool frozen;
+	BT_IF_DEV_MODE(bool frozen);
 };
 
-void _bt_integer_range_set_freeze(const struct bt_integer_range_set *range_set);
-
 #ifdef BT_DEV_MODE
-# define bt_integer_range_set_freeze		_bt_integer_range_set_freeze
+void bt_integer_range_set_freeze(const struct bt_integer_range_set *range_set);
 #else
 # define bt_integer_range_set_freeze(_sc)
 #endif

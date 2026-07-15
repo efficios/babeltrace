@@ -81,9 +81,9 @@ void bt_port_get_ref(const struct bt_port *port)
 #define BT_NOEXCEPT
 #endif
 
-/* Enable `txt` if developer mode is enabled. */
 #ifdef BT_DEV_MODE
 #define BT_IF_DEV_MODE(txt) txt
+#define BT_INIT_IF_DEV_MODE(txt) txt,
 #else
 
 /*!
@@ -93,7 +93,20 @@ void bt_port_get_ref(const struct bt_port *port)
     otherwise.
 */
 #define BT_IF_DEV_MODE(txt)
+
+/*!
+@brief
+    Expands to \bt_p{txt} followed by a comma in developer mode (when you
+    configured the project with <code>BABELTRACE_DEV_MODE=1</code>), or to
+    nothing otherwise.
+
+    This macro can be used in structure initializers, where it might not be
+    possible to use #BT_IF_DEV_MODE.
+*/
+#define BT_INIT_IF_DEV_MODE(txt)
 #endif
+
+
 
 /* Wrapper for g_array_index that adds bound checking.  */
 #define bt_g_array_index(a, t, i)		\

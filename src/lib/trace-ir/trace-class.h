@@ -28,13 +28,11 @@ struct bt_trace_class {
 
 	bool assigns_automatic_stream_class_id;
 	GArray *destruction_listeners;
-	bool frozen;
+	BT_IF_DEV_MODE(bool frozen);
 };
 
-void _bt_trace_class_freeze(const struct bt_trace_class *trace_class);
-
 #ifdef BT_DEV_MODE
-# define bt_trace_class_freeze		_bt_trace_class_freeze
+void bt_trace_class_freeze(const struct bt_trace_class *trace_class);
 #else
 # define bt_trace_class_freeze(_tc)
 #endif

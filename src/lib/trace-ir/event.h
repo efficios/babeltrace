@@ -43,17 +43,15 @@ struct bt_event {
 	struct bt_field_structure *common_context_field;
 	struct bt_field_structure *specific_context_field;
 	struct bt_field_structure *payload_field;
-	bool frozen;
+	BT_IF_DEV_MODE(bool frozen);
 };
 
 void bt_event_destroy(struct bt_event *event);
 
 struct bt_event *bt_event_new(struct bt_event_class *event_class);
 
-void _bt_event_set_is_frozen(const struct bt_event *event, bool is_frozen);
-
 #ifdef BT_DEV_MODE
-# define bt_event_set_is_frozen		_bt_event_set_is_frozen
+void bt_event_set_is_frozen(const struct bt_event *event, bool is_frozen);
 #else
 # define bt_event_set_is_frozen(_event, _is_frozen)
 #endif

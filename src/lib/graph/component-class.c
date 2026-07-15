@@ -721,12 +721,14 @@ enum bt_component_class_remove_listener_status bt_component_class_remove_destruc
 	return BT_FUNC_STATUS_OK;
 }
 
-void _bt_component_class_freeze(const struct bt_component_class *comp_cls)
+#ifdef BT_DEV_MODE
+void bt_component_class_freeze(const struct bt_component_class *comp_cls)
 {
 	BT_ASSERT(comp_cls);
 	BT_LIB_LOGD("Freezing component class: %!+C", comp_cls);
 	((struct bt_component_class *) comp_cls)->frozen = true;
 }
+#endif
 
 BT_EXPORT
 void bt_component_class_get_ref(

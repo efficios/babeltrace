@@ -3064,7 +3064,8 @@ end:
 	return (void *) string_fc;
 }
 
-void _bt_field_class_freeze(const struct bt_field_class *c_fc)
+#ifdef BT_DEV_MODE
+void bt_field_class_freeze(const struct bt_field_class *c_fc)
 {
 	struct bt_field_class *fc = (void *) c_fc;
 
@@ -3090,7 +3091,7 @@ void _bt_field_class_freeze(const struct bt_field_class *c_fc)
 	}
 }
 
-void _bt_named_field_class_freeze(const struct bt_named_field_class *named_fc)
+void bt_named_field_class_freeze(const struct bt_named_field_class *named_fc)
 {
 	BT_ASSERT(named_fc);
 	BT_ASSERT(named_fc->fc->frozen);
@@ -3099,6 +3100,7 @@ void _bt_named_field_class_freeze(const struct bt_named_field_class *named_fc)
 	bt_value_freeze(named_fc->user_attributes);
 	((struct bt_named_field_class *) named_fc)->frozen = true;
 }
+#endif
 
 /*
  * Marks `c_struct_fc`, a structure field class, as being the root of a

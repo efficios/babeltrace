@@ -24,7 +24,7 @@ typedef bool (*bt_field_method_is_set)(const struct bt_field *);
 typedef void (*bt_field_method_reset)(struct bt_field *);
 
 struct bt_field_methods {
-	bt_field_method_set_is_frozen set_is_frozen;
+	BT_IF_DEV_MODE(bt_field_method_set_is_frozen set_is_frozen);
 	bt_field_method_is_set is_set;
 	bt_field_method_reset reset;
 };
@@ -55,7 +55,7 @@ struct bt_field {
 	uint64_t index_in_array;
 
 	bool is_set;
-	bool frozen;
+	BT_IF_DEV_MODE(bool frozen);
 };
 
 struct bt_field_bool {

@@ -15,7 +15,7 @@
 struct bt_value {
 	struct bt_object base;
 	enum bt_value_type type;
-	bt_bool frozen;
+	BT_IF_DEV_MODE(bt_bool frozen);
 };
 
 struct bt_value_bool {
@@ -51,10 +51,8 @@ struct bt_value_map {
 	GHashTable *ght;
 };
 
-void _bt_value_freeze(const struct bt_value *object);
-
 #ifdef BT_DEV_MODE
-# define bt_value_freeze	_bt_value_freeze
+void bt_value_freeze(const struct bt_value *object);
 #else
 # define bt_value_freeze(_value)
 #endif /* BT_DEV_MODE */

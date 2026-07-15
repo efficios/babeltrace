@@ -452,7 +452,7 @@ int create_self_component_input_port_message_iterator(
 			goto error;
 		}
 
-		iterator->config.frozen = true;
+		bt_self_message_iterator_configuration_freeze(&iterator->config);
 	}
 
 	if (downstream_msg_iter) {

@@ -29,7 +29,7 @@ typedef struct bt_stream *(*get_stream_func)(
 struct bt_message {
 	struct bt_object base;
 	enum bt_message_type type;
-	bt_bool frozen;
+	BT_IF_DEV_MODE(bt_bool frozen);
 
 	/* Owned by this; keeps the graph alive while the msg. is alive */
 	struct bt_graph *graph;
@@ -76,9 +76,10 @@ end:
 	return msg;
 }
 
-static inline void _bt_message_freeze(struct bt_message *message)
+static inline void _bt_message_freeze(
+	struct bt_message *message __attribute__((unused)))
 {
-	message->frozen = BT_TRUE;
+	BT_IF_DEV_MODE(message->frozen = BT_TRUE);
 }
 
 void bt_message_unlink_graph(struct bt_message *msg);

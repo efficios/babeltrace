@@ -472,7 +472,8 @@ end:
 	return status;
 }
 
-void _bt_event_class_freeze(const struct bt_event_class *event_class)
+#ifdef BT_DEV_MODE
+void bt_event_class_freeze(const struct bt_event_class *event_class)
 {
 	/* The field classes are already frozen */
 	BT_ASSERT(event_class);
@@ -482,6 +483,7 @@ void _bt_event_class_freeze(const struct bt_event_class *event_class)
 	BT_LIB_LOGD("Freezing event class: %!+E", event_class);
 	((struct bt_event_class *) event_class)->frozen = true;
 }
+#endif
 
 BT_EXPORT
 const struct bt_value *bt_event_class_borrow_user_attributes_const(

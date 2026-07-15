@@ -19,13 +19,15 @@
 		(_msg_iter_cls), "Message iterator class",		\
 		": %!+I", (_msg_iter_cls))
 
-void _bt_message_iterator_class_freeze(
+#ifdef BT_DEV_MODE
+void bt_message_iterator_class_freeze(
 		const struct bt_message_iterator_class *msg_iter_cls)
 {
 	BT_ASSERT(msg_iter_cls);
 	BT_LIB_LOGD("Freezing message iterator class: %!+I", msg_iter_cls);
 	((struct bt_message_iterator_class *) msg_iter_cls)->frozen = true;
 }
+#endif
 
 BT_EXPORT
 void bt_message_iterator_class_get_ref(

@@ -528,7 +528,8 @@ enum bt_trace_remove_listener_status bt_trace_remove_destruction_listener(
 	return BT_FUNC_STATUS_OK;
 }
 
-void _bt_trace_freeze(const struct bt_trace *trace)
+#ifdef BT_DEV_MODE
+void bt_trace_freeze(const struct bt_trace *trace)
 {
 	BT_ASSERT(trace);
 	BT_LIB_LOGD("Freezing trace's class: %!+T", trace->class);
@@ -539,6 +540,7 @@ void _bt_trace_freeze(const struct bt_trace *trace)
 	BT_LIB_LOGD("Freezing trace: %!+t", trace);
 	((struct bt_trace *) trace)->frozen = true;
 }
+#endif
 
 void bt_trace_add_stream(struct bt_trace *trace, struct bt_stream *stream)
 {

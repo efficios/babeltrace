@@ -54,7 +54,7 @@ struct bt_value bt_value_null_instance = {
 		.parent = NULL,
 	},
 	.type = BT_VALUE_TYPE_NULL,
-	.frozen = BT_TRUE,
+	BT_INIT_IF_DEV_MODE(.frozen = BT_TRUE)
 };
 
 BT_EXPORT
@@ -451,6 +451,7 @@ bt_bool (* const is_equal_funcs[])(const struct bt_value *,
 	[BT_VALUE_TYPE_MAP] =			bt_value_map_is_equal,
 };
 
+#ifdef BT_DEV_MODE
 static
 void bt_value_null_freeze(struct bt_value *object __attribute__((unused)))
 {
@@ -504,6 +505,24 @@ void (* const freeze_funcs[])(struct bt_value *) = {
 	[BT_VALUE_TYPE_MAP] =			bt_value_map_freeze,
 };
 
+void bt_value_freeze(const struct bt_value *c_object)
+{
+	const struct bt_value *object = (void *) c_object;
+
+	BT_ASSERT(object);
+
+	if (object->frozen) {
+		goto end;
+	}
+
+	BT_LOGD("Freezing value: addr=%p", object);
+	freeze_funcs[object->type]((void *) object);
+
+end:
+	return;
+}
+#endif
+
 static
 void bt_value_destroy(struct bt_object *obj)
 {
@@ -524,23 +543,6 @@ void bt_value_destroy(struct bt_object *obj)
 	g_free(value);
 }
 
-void _bt_value_freeze(const struct bt_value *c_object)
-{
-	const struct bt_value *object = (void *) c_object;
-
-	BT_ASSERT(object);
-
-	if (object->frozen) {
-		goto end;
-	}
-
-	BT_LOGD("Freezing value: addr=%p", object);
-	freeze_funcs[object->type]((void *) object);
-
-end:
-	return;
-}
-
 BT_EXPORT
 enum bt_value_type bt_value_get_type(const struct bt_value *object)
 {
@@ -554,7 +556,8 @@ struct bt_value bt_value_create_base(enum bt_value_type type)
 	struct bt_value value;
 
 	value.type = type;
-	value.frozen = BT_FALSE;
+	BT_IF_DEV_MODE(value.frozen = BT_FALSE);
+
 	bt_object_init_shared(&value.base, bt_value_destroy);
 	return value;
 }

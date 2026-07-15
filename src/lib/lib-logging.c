@@ -330,7 +330,9 @@ static inline void format_field_class(char **buf_ch, bool extended,
 	if (extended) {
 		gchar *trace_ir_path = field_class_trace_ir_path(field_class);
 
+#ifdef BT_DEV_MODE
 		BUF_APPEND(", %sis-frozen=%d", PRFIELD(field_class->frozen));
+#endif
 		BUF_APPEND(", %strace-ir-path=\"%s\"", PRFIELD(trace_ir_path));
 		g_free(trace_ir_path);
 	} else {
@@ -722,7 +724,9 @@ static inline void format_field(char **buf_ch, bool extended,
 	BUF_APPEND(", %sis-set=%d", PRFIELD(field->is_set));
 
 	if (extended) {
+#ifdef BT_DEV_MODE
 		BUF_APPEND(", %sis-frozen=%d", PRFIELD(field->frozen));
+#endif
 	}
 
 	BUF_APPEND(", %sclass-addr=%p", PRFIELD(field->class));
@@ -887,7 +891,9 @@ static inline void format_trace_class(char **buf_ch, bool extended,
 		return;
 	}
 
+#ifdef BT_DEV_MODE
 	BUF_APPEND(", %sis-frozen=%d", PRFIELD(trace_class->frozen));
+#endif
 
 	if (trace_class->stream_classes) {
 		BUF_APPEND(", %sstream-class-count=%u",
@@ -915,7 +921,9 @@ static inline void format_trace(char **buf_ch, bool extended,
 		return;
 	}
 
+#ifdef BT_DEV_MODE
 	BUF_APPEND(", %sis-frozen=%d", PRFIELD(trace->frozen));
+#endif
 
 	if (trace->streams) {
 		BUF_APPEND(", %sstream-count=%u",
@@ -966,7 +974,9 @@ static inline void format_stream_class(char **buf_ch, bool extended,
 		return;
 	}
 
+#ifdef BT_DEV_MODE
 	BUF_APPEND(", %sis-frozen=%d", PRFIELD(stream_class->frozen));
+#endif
 
 	if (stream_class->event_classes) {
 		BUF_APPEND(", %sevent-class-count=%u",
@@ -1029,7 +1039,9 @@ static inline void format_event_class(char **buf_ch, bool extended,
 		return;
 	}
 
+#ifdef BT_DEV_MODE
 	BUF_APPEND(", %sis-frozen=%d", PRFIELD(event_class->frozen));
+#endif
 
 	if (event_class->log_level.base.avail) {
 		BUF_APPEND(", %slog-level=%s",
@@ -1120,9 +1132,10 @@ static inline void format_packet(char **buf_ch, bool extended,
 		return;
 	}
 
-	BUF_APPEND(", %sis-frozen=%d, %scontext-field-addr=%p",
-		PRFIELD(packet->frozen),
-		PRFIELD(packet->context_field));
+#ifdef BT_DEV_MODE
+	BUF_APPEND(", %sis-frozen=%d", PRFIELD(packet->frozen));
+#endif
+	BUF_APPEND(", %scontext-field-addr=%p", PRFIELD(packet->context_field));
 	stream = bt_packet_borrow_stream_const(packet);
 	if (!stream) {
 		return;
@@ -1152,11 +1165,12 @@ static inline void format_event(char **buf_ch, bool extended,
 		return;
 	}
 
-	BUF_APPEND(", %sis-frozen=%d, "
-		"%scommon-context-field-addr=%p, "
-		"%sspecific-context-field-addr=%p, "
-		"%spayload-field-addr=%p, ",
-		PRFIELD(event->frozen),
+#ifdef BT_DEV_MODE
+	BUF_APPEND(", %sis-frozen=%d", PRFIELD(event->frozen));
+#endif
+	BUF_APPEND(", %scommon-context-field-addr=%p"
+		", %sspecific-context-field-addr=%p"
+		", %spayload-field-addr=%p",
 		PRFIELD(event->common_context_field),
 		PRFIELD(event->specific_context_field),
 		PRFIELD(event->payload_field));
@@ -1231,7 +1245,9 @@ static inline void format_clock_class(char **buf_ch, bool extended,
 		BUF_APPEND_UUID(clock_class->uuid.value);
 	}
 
+#ifdef BT_DEV_MODE
 	BUF_APPEND(", %sis-frozen=%d", PRFIELD(clock_class->frozen));
+#endif
 
 	if (clock_class->precision.base.avail) {
 		BUF_APPEND(", %sprecision=%" PRIu64,
@@ -1374,7 +1390,9 @@ static inline void format_integer_range_set(char **buf_ch, bool extended,
 		return;
 	}
 
+#ifdef BT_DEV_MODE
 	BUF_APPEND(", %sis-frozen=%d", PRFIELD(range_set->frozen));
+#endif
 }
 
 static inline void format_message(char **buf_ch, bool extended,
@@ -1389,8 +1407,10 @@ static inline void format_message(char **buf_ch, bool extended,
 		return;
 	}
 
-	BUF_APPEND(", %sis-frozen=%d, %sgraph-addr=%p",
-		PRFIELD(msg->frozen), PRFIELD(msg->graph));
+#ifdef BT_DEV_MODE
+	BUF_APPEND(", %sis-frozen=%d", PRFIELD(msg->frozen));
+#endif
+	BUF_APPEND(", %sgraph-addr=%p", PRFIELD(msg->graph));
 
 	switch (msg->type) {
 	case BT_MESSAGE_TYPE_EVENT:
@@ -1518,7 +1538,9 @@ static inline void format_component_class(char **buf_ch, bool extended,
 		return;
 	}
 
+#ifdef BT_DEV_MODE
 	BUF_APPEND(", %sis-frozen=%d", PRFIELD(comp_class->frozen));
+#endif
 }
 
 static inline void format_component(char **buf_ch, bool extended,

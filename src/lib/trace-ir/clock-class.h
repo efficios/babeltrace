@@ -80,13 +80,11 @@ struct bt_clock_class {
 	/* Pool of `struct bt_clock_snapshot *` */
 	struct bt_object_pool cs_pool;
 
-	bool frozen;
+	BT_IF_DEV_MODE(bool frozen);
 };
 
-void _bt_clock_class_freeze(const struct bt_clock_class *clock_class);
-
 #ifdef BT_DEV_MODE
-# define bt_clock_class_freeze		_bt_clock_class_freeze
+void bt_clock_class_freeze(const struct bt_clock_class *clock_class);
 #else
 # define bt_clock_class_freeze(_cc)
 #endif

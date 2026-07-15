@@ -487,7 +487,8 @@ void bt_clock_class_set_uuid(struct bt_clock_class *clock_class,
 	BT_LIB_LOGD("Set clock class's UUID: %!+K", clock_class);
 }
 
-void _bt_clock_class_freeze(const struct bt_clock_class *clock_class)
+#ifdef BT_DEV_MODE
+void bt_clock_class_freeze(const struct bt_clock_class *clock_class)
 {
 	BT_ASSERT(clock_class);
 
@@ -501,6 +502,7 @@ void _bt_clock_class_freeze(const struct bt_clock_class *clock_class)
 	BT_LIB_LOGD("Freezing clock class: %!+K", clock_class);
 	((struct bt_clock_class *) clock_class)->frozen = 1;
 }
+#endif
 
 BT_EXPORT
 enum bt_clock_class_cycles_to_ns_from_origin_status

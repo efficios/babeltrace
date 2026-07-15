@@ -11,11 +11,12 @@
 #include <stdbool.h>
 #include <glib.h>
 #include <babeltrace2/babeltrace.h>
+#include "common/macros.h"
 #include "common/object-struct.h"
 
 struct bt_message_iterator_class {
 	struct bt_object base;
-	bool frozen;
+	BT_IF_DEV_MODE(bool frozen);
 
 	struct {
 		bt_message_iterator_class_initialize_method initialize;
@@ -28,11 +29,9 @@ struct bt_message_iterator_class {
 	} methods;
 };
 
-void _bt_message_iterator_class_freeze(
-		const struct bt_message_iterator_class *message_iterator_class);
-
 #ifdef BT_DEV_MODE
-# define bt_message_iterator_class_freeze	_bt_message_iterator_class_freeze
+void bt_message_iterator_class_freeze(
+		const struct bt_message_iterator_class *message_iterator_class);
 #else
 # define bt_message_iterator_class_freeze(_cls)
 #endif

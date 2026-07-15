@@ -35,13 +35,11 @@ struct bt_event_class {
 	/* Pool of `struct bt_event *` */
 	struct bt_object_pool event_pool;
 
-	bool frozen;
+	BT_IF_DEV_MODE(bool frozen);
 };
 
-void _bt_event_class_freeze(const struct bt_event_class *event_class);
-
 #ifdef BT_DEV_MODE
-# define bt_event_class_freeze		_bt_event_class_freeze
+void bt_event_class_freeze(const struct bt_event_class *event_class);
 #else
 # define bt_event_class_freeze(_ec)
 #endif

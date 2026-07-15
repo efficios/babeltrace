@@ -11,6 +11,7 @@
 #include <glib.h>
 #include <stdbool.h>
 
+#include "common/macros.h"
 #include "common/object-struct.h"
 
 struct bt_plugin_provider;
@@ -46,7 +47,7 @@ struct bt_plugin {
 	} info;
 
 	GArray *destruction_listeners;
-	bool frozen;
+	BT_IF_DEV_MODE(bool frozen);
 };
 
 struct bt_plugin_set {

@@ -239,12 +239,14 @@ bt_integer_range_set_signed_add_range(
 	return BT_FUNC_STATUS_OK;
 }
 
-void _bt_integer_range_set_freeze(const struct bt_integer_range_set *range_set)
+#ifdef BT_DEV_MODE
+void bt_integer_range_set_freeze(const struct bt_integer_range_set *range_set)
 {
 	BT_ASSERT(range_set);
 	BT_LIB_LOGD("Freezing integer range set: %!+R", range_set);
 	((struct bt_integer_range_set *) range_set)->frozen = true;
 }
+#endif
 
 bool bt_integer_range_set_unsigned_has_overlaps(
 		const struct bt_integer_range_set *range_set)

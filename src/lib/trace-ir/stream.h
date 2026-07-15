@@ -33,13 +33,11 @@ struct bt_stream {
 	/* Pool of `struct bt_packet *` */
 	struct bt_object_pool packet_pool;
 
-	bool frozen;
+	BT_IF_DEV_MODE(bool frozen);
 };
 
-void _bt_stream_freeze(const struct bt_stream *stream);
-
 #ifdef BT_DEV_MODE
-# define bt_stream_freeze		_bt_stream_freeze
+void bt_stream_freeze(const struct bt_stream *stream);
 #else
 # define bt_stream_freeze(_stream)
 #endif

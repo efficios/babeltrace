@@ -292,12 +292,14 @@ bt_trace_class_borrow_stream_class_by_id_const(
 	return bt_trace_class_borrow_stream_class_by_id((void *) tc, id);
 }
 
-void _bt_trace_class_freeze(const struct bt_trace_class *tc)
+#ifdef BT_DEV_MODE
+void bt_trace_class_freeze(const struct bt_trace_class *tc)
 {
 	BT_ASSERT(tc);
 	BT_LIB_LOGD("Freezing trace class: %!+T", tc);
 	((struct bt_trace_class *) tc)->frozen = true;
 }
+#endif
 
 BT_EXPORT
 bt_bool bt_trace_class_assigns_automatic_stream_class_id(const struct bt_trace_class *tc)

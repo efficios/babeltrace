@@ -21,7 +21,8 @@
 #include "packet.h"
 #include "event-class.h"
 
-void _bt_event_set_is_frozen(const struct bt_event *event, bool is_frozen)
+#ifdef BT_DEV_MODE
+void bt_event_set_is_frozen(const struct bt_event *event, bool is_frozen)
 {
 	BT_ASSERT_DBG(event);
 	BT_LIB_LOGD("Setting event's frozen state: %!+e, is-frozen=%d",
@@ -52,6 +53,7 @@ void _bt_event_set_is_frozen(const struct bt_event *event, bool is_frozen)
 		bt_packet_set_is_frozen(event->packet, is_frozen);
 	}
 }
+#endif
 
 struct bt_event *bt_event_new(struct bt_event_class *event_class)
 {

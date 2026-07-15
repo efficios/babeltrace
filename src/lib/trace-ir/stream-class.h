@@ -42,13 +42,11 @@ struct bt_stream_class {
 	/* Array of `struct bt_event_class *` */
 	GPtrArray *event_classes;
 
-	bool frozen;
+	BT_IF_DEV_MODE(bool frozen);
 };
 
-void _bt_stream_class_freeze(const struct bt_stream_class *stream_class);
-
 #ifdef BT_DEV_MODE
-# define bt_stream_class_freeze		_bt_stream_class_freeze
+void bt_stream_class_freeze(const struct bt_stream_class *stream_class);
 #else
 # define bt_stream_class_freeze(_sc)
 #endif

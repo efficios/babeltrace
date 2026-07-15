@@ -10,6 +10,7 @@
 
 #include "common/list.h"
 #include "common/object-struct.h"
+#include "common/macros.h"
 #include <stdbool.h>
 #include <glib.h>
 #include <babeltrace2/babeltrace.h>
@@ -25,7 +26,7 @@ struct bt_component_class {
 	GString *plugin_name;
 
 	GArray *destruction_listeners;
-	bool frozen;
+	BT_IF_DEV_MODE(bool frozen);
 	bool part_of_plugin;
 };
 
@@ -70,11 +71,9 @@ struct bt_component_class_sink {
 	} methods;
 };
 
-void _bt_component_class_freeze(
-		const struct bt_component_class *component_class);
-
 #ifdef BT_DEV_MODE
-# define bt_component_class_freeze	_bt_component_class_freeze
+void bt_component_class_freeze(
+		const struct bt_component_class *component_class);
 #else
 # define bt_component_class_freeze(_cc)
 #endif
