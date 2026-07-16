@@ -1406,6 +1406,9 @@ cpp_common_test_str_scanner_LDADD = $(CPP_COMMON_LIB_TEST_LDADD)
 noinst_PROGRAMS += cpp-common/test-tz
 cpp_common_test_tz_LDADD = $(CPP_COMMON_LIB_TEST_LDADD)
 
+noinst_PROGRAMS += cpp-common/test-clk-math
+cpp_common_test_clk_math_LDADD = $(CPP_COMMON_LIB_TEST_LDADD)
+
 noinst_LTLIBRARIES += lib/utils/liblib-utils.la
 lib_utils_liblib_utils_la_SOURCES = \
 	lib/utils/run-in.cpp \
