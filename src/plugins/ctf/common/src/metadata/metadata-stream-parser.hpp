@@ -13,6 +13,7 @@
 
 #include "cpp-common/bt2/self-component-port.hpp"
 #include "cpp-common/bt2c/aliases.hpp"
+#include "cpp-common/bt2c/logging.hpp"
 #include "cpp-common/bt2c/uuid.hpp"
 
 #include "../clk-cls-cfg.hpp"
@@ -48,7 +49,7 @@ public:
 
 protected:
     explicit MetadataStreamParser(bt2::OptionalBorrowedObject<bt2::SelfComponent> selfComp,
-                                  const ClkClsCfg& clkClsCfg) noexcept;
+                                  const ClkClsCfg& clkClsCfg, const bt2c::Logger& parentLogger);
 
 public:
     virtual ~MetadataStreamParser() = default;
@@ -120,13 +121,19 @@ private:
 
     /*
      * Applies the clock offset of `_mClkClsCfg` to `clkCls`.
+     *
+     * Throws `bt2c::OverflowError` if the resulting offset from origin
+     * doesn't fit.
      */
-    void _adjustClkClsOffsetFromOrigin(ClkCls& clkCls) noexcept;
+    void _adjustClkClsOffsetFromOrigin(ClkCls& clkCls);
 
     /*
      * Reconfigures `clkCls` using `_mClkClsCfg`.
+     *
+     * Throws `bt2c::OverflowError` if the resulting offset from origin
+     * doesn't fit.
      */
-    void _adjustClkCls(ClkCls& clkCls) noexcept;
+    void _adjustClkCls(ClkCls& clkCls);
 
 protected:
     /* Trace class */
@@ -136,6 +143,8 @@ protected:
     std::optional<bt2c::Uuid> _mMetadataStreamUuid;
 
 private:
+    bt2c::Logger _mLogger;
+
     /* Clock class configuration */
     ClkClsCfg _mClkClsCfg;
 

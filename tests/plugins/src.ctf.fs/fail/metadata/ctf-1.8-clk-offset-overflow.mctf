@@ -1,0 +1,18 @@
+--- metadata
+/* CTF 1.8 */
+
+trace {
+    major = 1;
+    minor = 8;
+    byte_order = le;
+};
+
+clock {
+    name = clk;
+    freq = 1000000000;
+    offset_s = 9223372036854775807;
+    offset = 1000000000;
+};
+
+--- @error
+Clock class offset doesn't fit: `9223372036854775807 + 1` doesn't fit a 64-bit signed integer: offset-s=9223372036854775807, offset-cycles=1000000000, freq=1000000000

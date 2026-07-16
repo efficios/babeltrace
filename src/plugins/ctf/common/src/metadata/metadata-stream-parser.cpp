@@ -9,10 +9,12 @@
 
 #include "common/assert.h"
 #include "cpp-common/bt2/field-class.hpp"
+#include "cpp-common/bt2c/clk-math.hpp"
+#include "cpp-common/bt2c/exc.hpp"
+#include "cpp-common/bt2c/safe-int.hpp"
 
 #include "../../metadata/json-strings.hpp"
 #include "metadata-stream-parser.hpp"
-#include "normalize-clk-offset.hpp"
 
 namespace ctf::src {
 
@@ -1864,35 +1866,27 @@ private:
 };
 
 /*
- * Returns the number clock cycles which correspond to `ns` ns
- * considering the frequency `freq` Hz.
- */
-unsigned long long cyclesFromNs(const unsigned long long freq, const unsigned long long ns)
-{
-    return (freq == 1000000000ULL) ?
-               ns :
-               static_cast<unsigned long long>(
-                   (static_cast<double>(ns) * static_cast<double>(freq)) / 1e9);
-}
-
-/*
  * Normalizes the offset of `clkCls` so that the cycle part is less than
  * the frequency of `clkCls`.
+ *
+ * Throws `bt2c::OverflowError` if the normalized offset doesn't fit.
  */
-void normalizeClkClsOffsetFromOrigin(ClkCls& clkCls) noexcept
+void normalizeClkClsOffsetFromOrigin(ClkCls& clkCls)
 {
-    const auto [offsetSeconds, offsetCycles] = normalizeClkOffset(
-        clkCls.offsetFromOrigin().seconds(), clkCls.offsetFromOrigin().cycles(), clkCls.freq());
+    const auto& origOffset = clkCls.offsetFromOrigin();
+    const auto offset = bt2c::normalizeClkOffset(
+        clkCls.freq(), bt2c::ClkOffset {origOffset.seconds(), origOffset.cycles()});
 
-    clkCls.offsetFromOrigin(ClkOffset {offsetSeconds, offsetCycles});
+    clkCls.offsetFromOrigin(ClkOffset {offset.secs, offset.cycles});
 }
 
 } /* namespace */
 
 MetadataStreamParser::MetadataStreamParser(
-    const bt2::OptionalBorrowedObject<bt2::SelfComponent> selfComp,
-    const ClkClsCfg& clkClsCfg) noexcept
-    : _mClkClsCfg(clkClsCfg),
+    const bt2::OptionalBorrowedObject<bt2::SelfComponent> selfComp, const ClkClsCfg& clkClsCfg,
+    const bt2c::Logger& parentLogger)
+    : _mLogger {parentLogger, "PLUGIN/CTF/META-STREAM-PARSER"},
+      _mClkClsCfg(clkClsCfg),
       _mSelfComp {selfComp}
 {
 }
@@ -1903,43 +1897,23 @@ void MetadataStreamParser::parseSection(const bt2c::ConstBytes buffer)
     this->_finalizeTraceCls();
 }
 
-void MetadataStreamParser::_adjustClkClsOffsetFromOrigin(ClkCls& clkCls) noexcept
+void MetadataStreamParser::_adjustClkClsOffsetFromOrigin(ClkCls& clkCls)
 {
-    auto offsetSeconds = static_cast<long long>(_mClkClsCfg.offsetSec);
-    auto offsetNs = static_cast<long long>(_mClkClsCfg.offsetNanoSec);
-
-    if (offsetSeconds == 0 && offsetNs == 0) {
+    if (_mClkClsCfg.offsetSec == 0 && _mClkClsCfg.offsetNanoSec == 0) {
         return;
     }
 
-    /* Transfer nanoseconds to seconds as much as possible */
-    {
-        static constexpr auto nsPerSecond = 1000000000LL;
+    const auto cfgOffset =
+        bt2c::clkOffsetFromSecNs(clkCls.freq(), _mClkClsCfg.offsetSec, _mClkClsCfg.offsetNanoSec);
 
-        if (offsetNs < 0) {
-            const auto absNs = -offsetNs;
-            const auto absExtraSeconds = absNs / nsPerSecond + 1;
-            const auto extraSeconds = -absExtraSeconds;
+    const auto& origOffset = clkCls.offsetFromOrigin();
 
-            offsetNs -= extraSeconds * nsPerSecond;
-            BT_ASSERT(offsetNs > 0);
-            offsetSeconds += extraSeconds;
-        } else {
-            const auto extraSeconds = offsetNs / nsPerSecond;
-
-            offsetNs -= (extraSeconds * nsPerSecond);
-            BT_ASSERT(offsetNs >= 0);
-            offsetSeconds += extraSeconds;
-        }
-    }
-
-    /* Set final offsets */
     clkCls.offsetFromOrigin(
-        ClkOffset {clkCls.offsetFromOrigin().seconds() + offsetSeconds,
-                   clkCls.offsetFromOrigin().cycles() + cyclesFromNs(clkCls.freq(), offsetNs)});
+        ClkOffset {(bt2c::SafeS64 {origOffset.seconds()} + cfgOffset.secs).val(),
+                   (bt2c::SafeU64 {origOffset.cycles()} + cfgOffset.cycles).val()});
 }
 
-void MetadataStreamParser::_adjustClkCls(ClkCls& clkCls) noexcept
+void MetadataStreamParser::_adjustClkCls(ClkCls& clkCls)
 {
     if (_mClkClsCfg.forceOriginIsUnixEpoch) {
         clkCls.origin(ClkOrigin {});
@@ -1977,8 +1951,14 @@ void MetadataStreamParser::_finalizeTraceCls()
         }
 
         /* Adjust and normalize */
-        this->_adjustClkCls(*clkCls);
-        normalizeClkClsOffsetFromOrigin(*clkCls);
+        try {
+            this->_adjustClkCls(*clkCls);
+            normalizeClkClsOffsetFromOrigin(*clkCls);
+        } catch (const bt2c::OverflowError& exc) {
+            BT_CPPLOGE_APPEND_CAUSE_AND_THROW(
+                bt2c::Error, "Offset from origin of clock class doesn't fit: {}: clk-cls-id=\"{}\"",
+                exc.what(), clkCls->id());
+        }
 
         /* This one is now done */
         _mAdjustedClkClasses.insert(clkCls);

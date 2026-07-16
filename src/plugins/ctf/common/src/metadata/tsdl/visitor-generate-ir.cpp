@@ -21,10 +21,11 @@
 #include "common/common.h"
 #include "common/uuid.h"
 #include "compat/endian.h" /* IWYU pragma: keep  */
+#include "cpp-common/bt2c/clk-math.hpp"
+#include "cpp-common/bt2c/exc.hpp"
 #include "cpp-common/bt2c/logging.hpp"
 
 #include "../ctf-ir.hpp"
-#include "../normalize-clk-offset.hpp"
 #include "ast.hpp"
 #include "ctf-meta-visitors.hpp"
 #include "ctf-meta.hpp"
@@ -4184,8 +4185,6 @@ static int visit_clock_decl(struct ctf_visitor_generate_ir *ctx, struct ctf_node
     const char *clock_class_name;
     int64_t offset_seconds = 0;
     uint64_t offset_cycles = 0;
-    long long offsetSecLL;
-    unsigned long long offsetCyclesULL;
 
     if (clock_node->visited) {
         return 0;
@@ -4233,13 +4232,24 @@ static int visit_clock_decl(struct ctf_visitor_generate_ir *ctx, struct ctf_node
      * frequency (move to the part in seconds).
      */
     {
-        offsetSecLL = offset_seconds;
-        offsetCyclesULL = offset_cycles;
-        std::tie(offsetSecLL, offsetCyclesULL) =
-            ctf::src::normalizeClkOffset(offsetSecLL, offsetCyclesULL, clock->frequency);
-        BT_ASSERT(offsetCyclesULL < clock->frequency);
-        clock->offset_seconds = offsetSecLL;
-        clock->offset_cycles = offsetCyclesULL;
+        bt2c::ClkOffset offset;
+
+        try {
+            offset = bt2c::normalizeClkOffset(clock->frequency,
+                                              bt2c::ClkOffset {offset_seconds, offset_cycles});
+        } catch (const bt2c::OverflowError& exc) {
+            _BT_CPPLOGE_APPEND_CAUSE_NODE(clock_node,
+                                          "Clock class offset doesn't fit: {}: offset-s={}, "
+                                          "offset-cycles={}, freq={}",
+                                          exc.what(), offset_seconds, offset_cycles,
+                                          clock->frequency);
+            ret = -EINVAL;
+            goto end;
+        }
+
+        BT_ASSERT(offset.cycles < clock->frequency);
+        clock->offset_seconds = offset.secs;
+        clock->offset_cycles = offset.cycles;
     }
 
     g_ptr_array_add(ctx->ctf_tc->clock_classes, clock);

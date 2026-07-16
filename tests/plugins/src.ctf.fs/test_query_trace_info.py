@@ -60,6 +60,34 @@ def test_clock_class_offset(
 
 @pytest.mark.parametrize("ctf_version", _CTF_VERSIONS)
 @pytest.mark.parametrize(
+    ["offset_s", "offset_ns"],
+    [
+        pytest.param(2**63 - 1, None, id="offset-s-max"),
+        pytest.param(-(2**63), -1, id="offset-s-min-offset-ns-neg"),
+    ],
+)
+def test_clock_class_offset_overflow(
+    ctf_fs_comp_cls, ctf_traces_dir, ctf_version, offset_s, offset_ns
+):
+    params = {
+        "inputs": [
+            str(ctf_traces_dir / str(ctf_version) / "intersection/3eventsintersect")
+        ],
+        "clock-class-offset-s": offset_s,
+    }
+
+    if offset_ns is not None:
+        params["clock-class-offset-ns"] = offset_ns
+
+    with btu.raises_bt2_error_with_causes(
+        "Offset from origin of clock class doesn't fit: ",
+        "doesn't fit a 64-bit signed integer",
+    ):
+        bt2.QueryExecutor(ctf_fs_comp_cls, _QUERY_OBJECT, params).query()
+
+
+@pytest.mark.parametrize("ctf_version", _CTF_VERSIONS)
+@pytest.mark.parametrize(
     ["param_name", "param_value"],
     [
         pytest.param("clock-class-offset-s", "2", id="offset-s-string"),

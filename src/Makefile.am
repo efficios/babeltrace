@@ -790,8 +790,6 @@ plugin_ctf_sources = \
 	plugins/ctf/common/src/metadata/metadata-stream-parser.hpp \
 	plugins/ctf/common/src/metadata/metadata-stream-parser-utils.cpp \
 	plugins/ctf/common/src/metadata/metadata-stream-parser-utils.hpp \
-	plugins/ctf/common/src/metadata/normalize-clk-offset.cpp \
-	plugins/ctf/common/src/metadata/normalize-clk-offset.hpp \
 	plugins/ctf/common/src/metadata/tsdl/ctf-1-metadata-stream-parser.cpp \
 	plugins/ctf/common/src/metadata/tsdl/ctf-1-metadata-stream-parser.hpp \
 	plugins/ctf/common/src/metadata/tsdl/metadata-stream-decoder.cpp \

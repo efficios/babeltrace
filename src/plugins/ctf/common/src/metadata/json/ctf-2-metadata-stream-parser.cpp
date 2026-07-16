@@ -31,7 +31,7 @@ namespace ctf::src {
 Ctf2MetadataStreamParser::Ctf2MetadataStreamParser(
     const bt2::OptionalBorrowedObject<bt2::SelfComponent> selfComp, const ClkClsCfg& clkClsCfg,
     const bt2c::Logger& parentLogger)
-    : MetadataStreamParser {selfComp, clkClsCfg},
+    : MetadataStreamParser {selfComp, clkClsCfg, parentLogger},
       _mLogger {parentLogger, "PLUGIN/CTF/CTF-2-META-STREAM-PARSER"},
       _mFragmentValReq {_mLogger},
       _mDefClkOffsetVal {std::invoke([] {

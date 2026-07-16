@@ -705,7 +705,7 @@ void Ctf1MetadataStreamParser::_tryTranslateEventRecordCls(ctf_event_class& orig
 Ctf1MetadataStreamParser::Ctf1MetadataStreamParser(
     const bt2::OptionalBorrowedObject<bt2::SelfComponent> selfComp, const ClkClsCfg& clkClsCfg,
     const bt2c::Logger& parentLogger)
-    : MetadataStreamParser {selfComp, clkClsCfg},
+    : MetadataStreamParser {selfComp, clkClsCfg, parentLogger},
       _mLogger {parentLogger, "PLUGIN/CTF/CTF-1-META-STREAM-PARSER"},
       _mOrigCtfIrGenerator {ctf_visitor_generate_ir_create(_mLogger)},
       _mScanner {ctf_scanner_alloc(_mLogger)},
