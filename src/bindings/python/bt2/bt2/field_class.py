@@ -269,7 +269,7 @@ class DoublePrecisionRealFieldClass(RealFieldClass):
 
 # an enumeration field class mapping does not have a reference count, so
 # we copy the properties here to avoid eventual memory access errors.
-class _EnumerationFieldClassMapping(bt2_object._NoPublicInit):
+class _EnumerationFieldClassMappingConst(bt2_object._NoPublicInit):
     def _init(self, mapping_ptr):
         self._label = native_bt.field_class_enumeration_mapping_get_label(
             self._as_enumeration_field_class_mapping_ptr(mapping_ptr)
@@ -287,7 +287,7 @@ class _EnumerationFieldClassMapping(bt2_object._NoPublicInit):
         return self._ranges
 
 
-class UnsignedEnumerationFieldClassMappingConst(_EnumerationFieldClassMapping):
+class UnsignedEnumerationFieldClassMappingConst(_EnumerationFieldClassMappingConst):
     _range_set_pycls = bt2_integer_range_set.UnsignedIntegerRangeSetConst
     _as_enumeration_field_class_mapping_ptr = staticmethod(
         native_bt.field_class_enumeration_unsigned_mapping_as_mapping_const
@@ -297,7 +297,7 @@ class UnsignedEnumerationFieldClassMappingConst(_EnumerationFieldClassMapping):
     )
 
 
-class SignedEnumerationFieldClassMappingConst(_EnumerationFieldClassMapping):
+class SignedEnumerationFieldClassMappingConst(_EnumerationFieldClassMappingConst):
     _range_set_pycls = bt2_integer_range_set.SignedIntegerRangeSetConst
     _as_enumeration_field_class_mapping_ptr = staticmethod(
         native_bt.field_class_enumeration_signed_mapping_as_mapping_const
@@ -308,14 +308,14 @@ class SignedEnumerationFieldClassMappingConst(_EnumerationFieldClassMapping):
 
 
 class EnumerationFieldClassConst(
-    IntegerFieldClassConst, typing.Mapping[str, _EnumerationFieldClassMapping]
+    IntegerFieldClassConst, typing.Mapping[str, _EnumerationFieldClassMappingConst]
 ):
     def __len__(self) -> int:
         return native_bt.field_class_enumeration_get_mapping_count(self._ptr)
 
     def mappings_for_value(
         self, value: int
-    ) -> typing.List[_EnumerationFieldClassMapping]:
+    ) -> typing.List[_EnumerationFieldClassMappingConst]:
         self._check_int_type(value)
 
         labels = self._get_mapping_labels_for_value(self._ptr, value)
@@ -327,7 +327,7 @@ class EnumerationFieldClassConst(
                 self._borrow_mapping_ptr_by_index(self._ptr, idx)
             ).label
 
-    def __getitem__(self, label: str) -> _EnumerationFieldClassMapping:
+    def __getitem__(self, label: str) -> _EnumerationFieldClassMappingConst:
         bt2_utils._check_str(label)
         mapping_ptr = self._borrow_mapping_ptr_by_label(self._ptr, label)
 
