@@ -259,6 +259,7 @@ from bt2.field_class import (
     OptionWithBoolSelectorFieldClass,
     SignedEnumerationFieldClassConst,
     VariantFieldClassWithoutSelector,
+    EnumerationFieldClassMappingConst,
     OptionFieldClassWithSelectorField,
     OptionWithSelectorFieldClassConst,
     DoublePrecisionRealFieldClassConst,

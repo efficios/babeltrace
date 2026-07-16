@@ -81,6 +81,7 @@ import pytest
         "EnumerationField",
         "EnumerationFieldClass",
         "EnumerationFieldClassConst",
+        "EnumerationFieldClassMappingConst",
         "EnumerationFieldConst",
         "Error",
         "ErrorCause",
