@@ -19,7 +19,6 @@
 #include "../common/lttng-index.hpp"
 #include "../common/src/pkt-props.hpp"
 #include "data-stream-file.hpp"
-#include "file.hpp"
 
 using namespace bt2c::literals::datalen;
 
@@ -39,102 +38,6 @@ ctf_fs_ds_file_info::ctf_fs_ds_file_info(std::string path, const bt2c::Logger& p
       _mPath(std::move(path)),
       _mSize(getFileSize(_mPath.c_str(), _mLogger))
 {
-}
-
-/*
- * Return true if `offset_in_file` is in the current mapping.
- */
-
-static bool offset_ist_mapped(struct ctf_fs_ds_file *ds_file, off_t offset_in_file)
-{
-    if (!ds_file->mmap_addr)
-        return false;
-
-    return offset_in_file >= ds_file->mmap_offset_in_file &&
-           offset_in_file < (ds_file->mmap_offset_in_file + ds_file->mmap_len);
-}
-
-enum ds_file_status
-{
-    DS_FILE_STATUS_OK = 0,
-    DS_FILE_STATUS_ERROR = -1,
-    DS_FILE_STATUS_EOF = 1,
-};
-
-static ds_file_status ds_file_munmap(struct ctf_fs_ds_file *ds_file)
-{
-    BT_ASSERT(ds_file);
-
-    if (!ds_file->mmap_addr) {
-        return DS_FILE_STATUS_OK;
-    }
-
-    if (bt_munmap(ds_file->mmap_addr, ds_file->mmap_len)) {
-        BT_CPPLOGE_ERRNO_SPEC(ds_file->logger, "Cannot memory-unmap file",
-                              ": address={}, size={}, file_path=\"{}\", file={}",
-                              fmt::ptr(ds_file->mmap_addr), ds_file->mmap_len,
-                              ds_file->file ? ds_file->file->path : "NULL",
-                              ds_file->file ? fmt::ptr(ds_file->file->fp.get()) : nullptr);
-        return DS_FILE_STATUS_ERROR;
-    }
-
-    ds_file->mmap_addr = NULL;
-
-    return DS_FILE_STATUS_OK;
-}
-
-/*
- * mmap a region of `ds_file` such that `requested_offset_in_file` is in the
- * mapping.  If the currently mmap-ed region already contains
- * `requested_offset_in_file`, the mapping is kept.
- *
- * `requested_offset_in_file` must be a valid offset in the file.
- */
-static ds_file_status ds_file_mmap(struct ctf_fs_ds_file *ds_file, off_t requested_offset_in_file)
-{
-    /* Ensure the requested offset is in the file range. */
-    BT_ASSERT(requested_offset_in_file >= 0);
-    BT_ASSERT(requested_offset_in_file < ds_file->file->size);
-
-    /*
-     * If the mapping already contains the requested range, we have nothing to
-     * do.
-     */
-    if (offset_ist_mapped(ds_file, requested_offset_in_file)) {
-        return DS_FILE_STATUS_OK;
-    }
-
-    /* Unmap old region */
-    if (const auto status = ds_file_munmap(ds_file); status != DS_FILE_STATUS_OK) {
-        return status;
-    }
-
-    /*
-     * Compute a mapping that has the required alignment properties and
-     * contains `requested_offset_in_file`.
-     */
-    size_t alignment = bt_mmap_get_offset_align_size(static_cast<int>(ds_file->logger.level()));
-    ds_file->mmap_offset_in_file =
-        requested_offset_in_file - (requested_offset_in_file % alignment);
-    ds_file->mmap_len =
-        MIN(ds_file->file->size - ds_file->mmap_offset_in_file, ds_file->mmap_max_len);
-
-    BT_ASSERT(ds_file->mmap_len > 0);
-    BT_ASSERT(requested_offset_in_file >= ds_file->mmap_offset_in_file);
-    BT_ASSERT(requested_offset_in_file < (ds_file->mmap_offset_in_file + ds_file->mmap_len));
-
-    ds_file->mmap_addr =
-        bt_mmap(ds_file->mmap_len, PROT_READ, MAP_PRIVATE, fileno(ds_file->file->fp.get()),
-                ds_file->mmap_offset_in_file, static_cast<int>(ds_file->logger.level()));
-    if (ds_file->mmap_addr == MAP_FAILED) {
-        BT_CPPLOGE_SPEC(ds_file->logger,
-                        "Cannot memory-map address (size {}) of file \"{}\" ({}) at offset {}: {}",
-                        ds_file->mmap_len, ds_file->file->path, fmt::ptr(ds_file->file->fp.get()),
-                        (intmax_t) ds_file->mmap_offset_in_file, strerror(errno));
-        return DS_FILE_STATUS_ERROR;
-    }
-
-    return DS_FILE_STATUS_OK;
 }
 
 void ctf_fs_ds_index::updateOffsetsInStream()
@@ -415,25 +318,13 @@ build_index_from_stream_file(const ctf_fs_ds_file_info& fileInfo,
     return index;
 }
 
-ctf_fs_ds_file::UP ctf_fs_ds_file_create(const char *path, const bt2c::Logger& parentLogger)
-{
-    const auto offset_align = bt_mmap_get_offset_align_size(static_cast<int>(parentLogger.level()));
-    auto ds_file = std::make_unique<ctf_fs_ds_file>(parentLogger, offset_align * 2048);
-
-    ds_file->file = std::make_unique<ctf_fs_file>(ds_file->logger);
-    ds_file->file->path = path;
-    if (ctf_fs_file_open(ds_file->file.get(), "rb")) {
-        return nullptr;
-    }
-
-    return ds_file;
-}
-
 namespace ctf::src::fs {
 
 Medium::Medium(const ctf_fs_ds_index& index, const bt2c::Logger& parentLogger)
     : _mIndex(index),
-      _mLogger {parentLogger, "PLUGIN/SRC.CTF.FS/DS-MEDIUM"}
+      _mLogger {parentLogger, "PLUGIN/SRC.CTF.FS/DS-MEDIUM"},
+      _mWindowLen {bt2c::DataLen::fromBytes(
+          bt_mmap_get_offset_align_size(static_cast<int>(_mLogger.level())) * 2048)}
 {
     BT_ASSERT(!_mIndex.entries.empty());
 }
@@ -468,13 +359,6 @@ ctf::src::Buf Medium::buf(const bt2c::DataLen requestedOffsetInStream, const bt2
      *                  ^------------^                      indexEntry.offsetInFile (known)
      *  ^---------------^                                   fileStartInStream (computed)
      *                  ^-------------------^               requestedOffsetInFile (computed)
-     *
-     * Then, assuming mmap maps this region:
-     *                                      ^------------^
-     *
-     *                  ^-------------------^               startOfMappingInFile
-     *                  ^----------------^                  requestedOffsetInMapping
-     *                  ^--------------------------------^  endOfMappingInFile
      */
     const ctf_fs_ds_index::EntriesT::const_iterator indexEntryIt =
         this->_mFindIndexEntryForOffset(requestedOffsetInStream);
@@ -485,45 +369,66 @@ ctf::src::Buf Medium::buf(const bt2c::DataLen requestedOffsetInStream, const bt2
 
     const ctf_fs_ds_index_entry& indexEntry = *indexEntryIt;
 
-    _mCurrentDsFile = ctf_fs_ds_file_create(indexEntry.path, _mLogger);
-    if (!_mCurrentDsFile) {
-        BT_CPPLOGE_APPEND_CAUSE_AND_THROW(bt2::Error, "Failed to create ctf_fs_ds_file");
+    /*
+     * Make sure our map maps the file which contains this offset.
+     *
+     * All the index entries of a given file share the same `path`
+     * pointer, therefore a plain pointer comparison tells us whether
+     * the current map (if any) is already mapping the right file.
+     */
+    if (!_mMemMap || _mPath != indexEntry.path) {
+        /*
+         * Drop the current map before closing the file it maps, then
+         * open the new file and map it.
+         *
+         * A `bt2c::MemMap` borrows its file descriptor without owning
+         * it, therefore `_mFile` must stay open for the whole lifetime
+         * of `_mMemMap`.
+         */
+        _mMemMap.reset();
+        _mFile.reset(fopen(indexEntry.path, "rb"));
+
+        if (!_mFile) {
+            BT_CPPLOGE_ERRNO_APPEND_CAUSE_AND_THROW(bt2::Error, "Cannot open data stream file",
+                                                    ": path={}", indexEntry.path);
+        }
+
+        _mMemMap.emplace(*_mFile, indexEntry.path, _mLogger, _mWindowLen);
+        _mPath = indexEntry.path;
     }
 
     const auto fileStartInStream = indexEntry.offsetInStream - indexEntry.offsetInFile;
     const auto requestedOffsetInFile = requestedOffsetInStream - fileStartInStream;
 
-    if (ds_file_mmap(_mCurrentDsFile.get(), requestedOffsetInFile.bytes()) != DS_FILE_STATUS_OK) {
-        throw bt2::Error("Failed to mmap file");
-    }
-
-    const auto startOfMappingInFile =
-        bt2c::DataLen::fromBytes(_mCurrentDsFile->mmap_offset_in_file);
-    const auto requestedOffsetInMapping = requestedOffsetInFile - startOfMappingInFile;
-    const auto exclEndOfMappingInFile =
-        startOfMappingInFile + bt2c::DataLen::fromBytes(_mCurrentDsFile->mmap_len);
-
     /*
-     * Find where to end the mapping.  We can map the following entries as long as
+     * Find where to end the returned buffer.
      *
-     *  1) there are following entries
-     *  2) they are located in the same file as our starting entry
-     *  3) they are (at least partially) within the mapping
+     * The index is the source of truth: because of session rotation,
+     * a given packet may exist in more than one data stream file, while
+     * the index only refers to one of them. Therefore, the buffer may
+     * only extend to the following index entries as long as:
+     *
+     * • They're located in the same file as `indexEntry`.
+     *
+     * • They're contiguous within that file.
+     *
+     * • They start within the memory map window.
+     *
+     * The resulting buffer may span more than one packet: that's
+     * expected and fine, as the caller only reads what it needs and
+     * asks again for the rest.
      */
+    const auto maxBufEndInFile = requestedOffsetInFile + _mMemMap->windowLen();
+    auto endIndexEntryIt = indexEntryIt;
 
-    ctf_fs_ds_index::EntriesT::const_iterator endIndexEntryIt = indexEntryIt;
     while (true) {
-        ctf_fs_ds_index::EntriesT::const_iterator nextIndexEntryIt = endIndexEntryIt + 1;
+        const auto nextIndexEntryIt = endIndexEntryIt + 1;
 
-        if (nextIndexEntryIt == _mIndex.entries.end()) {
-            break;
-        }
-
-        if (nextIndexEntryIt->path != indexEntryIt->path) {
-            break;
-        }
-
-        if (nextIndexEntryIt->offsetInFile >= exclEndOfMappingInFile) {
+        if (nextIndexEntryIt == _mIndex.entries.end() ||
+            nextIndexEntryIt->path != indexEntry.path ||
+            nextIndexEntryIt->offsetInFile !=
+                endIndexEntryIt->offsetInFile + endIndexEntryIt->packetSize ||
+            nextIndexEntryIt->offsetInFile >= maxBufEndInFile) {
             break;
         }
 
@@ -531,16 +436,14 @@ ctf::src::Buf Medium::buf(const bt2c::DataLen requestedOffsetInStream, const bt2
     }
 
     /*
-     * It's possible the mapping ends in the middle of our end entry.  Choose
-     * the end of the mapping or the end of the end entry, whichever comes
-     * first, as the end of the returned buffer.
+     * End the buffer at the end of the memory map window, at the end
+     * of the end entry, or at the end of the file, whichever comes
+     * first.
      */
-    const auto exclEndOfEndEntryInFile =
-        endIndexEntryIt->offsetInFile + endIndexEntryIt->packetSize;
-    const auto bufEndInFile = std::min(exclEndOfMappingInFile, exclEndOfEndEntryInFile);
-    const auto bufLen = bufEndInFile - requestedOffsetInFile;
-    const uint8_t *bufStart =
-        (const uint8_t *) _mCurrentDsFile->mmap_addr + requestedOffsetInMapping.bytes();
+    const auto bufLen =
+        std::min({maxBufEndInFile, endIndexEntryIt->offsetInFile + endIndexEntryIt->packetSize,
+                  _mMemMap->fileLen()}) -
+        requestedOffsetInFile;
 
     if (bufLen < minSize) {
         BT_CPPLOGE_APPEND_CAUSE_AND_THROW(
@@ -550,7 +453,7 @@ ctf::src::Buf Medium::buf(const bt2c::DataLen requestedOffsetInStream, const bt2
             indexEntry.path, requestedOffsetInFile.bytes(), bufLen.bytes(), minSize.bytes());
     }
 
-    ctf::src::Buf buf {bufStart, bufLen};
+    const ctf::src::Buf buf {_mMemMap->data(requestedOffsetInFile, bufLen).data(), bufLen};
 
     BT_CPPLOGD("CtfFsMedium::buf returns: buf-addr={}, buf-size-bytes={}", fmt::ptr(buf.addr()),
                buf.size().bytes());
@@ -571,11 +474,6 @@ std::optional<ctf_fs_ds_index> ctf_fs_ds_file_build_index(const ctf_fs_ds_file_i
     BT_CPPLOGI_SPEC(fileInfo.logger(), "Failed to build index from .index file; "
                                        "falling back to stream indexing.");
     return build_index_from_stream_file(fileInfo, traceCls);
-}
-
-ctf_fs_ds_file::~ctf_fs_ds_file()
-{
-    (void) ds_file_munmap(this);
 }
 
 void ctf_fs_ds_file_group::add_ds_file_info(ctf_fs_ds_file_info::UP ds_file_info)

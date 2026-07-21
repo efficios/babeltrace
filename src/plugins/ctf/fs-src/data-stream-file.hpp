@@ -7,22 +7,22 @@
 #ifndef BABELTRACE_PLUGINS_CTF_FS_SRC_DATA_STREAM_FILE_HPP
 #define BABELTRACE_PLUGINS_CTF_FS_SRC_DATA_STREAM_FILE_HPP
 
+#include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
-
-#include <glib.h>
-#include <stdio.h>
 
 #include <babeltrace2/babeltrace.h>
 
 #include "cpp-common/bt2/trace-ir.hpp"
 #include "cpp-common/bt2c/data-len.hpp"
+#include "cpp-common/bt2c/libc-up.hpp"
 #include "cpp-common/bt2c/logging.hpp"
+#include "cpp-common/bt2c/mem-map.hpp"
 
 #include "../common/src/item-seq/medium.hpp"
 #include "../common/src/metadata/ctf-ir.hpp"
-#include "file.hpp"
 
 struct ctf_fs_ds_file_info
 {
@@ -49,39 +49,6 @@ private:
     bt2c::Logger _mLogger;
     std::string _mPath;
     bt2c::DataLen _mSize;
-};
-
-struct ctf_fs_ds_file
-{
-    using UP = std::unique_ptr<ctf_fs_ds_file>;
-
-    explicit ctf_fs_ds_file(const bt2c::Logger& parentLogger, const size_t mmapMaxLenParam)
-        : logger {parentLogger, "PLUGIN/SRC.CTF.FS/DS"},
-          mmap_max_len {mmapMaxLenParam}
-    {
-    }
-
-    ctf_fs_ds_file(const ctf_fs_ds_file&) = delete;
-    ctf_fs_ds_file& operator=(const ctf_fs_ds_file&) = delete;
-    ~ctf_fs_ds_file();
-
-    bt2c::Logger logger;
-
-    ctf_fs_file::UP file;
-
-    void *mmap_addr = nullptr;
-
-    /*
-     * Max length of chunk to mmap() when updating the current mapping.
-     * This value must be page-aligned.
-     */
-    size_t mmap_max_len = 0;
-
-    /* Length of the current mapping. Never exceeds the file's length. */
-    size_t mmap_len = 0;
-
-    /* Offset in the file where the current mapping starts. */
-    off_t mmap_offset_in_file = 0;
 };
 
 struct ctf_fs_ds_index_entry
@@ -157,9 +124,6 @@ struct ctf_fs_ds_file_group
     /*
      * This is an array of data stream file infos which belong to this
      * group (a single stream instance).
-     *
-     * You can call ctf_fs_ds_file_create() with one of those paths
-     * and the trace IR stream below.
      */
     std::vector<ctf_fs_ds_file_info::UP> ds_file_infos;
 
@@ -175,8 +139,6 @@ struct ctf_fs_ds_file_group
 
     ctf_fs_ds_index index;
 };
-
-ctf_fs_ds_file::UP ctf_fs_ds_file_create(const char *path, const bt2c::Logger& parentLogger);
 
 std::optional<ctf_fs_ds_index> ctf_fs_ds_file_build_index(const ctf_fs_ds_file_info& file_info,
                                                           const ctf::src::TraceCls& traceCls);
@@ -199,7 +161,30 @@ private:
 
     const ctf_fs_ds_index& _mIndex;
     bt2c::Logger _mLogger;
-    ctf_fs_ds_file::UP _mCurrentDsFile;
+
+    /* Target length of each memory-mapped window */
+    bt2c::DataLen _mWindowLen;
+
+    /*
+     * Path (weak, owned by a `ctf_fs_ds_file_info`) of the file which
+     * `_mMemMap` below is currently mapping, or `nullptr` if there's
+     * no map yet.
+     *
+     * All the index entries of a given file share the same `path`
+     * pointer, therefore we only reopen the file and recreate the map
+     * when moving to another file.
+     */
+    const char *_mPath = nullptr;
+
+    /*
+     * Open file at `_mPath`, owning the file descriptor which
+     * `_mMemMap` below borrows (a `bt2c::MemMap` doesn't own its
+     * file descriptor).
+     */
+    bt2c::FileUP _mFile;
+
+    /* Memory map of the file at `_mPath` */
+    std::optional<bt2c::MemMap> _mMemMap;
 };
 
 } /* namespace ctf::src::fs */
