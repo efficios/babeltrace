@@ -417,7 +417,7 @@ def test_tz_local(trimmer_comp_cls, set_local_tz, params: Dict[str, Any]):
 
 # Error cause message of an invalid `tz` entry of the `ts-format`
 # parameter, which follows the cause message of the actual reason.
-_INVALID_TZ_MSG = "Invalid `tz` entry of `ts-format` parameter."
+_INVALID_TZ_MSG = "Invalid `tz` entry of `ts-format` parameter"
 
 
 # Tests that the component rejects invalid `ts-format` parameters and
@@ -433,7 +433,7 @@ _INVALID_TZ_MSG = "Invalid `tz` entry of `ts-format` parameter."
         ),
         pytest.param(
             {"ts-format": {"zone": "utc"}},
-            "Error validating parameter `ts-format`: unexpected key `zone`.",
+            "Error validating parameter `ts-format`: unexpected key `zone`",
             id="ts-format-unknown-key",
         ),
         pytest.param(
@@ -465,25 +465,25 @@ _INVALID_TZ_MSG = "Invalid `tz` entry of `ts-format` parameter."
         pytest.param(
             {"ts-format": {"tz": "-00:00"}},
             [
-                "Invalid UTC offset `-00:00`: use `+00:00` or `utc`.",
+                "Invalid UTC offset `-00:00`: use `+00:00` or `utc`",
                 _INVALID_TZ_MSG,
             ],
             id="neg-zero-offset",
         ),
         pytest.param(
             {"ts-format": {"tz": ""}},
-            ["Empty time zone string.", _INVALID_TZ_MSG],
+            ["Empty time zone string", _INVALID_TZ_MSG],
             id="empty-tz",
         ),
         pytest.param(
             {"ts-format": {"tz": "Mars/Olympus_Mons"}},
-            ["Unknown time zone `Mars/Olympus_Mons`.", _INVALID_TZ_MSG],
+            ["Unknown time zone `Mars/Olympus_Mons`", _INVALID_TZ_MSG],
             id="unknown-tz-id",
         ),
         *[
             pytest.param(
                 {"ts-format": ts_format, "gmt": gmt},
-                "`ts-format` and `gmt` parameters are mutually exclusive.",
+                "`ts-format` and `gmt` parameters are mutually exclusive",
                 id=f"with-gmt-{str(gmt).lower()}-{ts_format_id}",
             )
             for gmt in (True, False)

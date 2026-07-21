@@ -45,4 +45,4 @@ event {
 clock-gmt=yes
 
 --- @stderr-re
-.+?Falling back to seconds from origin format for negative timestamp: ts-s=-1, ts-ns=500000000
+.+?Falling back to seconds from origin format for negative timestamp: ts-s=-1, ts-ns=500000000, comp-name="[^"]+"

@@ -94,9 +94,10 @@ protected:
         Tag prefix of the provided logger.
     */
     explicit UserComponent(const SelfCompT selfComp, const std::string& logTag)
-        : _mLogger {selfComp, fmt::format("{}/[{}]", logTag, selfComp.name())},
+        : _mLogger {selfComp, logTag},
           _mSelfComp {selfComp}
     {
+        _mLogger.setCtxField("comp-name", selfComp.name());
     }
 
     /*!
@@ -1040,6 +1041,7 @@ protected:
           _mLogger {selfMsgIter,
                     fmt::format("{}/{}", this->_component()._mLogger.tag(), logTagSuffix)}
     {
+        _mLogger.setCtxField("comp-name", this->_component()._name());
     }
 
 public:

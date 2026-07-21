@@ -430,7 +430,7 @@ def test_ts_format_rfc_3339_non_whole_minute_offset(
 
 # Error cause message of an invalid `tz` entry of the `ts-format`
 # parameter, which follows the cause message of the actual reason.
-_INVALID_TZ_MSG = "Invalid `tz` entry of `ts-format` parameter."
+_INVALID_TZ_MSG = "Invalid `tz` entry of `ts-format` parameter"
 
 
 # Tests that the component rejects invalid `ts-format`-related
@@ -462,7 +462,7 @@ _INVALID_TZ_MSG = "Invalid `tz` entry of `ts-format` parameter."
         ),
         pytest.param(
             {"ts-format": {"type": "time", "zone": "utc"}},
-            "Error validating parameter `ts-format`: unexpected key `zone`.",
+            "Error validating parameter `ts-format`: unexpected key `zone`",
             id="unknown-key",
         ),
         *[
@@ -489,19 +489,19 @@ _INVALID_TZ_MSG = "Invalid `tz` entry of `ts-format` parameter."
         pytest.param(
             {"ts-format": {"type": "date-time", "tz": "-00:00"}},
             [
-                "Invalid UTC offset `-00:00`: use `+00:00` or `utc`.",
+                "Invalid UTC offset `-00:00`: use `+00:00` or `utc`",
                 _INVALID_TZ_MSG,
             ],
             id="neg-zero-offset",
         ),
         pytest.param(
             {"ts-format": {"type": "date-time", "tz": ""}},
-            ["Empty time zone string.", _INVALID_TZ_MSG],
+            ["Empty time zone string", _INVALID_TZ_MSG],
             id="empty-tz",
         ),
         pytest.param(
             {"ts-format": {"type": "date-time", "tz": "Mars/Olympus_Mons"}},
-            ["Unknown time zone `Mars/Olympus_Mons`.", _INVALID_TZ_MSG],
+            ["Unknown time zone `Mars/Olympus_Mons`", _INVALID_TZ_MSG],
             id="unknown-tz-id",
         ),
         pytest.param(
@@ -529,7 +529,7 @@ _INVALID_TZ_MSG = "Invalid `tz` entry of `ts-format` parameter."
             pytest.param(
                 {"ts-format": {"type": "date-time"}, legacy_param: False},
                 f"`ts-format` and `{legacy_param}` parameters are mutually "
-                "exclusive.",
+                "exclusive",
                 id=f"with-{legacy_param}",
             )
             for legacy_param in (
