@@ -1,14 +1,19 @@
 /*
- * SPDX-FileCopyrightText: 2023 Philippe Proulx <pproulx@efficios.com>
+ * SPDX-FileCopyrightText: 2023-2026 Philippe Proulx <pproulx@efficios.com>
  * SPDX-License-Identifier: MIT
  */
 
 #ifndef BABELTRACE_CPP_COMMON_BT2C_LOGGING_HPP
 #define BABELTRACE_CPP_COMMON_BT2C_LOGGING_HPP
 
+#include <cctype>
+#include <cstddef>
 #include <cstring>
+#include <functional>
 #include <iterator>
 #include <string>
+#include <string_view>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -27,6 +32,7 @@
 #include "logging/log-api.h"
 
 #include "aliases.hpp"
+#include "c-string-view.hpp"
 #include "text-loc-str.hpp"
 
 namespace bt2c {
@@ -34,7 +40,14 @@ namespace bt2c {
 /*
  * A logger contains an actor (self component class, self component,
  * self message iterator, or simple module name), a current logging
- * level, a logging tag, and a current text location string format.
+ * level, a logging tag, a current text location string format, and a
+ * set of context fields.
+ *
+ * A context field is a name/value pair (see setCtxField()) which every
+ * logging method automatically renders using the project's standard
+ * field list format at the end of its message. This lets a logger carry
+ * recurring context (an address, a path, a port name, and so on)
+ * without repeating it at every call site.
  *
  * It offers:
  *
@@ -85,6 +98,18 @@ public:
     )
 
     /* clang-format on */
+
+    /*
+     * A context field: a name and its already-rendered value string
+     * (the verbatim right-hand side of `=`).
+     *
+     * See setCtxField() about context fields.
+     */
+    struct CtxField final
+    {
+        std::string name;
+        std::string value;
+    };
 
     /*
      * Builds a logger from the self component class `selfCompCls` using
@@ -184,6 +209,7 @@ public:
         : _mActor {other._mActor},
           _mLevel {other._mLevel},
           _mTag {std::move(newTag)},
+          _mCtxFields {other._mCtxFields},
           _mTextLocStrFmt {other._mTextLocStrFmt}
     {
     }
@@ -258,6 +284,79 @@ public:
     const std::string& tag() const noexcept
     {
         return _mTag;
+    }
+
+    /*
+     * Sets the value of the context field named `name` to the
+     * {fmt}-formatted representation of `value`, adding the field if it
+     * doesn't exist yet (and keeping the position of an
+     * existing field).
+     *
+     * A context field is a name/value pair which every logging method
+     * automatically renders, in the project's standard field list
+     * format, at the end of its message.
+     *
+     * `value` may be of any type formattable by {fmt}. A string-like
+     * value (`std::string`, `std::string_view`, `bt2c::CStringView`, or
+     * `const char *`) is surrounded with double quotes (for example,
+     * `name="foo"`); any other value is rendered exactly as {fmt}
+     * formats it (for example, `major=3`, `addr=0xdeadbeef`).
+     *
+     * To set a value exactly, without any {fmt} formatting or quoting,
+     * use setExactCtxField().
+     */
+    template <typename ValueT>
+    void setCtxField(std::string name, ValueT&& value)
+    {
+        this->setExactCtxField(std::move(name),
+                               this->_ctxFieldValueStr(std::forward<ValueT>(value)));
+    }
+
+    /*
+     * Sets the value of the context field named `name` to exactly the
+     * string `value` (no {fmt} formatting nor quoting), adding the
+     * field if it doesn't exist yet (and keeping the position of an
+     * existing field).
+     *
+     * See setCtxField() about context fields.
+     */
+    void setExactCtxField(std::string name, std::string value)
+    {
+        for (auto& field : _mCtxFields) {
+            if (field.name == name) {
+                /* Modify the value of an existing field in place */
+                field.value = std::move(value);
+                return;
+            }
+        }
+
+        /* Add a new field */
+        _mCtxFields.push_back(CtxField {std::move(name), std::move(value)});
+    }
+
+    /*
+     * Removes the context field named `name`, if any.
+     *
+     * See setCtxField() about context fields.
+     */
+    void unsetCtxField(const std::string_view name) noexcept
+    {
+        for (auto it = _mCtxFields.begin(); it != _mCtxFields.end(); ++it) {
+            if (it->name == name) {
+                _mCtxFields.erase(it);
+                return;
+            }
+        }
+    }
+
+    /*
+     * Context fields of this logger, in insertion order.
+     *
+     * See setCtxField() about context fields.
+     */
+    const std::vector<CtxField>& ctxFields() const noexcept
+    {
+        return _mCtxFields;
     }
 
     /*
@@ -515,6 +614,9 @@ private:
     {
         const auto wouldLog = this->wouldLog(LevelV);
 
+        /* Initial message is required */
+        BT_ASSERT(initMsg);
+
         /* Only format arguments if logging or appending an error cause */
         if (G_UNLIKELY(wouldLog || AppendCauseV)) {
             /*
@@ -523,11 +625,21 @@ private:
              */
             _mBuf.clear();
             fmt::format_to(std::back_inserter(_mBuf), std::move(fmt), std::forward<ArgTs>(args)...);
+
+            /*
+             * Merge the context fields, if any, onto the end of
+             * the message.
+             *
+             * This only happens when actually logging or appending an
+             * error cause, therefore adding, modifying, or removing a
+             * context field stays cheap.
+             */
+            if (!_mCtxFields.empty()) {
+                this->_appendCtxFields(initMsg);
+            }
+
             _mBuf.push_back('\0');
         }
-
-        /* Initial message is required */
-        BT_ASSERT(initMsg);
 
         /* Log if needed */
         if (wouldLog) {
@@ -552,6 +664,154 @@ private:
         return fmt::format("[{}] ", textLocStr(loc, _mTextLocStrFmt));
     }
 
+    /*
+     * Formats `value` into the value string of a context field: a
+     * string-like `value` is surrounded with double quotes, while any
+     * other `value` is rendered exactly as {fmt} formats it.
+     *
+     * See setCtxField().
+     */
+    template <typename ValueT>
+    static std::string _ctxFieldValueStr(ValueT&& value)
+    {
+        using Decayed = std::decay_t<ValueT>;
+
+        if constexpr (std::is_same_v<Decayed, std::string> ||
+                      std::is_same_v<Decayed, std::string_view> ||
+                      std::is_same_v<Decayed, CStringView> ||
+                      std::is_same_v<Decayed, const char *> || std::is_same_v<Decayed, char *>) {
+            /* String-like: surround the value with double quotes */
+            return fmt::format("\"{}\"", std::forward<ValueT>(value));
+        } else {
+            return fmt::format("{}", std::forward<ValueT>(value));
+        }
+    }
+
+    /*
+     * Whether or not `ch` may start a field name
+     * (see _appendCtxFields()), that is, `[a-zA-Z_]`.
+     */
+    static bool _isFieldNameStartChar(const char ch) noexcept
+    {
+        return std::isalpha(static_cast<unsigned char>(ch)) || ch == '_';
+    }
+
+    /*
+     * Whether or not `ch` may appear within a field name
+     * (see _appendCtxFields()), that is, `[a-zA-Z0-9_.-]`.
+     */
+    static bool _isFieldNameChar(const char ch) noexcept
+    {
+        return std::isalnum(static_cast<unsigned char>(ch)) || ch == '_' || ch == '-' || ch == '.';
+    }
+
+    /*
+     * Merges the context fields (`_mCtxFields`) onto the end of the
+     * message currently in `_mBuf` (not null-terminated), choosing the
+     * correct separator, and then joining each `NAME=VALUE` pair
+     * with `, `.
+     *
+     * The separator depends on whether `_mBuf` already ends with an
+     * open field list. To decide that cheaply (no regex), consider the
+     * last segment of `_mBuf`: the text following the last `, ` or `: `
+     * (or the whole buffer if neither occurs). `_mBuf` ends with a
+     * field list when that segment starts with a kebab/snake field name
+     * immediately followed by `=` (effectively
+     * matching `^[a-zA-Z_][a-zA-Z0-9_.-]*=`).
+     *
+     * If so, this method continues the list with `, `; otherwise it
+     * treats `_mBuf` as prose, strips a single trailing `.`, and starts
+     * a new list with `: `.
+     *
+     * `initMsg` is the initial message which precedes `_mBuf` in the
+     * final message (for example, the text location prefix or the
+     * `errno` message). If `_mBuf` is empty (after stripping), this
+     * method only starts the new list with `: ` when there's something
+     * to separate it from, that is, when `initMsg` is not empty and
+     * doesn't end with a space. For example, with an empty `_mBuf` and
+     * the single context field `path="x"`:
+     *
+     * Empty initial message:
+     *     path="x"
+     *
+     * Initial message `[3:5 @ 10 bytes] `:
+     *     [3:5 @ 10 bytes] path="x"
+     *
+     * Initial message `Cannot stat file: Bad address`:
+     *     Cannot stat file: Bad address: path="x"
+     */
+    void _appendCtxFields(const char * const initMsg) const
+    {
+        /*
+         * Find the beginning of the last segment: the index right after
+         * the last `, ` or `: ` within `_mBuf`.
+         *
+         * Scan backwards to stop as soon as possible.
+         */
+        std::size_t segBegin = 0;
+
+        for (auto i = _mBuf.size(); i > 1; --i) {
+            if (_mBuf[i - 1] == ' ' && (_mBuf[i - 2] == ',' || _mBuf[i - 2] == ':')) {
+                segBegin = i;
+                break;
+            }
+        }
+
+        /*
+         * Whether or not the last segment matches
+         * `^[a-zA-Z_][a-zA-Z0-9_.-]*=`, meaning `_mBuf` ends with an
+         * open field list.
+         */
+        const auto endsWithFieldList = std::invoke([this, segBegin] {
+            auto i = segBegin;
+
+            if (i >= _mBuf.size() || !this->_isFieldNameStartChar(_mBuf[i])) {
+                return false;
+            }
+
+            /* Consume the rest of the name */
+            ++i;
+
+            while (i < _mBuf.size() && this->_isFieldNameChar(_mBuf[i])) {
+                ++i;
+            }
+
+            /* The name must be immediately followed by `=` */
+            return i < _mBuf.size() && _mBuf[i] == '=';
+        });
+
+        if (endsWithFieldList) {
+            /* Continue the existing field list */
+            _mBuf.push_back(',');
+            _mBuf.push_back(' ');
+        } else {
+            /* Prose: strip a single trailing `.` */
+            if (!_mBuf.empty() && _mBuf.back() == '.') {
+                _mBuf.pop_back();
+            }
+
+            /* Start a field list, if there's something to separate it from */
+            const auto initMsgLen = std::strlen(initMsg);
+
+            if (!_mBuf.empty() || (initMsgLen > 0 && initMsg[initMsgLen - 1] != ' ')) {
+                _mBuf.push_back(':');
+                _mBuf.push_back(' ');
+            }
+        }
+
+        /* Append the fields */
+        for (auto it = _mCtxFields.begin(); it != _mCtxFields.end(); ++it) {
+            if (it != _mCtxFields.begin()) {
+                _mBuf.push_back(',');
+                _mBuf.push_back(' ');
+            }
+
+            _mBuf.insert(_mBuf.end(), it->name.begin(), it->name.end());
+            _mBuf.push_back('=');
+            _mBuf.insert(_mBuf.end(), it->value.begin(), it->value.end());
+        }
+    }
+
     /* Actor (`std::string`: module name) */
     std::variant<bt2::SelfComponentClass, bt2::SelfComponent, bt2::SelfMessageIterator, std::string>
         _mActor;
@@ -561,6 +821,9 @@ private:
 
     /* Logging tag */
     std::string _mTag;
+
+    /* Context fields, in insertion order; names are unique */
+    std::vector<CtxField> _mCtxFields;
 
     /* Current text location string format */
     TextLocStrFmt _mTextLocStrFmt = TextLocStrFmt::LineColNosAndOffset;
