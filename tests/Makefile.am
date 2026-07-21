@@ -1413,6 +1413,12 @@ cpp_common_test_logging_LDADD = $(CPP_COMMON_LIB_TEST_LDADD)
 noinst_PROGRAMS += cpp-common/test-clk-math
 cpp_common_test_clk_math_LDADD = $(CPP_COMMON_LIB_TEST_LDADD)
 
+noinst_PROGRAMS += cpp-common/test-mem-map
+cpp_common_test_mem_map_CPPFLAGS = \
+	$(AM_CPPFLAGS) \
+	-DBT_MEM_MAP_TEST_FILE_PATH='"$(abs_top_srcdir)/tests/common-data/ctf-traces/2/succeed/session-rotation/3/ust/pid/10352/metadata"'
+cpp_common_test_mem_map_LDADD = $(CPP_COMMON_LIB_TEST_LDADD)
+
 noinst_LTLIBRARIES += lib/utils/liblib-utils.la
 lib_utils_liblib_utils_la_SOURCES = \
 	lib/utils/run-in.cpp \

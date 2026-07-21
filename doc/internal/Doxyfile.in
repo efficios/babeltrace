@@ -143,6 +143,7 @@ INPUT                   = "@srcdir@/all.dox" \
                           "@abs_top_srcdir@/src/cpp-common/bt2c/json-val.hpp" \
                           "@abs_top_srcdir@/src/cpp-common/bt2c/libc-up.hpp" \
                           "@abs_top_srcdir@/src/cpp-common/bt2c/make-span.hpp" \
+                          "@abs_top_srcdir@/src/cpp-common/bt2c/mem-map.hpp" \
                           "@abs_top_srcdir@/src/cpp-common/bt2c/observable.hpp" \
                           "@abs_top_srcdir@/src/cpp-common/bt2c/parse-json-as-val.hpp" \
                           "@abs_top_srcdir@/src/cpp-common/bt2c/parse-json.hpp" \
