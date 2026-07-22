@@ -572,8 +572,9 @@ protected:
         View of the scanned string on success, or an empty view
         if there's no such unquoted string.
 
-        The returned string view remains valid as long as you don't call
-        any method of this string scanner.
+        The returned view points into the wrapped string
+        (str()), therefore it remains valid as long as this string
+        scanner exists (and str() isn't modified).
         @endparblock
     */
     std::string_view _tryScanUnquotedStr(std::string_view extraFirstChars = {},
@@ -759,10 +760,7 @@ private:
     /* Number of lines scanned so far */
     std::size_t _mNbLines = 0;
 
-    /*
-     * String buffer, used by _tryScanLitStr()
-     * and _tryScanUnquotedStr().
-     */
+    /* String buffer, used by _tryScanLitStr() */
     std::string _mStrBuf;
 
     /* Base offset for error messages */

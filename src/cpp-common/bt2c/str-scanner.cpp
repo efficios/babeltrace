@@ -337,6 +337,9 @@ std::string_view StrScanner::_tryScanUnquotedStr(const std::string_view extraFir
 {
     this->_skipNoise();
 
+    /* Remember the beginning to return a view into the wrapped string */
+    const auto beginAt = _mAt;
+
     {
         /* First character: `_`, alpha, or one of `extraFirstChars` */
         const auto c = this->_tryScanAnyChar();
@@ -345,7 +348,7 @@ std::string_view StrScanner::_tryScanUnquotedStr(const std::string_view extraFir
             return {};
         }
 
-        /* Validate first char., then initialize `_mStrBuf` with it */
+        /* Validate first char. */
         const auto chr = static_cast<char>(c);
 
         if (chr != '_' && !std::isalpha(static_cast<unsigned char>(chr)) &&
@@ -353,9 +356,6 @@ std::string_view StrScanner::_tryScanUnquotedStr(const std::string_view extraFir
             this->_decrAt();
             return {};
         }
-
-        _mStrBuf.clear();
-        _mStrBuf.push_back(chr);
     }
 
     /* Next characters: `_`, alphanum., or one of `extraOtherChars` */
@@ -367,11 +367,11 @@ std::string_view StrScanner::_tryScanUnquotedStr(const std::string_view extraFir
             break;
         }
 
-        _mStrBuf.push_back(nextChr);
         this->_incrAt();
     }
 
-    return _mStrBuf;
+    return _mStr.substr(static_cast<std::size_t>(beginAt - _mStr.begin()),
+                        static_cast<std::size_t>(_mAt - beginAt));
 }
 
 bool StrScanner::tryScanToken(const std::string_view token) noexcept
