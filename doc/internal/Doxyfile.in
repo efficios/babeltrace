@@ -155,6 +155,7 @@ INPUT                   = "@srcdir@/all.dox" \
                           "@abs_top_srcdir@/src/cpp-common/bt2c/safe-ops.hpp" \
                           "@abs_top_srcdir@/src/cpp-common/bt2c/std-int.hpp" \
                           "@abs_top_srcdir@/src/cpp-common/bt2c/str-scanner.hpp" \
+                          "@abs_top_srcdir@/src/cpp-common/bt2c/strip.hpp" \
                           "@abs_top_srcdir@/src/cpp-common/bt2c/text-loc-str.hpp" \
                           "@abs_top_srcdir@/src/cpp-common/bt2c/text-loc.hpp" \
                           "@abs_top_srcdir@/src/cpp-common/bt2c/type-traits.hpp" \
