@@ -493,6 +493,16 @@ AE_FEATURE([python-plugins],[disable the Python plugins support for the library 
 AE_FEATURE_DEFAULT_ENABLE
 AE_FEATURE([debug-info],[disable the debug info support (default on macOS, Solaris and Windows)])
 
+# Zstandard decompression support
+# Disabled by default
+AE_FEATURE_DEFAULT_DISABLE
+AE_FEATURE([zstd],[build with Zstandard (zstd) decompression support])
+
+# zlib decompression support
+# Disabled by default
+AE_FEATURE_DEFAULT_DISABLE
+AE_FEATURE([zlib],[build with zlib decompression support])
+
 # API documentation
 # Disabled by default
 AE_FEATURE_DEFAULT_DISABLE
@@ -615,6 +625,8 @@ AM_CONDITIONAL([ENABLE_PYTHON_COMMON_DEPS], AE_IS_FEATURE_ENABLED([python-bindin
 AM_CONDITIONAL([ENABLE_ASAN], AE_IS_FEATURE_ENABLED([asan]))
 AM_CONDITIONAL([ENABLE_UBSAN], AE_IS_FEATURE_ENABLED([ubsan]))
 AM_CONDITIONAL([ENABLE_TESTS], AE_IS_FEATURE_ENABLED([tests]))
+AM_CONDITIONAL([ENABLE_ZSTD], AE_IS_FEATURE_ENABLED([zstd]))
+AM_CONDITIONAL([ENABLE_ZLIB], AE_IS_FEATURE_ENABLED([zlib]))
 AM_CONDITIONAL([ENABLE_VENDOR_CATCH2], AE_IS_FEATURE_ENABLED([vendor-catch2]))
 AM_CONDITIONAL([ENABLE_VENDOR_FMT], AE_IS_FEATURE_ENABLED([vendor-fmt]))
 
@@ -742,6 +754,30 @@ AE_IF_FEATURE_ENABLED([debug-info], [
     ])
 ])
 AC_SUBST([ELFUTILS_LIBS])
+
+# Zstandard decompression support
+AE_IF_FEATURE_ENABLED([zstd], [
+  dnl PKG_CHECK_MODULES defines ZSTD_CFLAGS and ZSTD_LIBS
+  PKG_CHECK_MODULES([ZSTD], [libzstd >= 1.4.0 libzstd < 2.0],
+    [AC_DEFINE([BABELTRACE_HAVE_ZSTD], [1], [Has Zstandard (zstd) support.])],
+    [AC_MSG_ERROR([libzstd >= 1.4.0 and < 2.0 is required to use the Zstandard decompression feature. You can disable this feature using ‘--disable-zstd’.])])
+])
+
+# zlib decompression support
+AE_IF_FEATURE_ENABLED([zlib], [
+  dnl PKG_CHECK_MODULES defines ZLIB_CFLAGS and ZLIB_LIBS
+  PKG_CHECK_MODULES([ZLIB], [zlib >= 1.2 zlib < 2.0],
+    [AC_DEFINE([BABELTRACE_HAVE_ZLIB], [1], [Has zlib support.])],
+    [AC_MSG_ERROR([zlib >= 1.2 and < 2.0 is required to use the zlib decompression feature. You can disable this feature using ‘--disable-zlib’.])])
+])
+
+# `ZSTD_CFLAGS`, `ZSTD_LIBS`, `ZLIB_CFLAGS`, and `ZLIB_LIBS` are empty
+# unless the corresponding feature is enabled: only the targets which
+# need them (see `src/Makefile.am`) use them.
+AC_SUBST([ZSTD_CFLAGS])
+AC_SUBST([ZSTD_LIBS])
+AC_SUBST([ZLIB_CFLAGS])
+AC_SUBST([ZLIB_LIBS])
 
 need_doxygen=no
 AE_IF_FEATURE_ENABLED([api-doc], [need_doxygen=yes])
@@ -1068,6 +1104,10 @@ AS_ECHO
 AE_PPRINT_SUBTITLE([Dependencies])
 test \"x$enable_vendor_fmt\" = \"xyes\" && value=1 || value=0
 AE_PPRINT_PROP_BOOL([Use in-tree {fmt}], $value)
+test "x$enable_zstd" = "xyes" && value=1 || value=0
+AE_PPRINT_PROP_BOOL_CUSTOM([Zstandard support], $value, [To enable, use ‘--enable-zstd’])
+test "x$enable_zlib" = "xyes" && value=1 || value=0
+AE_PPRINT_PROP_BOOL_CUSTOM([zlib support], $value, [To enable, use ‘--enable-zlib’])
 
 AS_ECHO
 AE_PPRINT_SUBTITLE([Python 3 language support])

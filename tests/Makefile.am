@@ -61,6 +61,7 @@ EXTRA_DIST = \
 	cli/test_trimmer.py \
 	common-data \
 	conftest.py \
+	cpp-common/inflate-data \
 	ctf-writer/test_ctf_writer_trace.py \
 	lib/conds/conftest.py \
 	lib/conds/README.adoc \
@@ -1420,6 +1421,33 @@ cpp_common_test_mem_map_CPPFLAGS = \
 	$(AM_CPPFLAGS) \
 	-DBT_MEM_MAP_TEST_FILE_PATH='"$(abs_top_srcdir)/tests/common-data/ctf-traces/2/succeed/session-rotation/3/ust/pid/10352/metadata"'
 cpp_common_test_mem_map_LDADD = $(CPP_COMMON_LIB_TEST_LDADD)
+
+INFLATE_TEST_CPPFLAGS = \
+	$(AM_CPPFLAGS) \
+	-DBT_INFLATE_TEST_DATA_DIR='"$(abs_top_srcdir)/tests/cpp-common/inflate-data"'
+
+INFLATE_TEST_LDADD = \
+	$(top_builddir)/src/cpp-common/libcpp-common-inflate.la \
+	$(top_builddir)/src/cpp-common/libcpp-common.la \
+	$(FMT_LDADD) \
+	$(top_builddir)/src/lib/libbabeltrace2.la \
+	$(COMMON_TEST_LDADD)
+
+if ENABLE_ZSTD
+
+noinst_PROGRAMS += cpp-common/test-inflate-zstd
+cpp_common_test_inflate_zstd_CPPFLAGS = $(INFLATE_TEST_CPPFLAGS)
+cpp_common_test_inflate_zstd_LDADD = $(INFLATE_TEST_LDADD)
+
+endif # ENABLE_ZSTD
+
+if ENABLE_ZLIB
+
+noinst_PROGRAMS += cpp-common/test-inflate-zlib
+cpp_common_test_inflate_zlib_CPPFLAGS = $(INFLATE_TEST_CPPFLAGS)
+cpp_common_test_inflate_zlib_LDADD = $(INFLATE_TEST_LDADD)
+
+endif # ENABLE_ZLIB
 
 noinst_LTLIBRARIES += lib/utils/liblib-utils.la
 lib_utils_liblib_utils_la_SOURCES = \

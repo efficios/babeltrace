@@ -61,6 +61,7 @@ noinst_LTLIBRARIES = \
 	common/libcommon.la \
 	compat/libcompat.la \
 	cpp-common/libcpp-common.la \
+	cpp-common/libcpp-common-inflate.la \
 	ctfser/libctfser.la \
 	fd-cache/libfd-cache.la \
 	logging/liblogging.la \
@@ -263,6 +264,24 @@ cpp_common_libcpp_common_la_SOURCES = \
 	cpp-common/vendor/wise-enum/wise_enum.h \
 	cpp-common/vendor/wise-enum/wise_enum_detail.h \
 	cpp-common/vendor/wise-enum/wise_enum_generated.h
+
+# Separate from `libcpp-common` so that only the targets which need
+# inflation link with Zstandard and zlib.
+#
+# The Zstandard and zlib flags are empty unless the corresponding
+# feature is enabled.
+cpp_common_libcpp_common_inflate_la_SOURCES = \
+	cpp-common/bt2c/inflate.cpp \
+	cpp-common/bt2c/inflate.hpp
+
+cpp_common_libcpp_common_inflate_la_CPPFLAGS = \
+	$(AM_CPPFLAGS) \
+	$(ZSTD_CFLAGS) \
+	$(ZLIB_CFLAGS)
+
+cpp_common_libcpp_common_inflate_la_LIBADD = \
+	$(ZSTD_LIBS) \
+	$(ZLIB_LIBS)
 
 ctfser_libctfser_la_SOURCES = \
 	ctfser/ctfser.c \

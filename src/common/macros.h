@@ -224,6 +224,16 @@ BT_DIAG_POP
 */
 #define BT_DIAG_IGNORE_NULL_DEREFERENCE _Pragma("GCC diagnostic ignored \"-Wnull-dereference\"")
 
+/*!
+@brief
+    Ignores the <code>-Wmissing-noreturn</code> compiler warning within
+    the current diagnostic frame.
+
+@sa #BT_DIAG_PUSH
+@sa #BT_DIAG_POP
+*/
+#define BT_DIAG_IGNORE_MISSING_NORETURN _Pragma("GCC diagnostic ignored \"-Wmissing-noreturn\"")
+
 #if defined __clang__
 #  if __has_warning("-Wunused-but-set-variable")
 #    define BT_DIAG_IGNORE_UNUSED_BUT_SET_VARIABLE \

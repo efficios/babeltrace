@@ -138,6 +138,7 @@ INPUT                   = "@srcdir@/all.dox" \
                           "@abs_top_srcdir@/src/cpp-common/bt2c/file-utils.hpp" \
                           "@abs_top_srcdir@/src/cpp-common/bt2c/fmt.hpp" \
                           "@abs_top_srcdir@/src/cpp-common/bt2c/glib-up.hpp" \
+                          "@abs_top_srcdir@/src/cpp-common/bt2c/inflate.hpp" \
                           "@abs_top_srcdir@/src/cpp-common/bt2c/join.hpp" \
                           "@abs_top_srcdir@/src/cpp-common/bt2c/json-val-req.hpp" \
                           "@abs_top_srcdir@/src/cpp-common/bt2c/json-val.hpp" \

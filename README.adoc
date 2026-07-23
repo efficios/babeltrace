@@ -254,6 +254,14 @@ run any test and exits with status{nbsp}0.
     Build with
     https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html[UndefinedBehaviorSanitizer].
 
+`--enable-zlib`::
+    Build with https://zlib.net/[zlib] support
+    (not needed currently).
+
+`--enable-zstd`::
+    Build with https://github.com/facebook/zstd[Zstandard] support
+    (not needed currently).
+
 The following environment variables can modify the build:
 
 `BABELTRACE_DEBUG_MODE`::
