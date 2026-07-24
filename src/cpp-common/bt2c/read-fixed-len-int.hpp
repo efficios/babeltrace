@@ -112,6 +112,34 @@ IntT readFixedLenIntBe(const std::uint8_t * const buf)
     return bigEndianToNative(readFixedLenInt<IntT>(buf));
 }
 
+/*!
+@brief
+    Reads a fixed-length integer having the endianness
+    \bt_p{EndiannessV} into a value of integral type \bt_p{IntT} from
+    the buffer \bt_p{buf} and returns it.
+
+This function template calls readFixedLenIntLe() or
+readFixedLenIntBe(), depending on \bt_p{EndiannessV}.
+
+@param[in] buf
+    Buffer from which to read.
+
+@returns
+    Decoded integer.
+
+@pre
+    \bt_p{buf} has at least <code>sizeof(IntT)</code> bytes available.
+*/
+template <typename IntT, Endianness EndiannessV>
+IntT readFixedLenInt(const std::uint8_t * const buf)
+{
+    if constexpr (EndiannessV == Endianness::Little) {
+        return readFixedLenIntLe<IntT>(buf);
+    } else {
+        return readFixedLenIntBe<IntT>(buf);
+    }
+}
+
 } /* namespace bt2c */
 
 #endif /* BABELTRACE_CPP_COMMON_BT2C_READ_FIXED_LEN_INT_HPP */
