@@ -202,7 +202,7 @@ public:
         - (\bt_p{offset}&nbsp;+&nbsp;\bt_p{len}) is less than or equal
           to what fileLen() returns.
     */
-    ConstBytes data(DataLen offset, DataLen len);
+    ConstByteSpan data(DataLen offset, DataLen len);
 
     /*!
     @brief

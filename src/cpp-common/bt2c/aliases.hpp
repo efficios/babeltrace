@@ -23,7 +23,7 @@ namespace bt2c {
 #include "cpp-common/bt2c/aliases.hpp"
 @endcode
 */
-using ConstBytes = bt2s::span<const std::uint8_t>;
+using ConstByteSpan = bt2s::span<const std::uint8_t>;
 
 } /* namespace bt2c */
 

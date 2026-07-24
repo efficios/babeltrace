@@ -58,7 +58,7 @@ void checkInflate(const std::string& name)
  * Checks that inflating `src` throws, clearing the error of the
  * current thread.
  */
-void checkInflateThrows(const bt2c::ConstBytes src)
+void checkInflateThrows(const bt2c::ConstByteSpan src)
 {
     std::vector<std::uint8_t> dst;
 

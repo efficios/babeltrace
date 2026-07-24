@@ -186,7 +186,7 @@ struct lttng_live_metadata
         return _mMetadataStreamParser->metadataStreamUuid();
     }
 
-    void parseSection(const bt2c::ConstBytes data, const int32_t minor)
+    void parseSection(const bt2c::ConstByteSpan data, const int32_t minor)
     {
         if (!_mMetadataStreamParser) {
             /* Some sanity check */

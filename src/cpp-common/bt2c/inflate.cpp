@@ -122,7 +122,7 @@ using ZstdDCtxUP = std::unique_ptr<ZSTD_DCtx, ZstdDCtxDeleter>;
 
 } /* namespace */
 
-void zstdInflate(const ConstBytes src, std::vector<std::uint8_t>& dst, const Logger& logger)
+void zstdInflate(const ConstByteSpan src, std::vector<std::uint8_t>& dst, const Logger& logger)
 {
     const ZstdDCtxUP dCtx {ZSTD_createDCtx()};
 
@@ -204,7 +204,7 @@ void zstdInflate(const ConstBytes src, std::vector<std::uint8_t>& dst, const Log
 
 #else /* BABELTRACE_HAVE_ZSTD */
 
-void zstdInflate(ConstBytes, std::vector<std::uint8_t>&, const Logger& logger)
+void zstdInflate(ConstByteSpan, std::vector<std::uint8_t>&, const Logger& logger)
 {
     noSupport(logger, "Zstandard");
 }
@@ -239,7 +239,7 @@ uInt zlibAvail(const std::size_t len) noexcept
 
 } /* namespace */
 
-void zlibInflate(const ConstBytes src, std::vector<std::uint8_t>& dst, const Logger& logger)
+void zlibInflate(const ConstByteSpan src, std::vector<std::uint8_t>& dst, const Logger& logger)
 {
     z_stream strm {};
 
@@ -313,7 +313,7 @@ void zlibInflate(const ConstBytes src, std::vector<std::uint8_t>& dst, const Log
 
 #else /* BABELTRACE_HAVE_ZLIB */
 
-void zlibInflate(ConstBytes, std::vector<std::uint8_t>&, const Logger& logger)
+void zlibInflate(ConstByteSpan, std::vector<std::uint8_t>&, const Logger& logger)
 {
     noSupport(logger, "zlib");
 }

@@ -87,7 +87,7 @@ may reuse the same vector across calls to avoid reallocations.
     haveZstd() returns \c true, otherwise this function logs a fatal
     error and aborts.
 */
-void zstdInflate(ConstBytes src, std::vector<std::uint8_t>& dst, const Logger& logger);
+void zstdInflate(ConstByteSpan src, std::vector<std::uint8_t>& dst, const Logger& logger);
 
 /*!
 @brief
@@ -123,7 +123,7 @@ may reuse the same vector across calls to avoid reallocations.
     haveZlib() returns \c true, otherwise this function logs a fatal
     error and aborts.
 */
-void zlibInflate(ConstBytes src, std::vector<std::uint8_t>& dst, const Logger& logger);
+void zlibInflate(ConstByteSpan src, std::vector<std::uint8_t>& dst, const Logger& logger);
 
 } /* namespace bt2c */
 

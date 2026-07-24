@@ -151,7 +151,7 @@ public:
         - \bt_p{initPos} is less than or equal to the length of
           \bt_p{data}.
     */
-    explicit SimpleBinReader(const ConstBytes data, const Logger& logger,
+    explicit SimpleBinReader(const ConstByteSpan data, const Logger& logger,
                              const DataLen initPos = DataLen::fromBits(0))
         : _mData {data},
           _mPos {initPos},
@@ -224,7 +224,7 @@ public:
         valid for as long as this reader exists.
         @endparblock
     */
-    ConstBytes data() const noexcept
+    ConstByteSpan data() const noexcept
     {
         return _mData;
     }
@@ -298,7 +298,7 @@ public:
 
     @sa readBytes()
     */
-    ConstBytes peekBytes(const DataLen len) const noexcept
+    ConstByteSpan peekBytes(const DataLen len) const noexcept
     {
         BT_ASSERT_DBG(!len.hasExtraBits());
         BT_ASSERT_DBG(this->hasRemainingBytes(len));
@@ -331,7 +331,7 @@ public:
 
     @sa peekBytes()
     */
-    ConstBytes readBytes(const DataLen len) noexcept
+    ConstByteSpan readBytes(const DataLen len) noexcept
     {
         const auto view = this->peekBytes(len);
 
@@ -366,7 +366,7 @@ public:
     @sa peekBytes()
     @sa tryReadBytes()
     */
-    ConstBytes tryPeekBytes(const DataLen len) const
+    ConstByteSpan tryPeekBytes(const DataLen len) const
     {
         this->_validateRemainingBytes(len);
         return this->peekBytes(len);
@@ -399,7 +399,7 @@ public:
     @sa readBytes()
     @sa tryPeekBytes()
     */
-    ConstBytes tryReadBytes(const DataLen len)
+    ConstByteSpan tryReadBytes(const DataLen len)
     {
         this->_validateRemainingBytes(len);
         return this->readBytes(len);
@@ -975,7 +975,7 @@ private:
     }
 
     /* Borrowed data (not owned) */
-    ConstBytes _mData;
+    ConstByteSpan _mData;
 
     /* Current reading position within `_mData` */
     DataLen _mPos;

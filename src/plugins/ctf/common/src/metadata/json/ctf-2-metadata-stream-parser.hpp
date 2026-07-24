@@ -45,25 +45,25 @@ public:
      * and throws `bt2c::Error` otherwise.
      */
     static ParseRet parse(bt2::OptionalBorrowedObject<bt2::SelfComponent> selfComp,
-                          const ClkClsCfg& clkClsCfg, bt2c::ConstBytes buffer,
+                          const ClkClsCfg& clkClsCfg, bt2c::ConstByteSpan buffer,
                           const bt2c::Logger& parentLogger);
 
 private:
-    void _parseSection(bt2c::ConstBytes buffer) override;
+    void _parseSection(bt2c::ConstByteSpan buffer) override;
 
     /*
      * Parses one or more complete fragments in `buffer`, updating the
      * internal state on success, or appending a cause to the error of
      * the current thread and throwing `bt2c::Error` otherwise.
      */
-    void _parseFragments(bt2c::ConstBytes buffer);
+    void _parseFragments(bt2c::ConstByteSpan buffer);
 
     /*
      * Parses the JSON fragment in `buffer`, updating the internal state
      * on success, or appending a cause to the error of the current
      * thread and throwing `bt2c::Error` on failure.
      */
-    void _parseFragment(bt2c::ConstBytes buffer);
+    void _parseFragment(bt2c::ConstByteSpan buffer);
 
     /*
      * Handles the JSON fragment `jsonFragment`, updating the internal
@@ -234,8 +234,8 @@ private:
      *
      * `at` must be within `buffer`.
      */
-    bt2c::TextLoc _loc(bt2c::ConstBytes buffer,
-                       const bt2c::ConstBytes::const_iterator at) const noexcept
+    bt2c::TextLoc _loc(bt2c::ConstByteSpan buffer,
+                       const bt2c::ConstByteSpan::const_iterator at) const noexcept
     {
         BT_ASSERT_DBG(at >= buffer.begin());
         BT_ASSERT_DBG(at < buffer.end());

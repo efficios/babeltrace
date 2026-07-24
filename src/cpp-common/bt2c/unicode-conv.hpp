@@ -103,7 +103,7 @@ public:
     @pre
         \bt_p{data.data()} doesn't return \c nullptr.
     */
-    ConstBytes utf8FromUtf16Be(ConstBytes data);
+    ConstByteSpan utf8FromUtf16Be(ConstByteSpan data);
 
     /*!
     @brief
@@ -128,7 +128,7 @@ public:
     @pre
         \bt_p{data.data()} doesn't return \c nullptr.
     */
-    ConstBytes utf8FromUtf16Le(ConstBytes data);
+    ConstByteSpan utf8FromUtf16Le(ConstByteSpan data);
 
     /*!
     @brief
@@ -153,7 +153,7 @@ public:
     @pre
         \bt_p{data.data()} doesn't return \c nullptr.
     */
-    ConstBytes utf8FromUtf32Be(ConstBytes data);
+    ConstByteSpan utf8FromUtf32Be(ConstByteSpan data);
 
     /*!
     @brief
@@ -178,11 +178,11 @@ public:
     @pre
         \bt_p{data.data()} doesn't return \c nullptr.
     */
-    ConstBytes utf8FromUtf32Le(ConstBytes data);
+    ConstByteSpan utf8FromUtf32Le(ConstByteSpan data);
 
 private:
-    ConstBytes _justDoIt(const char *sourceEncoding, GIConv& converter, const ConstBytes data,
-                         std::size_t codeUnitSize);
+    ConstByteSpan _justDoIt(const char *sourceEncoding, GIConv& converter, const ConstByteSpan data,
+                            std::size_t codeUnitSize);
 
     bt2c::Logger _mLogger;
     GIConv _mUtf16BeToUtf8IConv;

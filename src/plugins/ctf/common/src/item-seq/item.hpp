@@ -1822,7 +1822,7 @@ public:
     /*
      * Raw data of this item.
      */
-    const bt2c::ConstBytes& data() const noexcept
+    const bt2c::ConstByteSpan& data() const noexcept
     {
         return _mData;
     }
@@ -1840,10 +1840,10 @@ public:
 private:
     void _assign(const std::uint8_t * const begin, const std::uint8_t * const end) noexcept
     {
-        _mData = bt2c::ConstBytes {begin, end};
+        _mData = bt2c::ConstByteSpan {begin, end};
     }
 
-    bt2c::ConstBytes _mData;
+    bt2c::ConstByteSpan _mData;
 };
 
 /*

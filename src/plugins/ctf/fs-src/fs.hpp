@@ -57,7 +57,7 @@ struct ctf_fs_trace
         return _mParseRet->metadataVersion;
     }
 
-    void parseMetadata(const bt2c::ConstBytes buffer)
+    void parseMetadata(const bt2c::ConstByteSpan buffer)
     {
         _mParseRet = ctf::src::parseMetadataStream(_mSelfComp, _mClkClsCfg, buffer, _mLogger);
     }

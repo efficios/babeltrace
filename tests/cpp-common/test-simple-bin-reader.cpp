@@ -50,7 +50,7 @@ const std::vector<std::uint8_t> theStrData {'m', 'e', 'o', 'w', 0, 'b', 'o', 'b'
  * assertion: Catch2 would stringify them, dumping binary data to
  * the output.
  */
-void checkBytes(const bt2c::ConstBytes bytes, const std::vector<std::uint8_t>& expected)
+void checkBytes(const bt2c::ConstByteSpan bytes, const std::vector<std::uint8_t>& expected)
 {
     REQUIRE(bytes.size() == expected.size());
     CHECK(std::equal(bytes.begin(), bytes.end(), expected.begin()));
@@ -108,7 +108,7 @@ TEMPLATE_TEST_CASE(
 
 TEMPLATE_TEST_CASE("`bt2c::SimpleBinReader` with empty data", "", LeReader, BeReader)
 {
-    const TestType reader {bt2c::ConstBytes {}, theLogger};
+    const TestType reader {bt2c::ConstByteSpan {}, theLogger};
 
     CHECK(reader.data().empty());
     CHECK(reader.pos().bits() == 0);
@@ -422,7 +422,7 @@ TEMPLATE_TEST_CASE("bt2c::SimpleBinReader::tryReadBytes() throws without enough 
 
 TEST_CASE("bt2c::SimpleBinReader::tryReadBytes() throws with empty data")
 {
-    LeReader reader {bt2c::ConstBytes {}, theLogger};
+    LeReader reader {bt2c::ConstByteSpan {}, theLogger};
 
     CHECK(reader.tryReadBytes(0_bytes).empty());
     checkThrowsAndClearError(
@@ -705,7 +705,7 @@ TEST_CASE("bt2c::SimpleBinReader::tryReadNullTerminatedStr() throws at the end o
 
 TEST_CASE("bt2c::SimpleBinReader::tryReadNullTerminatedStr() throws with empty data")
 {
-    LeReader reader {bt2c::ConstBytes {}, theLogger};
+    LeReader reader {bt2c::ConstByteSpan {}, theLogger};
 
     checkThrowsAndClearError(
         [&reader] {

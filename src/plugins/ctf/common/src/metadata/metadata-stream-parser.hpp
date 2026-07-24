@@ -59,7 +59,7 @@ public:
      * creating or updating the current trace class (as returned
      * by traceCls()).
      */
-    void parseSection(bt2c::ConstBytes buffer);
+    void parseSection(bt2c::ConstByteSpan buffer);
 
     /*
      * Current trace class, or `nullptr` if none exists at this point.
@@ -96,7 +96,7 @@ protected:
     }
 
 private:
-    virtual void _parseSection(bt2c::ConstBytes buffer) = 0;
+    virtual void _parseSection(bt2c::ConstByteSpan buffer) = 0;
 
     /*
      * Finalizes `*_mTraceCls` after its creation or when it gets new

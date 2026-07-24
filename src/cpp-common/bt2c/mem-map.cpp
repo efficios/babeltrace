@@ -66,7 +66,7 @@ MemMap::MemMap(std::FILE& file, const std::string_view path, const Logger& paren
 {
 }
 
-ConstBytes MemMap::data(const DataLen offset, const DataLen len)
+ConstByteSpan MemMap::data(const DataLen offset, const DataLen len)
 {
     BT_ASSERT_DBG(*len > 0);
     BT_ASSERT_DBG(!offset.hasExtraBits());

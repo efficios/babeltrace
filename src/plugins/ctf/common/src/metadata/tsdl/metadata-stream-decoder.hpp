@@ -107,7 +107,7 @@ public:
      *
      * `buffer.size()` must be greater than or equal to 4.
      */
-    std::string decode(bt2c::ConstBytes buffer);
+    std::string decode(bt2c::ConstByteSpan buffer);
 
     const std::optional<MetadataStreamPacketInfo>& pktInfo() const noexcept
     {
@@ -162,7 +162,7 @@ private:
      *
      * `buffer.size()` must be greater than or equal to 4.
      */
-    std::optional<ByteOrder> _getByteOrder(bt2c::ConstBytes buffer) const noexcept;
+    std::optional<ByteOrder> _getByteOrder(bt2c::ConstByteSpan buffer) const noexcept;
 
     /*
      * Reads and returns one metadata stream packet header having the
@@ -187,13 +187,13 @@ private:
      * Returns the plain text data from the packetized metadata
      * stream `buffer`.
      */
-    std::string _textFromPacketizedMetadata(bt2c::ConstBytes buffer);
+    std::string _textFromPacketizedMetadata(bt2c::ConstByteSpan buffer);
 
     /*
      * Sets the current metadata stream type from `buffer` if not
      * already done.
      */
-    void _maybeSetMetadataStreamType(bt2c::ConstBytes buffer);
+    void _maybeSetMetadataStreamType(bt2c::ConstByteSpan buffer);
 
     bt2c::Logger _mLogger;
     std::optional<MetadataStreamPacketInfo> _mPktInfo;

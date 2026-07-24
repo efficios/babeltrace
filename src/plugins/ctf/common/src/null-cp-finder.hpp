@@ -84,8 +84,8 @@ public:
      * U+0000 codepoint. This means this method may return `str.end()`
      * if `str` finishes with a U+0000 codepoint.
      */
-    std::optional<bt2c::ConstBytes::const_iterator>
-    findNullCp(const bt2c::ConstBytes buffer) noexcept
+    std::optional<bt2c::ConstByteSpan::const_iterator>
+    findNullCp(const bt2c::ConstByteSpan buffer) noexcept
     {
         for (auto it = buffer.begin(); it != buffer.end(); ++it) {
             _mCodeUnitBuf[_mCodeUnitBufLen] = *it;

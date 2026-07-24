@@ -21,7 +21,7 @@ namespace ctf::src {
  * Returns the major CTF version (1 or 2) of the metadata stream
  * in `buffer`.
  */
-MetadataStreamMajorVersion getMetadataStreamMajorVersion(bt2c::ConstBytes buffer) noexcept;
+MetadataStreamMajorVersion getMetadataStreamMajorVersion(bt2c::ConstByteSpan buffer) noexcept;
 
 /*
  * Creates and returns a CTF metadata stream parser of which the
@@ -44,7 +44,7 @@ createMetadataStreamParser(MetadataStreamMajorVersion majorVersion,
  * parser constructor.
  */
 std::unique_ptr<MetadataStreamParser>
-createMetadataStreamParser(bt2c::ConstBytes buffer,
+createMetadataStreamParser(bt2c::ConstByteSpan buffer,
                            bt2::OptionalBorrowedObject<bt2::SelfComponent> selfComp,
                            const ClkClsCfg& clkClsCfg, const bt2c::Logger& parentLogger);
 
@@ -58,7 +58,7 @@ createMetadataStreamParser(bt2c::ConstBytes buffer,
  */
 MetadataStreamParser::ParseRet
 parseMetadataStream(bt2::OptionalBorrowedObject<bt2::SelfComponent> selfComp,
-                    const ClkClsCfg& clkClsCfg, bt2c::ConstBytes buffer,
+                    const ClkClsCfg& clkClsCfg, bt2c::ConstByteSpan buffer,
                     const bt2c::Logger& parentLogger);
 
 } /* namespace ctf::src */

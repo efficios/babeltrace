@@ -1891,7 +1891,7 @@ MetadataStreamParser::MetadataStreamParser(
 {
 }
 
-void MetadataStreamParser::parseSection(const bt2c::ConstBytes buffer)
+void MetadataStreamParser::parseSection(const bt2c::ConstByteSpan buffer)
 {
     this->_parseSection(buffer);
     this->_finalizeTraceCls();

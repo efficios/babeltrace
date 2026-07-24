@@ -46,8 +46,8 @@ UnicodeConv::~UnicodeConv()
     tryCloseGIConv(_mUtf32LeToUtf8IConv);
 }
 
-ConstBytes UnicodeConv::_justDoIt(const char * const srcEncoding, GIConv& conv,
-                                  const ConstBytes data, const std::size_t codeUnitSize)
+ConstByteSpan UnicodeConv::_justDoIt(const char * const srcEncoding, GIConv& conv,
+                                     const ConstByteSpan data, const std::size_t codeUnitSize)
 {
     /* Create iconv conversion descriptor if not created already */
     if (conv == invalidGIConv) {
@@ -101,22 +101,22 @@ ConstBytes UnicodeConv::_justDoIt(const char * const srcEncoding, GIConv& conv,
     return {_mBuf.data(), _mBuf.size() - outBytesLeft};
 }
 
-ConstBytes UnicodeConv::utf8FromUtf16Be(const ConstBytes data)
+ConstByteSpan UnicodeConv::utf8FromUtf16Be(const ConstByteSpan data)
 {
     return this->_justDoIt("UTF-16BE", _mUtf16BeToUtf8IConv, data, 2);
 }
 
-ConstBytes UnicodeConv::utf8FromUtf16Le(const ConstBytes data)
+ConstByteSpan UnicodeConv::utf8FromUtf16Le(const ConstByteSpan data)
 {
     return this->_justDoIt("UTF-16LE", _mUtf16LeToUtf8IConv, data, 2);
 }
 
-ConstBytes UnicodeConv::utf8FromUtf32Be(const ConstBytes data)
+ConstByteSpan UnicodeConv::utf8FromUtf32Be(const ConstByteSpan data)
 {
     return this->_justDoIt("UTF-32BE", _mUtf32BeToUtf8IConv, data, 4);
 }
 
-ConstBytes UnicodeConv::utf8FromUtf32Le(const ConstBytes data)
+ConstByteSpan UnicodeConv::utf8FromUtf32Le(const ConstByteSpan data)
 {
     return this->_justDoIt("UTF-32LE", _mUtf32LeToUtf8IConv, data, 4);
 }

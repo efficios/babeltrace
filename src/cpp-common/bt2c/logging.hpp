@@ -401,7 +401,8 @@ private:
     {
         static void write(const char * const fileName, const char * const funcName,
                           const unsigned lineNo, const Level level, const char * const tag,
-                          ConstBytes, const char * const initMsg, const char * const msg) noexcept
+                          ConstByteSpan, const char * const initMsg,
+                          const char * const msg) noexcept
         {
             BT_ASSERT_DBG(initMsg && std::strcmp(initMsg, "") == 0);
             bt_log_write(fileName, funcName, lineNo, static_cast<bt_log_level>(level), tag, msg);
@@ -458,7 +459,8 @@ private:
     {
         static void write(const char * const fileName, const char * const funcName,
                           const unsigned lineNo, const Level level, const char * const tag,
-                          ConstBytes, const char * const initMsg, const char * const msg) noexcept
+                          ConstByteSpan, const char * const initMsg,
+                          const char * const msg) noexcept
         {
             bt_log_write_printf(funcName, fileName, lineNo, static_cast<bt_log_level>(level), tag,
                                 "%s%s", initMsg, msg);
@@ -573,7 +575,8 @@ private:
     {
         static void write(const char * const fileName, const char * const funcName,
                           const unsigned lineNo, const Level level, const char * const tag,
-                          const ConstBytes memData, const char *, const char * const msg) noexcept
+                          const ConstByteSpan memData, const char *,
+                          const char * const msg) noexcept
         {
             bt_log_write_mem(funcName, fileName, lineNo, static_cast<bt_log_level>(level), tag,
                              memData.data(), memData.size(), msg);
@@ -589,7 +592,7 @@ public:
      */
     template <Level LevelV, typename... ArgTs>
     void logMem(const char * const fileName, const char * const funcName, const unsigned int lineNo,
-                const ConstBytes memData, fmt::format_string<ArgTs...> fmt, ArgTs&&...args) const
+                const ConstByteSpan memData, fmt::format_string<ArgTs...> fmt, ArgTs&&...args) const
     {
         this->_log<_MemLogWriter, LevelV, false>(fileName, funcName, lineNo, memData, "",
                                                  std::move(fmt), std::forward<ArgTs>(args)...);
@@ -609,7 +612,7 @@ private:
      */
     template <typename LogWriterT, Level LevelV, bool AppendCauseV, typename... ArgTs>
     void _log(const char * const fileName, const char * const funcName, const unsigned int lineNo,
-              const ConstBytes memData, const char * const initMsg,
+              const ConstByteSpan memData, const char * const initMsg,
               fmt::format_string<ArgTs...> fmt, ArgTs&&...args) const
     {
         const auto wouldLog = this->wouldLog(LevelV);

@@ -112,11 +112,11 @@ public:
      * of the current thread and throws `bt2c::Error` otherwise.
      */
     static ParseRet parse(bt2::OptionalBorrowedObject<bt2::SelfComponent> selfComp,
-                          const ClkClsCfg& clkClsCfg, bt2c::ConstBytes buffer,
+                          const ClkClsCfg& clkClsCfg, bt2c::ConstByteSpan buffer,
                           const bt2c::Logger& parentLogger);
 
 private:
-    void _parseSection(bt2c::ConstBytes buffer) override;
+    void _parseSection(bt2c::ConstByteSpan buffer) override;
 
     /*
      * Translates the original CTF IR field class `origFc` and returns

@@ -3388,7 +3388,7 @@ private:
         auto foundNullCodepoint = false;
 
         /* Try to find a first U+0000 codepoint */
-        if (const auto afterNullCpIt = nullCpFinder.findNullCp(bt2c::ConstBytes {begin, end})) {
+        if (const auto afterNullCpIt = nullCpFinder.findNullCp(bt2c::ConstByteSpan {begin, end})) {
             foundNullCodepoint = true;
             end = &(**afterNullCpIt);
         }

@@ -47,7 +47,7 @@ Ctf2MetadataStreamParser::Ctf2MetadataStreamParser(
 
 MetadataStreamParser::ParseRet
 Ctf2MetadataStreamParser::parse(const bt2::OptionalBorrowedObject<bt2::SelfComponent> selfComp,
-                                const ClkClsCfg& clkClsCfg, const bt2c::ConstBytes buffer,
+                                const ClkClsCfg& clkClsCfg, const bt2c::ConstByteSpan buffer,
                                 const bt2c::Logger& parentLogger)
 {
     Ctf2MetadataStreamParser parser {selfComp, clkClsCfg, parentLogger};
@@ -68,12 +68,12 @@ Ctf2MetadataStreamParser::parse(const bt2::OptionalBorrowedObject<bt2::SelfCompo
     return {parser.releaseTraceCls(), parser.metadataStreamUuid(), MetadataStreamMajorVersion::V2};
 }
 
-void Ctf2MetadataStreamParser::_parseSection(const bt2c::ConstBytes buffer)
+void Ctf2MetadataStreamParser::_parseSection(const bt2c::ConstByteSpan buffer)
 {
     this->_parseFragments(buffer);
 }
 
-void Ctf2MetadataStreamParser::_parseFragments(const bt2c::ConstBytes buffer)
+void Ctf2MetadataStreamParser::_parseFragments(const bt2c::ConstByteSpan buffer)
 {
     BT_ASSERT(buffer.data());
 
@@ -119,7 +119,7 @@ void Ctf2MetadataStreamParser::_parseFragments(const bt2c::ConstBytes buffer)
     }
 }
 
-void Ctf2MetadataStreamParser::_parseFragment(const bt2c::ConstBytes buffer)
+void Ctf2MetadataStreamParser::_parseFragment(const bt2c::ConstByteSpan buffer)
 {
     try {
         this->_handleFragment(*bt2c::parseJson(

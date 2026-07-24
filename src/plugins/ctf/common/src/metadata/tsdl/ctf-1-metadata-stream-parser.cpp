@@ -444,7 +444,7 @@ bt2c::FileUP Ctf1MetadataStreamParser::_fileUpFromStr(const std::string& str)
     BT_CPPLOGE_APPEND_CAUSE_AND_THROW(bt2c::Error, "bt_fmemopen() failed.");
 }
 
-void Ctf1MetadataStreamParser::_parseSection(const bt2c::ConstBytes buffer)
+void Ctf1MetadataStreamParser::_parseSection(const bt2c::ConstByteSpan buffer)
 {
     {
         const auto metadataStr = _mStreamDecoder.decode(buffer);
@@ -715,7 +715,7 @@ Ctf1MetadataStreamParser::Ctf1MetadataStreamParser(
 
 MetadataStreamParser::ParseRet
 Ctf1MetadataStreamParser::parse(const bt2::OptionalBorrowedObject<bt2::SelfComponent> selfComp,
-                                const ClkClsCfg& clkClsCfg, const bt2c::ConstBytes buffer,
+                                const ClkClsCfg& clkClsCfg, const bt2c::ConstByteSpan buffer,
                                 const bt2c::Logger& parentLogger)
 {
     Ctf1MetadataStreamParser parser {selfComp, clkClsCfg, parentLogger};

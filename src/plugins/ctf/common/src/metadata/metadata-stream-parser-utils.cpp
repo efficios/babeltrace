@@ -14,7 +14,7 @@
 
 namespace ctf::src {
 
-MetadataStreamMajorVersion getMetadataStreamMajorVersion(const bt2c::ConstBytes buffer) noexcept
+MetadataStreamMajorVersion getMetadataStreamMajorVersion(const bt2c::ConstByteSpan buffer) noexcept
 {
     {
         BT_ASSERT(buffer.data());
@@ -38,7 +38,7 @@ createMetadataStreamParser(const MetadataStreamMajorVersion majorVersion,
 }
 
 std::unique_ptr<MetadataStreamParser>
-createMetadataStreamParser(const bt2c::ConstBytes buffer,
+createMetadataStreamParser(const bt2c::ConstByteSpan buffer,
                            const bt2::OptionalBorrowedObject<bt2::SelfComponent> selfComp,
                            const ClkClsCfg& clkClsCfg, const bt2c::Logger& parentLogger)
 {
@@ -48,7 +48,7 @@ createMetadataStreamParser(const bt2c::ConstBytes buffer,
 
 MetadataStreamParser::ParseRet
 parseMetadataStream(const bt2::OptionalBorrowedObject<bt2::SelfComponent> selfComp,
-                    const ClkClsCfg& clkClsCfg, const bt2c::ConstBytes buffer,
+                    const ClkClsCfg& clkClsCfg, const bt2c::ConstByteSpan buffer,
                     const bt2c::Logger& parentLogger)
 {
     if (const auto majorVersion = getMetadataStreamMajorVersion(buffer);

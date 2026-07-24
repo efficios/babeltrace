@@ -104,7 +104,7 @@ void MetadataStreamDecoder::_validatePktHeader(const _PktHeader& header) const
 }
 
 std::optional<ByteOrder>
-MetadataStreamDecoder::_getByteOrder(const bt2c::ConstBytes buffer) const noexcept
+MetadataStreamDecoder::_getByteOrder(const bt2c::ConstByteSpan buffer) const noexcept
 {
     /* We need to read a 32-bit magic number */
     BT_ASSERT(buffer.size() >= sizeof(std::uint32_t));
@@ -232,7 +232,7 @@ MetadataStreamDecoder::MetadataStreamDecoder(const bt2c::Logger& parentLogger) n
     BT_CPPLOGD("Creating TSDL metadata stream decoder.");
 }
 
-std::string MetadataStreamDecoder::_textFromPacketizedMetadata(const bt2c::ConstBytes buffer)
+std::string MetadataStreamDecoder::_textFromPacketizedMetadata(const bt2c::ConstByteSpan buffer)
 {
     const auto byteOrder = this->_getByteOrder(buffer);
 
@@ -286,7 +286,7 @@ std::string MetadataStreamDecoder::_textFromPacketizedMetadata(const bt2c::Const
     return plainTextMetadata;
 }
 
-void MetadataStreamDecoder::_maybeSetMetadataStreamType(const bt2c::ConstBytes buffer)
+void MetadataStreamDecoder::_maybeSetMetadataStreamType(const bt2c::ConstByteSpan buffer)
 {
     if (this->_getByteOrder(buffer)) {
         if (!_mStreamType) {
@@ -305,7 +305,7 @@ void MetadataStreamDecoder::_maybeSetMetadataStreamType(const bt2c::ConstBytes b
     }
 }
 
-std::string MetadataStreamDecoder::decode(const bt2c::ConstBytes buffer)
+std::string MetadataStreamDecoder::decode(const bt2c::ConstByteSpan buffer)
 {
     this->_maybeSetMetadataStreamType(buffer);
 
