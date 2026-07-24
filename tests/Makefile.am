@@ -1410,6 +1410,9 @@ cpp_common_test_tz_LDADD = $(CPP_COMMON_LIB_TEST_LDADD)
 
 noinst_PROGRAMS += cpp-common/test-strip
 
+noinst_PROGRAMS += cpp-common/test-simple-bin-reader
+cpp_common_test_simple_bin_reader_LDADD = $(CPP_COMMON_LIB_TEST_LDADD)
+
 noinst_PROGRAMS += cpp-common/test-logging
 cpp_common_test_logging_LDADD = $(CPP_COMMON_LIB_TEST_LDADD)
 
