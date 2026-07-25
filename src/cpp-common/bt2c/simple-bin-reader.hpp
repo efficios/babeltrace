@@ -32,6 +32,7 @@
 #include "data-len.hpp"
 #include "endian.hpp"
 #include "exc.hpp"
+#include "fmt.hpp" /* IWYU pragma: keep */
 #include "read-fixed-len-int.hpp"
 
 namespace bt2c {
@@ -528,8 +529,9 @@ public:
             BT_CPPLOGE_APPEND_CAUSE_AND_THROW_SPEC(*_mLogger, Error,
                                                    "No null terminator found while reading a "
                                                    "null-terminated string: "
-                                                   "offset-bytes={}, len-bytes={}",
-                                                   _mPos.bytes(), _mData.size());
+                                                   "offset={}, len={}",
+                                                   _mPos,
+                                                   bt2c::DataLen::fromBytesDbg(_mData.size()));
         }
 
         return std::string_view {reinterpret_cast<const char *>(begin),
@@ -968,9 +970,8 @@ private:
         if (!this->hasRemainingBytes(len)) {
             BT_CPPLOGE_APPEND_CAUSE_AND_THROW_SPEC(
                 *_mLogger, Error,
-                "Not enough remaining data: offset-bytes={}, remaining-len-bytes={}, "
-                "requested-len-bytes={}",
-                _mPos.bytes(), this->remainingLen().bytes(), len.bytes());
+                "Not enough remaining data: offset={}, remaining-len={}, requested-len={}", _mPos,
+                this->remainingLen(), len);
         }
     }
 

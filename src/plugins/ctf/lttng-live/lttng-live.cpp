@@ -17,6 +17,7 @@
 
 #include "common/assert.h"
 #include "cpp-common/bt2/wrap.hpp"
+#include "cpp-common/bt2c/fmt.hpp" /* IWYU pragma: keep */
 #include "cpp-common/bt2c/glib-up.hpp"
 #include "cpp-common/bt2c/vector.hpp"
 
@@ -275,10 +276,10 @@ static enum lttng_live_iterator_status lttng_live_iterator_next_handle_one_no_da
 
     BT_CPPLOGD_SPEC(lttng_live_msg_iter->logger,
                     "Setting live stream reading info: stream-name=\"{}\", "
-                    "viewer-stream-id={}, stream-offset-in-relay={}, stream-len-bytes={}",
+                    "viewer-stream-id={}, stream-offset-in-relay={}, stream-len={}",
                     lttng_live_stream->name, lttng_live_stream->viewer_stream_id,
-                    lttng_live_stream->curPktInfo->offsetInRelay.bytes(),
-                    lttng_live_stream->curPktInfo->len.bytes());
+                    lttng_live_stream->curPktInfo->offsetInRelay,
+                    lttng_live_stream->curPktInfo->len);
 
 end:
     if (ret == LTTNG_LIVE_ITERATOR_STATUS_OK) {

@@ -10,8 +10,8 @@
 
 #include <fmt/format.h>
 
-#include "common/assert.h"
 #include "common/common.h"
+#include "cpp-common/bt2c/fmt.hpp" /* IWYU pragma: keep */
 
 #include "item.hpp"
 #include "logging-item-visitor.hpp"
@@ -39,13 +39,12 @@ namespace {
 
 void appendDataLenBitsField(std::ostringstream& ss, const bt2c::DataLen& len)
 {
-    appendField(ss, "len-bits", len.bits());
+    appendField(ss, "len", fmt::format("{:b}", len));
 }
 
 void appendDataLenBytesField(std::ostringstream& ss, const bt2c::DataLen& len)
 {
-    BT_ASSERT_DBG(!len.hasExtraBits());
-    appendField(ss, "len-bytes", len.bytes());
+    appendField(ss, "len", fmt::format("{}", len));
 }
 
 template <typename ItemT>
@@ -377,11 +376,11 @@ void LoggingItemVisitor::visit(const PktInfoItem& item)
     }
 
     if (item.expectedTotalLen()) {
-        appendField(ss, "exp-total-len-bits", item.expectedTotalLen()->bits());
+        appendField(ss, "exp-total-len", fmt::format("{:b}", *item.expectedTotalLen()));
     }
 
     if (item.expectedContentLen()) {
-        appendField(ss, "exp-content-len-bits", item.expectedContentLen()->bits());
+        appendField(ss, "exp-content-len", fmt::format("{:b}", *item.expectedContentLen()));
     }
 
     if (item.beginDefClkVal()) {

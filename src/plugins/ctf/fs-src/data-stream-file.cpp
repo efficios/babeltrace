@@ -12,8 +12,9 @@
 #include <stdio.h>
 #include <sys/stat.h>
 
-#include "compat/endian.h" /* IWYU pragma: keep  */
-#include "compat/mman.h"   /* IWYU: pragma keep  */
+#include "compat/endian.h"         /* IWYU pragma: keep  */
+#include "compat/mman.h"           /* IWYU: pragma keep  */
+#include "cpp-common/bt2c/fmt.hpp" /* IWYU pragma: keep */
 #include "cpp-common/bt2c/glib-up.hpp"
 
 #include "../common/lttng-index.hpp"
@@ -174,8 +175,8 @@ static std::optional<ctf_fs_ds_index> build_index_from_idx_file(const ctf_fs_ds_
                 BT_CPPLOGW_SPEC(
                     fileInfo.logger(),
                     "Invalid, non-monotonic, packet offset encountered in LTTng trace index file: "
-                    "previous offset={} bytes, current offset={} bytes",
-                    prev_index_entry->offsetInFile.bytes(), offset.bytes());
+                    "previous-offset={}, current-offset={}",
+                    prev_index_entry->offsetInFile, offset);
                 return std::nullopt;
             }
 
@@ -213,8 +214,8 @@ static std::optional<ctf_fs_ds_index> build_index_from_idx_file(const ctf_fs_ds_
     if (fileInfo.size() != totalPacketsSize) {
         BT_CPPLOGW_SPEC(fileInfo.logger(),
                         "Invalid LTTng trace index file; indexed size != stream file size: "
-                        "stream-file-size-bytes={}, total-packets-size-bytes={}",
-                        fileInfo.size().bytes(), totalPacketsSize.bytes());
+                        "stream-file-size={}, total-packets-size={}",
+                        fileInfo.size(), totalPacketsSize);
         return std::nullopt;
     }
 
@@ -282,9 +283,8 @@ build_index_from_stream_file(const ctf_fs_ds_file_info& fileInfo,
         const auto currentPacketSize =
             props.expectedTotalLen ? *props.expectedTotalLen : fileInfo.size();
 
-        BT_CPPLOGI_SPEC(fileInfo.logger(),
-                        "Packet: offset-bytes={}, len-bytes={}, begin-clk={}, end-clk={}",
-                        currentPacketOffset.bytes(), currentPacketSize.bytes(),
+        BT_CPPLOGI_SPEC(fileInfo.logger(), "Packet: offset={}, len={}, begin-clk={}, end-clk={}",
+                        currentPacketOffset, currentPacketSize,
                         props.snapshots.beginDefClk ? *props.snapshots.beginDefClk : -1,
                         props.snapshots.endDefClk ? *props.snapshots.endDefClk : -1);
 
@@ -292,10 +292,8 @@ build_index_from_stream_file(const ctf_fs_ds_file_info& fileInfo,
         if (currentPacketSize > fileInfo.size() - currentPacketOffset) {
             BT_CPPLOGW_SPEC(fileInfo.logger(),
                             "Invalid packet size reported in file: stream=\"{}\", "
-                            "packet-offset-bytes={}, packet-size-bytes={}, "
-                            "file-size-bytes={}",
-                            path, currentPacketOffset.bytes(), currentPacketSize.bytes(),
-                            fileInfo.size().bytes());
+                            "packet-offset={}, packet-size={}, file-size={}",
+                            path, currentPacketOffset, currentPacketSize, fileInfo.size());
             return std::nullopt;
         }
 
@@ -309,10 +307,8 @@ build_index_from_stream_file(const ctf_fs_ds_file_info& fileInfo,
 
         currentPacketOffset += currentPacketSize;
         BT_CPPLOGD_SPEC(fileInfo.logger(),
-                        "Seeking to next packet: current-packet-offset-bytes={}, "
-                        "next-packet-offset-bytes={}",
-                        (currentPacketOffset - currentPacketSize).bytes(),
-                        currentPacketOffset.bytes());
+                        "Seeking to next packet: current-packet-offset={}, next-packet-offset={}",
+                        currentPacketOffset - currentPacketSize, currentPacketOffset);
     }
 
     return index;
@@ -341,8 +337,7 @@ Medium::_mFindIndexEntryForOffset(bt2c::DataLen offsetInStream) const
 
 ctf::src::Buf Medium::buf(const bt2c::DataLen requestedOffsetInStream, const bt2c::DataLen minSize)
 {
-    BT_CPPLOGD("buf called: offset-bytes={}, min-size-bytes={}", requestedOffsetInStream.bytes(),
-               minSize.bytes());
+    BT_CPPLOGD("buf called: offset={}, min-size={}", requestedOffsetInStream, minSize);
 
     /* The medium only gets asked about whole byte offsets and min sizes. */
     BT_ASSERT_DBG(requestedOffsetInStream.extraBitCount() == 0);
@@ -448,15 +443,15 @@ ctf::src::Buf Medium::buf(const bt2c::DataLen requestedOffsetInStream, const bt2
     if (bufLen < minSize) {
         BT_CPPLOGE_APPEND_CAUSE_AND_THROW(
             bt2::Error,
-            "Insufficient data in file to fulfill request: path=\"{}\", requested-offset-in-file-bytes={}, "
-            "remaining-data-len-in-file-bytes={}, min-size-bytes={}",
-            indexEntry.path, requestedOffsetInFile.bytes(), bufLen.bytes(), minSize.bytes());
+            "Insufficient data in file to fulfill request: path=\"{}\", requested-offset-in-file={}, "
+            "remaining-data-len-in-file={}, min-size={}",
+            indexEntry.path, requestedOffsetInFile, bufLen, minSize);
     }
 
     const ctf::src::Buf buf {_mMemMap->data(requestedOffsetInFile, bufLen).data(), bufLen};
 
-    BT_CPPLOGD("CtfFsMedium::buf returns: buf-addr={}, buf-size-bytes={}", fmt::ptr(buf.addr()),
-               buf.size().bytes());
+    BT_CPPLOGD("CtfFsMedium::buf returns: buf-addr={}, buf-size={}", fmt::ptr(buf.addr()),
+               buf.size());
 
     return buf;
 }

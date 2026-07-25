@@ -165,8 +165,8 @@ void ItemSeqIter::_newBuf(const bt2c::DataLen offsetInItemSeq, const bt2c::DataL
         *_mBuf.size() > _maxEndOffsetInItemSeq - *offsetInItemSeq) {
         CTF_SRC_ITEM_SEQ_ITER_CPPLOGE_APPEND_CAUSE_AND_THROW(
             "end offset of medium buffer is greater than the maximum supported offset "
-            "({} bits): buf-offset-in-item-seq-bits={}, buf-size-bits={}",
-            _maxEndOffsetInItemSeq, *offsetInItemSeq, *_mBuf.size());
+            "({} bits): buf-offset-in-item-seq={:b}, buf-size={:b}",
+            _maxEndOffsetInItemSeq, offsetInItemSeq, _mBuf.size());
     }
 }
 
@@ -593,8 +593,8 @@ ItemSeqIter::_StateHandlingReaction ItemSeqIter::_handleSetPktInfoItemState()
              *_mCurPktExpectedLens.total > _maxEndOffsetInItemSeq - *_mCurPktOffsetInItemSeq)) {
             CTF_SRC_ITEM_SEQ_ITER_CPPLOGE_APPEND_CAUSE_AND_THROW(
                 "end offset of current packet is greater than the maximum supported offset "
-                "({} bits): pkt-offset-in-item-seq-bits={}, expected-total-len-bits={}",
-                _maxEndOffsetInItemSeq, *_mCurPktOffsetInItemSeq, *_mCurPktExpectedLens.total);
+                "({} bits): pkt-offset-in-item-seq={:b}, expected-total-len={:b}",
+                _maxEndOffsetInItemSeq, _mCurPktOffsetInItemSeq, _mCurPktExpectedLens.total);
         }
 
         /*

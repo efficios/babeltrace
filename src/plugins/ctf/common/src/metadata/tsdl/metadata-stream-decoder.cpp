@@ -10,6 +10,7 @@
 #include <fmt/format.h>
 
 #include "cpp-common/bt2c/aliases.hpp"
+#include "cpp-common/bt2c/fmt.hpp" /* IWYU pragma: keep */
 #include "cpp-common/bt2c/read-fixed-len-int.hpp"
 
 #include "metadata-stream-decoder.hpp"
@@ -82,8 +83,7 @@ void MetadataStreamDecoder::_validatePktHeader(const _PktHeader& header) const
         }
     } catch (const bt2c::Error&) {
         BT_CPPLOGE_APPEND_CAUSE_AND_RETHROW(
-            "Invalid metadata stream packet content length: content-len-bits={}",
-            header.contentLen.bits());
+            "Invalid metadata stream packet content length: content-len={:b}", header.contentLen);
     }
 
     try {
@@ -98,8 +98,7 @@ void MetadataStreamDecoder::_validatePktHeader(const _PktHeader& header) const
         }
     } catch (const bt2c::Error&) {
         BT_CPPLOGE_APPEND_CAUSE_AND_RETHROW(
-            "Invalid metadata stream packet total length: total-len-bits={}",
-            header.totalLen.bits());
+            "Invalid metadata stream packet total length: total-len={:b}", header.totalLen);
     }
 }
 
@@ -219,8 +218,7 @@ MetadataStreamDecoder::_readPktHeader(const std::uint8_t * const buf, const Byte
     try {
         this->_validatePktHeader(header);
     } catch (const bt2c::Error&) {
-        BT_CPPLOGE_APPEND_CAUSE_AND_RETHROW("Invalid packet header: offset-bytes={}",
-                                            curOffset.bytes());
+        BT_CPPLOGE_APPEND_CAUSE_AND_RETHROW("Invalid packet header: offset={}", curOffset);
     }
 
     return header;
@@ -278,8 +276,8 @@ std::string MetadataStreamDecoder::_textFromPacketizedMetadata(const bt2c::Const
             ++_mPktIdx;
         } catch (const bt2c::Error&) {
             BT_CPPLOGE_APPEND_CAUSE_AND_RETHROW(
-                "Failed to read a metadata stream packet: offset-bytes={}, pkt-idx={}",
-                curOffset.bytes(), _mPktIdx);
+                "Failed to read a metadata stream packet: offset={}, pkt-idx={}", curOffset,
+                _mPktIdx);
         }
     }
 
@@ -318,8 +316,8 @@ std::string MetadataStreamDecoder::decode(const bt2c::ConstByteSpan buffer)
         }
     } catch (const bt2c::Error&) {
         BT_CPPLOGE_APPEND_CAUSE_AND_RETHROW(
-            "Failed to decode metadata stream section: data-ptr={}, data-len-bytes={}",
-            fmt::ptr(buffer.data()), buffer.size());
+            "Failed to decode metadata stream section: data-ptr={}, data-len={}",
+            fmt::ptr(buffer.data()), bt2c::DataLen::fromBytesDbg(buffer.size()));
     }
 }
 

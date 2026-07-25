@@ -4,6 +4,8 @@
  * Copyright (c) 2022 EfficiOS Inc. and Linux Foundation
  */
 
+#include "cpp-common/bt2c/fmt.hpp" /* IWYU pragma: keep */
+
 #include "../../common/src/item-seq/item-seq-iter.hpp"
 #include "../../common/src/item-seq/logging-item-visitor.hpp"
 #include "pkt-props.hpp"
@@ -45,7 +47,7 @@ PktProps readPktProps(const TraceCls& traceCls, Medium::UP medium, const bt2c::D
                       const bt2c::Logger& parentLogger)
 {
     bt2c::Logger logger {parentLogger, "PLUGIN/CTF/PKT-PROPS"};
-    BT_CPPLOGD_SPEC(logger, "Reading packet properties: pkt-offset-bytes={}", pktOffset.bytes());
+    BT_CPPLOGD_SPEC(logger, "Reading packet properties: pkt-offset={}", pktOffset);
 
     ItemSeqIter itemSeqIter {std::move(medium), traceCls, pktOffset, logger};
     ReadPacketPropertiesItemVisitor visitor;

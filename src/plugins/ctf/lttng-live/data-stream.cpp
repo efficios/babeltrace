@@ -15,7 +15,8 @@
 #include <babeltrace2/babeltrace.h>
 
 #include "common/assert.h"
-#include "compat/mman.h" /* IWYU pragma: keep  */
+#include "compat/mman.h"           /* IWYU pragma: keep  */
+#include "cpp-common/bt2c/fmt.hpp" /* IWYU pragma: keep */
 
 #include "../common/src/pkt-props.hpp"
 #include "data-stream.hpp"
@@ -28,9 +29,9 @@ namespace ctf::src::live {
 
 Buf CtfLiveMedium::buf(bt2c::DataLen requestedOffsetInStream, bt2c::DataLen minSize)
 {
-    BT_CPPLOGD("CtfLiveMedium::buf called: stream-id={}, offset-bytes={}, min-size-bytes={}",
+    BT_CPPLOGD("CtfLiveMedium::buf called: stream-id={}, offset={}, min-size={}",
                _mLiveStreamIter.stream ? _mLiveStreamIter.stream->id() : -1,
-               requestedOffsetInStream.bytes(), minSize.bytes());
+               requestedOffsetInStream, minSize);
 
     if (_mLiveStreamIter.has_stream_hung_up)
         throw NoData {};
@@ -81,9 +82,9 @@ Buf CtfLiveMedium::buf(bt2c::DataLen requestedOffsetInStream, bt2c::DataLen minS
 
     const Buf buf {_mBuf.data(), bt2c::DataLen::fromBytes(_mBuf.size())};
 
-    BT_CPPLOGD("CtfLiveMedium::buf returns: stream-id={}, buf-addr={}, buf-size-bytes={}",
+    BT_CPPLOGD("CtfLiveMedium::buf returns: stream-id={}, buf-addr={}, buf-size={}",
                _mLiveStreamIter.stream ? _mLiveStreamIter.stream->id() : -1, fmt::ptr(buf.addr()),
-               buf.size().bytes());
+               buf.size());
 
     return buf;
 }

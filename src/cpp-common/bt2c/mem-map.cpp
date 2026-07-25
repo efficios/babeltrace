@@ -16,6 +16,7 @@
 
 #include "align.hpp"
 #include "exc.hpp"
+#include "fmt.hpp" /* IWYU pragma: keep */
 #include "make-span.hpp"
 #include "mem-map.hpp"
 
@@ -56,8 +57,8 @@ MemMap::MemMap(const int fd, const std::string_view path, const Logger& parentLo
     _mWindowLen = DataLen::fromBytes(bt2c::align(
         windowLen.bytes(), bt_mmap_get_offset_align_size(static_cast<int>(_mLogger.level()))));
 
-    BT_CPPLOGD_SPEC(_mLogger, "Created memory map: file-len-bytes={}, window-len-bytes={}",
-                    _mFileLen.bytes(), _mWindowLen.bytes());
+    BT_CPPLOGD_SPEC(_mLogger, "Created memory map: file-len={:h}, window-len={:h}", _mFileLen,
+                    _mWindowLen);
 }
 
 MemMap::MemMap(std::FILE& file, const std::string_view path, const Logger& parentLogger,
@@ -114,17 +115,16 @@ void MemMap::_remap(const DataLen offset, const DataLen len)
                 static_cast<off_t>(_mCurMmap.offset.bytes()), static_cast<int>(_mLogger.level()));
 
     if (addr == MAP_FAILED) {
-        BT_CPPLOGE_ERRNO_APPEND_CAUSE_AND_THROW_SPEC(
-            _mLogger, Error, "Cannot memory-map file", ": offset={}, len-bytes={}",
-            _mCurMmap.offset.bytes(), _mCurMmap.len.bytes());
+        BT_CPPLOGE_ERRNO_APPEND_CAUSE_AND_THROW_SPEC(_mLogger, Error, "Cannot memory-map file",
+                                                     ": offset={}, len={}", _mCurMmap.offset,
+                                                     _mCurMmap.len);
     }
 
     _mCurMmap.mapping = internal::MmapUP {addr, internal::MunmapDeleter {_mCurMmap.len}};
     BT_CPPLOGD_SPEC(_mLogger,
-                    "Mapped new file window: req-offset-bytes={}, req-len-bytes={}, "
-                    "map-offset-bytes={}, map-len-bytes={}, addr={}",
-                    offset.bytes(), len.bytes(), _mCurMmap.offset.bytes(), _mCurMmap.len.bytes(),
-                    fmt::ptr(addr));
+                    "Mapped new file window: req-offset={}, req-len={}, "
+                    "map-offset={}, map-len={}, addr={}",
+                    offset, len, _mCurMmap.offset, _mCurMmap.len, fmt::ptr(addr));
     this->_applyMadvise();
 }
 
@@ -150,8 +150,8 @@ void MemMap::_applyMadvise() const noexcept
      */
     if (const auto ret = posix_madvise(_mCurMmap.mapping.get(), _mCurMmap.len.bytes(), advice);
         ret != 0) {
-        BT_CPPLOGD_SPEC(_mLogger, "posix_madvise() failed; ignoring: ret={}, len-bytes={}", ret,
-                        _mCurMmap.len.bytes());
+        BT_CPPLOGD_SPEC(_mLogger, "posix_madvise() failed; ignoring: ret={}, len={}", ret,
+                        _mCurMmap.len);
     }
 #endif
 }

@@ -19,6 +19,7 @@
 #include "common/common.h"
 #include "compat/bitfield.h"
 #include "cpp-common/bt2c/align.hpp"
+#include "cpp-common/bt2c/fmt.hpp" /* IWYU pragma: keep */
 #include "cpp-common/bt2c/logging.hpp"
 #include "cpp-common/bt2c/read-fixed-len-int.hpp"
 #include "cpp-common/bt2c/reverse-fixed-len-int-bits.hpp"
@@ -802,9 +803,8 @@ public:
              * because the head offset itself may be what doesn't fit.
              */
             BT_CPPLOGE_APPEND_CAUSE_AND_THROW(
-                bt2c::Error,
-                "Invalid data length or offset: {}: last-item-offset-in-item-seq-bits={}",
-                exc.what(), *_mCurItemOffsetInItemSeq);
+                bt2c::Error, "Invalid data length or offset: {}: last-item-offset-in-item-seq={:b}",
+                exc.what(), _mCurItemOffsetInItemSeq);
         }
 
         return _mCurItem;
@@ -1437,8 +1437,8 @@ private:
         /* Do align */
         CTF_SRC_ITEM_SEQ_ITER_CPPLOGT(
             "Aligning decoding head: "
-            "head-offset-in-cur-packet-bits={}, new-head-offset-in-cur-packet-bits={}, len-to-skip-bits={}",
-            *_mHeadOffsetInCurPkt, *newHeadOffset, *lenToSkip);
+            "head-offset-in-cur-packet={:b}, new-head-offset-in-cur-packet={:b}, len-to-skip={:b}",
+            _mHeadOffsetInCurPkt, newHeadOffset, lenToSkip);
 
         /*
          * Validate that we're not skipping more than the packet content
@@ -1500,9 +1500,7 @@ private:
             const auto lenToSkip = std::min(_mRemainingLenToSkip, this->_remainingBufLen());
 
             /* Skip, marking the padding bits as consumed */
-            CTF_SRC_ITEM_SEQ_ITER_CPPLOGT("Skipping padding bits: "
-                                          "len-bits={}",
-                                          *lenToSkip);
+            CTF_SRC_ITEM_SEQ_ITER_CPPLOGT("Skipping padding bits: len={:b}", lenToSkip);
 
             _mRemainingLenToSkip = _mRemainingLenToSkip.subDbg(lenToSkip);
             this->_consumeAvailData(lenToSkip);
@@ -1625,9 +1623,7 @@ private:
     void _consumeAvailData(const bt2c::DataLen len) noexcept
     {
         BT_ASSERT_DBG(len <= this->_remainingBufLen());
-        CTF_SRC_ITEM_SEQ_ITER_CPPLOGT("Marking data as consumed: "
-                                      "len-bits={}",
-                                      *len);
+        CTF_SRC_ITEM_SEQ_ITER_CPPLOGT("Marking data as consumed: len={:b}", len);
 
         /* Can't overflow: `len` fits the current buffer (checked above) */
         _mHeadOffsetInCurPkt = _mHeadOffsetInCurPkt.addDbg(len);
