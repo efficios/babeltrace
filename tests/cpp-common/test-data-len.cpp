@@ -8,6 +8,7 @@
 
 #include "cpp-common/bt2c/data-len.hpp"
 #include "cpp-common/bt2c/exc.hpp"
+#include "cpp-common/bt2c/fmt.hpp"
 
 #include "catch2/catch_test_macros.hpp"
 #include "catch2/matchers/catch_matchers.hpp"
@@ -246,4 +247,68 @@ TEST_CASE("`_MiBytes` user-defined literal creates the expected `bt2c::DataLen`"
 TEST_CASE("`_GiBytes` user-defined literal creates the expected `bt2c::DataLen`")
 {
     CHECK(2_GiBytes == bt2c::DataLen::fromBytes(2 * 1024ULL * 1024 * 1024));
+}
+
+TEST_CASE("{fmt} formatting of `bt2c::DataLen` in bits")
+{
+    CHECK(fmt::format("{:b}", 0_bits) == "0b");
+    CHECK(fmt::format("{:b}", 923_bits) == "923b");
+    CHECK(fmt::format("{:b}", 283492_bits) == "283492b");
+    CHECK(fmt::format("{:b}", 1_bytes) == "8b");
+    CHECK(fmt::format("{:b}", 1234567890_bytes) == "9876543120b");
+}
+
+TEST_CASE("{fmt} formatting of `bt2c::DataLen` in bytes")
+{
+    CHECK(fmt::format("{:B}", 0_bits) == "0B");
+    CHECK(fmt::format("{:B}", 193932_bytes) == "193932B");
+    CHECK(fmt::format("{:B}", 8_bits) == "1B");
+}
+
+TEST_CASE("{fmt} formatting of `bt2c::DataLen` in bytes with extra bits")
+{
+    CHECK(fmt::format("{:B}", 3_bits) == "0B+3b");
+    CHECK(fmt::format("{:B}", 193932_bytes + 5_bits) == "193932B+5b");
+}
+
+TEST_CASE("{fmt} human-readable formatting of an exact `bt2c::DataLen`")
+{
+    CHECK(fmt::format("{:h}", 0_bits) == "0B");
+    CHECK(fmt::format("{:h}", 937_bytes) == "937B");
+    CHECK(fmt::format("{:h}", 1023_bytes) == "1023B");
+    CHECK(fmt::format("{:h}", 1_KiBytes) == "1KiB");
+    CHECK(fmt::format("{:h}", 78_KiBytes) == "78KiB");
+    CHECK(fmt::format("{:h}", 44_MiBytes) == "44MiB");
+    CHECK(fmt::format("{:h}", 133_GiBytes) == "133GiB");
+    CHECK(fmt::format("{:h}", 1024_GiBytes) == "1TiB");
+}
+
+TEST_CASE("{fmt} human-readable formatting of an inexact `bt2c::DataLen`")
+{
+    CHECK(fmt::format("{:h}", 133_GiBytes + 409_MiBytes) == "~133.4GiB");
+    CHECK(fmt::format("{:h}", 78_KiBytes + 133_bytes) == "~78.1KiB");
+    CHECK(fmt::format("{:h}", 3_MiBytes + 17_bytes) == "~3.0MiB");
+    CHECK(fmt::format("{:h}", 937_bytes + 3_bits) == "~937.4B");
+    CHECK(fmt::format("{:h}", 3_bits) == "~0.4B");
+}
+
+TEST_CASE("{fmt} human-readable formatting of a `bt2c::DataLen` which is inexact by a single bit")
+{
+    CHECK(fmt::format("{:h}", 133_GiBytes + 1_bits) == "~133.0GiB");
+    CHECK(fmt::format("{:h}", 44_MiBytes - 1_bits) == "~44.0MiB");
+}
+
+TEST_CASE("{fmt} human-readable formatting of a `bt2c::DataLen` near a unit boundary")
+{
+    CHECK(fmt::format("{:h}", 1_GiBytes - 1_bytes) == "~1.0GiB");
+    CHECK(fmt::format("{:h}", 1_KiBytes - 1_bytes) == "1023B");
+    CHECK(fmt::format("{:h}", 1_KiBytes - 1_bits) == "~1023.9B");
+}
+
+TEST_CASE("{fmt} formatting of `bt2c::DataLen` without a format specifier")
+{
+    CHECK(fmt::format("{}", 0_bits) == "0B");
+    CHECK(fmt::format("{}", 193932_bytes) == "193932B");
+    CHECK(fmt::format("{}", 1687_bytes + 5_bits) == "1687B+5b");
+    CHECK(fmt::format("{}", 3_bits) == "0B+3b");
 }
