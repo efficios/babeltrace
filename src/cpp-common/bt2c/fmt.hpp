@@ -21,7 +21,7 @@
 
 When you include this file, you get custom {fmt} formatting of:
 
-- Any wise_enum enumerator within the \c bt2c or \c bt2 namespace.
+- A bt2::ConstValue instance.
 - A bt2c::Date, bt2c::TimeOfDay, or bt2c::DateTime instance, using the
   ISO&nbsp;8601 extended format (for example, <code>2026-10-23</code>,
   <code>14:10:33</code>, and <code>2026-10-23T14:10:33</code>).
@@ -37,25 +37,11 @@ When you include this file, you get custom {fmt} formatting of:
 #include <fmt/format.h> /* IWYU pragma: keep */
 
 #include "cpp-common/bt2/value.hpp"
-#include "cpp-common/vendor/wise-enum/wise_enum.h"
 
 #include "date-time.hpp"
 #include "safe-int.hpp"
 
-namespace internal {
-
-template <typename T>
-using EnableIfIsWiseEnum = std::enable_if_t<wise_enum::is_wise_enum_v<T>, wise_enum::string_type>;
-
-} /* namespace internal */
-
 namespace bt2 {
-
-template <typename T>
-::internal::EnableIfIsWiseEnum<T> format_as(const T val) noexcept
-{
-    return wise_enum::to_string<T>(val);
-}
 
 inline std::string format_as(const bt2::ConstValue val) noexcept
 {
@@ -113,12 +99,6 @@ inline std::string format_as(const bt2::ConstValue val) noexcept
 } /* namespace bt2 */
 
 namespace bt2c {
-
-template <typename T>
-::internal::EnableIfIsWiseEnum<T> format_as(const T val) noexcept
-{
-    return wise_enum::to_string<T>(val);
-}
 
 inline std::string format_as(const Date& date)
 {

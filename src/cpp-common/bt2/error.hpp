@@ -20,6 +20,7 @@
 
 #include "borrowed-object.hpp"
 #include "component-class.hpp"
+#include "fmt-wise-enum.hpp" /* IWYU pragma: keep */
 
 /*!
 @file

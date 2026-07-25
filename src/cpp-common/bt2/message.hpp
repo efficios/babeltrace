@@ -19,6 +19,7 @@
 #include "cpp-common/vendor/wise-enum/wise_enum.h"
 
 #include "borrowed-object.hpp"
+#include "fmt-wise-enum.hpp" /* IWYU pragma: keep */
 #include "internal/utils.hpp"
 #include "optional-borrowed-object.hpp"
 #include "shared-object.hpp"

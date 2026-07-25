@@ -33,6 +33,7 @@
 
 #include "aliases.hpp"
 #include "c-string-view.hpp"
+#include "fmt-wise-enum.hpp" /* IWYU pragma: keep */
 #include "text-loc-str.hpp"
 
 namespace bt2c {

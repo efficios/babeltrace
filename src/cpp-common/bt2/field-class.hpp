@@ -22,6 +22,7 @@
 #include "exc.hpp"
 #include "field-location.hpp"
 #include "field-path.hpp"
+#include "fmt-wise-enum.hpp" /* IWYU pragma: keep */
 #include "integer-range-set.hpp"
 #include "internal/utils.hpp"
 #include "optional-borrowed-object.hpp"

@@ -12,6 +12,8 @@
 #include "common/macros.h"
 #include "cpp-common/vendor/wise-enum/wise_enum.h"
 
+#include "fmt-wise-enum.hpp" /* IWYU pragma: keep */
+
 namespace bt2 {
 
 /* Avoid `-Wshadow` error on GCC, conflicting with `bt2::Error` */

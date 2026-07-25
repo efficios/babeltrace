@@ -15,7 +15,6 @@
 #include "cpp-common/bt2/message.hpp"
 #include "cpp-common/bt2/trace-ir.hpp"
 #include "cpp-common/bt2c/aliases.hpp"
-#include "cpp-common/bt2c/fmt.hpp" /* IWYU pragma: keep */
 
 #include "item-seq/item.hpp"
 #include "metadata/ctf-ir.hpp"

@@ -16,6 +16,7 @@
 
 #include "borrowed-object-iterator.hpp"
 #include "borrowed-object.hpp"
+#include "fmt-wise-enum.hpp" /* IWYU pragma: keep */
 #include "shared-object.hpp"
 
 namespace bt2 {

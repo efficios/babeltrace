@@ -13,6 +13,7 @@
 #include "cpp-common/vendor/wise-enum/wise_enum.h"
 
 #include "borrowed-object.hpp"
+#include "fmt-wise-enum.hpp" /* IWYU pragma: keep */
 #include "shared-object.hpp"
 
 namespace bt2 {

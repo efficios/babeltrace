@@ -133,6 +133,7 @@ INPUT                   = "@srcdir@/all.dox" \
                           "@abs_top_srcdir@/src/cpp-common/bt2c/contains.hpp" \
                           "@abs_top_srcdir@/src/cpp-common/bt2c/data-len.hpp" \
                           "@abs_top_srcdir@/src/cpp-common/bt2c/date-time.hpp" \
+                          "@abs_top_srcdir@/src/cpp-common/bt2c/enable-if-is-wise-enum.hpp" \
                           "@abs_top_srcdir@/src/cpp-common/bt2c/endian.hpp" \
                           "@abs_top_srcdir@/src/cpp-common/bt2c/exc.hpp" \
                           "@abs_top_srcdir@/src/cpp-common/bt2c/file-utils.hpp" \

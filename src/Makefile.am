@@ -174,6 +174,7 @@ cpp_common_libcpp_common_la_SOURCES = \
 	cpp-common/bt2/field-path.hpp \
 	cpp-common/bt2/field.hpp \
 	cpp-common/bt2/field-location.hpp \
+	cpp-common/bt2/fmt-wise-enum.hpp \
 	cpp-common/bt2/identity-view.hpp \
 	cpp-common/bt2/integer-range-set.hpp \
 	cpp-common/bt2/integer-range.hpp \
@@ -215,11 +216,13 @@ cpp_common_libcpp_common_la_SOURCES = \
 	cpp-common/bt2c/data-len.hpp \
 	cpp-common/bt2c/date-time.cpp \
 	cpp-common/bt2c/date-time.hpp \
+	cpp-common/bt2c/enable-if-is-wise-enum.hpp \
 	cpp-common/bt2c/endian.hpp \
 	cpp-common/bt2c/exc.hpp \
 	cpp-common/bt2c/file-utils.cpp \
 	cpp-common/bt2c/file-utils.hpp \
 	cpp-common/bt2c/fmt.hpp \
+	cpp-common/bt2c/fmt-wise-enum.hpp \
 	cpp-common/bt2c/glib-up.hpp \
 	cpp-common/bt2c/join.hpp \
 	cpp-common/bt2c/json-val.cpp \

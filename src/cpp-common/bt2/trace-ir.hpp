@@ -25,6 +25,7 @@
 #include "field-class.hpp"
 #include "field-location.hpp"
 #include "field.hpp"
+#include "fmt-wise-enum.hpp" /* IWYU pragma: keep */
 #include "internal/utils.hpp"
 #include "optional-borrowed-object.hpp"
 #include "shared-object.hpp"

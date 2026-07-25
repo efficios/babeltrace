@@ -21,6 +21,7 @@
 #include "borrowed-object-iterator.hpp"
 #include "borrowed-object.hpp"
 #include "exc.hpp"
+#include "fmt-wise-enum.hpp" /* IWYU pragma: keep */
 #include "internal/utils.hpp"
 #include "optional-borrowed-object.hpp"
 #include "raw-value-proxy.hpp"

@@ -11,8 +11,6 @@
 
 #include <babeltrace2/babeltrace.h>
 
-#include "cpp-common/bt2c/fmt.hpp" /* IWYU pragma: keep */
-
 #include "plugins/common/muxing/muxing.hpp"
 
 #include "comp.hpp"
