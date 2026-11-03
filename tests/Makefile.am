@@ -1407,6 +1407,9 @@ cpp_common_test_str_scanner_LDADD = $(CPP_COMMON_LIB_TEST_LDADD)
 noinst_PROGRAMS += cpp-common/test-tz
 cpp_common_test_tz_LDADD = $(CPP_COMMON_LIB_TEST_LDADD)
 
+noinst_PROGRAMS += cpp-common/test-logging
+cpp_common_test_logging_LDADD = $(CPP_COMMON_LIB_TEST_LDADD)
+
 noinst_PROGRAMS += cpp-common/test-clk-math
 cpp_common_test_clk_math_LDADD = $(CPP_COMMON_LIB_TEST_LDADD)
 
