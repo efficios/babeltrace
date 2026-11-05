@@ -38,7 +38,8 @@ This file offers two classes:
 You can convert from an instance of bt2c::Uuid to bt2c::UuidView and
 vice versa implicitly.
 
-This file also contains the {fmt} formatting function for bt2c::Uuid.
+This file also contains the {fmt} formatting functions for bt2c::Uuid
+and bt2c::UuidView.
 */
 
 #include <algorithm>
@@ -616,6 +617,11 @@ inline UuidView::UuidView(const Uuid& uuid) noexcept
 inline UuidView::operator Uuid() const noexcept
 {
     return Uuid {*this};
+}
+
+inline std::string format_as(const UuidView uuid)
+{
+    return uuid.str();
 }
 
 inline std::string format_as(const bt2c::Uuid& uuid)
