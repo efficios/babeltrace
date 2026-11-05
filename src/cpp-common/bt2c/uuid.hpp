@@ -35,8 +35,9 @@ This file offers two classes:
     containing it.
 </dl>
 
-You can convert from an instance of bt2c::Uuid to bt2c::UuidView and
-vice versa implicitly.
+You can convert from an instance of bt2c::Uuid to bt2c::UuidView
+implicitly. The opposite conversion copies the 16&nbsp;UUID bytes,
+therefore it's explicit: use bt2c::Uuid::Uuid(const UuidView&).
 
 This file also contains the {fmt} formatting functions for bt2c::Uuid
 and bt2c::UuidView.
@@ -130,15 +131,6 @@ public:
         _mUuid = uuid;
         return *this;
     }
-
-    /*!
-    @brief
-        Creates a UUID from this view.
-
-    @returns
-        UUID containing the viewed bytes.
-    */
-    operator Uuid() const noexcept;
 
     /*!
     @brief
@@ -612,11 +604,6 @@ private:
 inline UuidView::UuidView(const Uuid& uuid) noexcept
     : _mUuid {uuid.data()}
 {
-}
-
-inline UuidView::operator Uuid() const noexcept
-{
-    return Uuid {*this};
 }
 
 inline std::string format_as(const UuidView uuid)

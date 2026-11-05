@@ -4,6 +4,8 @@
  * Copyright (C) 2024 EfficiOS, Inc.
  */
 
+#include <type_traits>
+
 #include <fmt/format.h>
 
 #include "cpp-common/bt2c/uuid.hpp"
@@ -216,9 +218,12 @@ TEST_CASE_METHOD(UuidFixture, "`bt2c::Uuid` to `bt2c::UuidView` conversion")
     CHECK(view == _mUuidView);
 }
 
-TEST_CASE_METHOD(UuidFixture, "`bt2c::UuidView` to `bt2c::Uuid` conversion")
+static_assert(!std::is_convertible_v<bt2c::UuidView, bt2c::Uuid>,
+              "`bt2c::UuidView` doesn't implicitly convert to `bt2c::Uuid`");
+
+TEST_CASE_METHOD(UuidFixture, "`bt2c::Uuid` constructed from `bt2c::UuidView`")
 {
-    const bt2c::Uuid uuid = _mUuidView;
+    const bt2c::Uuid uuid {_mUuidView};
 
     CHECK(uuid == _mUuid);
 }
