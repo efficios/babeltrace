@@ -180,16 +180,8 @@ TEST_CASE("bt2c::Tz::createFromStr() with an invalid string")
 /* 2026-07-15T12:00:00Z (EDT) */
 constexpr std::time_t summerSec = 1784116800;
 
-/*
- * 2040-07-15T12:00:00Z (EDT), which doesn't fit a signed 32-bit integer.
- *
- * Only use it when `std::time_t` is a 64-bit integer (see
- * `timeTIs64Bit`).
- */
-constexpr std::int64_t summer2040Sec = 2225966400;
-
-/* Whether or not `std::time_t` is a 64-bit integer */
-constexpr bool timeTIs64Bit = sizeof(std::time_t) >= 8;
+/* 2040-07-15T12:00:00Z (EDT), after 2038 */
+constexpr std::time_t summer2040Sec = 2225966400;
 
 TEST_CASE("`bt2c::Tz` with UTC")
 {
@@ -210,23 +202,21 @@ TEST_CASE("`bt2c::Tz` with UTC")
     /* Year out of range for timegm() */
     CHECK_FALSE(tz.secFromDateTime(bt2c::DateTime {std::numeric_limits<int>::min(), 1, 1}));
 
-    if (timeTIs64Bit) {
-        /* After 2038 */
-        CHECK(tz.secFromDateTime(bt2c::DateTime {2040, 7, 15, 12}) == summer2040Sec);
+    /* After 2038 */
+    CHECK(tz.secFromDateTime(bt2c::DateTime {2040, 7, 15, 12}) == summer2040Sec);
 
-        /* Greatest second of which the nanoseconds fit `std::int64_t` */
-        CHECK(tz.secFromDateTime(bt2c::DateTime {2262, 4, 11, 23, 47, 16}) == 9223372036);
+    /* Greatest second of which the nanoseconds fit `std::int64_t` */
+    CHECK(tz.secFromDateTime(bt2c::DateTime {2262, 4, 11, 23, 47, 16}) == 9223372036);
 
 #ifndef __MINGW32__
-        /*
-         * Before the Unix epoch.
-         *
-         * On MinGW, bt_timegm() calls _mkgmtime(), which fails with a
-         * date before 1970.
-         */
-        CHECK(tz.secFromDateTime(bt2c::DateTime {1900, 1, 1}) == -2208988800);
+    /*
+     * Before the Unix epoch.
+     *
+     * On MinGW, bt_timegm() calls _mkgmtime(), which fails with a
+     * date before 1970.
+     */
+    CHECK(tz.secFromDateTime(bt2c::DateTime {1900, 1, 1}) == -2208988800);
 #endif
-    }
 }
 
 TEST_CASE("`bt2c::Tz` with a fixed UTC offset")
@@ -242,10 +232,8 @@ TEST_CASE("`bt2c::Tz` with a fixed UTC offset")
     CHECK(tz.utcOffsetSec(winterSec) == 5 * 3600 + 30 * 60);
     CHECK(tz.utcOffsetSec(summerSec) == 5 * 3600 + 30 * 60);
 
-    if (timeTIs64Bit) {
-        /* After 2038 */
-        CHECK(tz.secFromDateTime(bt2c::DateTime {2040, 7, 15, 17, 30}) == summer2040Sec);
-    }
+    /* After 2038 */
+    CHECK(tz.secFromDateTime(bt2c::DateTime {2040, 7, 15, 17, 30}) == summer2040Sec);
 }
 
 TEST_CASE("`bt2c::Tz` with a named time zone")
@@ -278,10 +266,8 @@ TEST_CASE("`bt2c::Tz` with a named time zone")
 
     SECTION("After 2038")
     {
-        if (timeTIs64Bit) {
-            CHECK(tz.utcOffsetSec(static_cast<std::time_t>(summer2040Sec)) == -4 * 3600);
-            CHECK(tz.secFromDateTime(bt2c::DateTime {2040, 7, 15, 8}) == summer2040Sec);
-        }
+        CHECK(tz.utcOffsetSec(summer2040Sec) == -4 * 3600);
+        CHECK(tz.secFromDateTime(bt2c::DateTime {2040, 7, 15, 8}) == summer2040Sec);
     }
 
     SECTION("Date/time which occurs twice (end of DST): first occurrence")
@@ -366,9 +352,7 @@ TEST_CASE("`bt2c::Tz` with the local time zone")
 
     SECTION("After 2038")
     {
-        if (timeTIs64Bit) {
-            CHECK(tz.utcOffsetSec(static_cast<std::time_t>(summer2040Sec)) == -4 * 3600);
-            CHECK(tz.secFromDateTime(bt2c::DateTime {2040, 7, 15, 8}) == summer2040Sec);
-        }
+        CHECK(tz.utcOffsetSec(summer2040Sec) == -4 * 3600);
+        CHECK(tz.secFromDateTime(bt2c::DateTime {2040, 7, 15, 8}) == summer2040Sec);
     }
 }

@@ -189,44 +189,17 @@ class _After2038Src(bt2._UserSourceComponent, message_iterator_class=_After2038M
 
 # Tests that a `flt.utils.trimmer` message iterator converts a `begin`
 # time without a date to a number of nanoseconds from origin on the
-# date of the first message (after 2038) when its number of seconds fits
-# `time_t`, otherwise that it fails.
-@pytest.mark.parametrize(
-    "fits_time_t",
-    [
-        pytest.param(True, marks=pytest.mark.needs_64_bit_time_t, id="64-bit-time-t"),
-        pytest.param(False, marks=pytest.mark.needs_32_bit_time_t, id="32-bit-time-t"),
-    ],
-)
-def test_iter_after_2038(
-    trimmer_comp_cls: bt2._FilterComponentClassConst, fits_time_t: bool
-):
-    def event_ns():
-        msg_it = bt2.TraceCollectionMessageIterator(
-            [bt2.ComponentSpec(_After2038Src)],
-            [
-                bt2.ComponentSpec(
-                    trimmer_comp_cls, params={"gmt": True, "begin": "12:00"}
-                )
-            ],
-            plugin_set=btu.plugin_set(),
-        )
-
-        return [
-            msg.default_clock_snapshot.ns_from_origin
-            for msg in msg_it
-            if isinstance(msg, bt2._EventMessageConst)
-        ]
-
-    if fits_time_t:
-        # Only the 2040-01-01 13:00:00 UTC event message remains
-        assert event_ns() == [(_SEC_2040 + 13 * 3600) * 1_000_000_000]
-        return
-
-    expected_msg = (
-        "Cannot convert timestamp to date and time (number of seconds doesn't "
-        "fit `time_t`): ts=2208988800"
+# date of the first message (after 2038).
+def test_iter_after_2038(trimmer_comp_cls: bt2._FilterComponentClassConst):
+    msg_it = bt2.TraceCollectionMessageIterator(
+        [bt2.ComponentSpec(_After2038Src)],
+        [bt2.ComponentSpec(trimmer_comp_cls, params={"gmt": True, "begin": "12:00"})],
+        plugin_set=btu.plugin_set(),
     )
 
-    with btu.raises_bt2_error_with_causes(expected_msg):
-        event_ns()
+    # Only the 2040-01-01 13:00:00 UTC event message remains
+    assert [
+        msg.default_clock_snapshot.ns_from_origin
+        for msg in msg_it
+        if isinstance(msg, bt2._EventMessageConst)
+    ] == [(_SEC_2040 + 13 * 3600) * 1_000_000_000]

@@ -24,8 +24,12 @@ def _ns_from_utc(date_time: str) -> int:
 # Returns the event name for the nanoseconds from the Unix epoch `ns`:
 # the UTC date/time `YYYY-MM-DDTHH:MM`.
 def _event_name(ns: int) -> str:
-    return datetime.datetime.fromtimestamp(
-        ns // 1_000_000_000, datetime.timezone.utc
+    # Not using datetime.datetime.fromtimestamp() because it relies on
+    # the `time_t` type of the Python interpreter, which may be a 32-bit
+    # integer, even if Babeltrace itself uses a 64-bit `time_t`.
+    return (
+        datetime.datetime(1970, 1, 1, tzinfo=datetime.timezone.utc)
+        + datetime.timedelta(seconds=ns // 1_000_000_000)
     ).strftime("%Y-%m-%dT%H:%M")
 
 
@@ -531,7 +535,6 @@ _CANNOT_CONVERT_MSG = (
 #
 # A time of day becomes a date/time on the date of the first message
 # (2262-04-11).
-@pytest.mark.needs_64_bit_time_t
 @pytest.mark.parametrize(
     ["params", "expected_msg"],
     [
@@ -674,7 +677,6 @@ def test_tz_after_max(
             _HOURLY,
             id="min",
             marks=[
-                pytest.mark.needs_64_bit_time_t,
                 pytest.mark.skipif(
                     btu.os_type() == btu.OsType.DARWIN,
                     reason="timegm() of macOS rejects years before 1900",
@@ -691,7 +693,6 @@ def test_tz_after_max(
             "2262-04-11T23:47:16.854775807Z",
             _HOURLY,
             id="max",
-            marks=pytest.mark.needs_64_bit_time_t,
         ),
         pytest.param(
             "2024-07-01T08:00:00-04:00",
@@ -735,10 +736,9 @@ def test_rfc_3339(
         "2000-02-29",
         "2000-03-01",
         "2024-07-01",
-        *[
-            pytest.param(date, marks=pytest.mark.needs_64_bit_time_t)
-            for date in ("2100-02-28", "2100-03-01", "2262-04-11")
-        ],
+        "2100-02-28",
+        "2100-03-01",
+        "2262-04-11",
     ],
 )
 def test_rfc_3339_exact(trimmer_comp_cls, date: str):

@@ -99,25 +99,8 @@ class _After2038Src(bt2._UserSourceComponent, message_iterator_class=_After2038M
 
 
 # Tests the timestamp of an event message after 2038 with the UTC
-# date/time format: the component writes the date/time when the number
-# of seconds fits `time_t`, otherwise it falls back to the seconds from
-# origin format.
-@pytest.mark.parametrize(
-    "expected",
-    [
-        pytest.param(
-            "[2040-01-01 00:00:00.000000000] ev:",
-            marks=pytest.mark.needs_64_bit_time_t,
-            id="64-bit-time-t",
-        ),
-        pytest.param(
-            "[2208988800.000000000] ev:",
-            marks=pytest.mark.needs_32_bit_time_t,
-            id="32-bit-time-t",
-        ),
-    ],
-)
-def test_ts_after_2038(pretty_comp_cls, tmp_path: pathlib.Path, expected: str):
+# date/time format.
+def test_ts_after_2038(pretty_comp_cls, tmp_path: pathlib.Path):
     out_path = tmp_path / "output.txt"
     btu.convert(
         bt2.ComponentSpec(_After2038Src),
@@ -133,7 +116,10 @@ def test_ts_after_2038(pretty_comp_cls, tmp_path: pathlib.Path, expected: str):
         ),
     )
 
-    assert out_path.read_text(encoding="utf-8").strip() == expected
+    assert (
+        out_path.read_text(encoding="utf-8").strip()
+        == "[2040-01-01 00:00:00.000000000] ev:"
+    )
 
 
 # Directory of the `.mctf` files which tests of this module use directly

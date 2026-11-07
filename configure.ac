@@ -105,6 +105,44 @@ AS_IF([test "$ac_cv_prog_cc_c99" = "no"], [AC_MSG_ERROR([The compiler does not s
 AC_USE_SYSTEM_EXTENSIONS
 AC_SYS_LARGEFILE
 
+# Make sure `time_t` is a 64-bit integer type
+#
+# On 32-bit platforms using glibc ≥ 2.34, this requires defining
+# `_TIME_BITS` to 64 (which itself requires `_FILE_OFFSET_BITS` to be
+# 64, as AC_SYS_LARGEFILE defines it on those platforms).
+#
+# Not using AC_SYS_YEAR2038_RECOMMENDED because it's only available
+# since Autoconf 2.72.
+AC_CACHE_CHECK([for $CC option to make ‘time_t’ a 64-bit integer type],
+  [bt_cv_sys_time_t_64_opts], [
+  bt_save_CPPFLAGS="$CPPFLAGS"
+  bt_opt_found=no
+
+  for bt_opt in "none needed" "-D_TIME_BITS=64"; do
+    AS_IF([test "x$bt_opt" != "xnone needed"],
+      [CPPFLAGS="$bt_save_CPPFLAGS $bt_opt"])
+    AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
+      #include <time.h>
+
+      int bt_time_t_is_64_bit[sizeof(time_t) == 8 ? 1 : -1];
+    ]])], [
+      bt_cv_sys_time_t_64_opts="$bt_opt"
+      bt_opt_found=yes
+    ])
+    test "x$bt_opt_found" = "xno" || break
+  done
+
+  CPPFLAGS="$bt_save_CPPFLAGS"
+  test "x$bt_opt_found" = "xyes" || bt_cv_sys_time_t_64_opts="not supported"
+])
+
+AS_CASE([$bt_cv_sys_time_t_64_opts],
+  ["none needed"], [],
+  ["-D_TIME_BITS=64"],
+    [AC_DEFINE([_TIME_BITS], [64], [Number of bits in time_t, on hosts where this is settable.])],
+  [AC_MSG_ERROR([Cannot make ‘time_t’ a 64-bit integer type])]
+)
+
 # Make sure the C compiler supports __attributes__
 AX_C___ATTRIBUTE__
 AS_IF([test "x$ax_cv___attribute__" != "xyes"],
@@ -417,10 +455,6 @@ AC_CHECK_LIB([c], [posix_fallocate],
 AS_IF([test "x$MINGW32" != "xyes"], [
   AC_CHECK_FUNC([timegm], [], [AC_MSG_ERROR([‘timegm()’ is required])])
 ])
-
-# Size of `time_t`, which some tests need
-AC_CHECK_SIZEOF([time_t], [], [#include <time.h>])
-AC_SUBST([SIZEOF_TIME_T], [$ac_cv_sizeof_time_t])
 
 
 ##                 ##

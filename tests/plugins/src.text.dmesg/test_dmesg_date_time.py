@@ -39,19 +39,16 @@ def _msg_iter(
             "2038-01-19 03:14:08.000",
             2_147_483_648_000_000_000,
             id="after-max-32-bit",
-            marks=pytest.mark.needs_64_bit_time_t,
         ),
         pytest.param(
             "2040-02-29 00:00:00.000",
             2_214_086_400_000_000_000,
             id="leap-day-2040",
-            marks=pytest.mark.needs_64_bit_time_t,
         ),
         pytest.param(
             "2100-03-01 00:00:00.000",
             4_107_542_400_000_000_000,
             id="no-leap-day-2100",
-            marks=pytest.mark.needs_64_bit_time_t,
         ),
         # Greatest time of which the number of nanoseconds fits a
         # signed 64-bit integer
@@ -59,7 +56,6 @@ def _msg_iter(
             "2262-04-11 23:47:16.854",
             9_223_372_036_854_000_000,
             id="max-64-bit-ns",
-            marks=pytest.mark.needs_64_bit_time_t,
         ),
     ],
 )
@@ -102,7 +98,6 @@ def test_date_time_before_epoch(
 # Tests that a `src.text.dmesg` component fails with a
 # `[YYYY-MM-DD HH:MM:SS.MSEC]` timestamp of which the number of
 # nanoseconds from the Unix epoch doesn't fit a signed 64-bit integer.
-@pytest.mark.needs_64_bit_time_t
 @pytest.mark.parametrize(
     "ts",
     [
