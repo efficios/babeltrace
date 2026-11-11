@@ -72,7 +72,7 @@ struct bt_event *create_event(struct bt_event_class *event_class,
 
 	BT_ASSERT_DBG(!event->stream);
 	event->stream = stream;
-	bt_object_get_ref_no_null_check_no_parent_check(&event->stream->base);
+	bt_object_get_ref_no_null_check(&event->stream->base);
 	BT_LIB_LOGD("Set event's stream: %![event-]+e, %![stream-]+s",
 		event, stream);
 

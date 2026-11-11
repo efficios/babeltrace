@@ -194,6 +194,15 @@ void bt_object_get_ref_no_null_check_no_parent_check(const struct bt_object *c_o
 	BT_ASSERT_DBG(obj);
 	BT_ASSERT_DBG(obj->is_shared);
 
+	/*
+	 * This function is safe to call on an object with no parent and on an
+	 * object with a parent that already has a refcount greater than 0.
+	 *
+	 * Calling it on an object with a parent and a refcount of 0 would be a
+	 * mistake because it would fail to increment the parent refcount.
+	 */
+	BT_ASSERT_DBG(!obj->parent || obj->ref_count > 0);
+
 #ifdef BT_LOGT
 	BT_LOGT("Incrementing object's reference count: %llu -> %llu: "
 		"addr=%p, cur-count=%llu, new-count=%llu",

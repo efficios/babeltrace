@@ -8,6 +8,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <utility>
 
 #include <babeltrace2-ctf-writer/clock.h>
 #include <babeltrace2-ctf-writer/event-fields.h>
@@ -260,6 +261,148 @@ class TestRunIn final : public RunIn
 TEST_CASE("Trace IR reference counting")
 {
     TestRunIn testRunIn;
+
+    runIn(testRunIn, 0);
+}
+
+namespace {
+
+/*
+ * "Run in" class to test the library objects which get a reference on
+ * a parented trace IR object (stream, stream class, or event class) on
+ * which the user doesn't hold any reference (the reference count of the
+ * object is zero: it's only reachable through its parent).
+ *
+ * Such a library object must keep the parented object, and therefore
+ * its parent, alive, and release both when it's destroyed.
+ *
+ * This exercises all the internal sites of the library which get a
+ * reference on a stream, a stream class, or an event class, to make
+ * sure they consider the parent of the object.
+ */
+class NoUserRefRunIn final : public RunIn
+{
+    void onCompInit(const bt2::SelfComponent self) override
+    {
+        const auto tc = self.createTraceClass();
+
+        /*
+         * First stream class: doesn't support packets, supports
+         * discarded events, and has one event class.
+         *
+         * Second stream class: supports packets.
+         *
+         * We don't keep any stream class or event class reference.
+         */
+        {
+            const auto sc = tc->createStreamClass();
+
+            sc->supportsDiscardedEvents(true, false);
+            sc->createEventClass();
+        }
+
+        tc->createStreamClass()->supportsPackets(true, false, false);
+
+        /* Keep a single trace reference */
+        _mTrace = tc->instantiate();
+
+        /* Create one stream per stream class, without keeping a reference */
+        for (std::uint64_t i = 0; i < tc->length(); ++i) {
+            INFO("Stream of stream class at index " << i);
+
+            const auto sc = (*tc)[i];
+            const auto tcRefCountBefore = getRefCount(*tc);
+
+            REQUIRE(getRefCount(sc) == 0);
+            sc.instantiate(**_mTrace);
+
+            /*
+             * The stream keeps its class, and therefore the trace
+             * class, alive.
+             */
+            CHECK(getRefCount(sc) == 1);
+            CHECK(getRefCount(*tc) == tcRefCountBefore + 1);
+        }
+    }
+
+    void onMsgIterNext(bt2::SelfMessageIterator self, bt2::ConstMessageArray&) override
+    {
+        const auto trace = **_mTrace;
+        const auto stream = trace[0];
+        const auto streamWithPackets = trace[1];
+
+        REQUIRE(getRefCount(trace) == 1);
+        REQUIRE(getRefCount(stream) == 0);
+        REQUIRE(getRefCount(streamWithPackets) == 0);
+
+        /*
+         * Checks that `obj` keeps `objStream`, and therefore the trace,
+         * alive, then releases `obj` and checks that only our own trace
+         * reference remains.
+         */
+        const auto checkStreamRefs = [&trace](auto obj, const bt2::Stream objStream) {
+            CHECK(getRefCount(objStream) == 1);
+            CHECK(getRefCount(trace) == 2);
+
+            obj.reset();
+
+            CHECK(getRefCount(objStream) == 0);
+            CHECK(getRefCount(trace) == 1);
+        };
+
+        SECTION("Stream beginning message")
+        {
+            checkStreamRefs(self.createStreamBeginningMessage(stream), stream);
+        }
+
+        SECTION("Discarded events message")
+        {
+            checkStreamRefs(self.createDiscardedEventsMessage(stream), stream);
+        }
+
+        SECTION("New packet")
+        {
+            checkStreamRefs(streamWithPackets.createPacket(), streamWithPackets);
+        }
+
+        SECTION("Recycled packet")
+        {
+            /* Create and release a first packet so that the next one is recycled */
+            streamWithPackets.createPacket();
+            checkStreamRefs(streamWithPackets.createPacket(), streamWithPackets);
+        }
+
+        SECTION("Event message")
+        {
+            /* An event also gets a reference on its class */
+            const auto sc = stream.cls();
+            const auto ec = sc[0];
+
+            REQUIRE(getRefCount(ec) == 0);
+            REQUIRE(getRefCount(sc) == 1);
+
+            auto msg = self.createEventMessage(ec, stream);
+
+            /* The event keeps its class, and therefore the stream class, alive */
+            CHECK(getRefCount(ec) == 1);
+            CHECK(getRefCount(sc) == 2);
+
+            checkStreamRefs(std::move(msg), stream);
+
+            /* Only the stream class reference of the stream must remain */
+            CHECK(getRefCount(ec) == 0);
+            CHECK(getRefCount(sc) == 1);
+        }
+    }
+
+    std::optional<bt2::Trace::Shared> _mTrace;
+};
+
+} /* namespace */
+
+TEST_CASE("Objects using a parented trace IR object without a user reference")
+{
+    NoUserRefRunIn testRunIn;
 
     runIn(testRunIn, 0);
 }

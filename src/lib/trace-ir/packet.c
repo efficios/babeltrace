@@ -203,8 +203,7 @@ struct bt_packet *bt_packet_create(const struct bt_stream *c_stream)
 
 	if (G_LIKELY(!packet->stream)) {
 		packet->stream = stream;
-		bt_object_get_ref_no_null_check_no_parent_check(
-			&packet->stream->base);
+		bt_object_get_ref_no_null_check(&packet->stream->base);
 	}
 
 end:
