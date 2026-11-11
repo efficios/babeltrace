@@ -92,7 +92,7 @@ struct PluginSourceCompClsFuncs final
     }
 
     static const bt_component_class_source *borrowCompClsByName(const bt_plugin * const plugin,
-                                                                const char *name) noexcept
+                                                                const char * const name) noexcept
     {
         return bt_plugin_borrow_source_component_class_by_name_const(plugin, name);
     }
@@ -114,7 +114,7 @@ struct PluginFilterCompClsFuncs final
     }
 
     static const bt_component_class_filter *borrowCompClsByName(const bt_plugin * const plugin,
-                                                                const char *name) noexcept
+                                                                const char * const name) noexcept
     {
         return bt_plugin_borrow_filter_component_class_by_name_const(plugin, name);
     }
@@ -136,7 +136,7 @@ struct PluginSinkCompClsFuncs final
     }
 
     static const bt_component_class_sink *borrowCompClsByName(const bt_plugin * const plugin,
-                                                              const char *name) noexcept
+                                                              const char * const name) noexcept
     {
         return bt_plugin_borrow_sink_component_class_by_name_const(plugin, name);
     }
