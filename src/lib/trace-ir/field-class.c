@@ -3226,7 +3226,7 @@ void set_named_field_class_user_attributes(
 		const struct bt_value *user_attributes, const char *api_func)
 {
 	BT_ASSERT_PRE_USER_ATTRS_NON_NULL_FROM_FUNC(api_func, user_attributes);
-	BT_ASSERT_PRE_USER_ATTRS_NON_NULL_FROM_FUNC(api_func, user_attributes);
+	BT_ASSERT_PRE_USER_ATTRS_IS_MAP_FROM_FUNC(api_func, user_attributes);
 
 	bt_object_get_ref_no_null_check(user_attributes);
 	bt_object_put_ref_no_null_check(named_fc->user_attributes);

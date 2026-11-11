@@ -3131,6 +3131,20 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         "field-class-structure-member-set-user-attributes:not-null:user-attributes-value-object",
         0);
 
+    addRunInCompInitTriggerPerMipVersion(
+        triggers,
+        [](const auto selfComp) {
+            const auto traceCls = selfComp.createTraceClass();
+            const auto structFc = traceCls->createStructureFieldClass();
+            const auto val = bt_value_bool_create();
+
+            structFc->appendMember("m", *traceCls->createUnsignedIntegerFieldClass());
+            bt_field_class_structure_member_set_user_attributes(
+                bt_field_class_structure_borrow_member_by_index(structFc->libObjPtr(), 0), val);
+            bt_value_put_ref(val);
+        },
+        "field-class-structure-member-set-user-attributes:is-map-value:user-attributes", 0);
+
     addPreTrigger(
         triggers,
         [] {
@@ -3179,6 +3193,20 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 bt_field_class_variant_borrow_option_by_index(varFc->libObjPtr(), 0), nullptr);
         },
         "field-class-variant-option-set-user-attributes:not-null:user-attributes-value-object", 0);
+
+    addRunInCompInitTriggerPerMipVersion(
+        triggers,
+        [](const auto selfComp) {
+            const auto traceCls = selfComp.createTraceClass();
+            const auto varFc = createVariantFc(selfComp, *traceCls);
+            const auto val = bt_value_bool_create();
+
+            varFc->appendOption("o", *traceCls->createUnsignedIntegerFieldClass());
+            bt_field_class_variant_option_set_user_attributes(
+                bt_field_class_variant_borrow_option_by_index(varFc->libObjPtr(), 0), val);
+            bt_value_put_ref(val);
+        },
+        "field-class-variant-option-set-user-attributes:is-map-value:user-attributes", 0);
 
     addPreTrigger(
         triggers,
