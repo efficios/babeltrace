@@ -2867,9 +2867,8 @@ public:
     appendOption(const char * const name, const FieldClass fc,
                  const typename Option::RangeSet ranges) const
     {
-        static_assert(
-            !std::is_const_v<LibObjT>,
-            "Not available with `bt2::ConstVariantWithUnsignedIntegerSelectorFieldClass`.");
+        static_assert(!std::is_const_v<LibObjT>,
+                      "Not available with `bt2::ConstVariantWith*IntegerSelectorFieldClass`.");
 
         const auto status =
             _Spec::appendOption(this->libObjPtr(), name, fc.libObjPtr(), ranges.libObjPtr());
