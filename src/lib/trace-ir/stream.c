@@ -254,9 +254,10 @@ void bt_stream_set_user_attributes(struct bt_stream *stream,
 	BT_ASSERT_PRE_USER_ATTRS_NON_NULL(user_attributes);
 	BT_ASSERT_PRE_USER_ATTRS_IS_MAP(user_attributes);
 	BT_ASSERT_PRE_DEV_STREAM_HOT(stream);
+
+	bt_object_get_ref_no_null_check(user_attributes);
 	bt_object_put_ref_no_null_check(stream->user_attributes);
 	stream->user_attributes = (void *) user_attributes;
-	bt_object_get_ref_no_null_check(stream->user_attributes);
 }
 
 BT_EXPORT

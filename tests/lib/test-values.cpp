@@ -163,6 +163,19 @@ TEST_CASE("Array value: set element by index")
     CHECK(*(*arrayObj)[1].asSignedInteger() == 1001);
 }
 
+TEST_CASE("Array value: set element by index to the current element")
+{
+    const auto arrayObj = bt2::ArrayValue::create();
+
+    /* The array value holds the only reference on its element */
+    arrayObj->append(*bt2::createValue(std::int64_t {1001}));
+    REQUIRE(
+        bt_value_array_set_element_by_index(arrayObj->libObjPtr(), 0, (*arrayObj)[0].libObjPtr()) ==
+        BT_VALUE_ARRAY_SET_ELEMENT_BY_INDEX_STATUS_OK);
+    REQUIRE((*arrayObj)[0].isSignedInteger());
+    CHECK(*(*arrayObj)[0].asSignedInteger() == 1001);
+}
+
 TEST_CASE("Array value: append raw values")
 {
     const auto arrayObj = bt2::ArrayValue::create();
@@ -278,6 +291,19 @@ TEST_CASE("Map value: insert and access value objects directly")
         REQUIRE(obj);
         CHECK(obj->isNull());
     }
+}
+
+TEST_CASE("Map value: insert the current value of an entry")
+{
+    const auto mapObj = bt2::MapValue::create();
+
+    /* The map value holds the only reference on the value of its entry */
+    mapObj->insert("int", *bt2::createValue(std::int64_t {-12345}));
+    mapObj->insert("int", *(*mapObj)["int"]);
+    CHECK(mapObj->length() == 1);
+    REQUIRE((*mapObj)["int"]);
+    REQUIRE((*mapObj)["int"]->isSignedInteger());
+    CHECK(*(*mapObj)["int"]->asSignedInteger() == -12345);
 }
 
 TEST_CASE("Map value: insert raw values")

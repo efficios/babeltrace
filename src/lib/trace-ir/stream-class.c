@@ -379,6 +379,7 @@ bt_stream_class_set_packet_context_field_class(
 		stream_class->packet_context_fc->stream_class = NULL;
 	}
 
+	bt_object_get_ref_no_null_check(struct_fc);
 	bt_object_put_ref(stream_class->packet_context_fc);
 
 	/* Install new packet context field class */
@@ -387,7 +388,6 @@ bt_stream_class_set_packet_context_field_class(
 		stream_class, NULL, __func__);
 
 	stream_class->packet_context_fc = struct_fc;
-	bt_object_get_ref_no_null_check(stream_class->packet_context_fc);
 	bt_field_class_freeze(field_class);
 	BT_LIB_LOGD("Set stream class's packet context field class: %!+S",
 		stream_class);
@@ -459,6 +459,7 @@ bt_stream_class_set_event_common_context_field_class(
 		stream_class->event_common_context_fc->stream_class = NULL;
 	}
 
+	bt_object_get_ref_no_null_check(struct_fc);
 	bt_object_put_ref(stream_class->event_common_context_fc);
 
 	/* Install new event common context field class */
@@ -467,7 +468,6 @@ bt_stream_class_set_event_common_context_field_class(
 		stream_class, NULL, __func__);
 
 	stream_class->event_common_context_fc = struct_fc;
-	bt_object_get_ref_no_null_check(stream_class->event_common_context_fc);
 	bt_field_class_freeze(field_class);
 	BT_LIB_LOGD("Set stream class's event common context field class: %!+S",
 		stream_class);
@@ -501,9 +501,10 @@ bt_stream_class_set_default_clock_class(
 	BT_ASSERT_PRE_SC_NON_NULL(stream_class);
 	BT_ASSERT_PRE_CLK_CLS_NON_NULL(clock_class);
 	BT_ASSERT_PRE_DEV_STREAM_CLASS_HOT(stream_class);
+
+	bt_object_get_ref_no_null_check(clock_class);
 	bt_object_put_ref(stream_class->default_clock_class);
 	stream_class->default_clock_class = clock_class;
-	bt_object_get_ref_no_null_check(stream_class->default_clock_class);
 	bt_clock_class_freeze(clock_class);
 	BT_LIB_LOGD("Set stream class's default clock class: %!+S",
 		stream_class);
@@ -740,9 +741,10 @@ void bt_stream_class_set_user_attributes(
 	BT_ASSERT_PRE_USER_ATTRS_NON_NULL(user_attributes);
 	BT_ASSERT_PRE_USER_ATTRS_IS_MAP(user_attributes);
 	BT_ASSERT_PRE_DEV_STREAM_CLASS_HOT(stream_class);
+
+	bt_object_get_ref_no_null_check(user_attributes);
 	bt_object_put_ref_no_null_check(stream_class->user_attributes);
 	stream_class->user_attributes = (void *) user_attributes;
-	bt_object_get_ref_no_null_check(stream_class->user_attributes);
 }
 
 BT_EXPORT

@@ -584,9 +584,10 @@ void bt_clock_class_set_user_attributes(
 	BT_ASSERT_PRE_USER_ATTRS_NON_NULL(user_attributes);
 	BT_ASSERT_PRE_USER_ATTRS_IS_MAP(user_attributes);
 	BT_ASSERT_PRE_DEV_CLOCK_CLASS_HOT(clock_class);
+
+	bt_object_get_ref_no_null_check(user_attributes);
 	bt_object_put_ref_no_null_check(clock_class->user_attributes);
 	clock_class->user_attributes = (void *) user_attributes;
-	bt_object_get_ref_no_null_check(clock_class->user_attributes);
 }
 
 BT_EXPORT

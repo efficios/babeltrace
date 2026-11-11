@@ -373,6 +373,7 @@ bt_event_class_set_specific_context_field_class(
 		event_class->specific_context_fc->event_class = NULL;
 	}
 
+	bt_object_get_ref_no_null_check(struct_fc);
 	bt_object_put_ref(event_class->specific_context_fc);
 
 	/* Install new specific context field class */
@@ -382,7 +383,6 @@ bt_event_class_set_specific_context_field_class(
 
 
 	event_class->specific_context_fc = struct_fc;
-	bt_object_get_ref_no_null_check(event_class->specific_context_fc);
 	bt_field_class_freeze(field_class);
 	BT_LIB_LOGD("Set event class's specific context field class: %!+E",
 		event_class);
@@ -454,6 +454,7 @@ bt_event_class_set_payload_field_class(
 		event_class->payload_fc->event_class = NULL;
 	}
 
+	bt_object_get_ref_no_null_check(struct_fc);
 	bt_object_put_ref(event_class->payload_fc);
 
 	/* Install new payload field class */
@@ -462,7 +463,6 @@ bt_event_class_set_payload_field_class(
 		NULL, event_class, __func__);
 
 	event_class->payload_fc = struct_fc;
-	bt_object_get_ref_no_null_check(event_class->payload_fc);
 	bt_field_class_freeze(field_class);
 	BT_LIB_LOGD("Set event class's payload field class: %!+E", event_class);
 
@@ -510,9 +510,10 @@ void bt_event_class_set_user_attributes(
 	BT_ASSERT_PRE_DEV_EVENT_CLASS_HOT(event_class);
 	BT_ASSERT_PRE_USER_ATTRS_NON_NULL(user_attributes);
 	BT_ASSERT_PRE_USER_ATTRS_IS_MAP(user_attributes);
+
+	bt_object_get_ref_no_null_check(user_attributes);
 	bt_object_put_ref_no_null_check(event_class->user_attributes);
 	event_class->user_attributes = (void *) user_attributes;
-	bt_object_get_ref_no_null_check(event_class->user_attributes);
 }
 
 BT_EXPORT

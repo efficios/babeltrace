@@ -1108,9 +1108,10 @@ bt_value_array_set_element_by_index(struct bt_value *array_obj, uint64_t index,
 	BT_ASSERT_PRE_VALUE_IS_ARRAY(array_obj);
 	BT_ASSERT_PRE_DEV_VALUE_HOT(array_obj);
 	BT_ASSERT_PRE_VALID_INDEX(index, typed_array_obj->garray->len);
+
+	bt_object_get_ref(element_obj);
 	bt_object_put_ref(g_ptr_array_index(typed_array_obj->garray, index));
 	g_ptr_array_index(typed_array_obj->garray, index) = element_obj;
-	bt_object_get_ref(element_obj);
 	BT_LOGT("Set array value's element: array-value-addr=%p, "
 		"index=%" PRIu64 ", element-value-addr=%p",
 		array_obj, index, element_obj);
@@ -1167,9 +1168,10 @@ enum bt_value_map_insert_entry_status insert_map_value_entry(
 	BT_ASSERT_PRE_VALUE_HAS_TYPE_FROM_FUNC(api_func, "value-object",
 		map_obj, "map", BT_VALUE_TYPE_MAP);
 	BT_ASSERT_PRE_DEV_VALUE_HOT_FROM_FUNC(api_func, map_obj);
+
+	bt_object_get_ref(element_obj);
 	g_hash_table_insert(BT_VALUE_TO_MAP(map_obj)->ght,
 		GUINT_TO_POINTER(g_quark_from_string(key)), element_obj);
-	bt_object_get_ref(element_obj);
 	BT_LOGT("Inserted value into map value: map-value-addr=%p, "
 		"key=\"%s\", element-value-addr=%p",
 		map_obj, key, element_obj);

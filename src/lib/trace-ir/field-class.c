@@ -3207,9 +3207,10 @@ void bt_field_class_set_user_attributes(
 	BT_ASSERT_PRE_USER_ATTRS_NON_NULL(user_attributes);
 	BT_ASSERT_PRE_USER_ATTRS_IS_MAP(user_attributes);
 	BT_ASSERT_PRE_DEV_FC_HOT(fc);
+
+	bt_object_get_ref_no_null_check(user_attributes);
 	bt_object_put_ref_no_null_check(fc->user_attributes);
 	fc->user_attributes = (void *) user_attributes;
-	bt_object_get_ref_no_null_check(fc->user_attributes);
 }
 
 static
@@ -3226,9 +3227,10 @@ void set_named_field_class_user_attributes(
 {
 	BT_ASSERT_PRE_USER_ATTRS_NON_NULL_FROM_FUNC(api_func, user_attributes);
 	BT_ASSERT_PRE_USER_ATTRS_NON_NULL_FROM_FUNC(api_func, user_attributes);
+
+	bt_object_get_ref_no_null_check(user_attributes);
 	bt_object_put_ref_no_null_check(named_fc->user_attributes);
 	named_fc->user_attributes = (void *) user_attributes;
-	bt_object_get_ref_no_null_check(named_fc->user_attributes);
 }
 
 BT_EXPORT

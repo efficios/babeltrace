@@ -410,6 +410,109 @@ TEST_CASE("Objects using a parented trace IR object without a user reference")
 namespace {
 
 /*
+ * "Run in" class to test setting a property of a trace IR object to its
+ * current value, borrowed from the object itself, when this object
+ * holds the only reference on the value.
+ *
+ * The setter must not destroy the value by putting the current
+ * reference before getting the new one.
+ */
+class SetCurValRunIn final : public RunIn
+{
+    void onCompInit(const bt2::SelfComponent self) override
+    {
+        /*
+         * Sets the user attributes of `obj` to its current ones and
+         * checks that `obj` still holds the only reference on them.
+         */
+        const auto checkUserAttrs = [](const auto obj) {
+            REQUIRE(getRefCount(obj.userAttributes()) == 1);
+            obj.userAttributes(obj.userAttributes());
+            CHECK(getRefCount(obj.userAttributes()) == 1);
+        };
+
+        /*
+         * Each section creates the objects it needs, other than the
+         * trace class, so that nothing freezes the object under test
+         * before the section sets its property: creating a stream class
+         * freezes its trace class, creating an event class or a stream
+         * freezes its stream class, and so on.
+         */
+        const auto tc = self.createTraceClass();
+
+        SECTION("Trace class user attributes")
+        {
+            checkUserAttrs(*tc);
+        }
+
+        SECTION("Stream class user attributes")
+        {
+            checkUserAttrs(*tc->createStreamClass());
+        }
+
+        SECTION("Stream class default clock class")
+        {
+            const auto sc = tc->createStreamClass();
+
+            /* The stream class holds the only clock class reference */
+            sc->defaultClockClass(*self.createClockClass());
+            REQUIRE(getRefCount(*sc->defaultClockClass()) == 1);
+            sc->defaultClockClass(*sc->defaultClockClass());
+            CHECK(getRefCount(*sc->defaultClockClass()) == 1);
+        }
+
+        SECTION("Event class user attributes")
+        {
+            const auto sc = tc->createStreamClass();
+
+            checkUserAttrs(*sc->createEventClass());
+        }
+
+        SECTION("Clock class user attributes")
+        {
+            checkUserAttrs(*self.createClockClass());
+        }
+
+        SECTION("Field class user attributes")
+        {
+            checkUserAttrs(*tc->createUnsignedIntegerFieldClass());
+        }
+
+        SECTION("Structure field class member user attributes")
+        {
+            const auto structFc = tc->createStructureFieldClass();
+
+            structFc->appendMember("member", *tc->createUnsignedIntegerFieldClass());
+            checkUserAttrs((*structFc)[0]);
+        }
+
+        SECTION("Trace user attributes")
+        {
+            checkUserAttrs(*tc->instantiate());
+        }
+
+        SECTION("Stream user attributes")
+        {
+            const auto sc = tc->createStreamClass();
+            const auto trace = tc->instantiate();
+
+            checkUserAttrs(*sc->instantiate(*trace));
+        }
+    }
+};
+
+} /* namespace */
+
+TEST_CASE("Setting a trace IR object property to its current value")
+{
+    SetCurValRunIn testRunIn;
+
+    runIn(testRunIn, 0);
+}
+
+namespace {
+
+/*
  * Unsigned integer members of the event payload of the
  * "CTF writer user" test case.
  */
