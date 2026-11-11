@@ -635,11 +635,11 @@ protected:
     /*!
     @brief
         Forwards to
-        <code>bt_self_component_filter_add_intput_port()</code>
+        <code>bt_self_component_filter_add_input_port()</code>
         for this component.
 
     @param[in] name
-        Output port name.
+        Input port name.
     @param[in] data
         Custom port data.
 
@@ -655,11 +655,11 @@ protected:
     /*!
     @brief
         Forwards to
-        <code>bt_self_component_filter_add_intput_port()</code>
+        <code>bt_self_component_filter_add_input_port()</code>
         for this component.
 
     @param[in] name
-        Output port name.
+        Input port name.
 
     @returns
         Created port.
@@ -937,11 +937,11 @@ protected:
     /*!
     @brief
         Forwards to
-        <code>bt_self_component_sink_add_intput_port()</code>
+        <code>bt_self_component_sink_add_input_port()</code>
         for this component.
 
     @param[in] name
-        Output port name.
+        Input port name.
     @param[in] data
         Custom port data.
 
@@ -957,11 +957,11 @@ protected:
     /*!
     @brief
         Forwards to
-        <code>bt_self_component_filter_add_intput_port()</code>
+        <code>bt_self_component_filter_add_input_port()</code>
         for this component.
 
     @param[in] name
-        Output port name.
+        Input port name.
 
     @returns
         Created port.
