@@ -957,7 +957,7 @@ protected:
     /*!
     @brief
         Forwards to
-        <code>bt_self_component_filter_add_input_port()</code>
+        <code>bt_self_component_sink_add_input_port()</code>
         for this component.
 
     @param[in] name
