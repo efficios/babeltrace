@@ -1,0 +1,29 @@
+--- metadata
+/* CTF 1.8 */
+
+trace {
+    major = 1;
+    minor = 8;
+    byte_order = le;
+};
+
+event {
+    name = "with_enum";
+    fields := struct {
+        enum : integer { size = 8; align = 8; signed = false; byte_order = le; base = decimal; } {
+            bit0 = 1,
+            bit1 = 2,
+            bit2 = 4,
+            bit3 = 8,
+            bit4 = 16,
+            range = 32 ... 44,
+            singleValue = 45
+        } enum_field;
+    };
+};
+
+--- stream
+[0b11111:8]
+$36
+$45
+$46

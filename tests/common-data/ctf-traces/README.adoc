@@ -1,0 +1,42 @@
+// SPDX-FileCopyrightText: 2026 Philippe Proulx <pproulx@efficios.com>
+// SPDX-License-Identifier: CC-BY-4.0
+
+= Common CTF traces
+Philippe Proulx
+:toc: left
+
+This directory holds CTF traces which are common test data so that the
+tests of different components may use the same ones. The `1` and `2`
+directories contain CTF{nbsp}1.8 and CTF{nbsp}2 traces.
+
+A trace is either a directory or a `.mctf` file. Each `.mctf` file
+targets a single, specific behaviour rather than bundling many cases
+into one shared trace.
+
+== Trace file format
+
+Each `.mctf` file is a moultipart file (see `moultipart.py` in the
+source tree) containing the following parts, separated by `---` lines:
+
+. **Metadata stream**, always named `metadata`:
++
+--
+CTF{nbsp}1.8::
+    A complete TSDL metadata stream (the part content goes directly
+    into the materialized `metadata` file).
+
+CTF{nbsp}2::
+    A JSON array of metadata fragments.
++
+`mctf.py` converts it into the corresponding JSON text sequence
+when materializing the `metadata` file.
+--
+
+. **Data streams**, written as
+  https://github.com/efficios/normand[Normand] text.
++
+This is 100% of the data stream(s) to write.
+
+A `.mctf` file under this directory must not contain any non-CTF part (a
+part of which the header starts with `@`): such test-specific data
+belongs to the test which uses the trace.

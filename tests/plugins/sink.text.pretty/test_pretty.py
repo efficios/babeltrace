@@ -121,9 +121,9 @@ def test_ts_after_2038(pretty_comp_cls, tmp_path: pathlib.Path):
     )
 
 
-# Directory of the `.mctf` files which tests of this module use directly
-# (as opposed to the `.mctf` test items of the `succeed` and
-# `stderr` directories).
+# Directory of the `.mctf` files which only tests of this module use
+# (as opposed to the common CTF traces, see
+# `test_pretty_common_ctf.py`).
 _DATA_DIR = pathlib.Path(__file__).parent / "data"
 
 

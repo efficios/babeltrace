@@ -1,0 +1,53 @@
+--- metadata
+[
+  {
+    "type": "preamble",
+    "version": 2
+  },
+  {
+    "type": "trace-class"
+  },
+  {
+    "type": "data-stream-class"
+  },
+  {
+    "type": "event-record-class",
+    "name": "e",
+    "payload-field-class": {
+      "type": "structure",
+      "member-classes": [
+        {
+          "name": "sel",
+          "field-class": {
+            "type": "fixed-length-boolean",
+            "length": 8,
+            "alignment": 8,
+            "byte-order": "little-endian"
+          }
+        },
+        {
+          "name": "opt",
+          "field-class": {
+            "type": "optional",
+            "field-class": {
+              "type": "fixed-length-unsigned-integer",
+              "length": 8,
+              "alignment": 8,
+              "byte-order": "little-endian",
+              "preferred-display-base": 16
+            },
+            "selector-field-location": {
+              "origin": "event-record-payload",
+              "path": [
+                "sel"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+]
+
+--- stream
+$1 ab

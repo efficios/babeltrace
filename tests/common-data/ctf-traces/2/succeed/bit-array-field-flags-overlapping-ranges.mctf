@@ -1,0 +1,38 @@
+--- metadata
+[
+  {
+    "type": "preamble",
+    "version": 2
+  },
+  {
+    "type": "trace-class"
+  },
+  {
+    "type": "data-stream-class"
+  },
+  {
+    "type": "event-record-class",
+    "name": "e",
+    "payload-field-class": {
+      "type": "structure",
+      "member-classes": [
+        {
+          "name": "v",
+          "field-class": {
+            "type": "fixed-length-bit-map",
+            "length": 8,
+            "alignment": 8,
+            "byte-order": "little-endian",
+            "flags": {
+              "alpha": [[1, 3]],
+              "beta": [[2, 5]]
+            }
+          }
+        }
+      ]
+    }
+  }
+]
+
+--- stream
+%00000100

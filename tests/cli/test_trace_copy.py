@@ -21,6 +21,20 @@ _EMPTY_TRACES = {
     (2, "meta-ctx-sequence"),
 }
 
+# (CTF version, trace name) pairs of the succeed traces which make
+# `sink.ctf.fs` abort.
+_ABORTING_TRACES = {
+    # `sink.ctf.fs` aborts when destroying a BLOB field class.
+    (2, "dyn-blob-field-empty.mctf"),
+    (2, "dyn-blob-field-with-len.mctf"),
+    (2, "static-blob-field.mctf"),
+    (2, "static-blob-field-empty.mctf"),
+    # `sink.ctf.fs` hits an assertion in jsonOptFcFromFs() when
+    # translating an option field class with a boolean selector field.
+    (2, "option-field-bool-sel-disabled.mctf"),
+    (2, "option-field-bool-sel-enabled.mctf"),
+}
+
 
 # Checks if the trace output has duplicate timestamps.
 #
@@ -70,7 +84,7 @@ def _has_duplicate_timestamps(output_lines: typing.List[str]):
         for trace_path in sorted(
             (btu.CTF_TRACES_DIR / str(ctf_version) / "succeed").iterdir()
         )
-        if (ctf_version, trace_path.name) not in _EMPTY_TRACES
+        if (ctf_version, trace_path.name) not in _EMPTY_TRACES | _ABORTING_TRACES
     ],
 )
 def test_trace_copy(

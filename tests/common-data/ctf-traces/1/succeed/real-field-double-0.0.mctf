@@ -1,0 +1,18 @@
+--- metadata
+/* CTF 1.8 */
+
+trace {
+    major = 1;
+    minor = 8;
+    byte_order = le;
+};
+
+event {
+    name = "e";
+    fields := struct {
+        floating_point { exp_dig = 11; mant_dig = 53; byte_order = le; align = 8; } v;
+    };
+};
+
+--- stream
+[0.0:64le]
