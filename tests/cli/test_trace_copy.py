@@ -24,11 +24,6 @@ _EMPTY_TRACES = {
 # (CTF version, trace name) pairs of the succeed traces which make
 # `sink.ctf.fs` abort.
 _ABORTING_TRACES = {
-    # `sink.ctf.fs` aborts when destroying a BLOB field class.
-    (2, "dyn-blob-field-empty.mctf"),
-    (2, "dyn-blob-field-with-len.mctf"),
-    (2, "static-blob-field.mctf"),
-    (2, "static-blob-field-empty.mctf"),
     # `sink.ctf.fs` hits an assertion in jsonOptFcFromFs() when
     # translating an option field class with a boolean selector field.
     (2, "option-field-bool-sel-disabled.mctf"),

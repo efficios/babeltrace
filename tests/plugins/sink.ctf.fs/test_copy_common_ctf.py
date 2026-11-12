@@ -29,11 +29,6 @@ _COPY_SKIPS: Set[Tuple[str, Union[int, Tuple[int, ...]]]] = {
     # same name: the order may differ from that of the original ones.
     ("multi-domains", 1),
     ("session-rotation", 1),
-    # `sink.ctf.fs` aborts when destroying a BLOB field class.
-    ("dyn-blob-field-empty.mctf", 2),
-    ("dyn-blob-field-with-len.mctf", 2),
-    ("static-blob-field.mctf", 2),
-    ("static-blob-field-empty.mctf", 2),
     # `sink.ctf.fs` hits an assertion in jsonOptFcFromFs() when
     # translating an option field class with a boolean selector field.
     ("option-field-bool-sel-disabled.mctf", 2),

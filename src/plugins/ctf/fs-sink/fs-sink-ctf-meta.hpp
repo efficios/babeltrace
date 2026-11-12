@@ -705,9 +705,11 @@ static inline void fs_sink_ctf_field_class_destroy(struct fs_sink_ctf_field_clas
         _fs_sink_ctf_field_class_struct_destroy(fs_sink_ctf_field_class_as_struct(fc));
         break;
     case FS_SINK_CTF_FIELD_CLASS_TYPE_ARRAY:
+    case FS_SINK_CTF_FIELD_CLASS_TYPE_STATIC_BLOB:
         _fs_sink_ctf_field_class_array_destroy(fs_sink_ctf_field_class_as_array(fc));
         break;
     case FS_SINK_CTF_FIELD_CLASS_TYPE_SEQUENCE:
+    case FS_SINK_CTF_FIELD_CLASS_TYPE_DYN_BLOB:
         _fs_sink_ctf_field_class_sequence_destroy(fs_sink_ctf_field_class_as_sequence(fc));
         break;
     case FS_SINK_CTF_FIELD_CLASS_TYPE_OPTION:
