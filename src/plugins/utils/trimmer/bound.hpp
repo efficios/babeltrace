@@ -92,7 +92,7 @@ public:
     {
         const auto nsFromOrig = std::get_if<std::int64_t>(&_mVal);
 
-        BT_ASSERT_DBG(nsFromOrig);
+        BT_ASSERT(nsFromOrig);
         return *nsFromOrig;
     }
 
@@ -103,7 +103,7 @@ public:
     {
         const auto timeOfDay = std::get_if<TimeOfDayWithNs>(&_mVal);
 
-        BT_ASSERT_DBG(timeOfDay);
+        BT_ASSERT(timeOfDay);
         return *timeOfDay;
     }
 
@@ -118,7 +118,10 @@ public:
     bool isBefore(const std::int64_t nsFromOrig) const noexcept
     {
         BT_ASSERT_DBG(!this->needsDate());
-        return !this->isInfinite() && nsFromOrig > this->nsFromOrig();
+
+        const auto endNsFromOrig = std::get_if<std::int64_t>(&_mVal);
+
+        return endNsFromOrig && nsFromOrig > *endNsFromOrig;
     }
 
 private:
