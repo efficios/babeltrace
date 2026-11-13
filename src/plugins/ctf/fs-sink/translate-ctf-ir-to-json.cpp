@@ -403,14 +403,14 @@ nljson jsonOptFcFromFs(const fs_sink_ctf_trace& fsTrace, const bt2c::CStringView
                        const fs_sink_ctf_field_class& fsFc)
 {
     const auto irFc = bt2::wrap(fsFc.ir_fc).asOption();
+    auto& fsOptFc = reinterpret_cast<const fs_sink_ctf_field_class_option&>(fsFc);
     nljson jsonExtra {
-        {jsonstr::fc,
-         jsonFcFromFs(fsTrace, nullptr,
-                      *reinterpret_cast<const fs_sink_ctf_field_class_option&>(fsFc).content_fc)},
+        {jsonstr::fc, jsonFcFromFs(fsTrace, nullptr, *fsOptFc.content_fc)},
         {jsonstr::selFieldLoc, std::invoke([&] {
              std::optional<bt2::ConstFieldLocation> irFieldLoc;
 
-             if (irFc.isOptionWithSelector()) {
+             if (!fsOptFc.tag_is_before) {
+                 /* Not a generated selector field class */
                  irFieldLoc = irFc.asOptionWithSelector().selectorFieldLocation();
              }
 
@@ -424,20 +424,28 @@ nljson jsonOptFcFromFs(const fs_sink_ctf_trace& fsTrace, const bt2c::CStringView
     } else if (irFc.isOptionWithUnsignedIntegerSelector()) {
         jsonExtra[jsonstr::selFieldRanges] =
             jsonIntRangeSetFromIr(irFc.asOptionWithUnsignedIntegerSelector().ranges());
-    } else if (irFc.isOptionWithBoolSelector()) {
+    } else {
         /*
          * No `selector-field-ranges` property: its absence is what
          * indicates a boolean selector.
          *
-         * CTF 2 has no way to express a reversed boolean selector.
+         * This is either the boolean selector field class of the
+         * trace IR option field class or a generated one (see
+         * jsonStructFcMemberClassesFromFs()).
          */
-        BT_ASSERT(!irFc.asOptionWithBoolSelector().selectorIsReversed());
-    } else {
-        /*
-         * Generated selector field class, which is a boolean one: no
-         * `selector-field-ranges` property.
-         */
-        BT_ASSERT(irFc.isOptionWithoutSelector());
+        if (fsOptFc.tag_is_before) {
+            /*
+             * Generated selector: the trace IR option field class has
+             * no selector or a reversed boolean one.
+             */
+            BT_ASSERT(irFc.isOptionWithoutSelector() ||
+                      (irFc.isOptionWithBoolSelector() &&
+                       irFc.asOptionWithBoolSelector().selectorIsReversed()));
+        } else {
+            /* Trace IR selector used as is: non-reversed boolean one */
+            BT_ASSERT(irFc.isOptionWithBoolSelector() &&
+                      !irFc.asOptionWithBoolSelector().selectorIsReversed());
+        }
     }
 
     return jsonFc(jsonstr::optional, fsFc, std::move(jsonExtra));

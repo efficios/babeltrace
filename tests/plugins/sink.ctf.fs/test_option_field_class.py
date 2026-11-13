@@ -20,6 +20,9 @@ class _Mode(enum.Enum):
     # Option field class with a boolean selector field.
     BOOL_SEL = "bool-sel"
 
+    # Option field class with a reversed boolean selector field.
+    REVERSED_BOOL_SEL = "reversed-bool-sel"
+
 
 # Content of the option field of each event which a `_Src` message
 # iterator emits, in order (`None` means that the option field has
@@ -44,6 +47,14 @@ class _Iter(bt2._UserMessageIterator):
     def _gen_msgs(
         self, ec: bt2._EventClass, stream: bt2._Stream
     ) -> typing.Iterator[bt2._Message]:
+        payload_fc = ec.payload_field_class
+        assert payload_fc
+        opt_fc = payload_fc["opt"].field_class
+        sel_is_reversed = (
+            isinstance(opt_fc, bt2._OptionWithBoolSelectorFieldClassConst)
+            and opt_fc.selector_is_reversed
+        )
+
         yield self._create_stream_beginning_message(stream)
 
         for content in _CONTENTS:
@@ -52,7 +63,7 @@ class _Iter(bt2._UserMessageIterator):
             assert payload
 
             if "sel" in payload:
-                payload["sel"] = content is not None
+                payload["sel"] = (content is None) == sel_is_reversed
 
             if content is None:
                 opt_field = payload["opt"]
@@ -95,11 +106,12 @@ class _Src(bt2._UserSourceComponent, message_iterator_class=_Iter):
         if mode == _Mode.NO_SEL:
             opt_fc = tc.create_option_field_class_without_selector_field(content_fc)
         else:
-            assert mode == _Mode.BOOL_SEL
+            assert mode in (_Mode.BOOL_SEL, _Mode.REVERSED_BOOL_SEL)
             sel_fc = tc.create_bool_field_class()
             payload_fc.append_member("sel", sel_fc)
             opt_fc = tc.create_option_field_class_with_bool_selector_field(
                 content_fc,
+                selector_is_reversed=mode == _Mode.REVERSED_BOOL_SEL,
                 selector_field_location=tc.create_field_location(
                     bt2.FieldLocationScope.EVENT_PAYLOAD, ["sel"]
                 ),
@@ -150,3 +162,10 @@ def test_read_back(
         # an option field with a generated bool selector.
         assert type(opt_field) is bt2._OptionFieldWithBoolSelectorFieldConst
         assert opt_field == expected_val
+
+        # The original selector field of a reversed option field class
+        # remains an ordinary boolean field.
+        if mode == _Mode.REVERSED_BOOL_SEL:
+            sel_field = payload_field["sel"]
+            assert type(sel_field) is bt2._BoolFieldConst
+            assert sel_field == (expected_val is None)

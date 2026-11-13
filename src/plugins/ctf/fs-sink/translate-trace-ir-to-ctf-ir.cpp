@@ -915,11 +915,16 @@ static inline int translate_option_field_class(ctf::sink::TraceIrToCtfIrCtx *ctx
      * The "tag" is always generated/before in that case (an 8-bit
      * unsigned enumeration field class).
      *
-     * CTF 2 supports optional fields.
+     * CTF 2 supports optional fields, but always with a selector, and
+     * without a way to reverse a boolean one: generate the selector in
+     * those cases.
      */
-    if (ctx->ctf_version == 2 &&
-        bt2::wrap(cur_path_stack_top(ctx)->ir_fc).isOptionWithoutSelector()) {
-        fc->tag_is_before = true;
+    if (ctx->ctf_version == 2) {
+        const auto irFc = bt2::wrap(cur_path_stack_top(ctx)->ir_fc);
+
+        fc->tag_is_before = irFc.isOptionWithoutSelector() ||
+                            (irFc.isOptionWithBoolSelector() &&
+                             irFc.asOptionWithBoolSelector().selectorIsReversed());
     }
 
     append_to_parent_field_class(ctx, &fc->base);

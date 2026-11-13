@@ -148,7 +148,8 @@ For example, the packet content length member class could be named
 
 * When the component needs to generate a length/selector field class
   __**F**__ for dynamic field classes without a length/selector
-  field:
+  field, or for an option field class having a reversed boolean
+  selector field (which CTF{nbsp}2 cannot represent):
 
 ** The structure member name of __**F**__ is unspecified.
 
