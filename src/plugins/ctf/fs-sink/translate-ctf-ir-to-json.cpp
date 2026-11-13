@@ -424,6 +424,14 @@ nljson jsonOptFcFromFs(const fs_sink_ctf_trace& fsTrace, const bt2c::CStringView
     } else if (irFc.isOptionWithUnsignedIntegerSelector()) {
         jsonExtra[jsonstr::selFieldRanges] =
             jsonIntRangeSetFromIr(irFc.asOptionWithUnsignedIntegerSelector().ranges());
+    } else if (irFc.isOptionWithBoolSelector()) {
+        /*
+         * No `selector-field-ranges` property: its absence is what
+         * indicates a boolean selector.
+         *
+         * CTF 2 has no way to express a reversed boolean selector.
+         */
+        BT_ASSERT(!irFc.asOptionWithBoolSelector().selectorIsReversed());
     } else {
         /* Generated */
         BT_ASSERT(irFc.isOptionWithoutSelector());

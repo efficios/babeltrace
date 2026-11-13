@@ -29,10 +29,6 @@ _COPY_SKIPS: Set[Tuple[str, Union[int, Tuple[int, ...]]]] = {
     # same name: the order may differ from that of the original ones.
     ("multi-domains", 1),
     ("session-rotation", 1),
-    # `sink.ctf.fs` hits an assertion in jsonOptFcFromFs() when
-    # translating an option field class with a boolean selector field.
-    ("option-field-bool-sel-disabled.mctf", 2),
-    ("option-field-bool-sel-enabled.mctf", 2),
     # `sink.text.details` negates `INT64_MIN` when formatting it, which
     # is undefined behaviour (UBSan aborts).
     ("sint-field-dec-w64-neg-9223372036854775808.mctf", (1, 2)),
