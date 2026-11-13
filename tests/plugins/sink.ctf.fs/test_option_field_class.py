@@ -1,0 +1,152 @@
+# SPDX-FileCopyrightText: 2026 EfficiOS Inc.
+# SPDX-License-Identifier: GPL-2.0-only
+
+# pyright: strict, reportPrivateUsage=false
+
+import enum
+import typing
+import pathlib
+
+import bt2
+import pytest
+import bt_tests_utils as btu
+
+
+# Kind of the option field class of the event payload of `_Src` below.
+class _Mode(enum.Enum):
+    # Option field class without a selector field.
+    NO_SEL = "no-sel"
+
+    # Option field class with a boolean selector field.
+    BOOL_SEL = "bool-sel"
+
+
+# Content of the option field of each event which a `_Src` message
+# iterator emits, in order (`None` means that the option field has
+# no field).
+_CONTENTS = [171, None, 205]
+
+_SourceObjType = _Mode
+_PortUserDataType = bt2._EventClass
+
+
+class _Iter(bt2._UserMessageIterator):
+    def __init__(
+        self,
+        config: bt2._MessageIteratorConfiguration,
+        port: bt2._UserComponentOutputPort,
+    ):
+        ec = typing.cast(_PortUserDataType, port.user_data)
+        self._msgs = self._gen_msgs(
+            ec, ec.stream_class.trace_class().create_stream(ec.stream_class)
+        )
+
+    def _gen_msgs(
+        self, ec: bt2._EventClass, stream: bt2._Stream
+    ) -> typing.Iterator[bt2._Message]:
+        yield self._create_stream_beginning_message(stream)
+
+        for content in _CONTENTS:
+            msg = self._create_event_message(ec, stream)
+            payload = msg.event.payload_field
+            assert payload
+
+            if "sel" in payload:
+                payload["sel"] = content is not None
+
+            if content is None:
+                opt_field = payload["opt"]
+                assert isinstance(opt_field, bt2._OptionField)
+                opt_field.has_field = False
+            else:
+                payload["opt"] = content
+
+            yield msg
+
+        yield self._create_stream_end_message(stream)
+
+    def __next__(self):
+        return next(self._msgs)
+
+
+# Test source component class.
+#
+# The payload of the single event class is a structure having an option
+# field class member named `opt` of which the content is an 8-bit
+# unsigned integer field class.
+#
+# The initialization object (`obj`) is a `_Mode` member controlling the
+# kind of this option field class. If it has a selector field, then it's
+# the `sel` member of the payload, just before `opt`.
+#
+# The message iterator emits one event per item of `_CONTENTS`.
+class _Src(bt2._UserSourceComponent, message_iterator_class=_Iter):
+    def __init__(
+        self,
+        config: bt2._UserSourceComponentConfiguration,
+        params: bt2._ComponentParams,
+        obj: _SourceObjType,
+    ):
+        tc = self._create_trace_class()
+        payload_fc = tc.create_structure_field_class()
+        content_fc = tc.create_unsigned_integer_field_class(8)
+        mode: _Mode = obj
+
+        if mode == _Mode.NO_SEL:
+            opt_fc = tc.create_option_field_class_without_selector_field(content_fc)
+        else:
+            assert mode == _Mode.BOOL_SEL
+            sel_fc = tc.create_bool_field_class()
+            payload_fc.append_member("sel", sel_fc)
+            opt_fc = tc.create_option_field_class_with_bool_selector_field(
+                content_fc,
+                selector_field_location=tc.create_field_location(
+                    bt2.FieldLocationScope.EVENT_PAYLOAD, ["sel"]
+                ),
+            )
+
+        payload_fc.append_member("opt", opt_fc)
+        sc = tc.create_stream_class()
+        ec = sc.create_event_class(payload_field_class=payload_fc)
+        user_data: _PortUserDataType = ec
+        self._add_output_port("out", user_data=user_data)
+
+    @staticmethod
+    def _user_get_supported_mip_versions(
+        params: bt2._ComponentParams, obj: object, log_level: bt2.LoggingLevel
+    ):
+        return [1]
+
+
+# A `src.ctf.fs` component can read the CTF 2 trace which a
+# `sink.ctf.fs` component writes from the messages of a `_Src`
+# component, and the option fields have the expected contents.
+@pytest.mark.parametrize("mode", [pytest.param(mode, id=mode.value) for mode in _Mode])
+def test_read_back(
+    sink_ctf_comp_cls: bt2._SinkComponentClassConst, tmp_path: pathlib.Path, mode: _Mode
+):
+    trace_dir = tmp_path / "the-trace"
+    source_obj: _SourceObjType = mode
+    btu.convert(
+        bt2.ComponentSpec(_Src, obj=source_obj),
+        btu.SinkComponentSpec(
+            sink_ctf_comp_cls,
+            {
+                "path": str(trace_dir),
+                "assume-single-trace": True,
+                "quiet": True,
+                "ctf-version": "2",
+            },
+        ),
+    )
+
+    for event, expected_val in zip(btu.tcmi_events(trace_dir), _CONTENTS):
+        payload_field = event.payload_field
+        assert payload_field
+        opt_field = payload_field["opt"]
+
+        # Verify exact type of optional field. Even when the source
+        # produces an optional field without a selector, the sink writes
+        # an option field with a generated bool selector.
+        assert type(opt_field) is bt2._OptionFieldWithBoolSelectorFieldConst
+        assert opt_field == expected_val

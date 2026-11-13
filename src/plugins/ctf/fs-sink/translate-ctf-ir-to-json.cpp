@@ -433,9 +433,11 @@ nljson jsonOptFcFromFs(const fs_sink_ctf_trace& fsTrace, const bt2c::CStringView
          */
         BT_ASSERT(!irFc.asOptionWithBoolSelector().selectorIsReversed());
     } else {
-        /* Generated */
+        /*
+         * Generated selector field class, which is a boolean one: no
+         * `selector-field-ranges` property.
+         */
         BT_ASSERT(irFc.isOptionWithoutSelector());
-        jsonExtra[jsonstr::selFieldRanges] = {{1, 1}};
     }
 
     return jsonFc(jsonstr::optional, fsFc, std::move(jsonExtra));
