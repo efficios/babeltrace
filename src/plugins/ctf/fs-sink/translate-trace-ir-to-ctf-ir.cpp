@@ -919,7 +919,9 @@ static inline int translate_option_field_class(ctf::sink::TraceIrToCtfIrCtx *ctx
      * without a way to reverse a boolean one: generate the selector in
      * those cases.
      */
-    if (ctx->ctf_version == 2) {
+    if (ctx->ctf_version == 1) {
+        fc->tag_is_before = true;
+    } else {
         const auto irFc = bt2::wrap(cur_path_stack_top(ctx)->ir_fc);
 
         fc->tag_is_before = irFc.isOptionWithoutSelector() ||

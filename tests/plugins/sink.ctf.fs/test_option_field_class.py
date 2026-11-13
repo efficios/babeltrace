@@ -112,8 +112,13 @@ class _Src(bt2._UserSourceComponent, message_iterator_class=_Iter):
             opt_fc = tc.create_option_field_class_with_bool_selector_field(
                 content_fc,
                 selector_is_reversed=mode == _Mode.REVERSED_BOOL_SEL,
-                selector_field_location=tc.create_field_location(
-                    bt2.FieldLocationScope.EVENT_PAYLOAD, ["sel"]
+                selector_fc=sel_fc if self._graph_mip_version == 0 else None,
+                selector_field_location=(
+                    tc.create_field_location(
+                        bt2.FieldLocationScope.EVENT_PAYLOAD, ["sel"]
+                    )
+                    if self._graph_mip_version > 0
+                    else None
                 ),
             )
 
@@ -127,15 +132,80 @@ class _Src(bt2._UserSourceComponent, message_iterator_class=_Iter):
     def _user_get_supported_mip_versions(
         params: bt2._ComponentParams, obj: object, log_level: bt2.LoggingLevel
     ):
-        return [1]
+        return [0, 1]
 
 
-# A `src.ctf.fs` component can read the CTF 2 trace which a
-# `sink.ctf.fs` component writes from the messages of a `_Src`
+def _check_ctf_1_8_event(
+    event: bt2._EventConst, mode: _Mode, expected_val: typing.Optional[int]
+):
+    payload_field = event.payload_field
+    assert payload_field
+
+    # CTF 1.8 has no option field class: `sink.ctf.fs` writes a variant
+    # field class, where an empty structure represents "no field". It
+    # generates an 8-bit enumeration tag just before.
+    tag_field = payload_field["__opt_tag"]
+    assert type(tag_field) is bt2._UnsignedEnumerationFieldConst
+    assert tag_field == (0 if expected_val is None else 1)
+
+    opt_field = payload_field["opt"]
+    assert isinstance(opt_field, bt2._VariantFieldConst)
+    field = opt_field.selected_option
+
+    if expected_val is None:
+        assert type(field) is bt2._StructureFieldConst
+        assert len(field) == 0
+    else:
+        assert type(field) is bt2._UnsignedIntegerFieldConst
+        assert field == expected_val
+
+    # CTF 1.8 has no boolean field class: `sink.ctf.fs` writes the
+    # original selector, if any, as an 8-bit unsigned integer field
+    # class.
+    sel_field = payload_field.get("sel")
+
+    if mode == _Mode.NO_SEL:
+        assert sel_field is None
+    else:
+        assert type(sel_field) is bt2._UnsignedIntegerFieldConst
+        assert sel_field == int(
+            (expected_val is None) == (mode == _Mode.REVERSED_BOOL_SEL)
+        )
+
+
+def _check_ctf_2_event(
+    event: bt2._EventConst, mode: _Mode, expected_val: typing.Optional[int]
+):
+    payload_field = event.payload_field
+    assert payload_field
+    opt_field = payload_field["opt"]
+
+    # Verify exact type of optional field. Even when the source
+    # produces an optional field without a selector, the sink writes
+    # an option field with a generated bool selector.
+    assert type(opt_field) is bt2._OptionFieldWithBoolSelectorFieldConst
+    assert opt_field == expected_val
+
+    # The original selector field of a reversed option field class
+    # remains an ordinary boolean field.
+    if mode == _Mode.REVERSED_BOOL_SEL:
+        sel_field = payload_field["sel"]
+        assert type(sel_field) is bt2._BoolFieldConst
+        assert sel_field == (expected_val is None)
+
+
+# A `src.ctf.fs` component can read the trace which a `sink.ctf.fs`
+# component writes as CTF `ctf_version` from the messages of a `_Src`
 # component, and the option fields have the expected contents.
 @pytest.mark.parametrize("mode", [pytest.param(mode, id=mode.value) for mode in _Mode])
+@pytest.mark.parametrize(
+    "ctf_version", [pytest.param(v, id=f"ctf-{v}") for v in ("1.8", "2")]
+)
 def test_read_back(
-    sink_ctf_comp_cls: bt2._SinkComponentClassConst, tmp_path: pathlib.Path, mode: _Mode
+    sink_ctf_comp_cls: bt2._SinkComponentClassConst,
+    tmp_path: pathlib.Path,
+    ctf_version: str,
+    mode: _Mode,
 ):
     trace_dir = tmp_path / "the-trace"
     source_obj: _SourceObjType = mode
@@ -147,25 +217,13 @@ def test_read_back(
                 "path": str(trace_dir),
                 "assume-single-trace": True,
                 "quiet": True,
-                "ctf-version": "2",
+                "ctf-version": ctf_version,
             },
         ),
     )
 
     for event, expected_val in zip(btu.tcmi_events(trace_dir), _CONTENTS):
-        payload_field = event.payload_field
-        assert payload_field
-        opt_field = payload_field["opt"]
-
-        # Verify exact type of optional field. Even when the source
-        # produces an optional field without a selector, the sink writes
-        # an option field with a generated bool selector.
-        assert type(opt_field) is bt2._OptionFieldWithBoolSelectorFieldConst
-        assert opt_field == expected_val
-
-        # The original selector field of a reversed option field class
-        # remains an ordinary boolean field.
-        if mode == _Mode.REVERSED_BOOL_SEL:
-            sel_field = payload_field["sel"]
-            assert type(sel_field) is bt2._BoolFieldConst
-            assert sel_field == (expected_val is None)
+        if ctf_version == "1.8":
+            _check_ctf_1_8_event(event, mode, expected_val)
+        else:
+            _check_ctf_2_event(event, mode, expected_val)
