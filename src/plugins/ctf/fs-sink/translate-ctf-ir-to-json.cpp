@@ -672,7 +672,8 @@ nljson jsonEventRecordClsFromFs(const fs_sink_ctf_event_class& fsEventRecordCls)
 
         /* EMF URI */
         if (irEventCls.emfUri()) {
-            jsonEventRecordCls[jsonstr::attrs][jsonstr::emfUri] = *irEventCls.emfUri();
+            jsonEventRecordCls[jsonstr::attrs][jsonstr::btNs][jsonstr::emfUri] =
+                *irEventCls.emfUri();
         }
     }
 

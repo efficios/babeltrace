@@ -32,10 +32,6 @@ _COPY_SKIPS: Set[Tuple[str, Union[int, Tuple[int, ...]]]] = {
     # `sink.text.details` negates `INT64_MIN` when formatting it, which
     # is undefined behaviour (UBSan aborts).
     ("sint-field-dec-w64-neg-9223372036854775808.mctf", (1, 2)),
-    # `sink.ctf.fs` writes the EMF URI of an event class as the
-    # `emf-uri` attribute, which `src.ctf.fs` reads back as a
-    # user attribute.
-    ("event-info-emf-uri.mctf", 2),
 }
 
 # Names of the common traces of which test_copy_common_ctf() doesn't
