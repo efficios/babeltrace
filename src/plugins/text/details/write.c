@@ -107,7 +107,12 @@ void format_int(char *buf, int64_t value, unsigned int base)
 	unsigned int digits_per_group = 3;
 	char sep = ',';
 	bool sep_digits = true;
-	uint64_t abs_value = value < 0 ? (uint64_t) -value : (uint64_t) value;
+
+	/*
+	 * Negate as an unsigned integer: negating `INT64_MIN` as a
+	 * signed integer is undefined behaviour.
+	 */
+	uint64_t abs_value = value < 0 ? -(uint64_t) value : (uint64_t) value;
 
 	if (value < 0) {
 		buf[0] = '-';

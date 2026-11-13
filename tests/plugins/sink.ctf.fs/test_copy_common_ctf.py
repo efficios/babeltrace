@@ -15,9 +15,6 @@ import bt_tests_utils as btu
 #
 # The second item of a pair is either a single CTF version or a tuple of
 # CTF versions.
-#
-# Not tested at all instead of expected failures because some of them
-# make the process abort.
 _COPY_SKIPS: Set[Tuple[str, Union[int, Tuple[int, ...]]]] = {
     # Without any message, a `sink.ctf.fs` component doesn't write a
     # trace which may be read back.
@@ -29,9 +26,6 @@ _COPY_SKIPS: Set[Tuple[str, Union[int, Tuple[int, ...]]]] = {
     # same name: the order may differ from that of the original ones.
     ("multi-domains", 1),
     ("session-rotation", 1),
-    # `sink.text.details` negates `INT64_MIN` when formatting it, which
-    # is undefined behaviour (UBSan aborts).
-    ("sint-field-dec-w64-neg-9223372036854775808.mctf", (1, 2)),
 }
 
 # Names of the common traces of which test_copy_common_ctf() doesn't
