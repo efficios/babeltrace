@@ -6,7 +6,6 @@
 import abc
 import logging
 import pathlib
-import tempfile
 from typing import (
     Any,
     Dict,
@@ -18,9 +17,9 @@ from typing import (
     FrozenSet,
 )
 
-import mctf
 import pytest
 import moultipart
+import bt_tests_utils as btu
 
 _logger = logging.getLogger(__name__)
 
@@ -143,11 +142,9 @@ class MCtfTestItem(pytest.Item):
             ), f"Missing `{required}` part in `{self._mctf_path}`"
 
     def runtest(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            trace_dir = pathlib.Path(tmp_dir) / self._mctf_path.stem
-            non_ctf_parts = mctf.generate(str(self._mctf_path), str(trace_dir), False)
-            self._validate_parts(non_ctf_parts)
-            self._check(trace_dir, non_ctf_parts)
+        trace = btu.materialize_mctf(self._mctf_path)
+        self._validate_parts(trace.non_ctf_parts)
+        self._check(trace.path, trace.non_ctf_parts)
 
     # A subclass implements the actual assertion logic.
     #

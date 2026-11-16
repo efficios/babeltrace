@@ -1625,8 +1625,8 @@ failure description shown in the pytest report.
     Abstract `pytest.Item` subclass for an `.mctf` file:
 +
 --
-* Materializes the trace into a temporary directory using
-  `mctf.generate()`.
+* Materializes the trace using `btu.materialize_mctf()` (see
+  <<mctf-materialization,`.mctf` materialization>>).
 
 * Validates the `.mctf` non-CTF parts (those whose header starts with
   `@`) against the `_allowed_non_ctf_parts` and
