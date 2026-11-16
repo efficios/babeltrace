@@ -326,7 +326,7 @@ def run(
     timeout: Optional[float] = None,
     windows_safe: bool = True,
     extra_env: Optional[Dict[str, str]] = None,
-) -> "subprocess.CompletedProcess[Any]":
+) -> "subprocess.CompletedProcess[str]":
     # Add `.exe` suffix on Windows (MinGW)
     if windows_safe:
         exec_path = exe_path(exec_path)
@@ -347,7 +347,7 @@ def run(
     _log_run_cmd(env, exec_path, args, extra_env)
 
     try:
-        res: "subprocess.CompletedProcess[Any]" = subprocess.run(
+        res = subprocess.run(
             [str(exec_path)] + args,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -1132,7 +1132,7 @@ def tcmi_events(
     ],
     *args: Any,
     **kwargs: Any,
-) -> List[Any]:
+) -> List[bt2._EventConst]:
     _logger.info("btu.tcmi_events():")
     assert "plugin_set" not in kwargs
     kwargs["plugin_set"] = plugin_set()

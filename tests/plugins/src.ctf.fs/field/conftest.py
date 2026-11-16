@@ -642,6 +642,7 @@ class _PassFieldTestItem(_FieldTestItem):
         events = btu.tcmi_events(trace_dir)
         assert len(events) == 1
         payload = events[0].payload_field
+        assert payload
         assert "root" in payload
         assert len(payload) == 1
         actual = f"{_field_to_str(None, payload['root'])}\n"
