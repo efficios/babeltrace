@@ -173,8 +173,8 @@ def test_clock_offset_goes_back_in_time(expect_dir):
     mctf_dir = expect_dir / "clock-offset-goes-back-in-time"
     btu.convert_sink_text_details_test(
         [
-            btu.materialize_mctf(mctf_dir / "chunk1.mctf").path,
-            btu.materialize_mctf(mctf_dir / "chunk2.mctf").path,
+            mctf_dir / "chunk1.mctf",
+            mctf_dir / "chunk2.mctf",
         ],
         expect_dir / "trace-clock-offset-goes-back-in-time.expect",
         details_params={"with-stream-name": False},
