@@ -14,4 +14,4 @@ def test_ctf_writer_trace(build_root_dir, tmp_path):
         extra_env={"TEST_CTF_WRITER_TRACE_DIR": str(trace_dir)},
         check=True,
     )
-    assert len(btu.tcmi_events(str(trace_dir))) == 100003
+    assert len(btu.tcmi_events(trace_dir)) == 100003

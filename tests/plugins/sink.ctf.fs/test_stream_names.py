@@ -83,6 +83,6 @@ def test_the_stream_0_file_exists(trace_dir):
 
 
 def test_read_back(trace_dir):
-    events = btu.tcmi_events(str(trace_dir))
+    events = btu.tcmi_events(trace_dir)
     assert len(events) == 3
     assert all(e.name == "the-event" for e in events)

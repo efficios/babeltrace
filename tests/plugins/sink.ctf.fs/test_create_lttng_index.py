@@ -227,7 +227,7 @@ def test_with_packets_entries_are_consistent(trace_with_packets):
 
 
 def test_with_packets_round_trip(trace_with_packets):
-    events = btu.tcmi_events(str(trace_with_packets))
+    events = btu.tcmi_events(trace_with_packets)
     assert len(events) == 6
     assert all(ev.name == "the-event" for ev in events)
 
@@ -271,7 +271,7 @@ def test_without_packets_index_has_one_entry(trace_without_packets):
 
 
 def test_without_packets_round_trip(trace_without_packets):
-    events = btu.tcmi_events(str(trace_without_packets))
+    events = btu.tcmi_events(trace_without_packets)
     assert len(events) == 3
 
 
@@ -307,7 +307,7 @@ def test_corrupt_index_falls_back_to_stream_scan(
     idx_path.write_bytes(bytes(data))
 
     # Verify
-    events = btu.tcmi_events(str(trace_dir))
+    events = btu.tcmi_events(trace_dir)
     assert len(events) == 2
 
 

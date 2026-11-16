@@ -59,6 +59,6 @@ def test_output_dir_structure(trace_dir):
 
 
 def test_read_back(trace_dir):
-    events = btu.tcmi_events(str(trace_dir))
+    events = btu.tcmi_events(trace_dir)
     assert len(events) == 1
     assert events[0].name == "the-event"

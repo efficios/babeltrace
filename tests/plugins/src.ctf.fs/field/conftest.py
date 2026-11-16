@@ -639,7 +639,7 @@ class _PassFieldTestItem(_FieldTestItem):
     def _run(self, trace_dir: pathlib.Path, part3: str) -> None:
         # Run the trace through btu.tcmi_events() and build actual
         # output (single event).
-        events = btu.tcmi_events(str(trace_dir))
+        events = btu.tcmi_events(trace_dir)
         assert len(events) == 1
         payload = events[0].payload_field
         assert "root" in payload
@@ -655,7 +655,7 @@ class _FailFieldTestItem(_FieldTestItem):
         expected = part3.strip()
 
         try:
-            btu.tcmi_events(str(trace_dir))
+            btu.tcmi_events(trace_dir)
         except bt2._Error as exc:
             # Index 0 is the leaf (deepest) cause: the originating
             # error before any wrapping cause was appended.

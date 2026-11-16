@@ -133,6 +133,6 @@ def test_clk_cls_count(sink_ctf_comp_cls, tmp_path_factory, ctf_version, mode):
 @pytest.mark.parametrize("ctf_version", _CTF_VERSIONS)
 def test_read_back(sink_ctf_comp_cls, tmp_path_factory, ctf_version, mode):
     trace_dir = _write_trace(sink_ctf_comp_cls, tmp_path_factory, mode, ctf_version)
-    events = btu.tcmi_events(str(trace_dir))
+    events = btu.tcmi_events(trace_dir)
     assert len(events) == 2
     assert all(e.name == "the-event" for e in events)
