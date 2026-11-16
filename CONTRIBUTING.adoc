@@ -1586,8 +1586,13 @@ The module contains:
 
 `run_cli()`::
     Runs the built `babeltrace2` CLI with custom
-    arguments `args`, which can contain both strings and `CliParams`
-    instances, considering specific plugin paths.
+    arguments `args`, which can contain strings, `pathlib.Path` objects,
+    and `CliParams` instances, considering specific plugin paths.
++
+`run_cli()` materializes a `pathlib.Path` argument which is the path of
+an `.mctf` file (see <<mctf-materialization,`.mctf` materialization>>)
+and passes its trace directory instead. It never materializes a string
+argument.
 
 `run_cli_sink_text_details_test()`::
     Runs a graph with `sink.text.details` and compares the output to

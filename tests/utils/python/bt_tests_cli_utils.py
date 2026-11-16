@@ -9,7 +9,7 @@ import logging
 import pathlib
 import textwrap
 import subprocess
-from typing import Any, Dict, List, Union, Optional
+from typing import Any, Dict, List, Union, Iterable, Optional
 
 import bt2
 import bt_tests_utils as btu
@@ -83,18 +83,34 @@ class CliParams:
         return self._params
 
 
-# Runs the `babeltrace2` CLI compiled within `build_root_dir`
-# (the build directory containing the `tests` directory) with the
-# arguments `args` considering the plugin paths `plugin_paths`.
+# Runs the `babeltrace2` CLI compiled within `build_root_dir` (the build
+# directory containing the `tests` directory) with the arguments `args`
+# considering the plugin paths `plugin_paths`.
 #
-# Each item of `args` may be a string or a `CliParams` instance. A
-# `CliParams` instance is converted to `--params` followed by the
-# equivalent parameters value string.
+# Each item of `args` may be a string, a `pathlib.Path` object, or a
+# `CliParams` instance:
+#
+# String:
+#     Passed as is.
+#
+# `pathlib.Path` object:
+#     If it's the path of an `.mctf` file, then replaced with the path
+#     of its materialized trace directory (see btu.materialize_mctf()).
+#
+#     Converted to a string in any case.
+#
+# `CliParams` instance:
+#     Converted to `--params` followed by the equivalent parameters
+#     value string.
+#
+# Only a `pathlib.Path` object may refer to an `.mctf` file: this
+# function never materializes a string argument, even if it ends
+# with `.mctf`.
 #
 # `check`, `timeout`, and `extra_env` are passed to btu.run().
 def run_cli(
     build_root_dir: pathlib.Path,
-    args: List[Union[str, CliParams]],
+    args: Iterable[Union[str, pathlib.Path, CliParams]],
     plugin_paths: Optional[List[Any]] = None,
     check: bool = False,
     timeout: Optional[float] = None,
@@ -113,6 +129,11 @@ def run_cli(
     for arg in args:
         if isinstance(arg, CliParams):
             cli_args += ["-p", cli_params_from_obj(arg.params)]
+        elif isinstance(arg, pathlib.Path):
+            if arg.suffix == ".mctf":
+                arg = btu.materialize_mctf(arg).path
+
+            cli_args.append(str(arg))
         else:
             cli_args.append(arg)
 
@@ -153,7 +174,7 @@ def run_cli(
 # Returns the `subprocess.CompletedProcess` result.
 def run_cli_sink_text_details_test(
     build_root_dir: pathlib.Path,
-    cli_args: List[Union[str, CliParams]],
+    cli_args: Iterable[Union[str, pathlib.Path, CliParams]],
     details_params: Dict[str, Any],
     expect: Union[pathlib.Path, str],
     plugin_paths: Optional[List[pathlib.Path]] = None,

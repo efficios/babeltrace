@@ -136,8 +136,9 @@ def test_ts_after_2038(pretty_comp_cls, tmp_path: pathlib.Path, expected: str):
     assert out_path.read_text(encoding="utf-8").strip() == expected
 
 
-# Directory of the `.mctf` files which tests of this module
-# materialize themselves.
+# Directory of the `.mctf` files which tests of this module use directly
+# (as opposed to the `.mctf` test items of the `succeed` and
+# `stderr` directories).
 _DATA_DIR = pathlib.Path(__file__).parent / "data"
 
 
@@ -151,12 +152,10 @@ def _pretty_lines(
     params: Dict[str, Any],
     extra_env: Optional[Dict[str, str]] = None,
 ) -> List[str]:
-    trace = btu.materialize_mctf(_DATA_DIR / mctf_name)
-
     result = btu_cli.run_cli(
         build_root_dir,
         [
-            str(trace.path),
+            _DATA_DIR / mctf_name,
             "-c",
             "sink.text.pretty",
             btu_cli.CliParams({"color": "never", "no-delta": True, **params}),
@@ -693,11 +692,9 @@ def test_legacy_ts_format_ignored_warning(
     ],
 )
 def test_convert_ts_opts(build_root_dir, opts: List[str], expected):
-    trace = btu.materialize_mctf(_DATA_DIR / "jan-jul.mctf")
-
     result = btu_cli.run_cli(
         build_root_dir,
-        [str(trace.path), "--no-delta", "--color=never", *opts],
+        [_DATA_DIR / "jan-jul.mctf", "--no-delta", "--color=never", *opts],
         check=True,
     )
 
