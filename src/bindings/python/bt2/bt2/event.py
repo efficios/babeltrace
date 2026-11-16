@@ -58,7 +58,7 @@ class _EventConst(bt2_object._UniqueObject, typing.Mapping[str, bt2_field._Field
         return self._packet_pycls._create_from_ptr_and_get_ref(packet_ptr)
 
     @property
-    def stream(self) -> typing.Optional[bt2_stream._StreamConst]:
+    def stream(self) -> bt2_stream._StreamConst:
         return self._stream_pycls._create_from_ptr_and_get_ref(
             self._borrow_stream_ptr(self._ptr)
         )
