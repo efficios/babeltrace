@@ -55,7 +55,7 @@ def _field_to_str(
                 # Structure field is an array field element itself:
                 # format the first element first, and then format the
                 # remaining ones indented.
-                sub_field_names = typing.cast(List[str], list(field))
+                sub_field_names = list(field)
                 lines = [
                     f"{indent_str}{intro_str}{_field_to_str(sub_field_names[0], field[sub_field_names[0]], 0)}"
                 ]
