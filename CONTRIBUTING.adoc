@@ -1518,6 +1518,13 @@ Graph execution::
     `SinkComponentSpec` (sink component specification) and `convert()`
     (runs a graph to completion with source, filter, and sink component
     specifications, like `bt2.TraceCollectionMessageIterator`).
++
+A source component specification of `convert()` may refer to `.mctf`
+files: `convert()` materializes them (see
+<<mctf-materialization,`.mctf` materialization>>) and uses their trace
+directories instead. Such a reference is either a path (`str` or
+`pathlib.Path`), the input of a `bt2.AutoSourceComponentSpec`, or an
+element of the `inputs` parameter of a `bt2.ComponentSpec`.
 
 Output comparison test::
     `convert_sink_text_details_test()` runs a graph with

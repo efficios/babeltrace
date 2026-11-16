@@ -494,6 +494,97 @@ def _connect_ports(
     graph.connect_ports(out_port, in_port)
 
 
+# Returns whether or not `path` is the path of an `.mctf` file.
+def _is_mctf_path(path: Union[str, pathlib.Path]) -> bool:
+    return pathlib.Path(path).suffix == ".mctf"
+
+
+# Materializes the `.mctf` file `mctf_path` (see materialize_mctf()) and
+# returns the path of the trace directory.
+def _mctf_trace_dir(mctf_path: Union[str, pathlib.Path]) -> pathlib.Path:
+    trace_dir = materialize_mctf(mctf_path).path
+    _logger.info(f"  Using `{trace_dir}` for `.mctf` file `{mctf_path}`")
+    return trace_dir
+
+
+# Returns the equivalent of the component spec `spec` in which any
+# element of the `inputs` array parameter which is the path of a `.mctf`
+# file is replaced with the path of its materialized trace directory
+# (see materialize_mctf()).
+#
+# Returns `spec` itself if no such element exists.
+def _materialize_mctf_comp_spec_inputs(spec: bt2.ComponentSpec) -> bt2.ComponentSpec:
+    params = spec.params
+
+    if not isinstance(params, bt2._MapValueConst):
+        return spec
+
+    inputs = params.get("inputs")
+
+    if not isinstance(inputs, bt2._ArrayValueConst):
+        return spec
+
+    is_mctf_input = [
+        isinstance(elem, bt2._StringValueConst) and _is_mctf_path(str(elem))
+        for elem in inputs
+    ]
+
+    if not any(is_mctf_input):
+        return spec
+
+    new_params: Dict[str, Any] = dict(params)
+
+    new_params["inputs"] = [
+        str(_mctf_trace_dir(str(elem))) if is_mctf else elem
+        for elem, is_mctf in zip(inputs, is_mctf_input)
+    ]
+
+    return bt2.ComponentSpec(
+        spec.component_class,
+        new_params,
+        spec.obj,
+        spec.logging_level,
+    )
+
+
+# Returns the equivalent of the source component spec `spec` in which
+# the paths of `.mctf` files are replaced with the paths of their
+# materialized trace directories (see materialize_mctf()).
+#
+# Depending on the type of `spec`:
+#
+# `str` or `pathlib.Path`:
+#     The path of a `.mctf` file becomes the path of its
+#     trace directory.
+#
+# `bt2.AutoSourceComponentSpec`:
+#     An input which is the path of a `.mctf` file becomes the path of
+#     its trace directory.
+#
+# `bt2.ComponentSpec`:
+#     See _materialize_mctf_comp_spec_inputs().
+#
+# Returns `spec` itself if it doesn't refer to any `.mctf` file.
+def _materialize_mctf_src_comp_spec(
+    spec: Union[str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.ComponentSpec],
+) -> Union[str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.ComponentSpec]:
+    if isinstance(spec, (str, pathlib.Path)):
+        if _is_mctf_path(spec):
+            return _mctf_trace_dir(spec)
+    elif isinstance(spec, bt2.AutoSourceComponentSpec):
+        if _is_mctf_path(spec.input):
+            return bt2.AutoSourceComponentSpec(
+                str(_mctf_trace_dir(spec.input)),
+                typing.cast(Optional[bt2._MapValueConst], spec.params),
+                spec.obj,
+                spec.logging_level,
+            )
+    else:
+        return _materialize_mctf_comp_spec_inputs(spec)
+
+    return spec
+
+
 # Runs a graph to completion with the given component specifications.
 #
 # Similar to `bt2.TraceCollectionMessageIterator`, but:
@@ -506,6 +597,10 @@ def _connect_ports(
 #
 # `src_component_specs` and `flt_component_specs` are like
 # their bt2.TraceCollectionMessageIterator.__init__() equivalent.
+#
+# This function replaces the paths of `.mctf` files within the source
+# component specs with the paths of their materialized trace
+# directories (see _materialize_mctf_src_comp_spec()).
 def convert(
     src_component_specs: Union[
         str,
@@ -530,6 +625,11 @@ def convert(
         (str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.ComponentSpec),
     ):
         src_component_specs = [src_component_specs]
+
+    # Materialize `.mctf` files
+    src_component_specs = [
+        _materialize_mctf_src_comp_spec(spec) for spec in src_component_specs
+    ]
 
     # Convert strings to `AutoSourceComponentSpec`
     src_component_specs = [
