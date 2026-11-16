@@ -1540,6 +1540,10 @@ Path resolution::
 Event collection::
     `tcmi_events()` collects and returns all event messages from a
     `bt2.TraceCollectionMessageIterator`.
++
+`tcmi_events()` accepts the same source component specifications as
+`convert()`, including `pathlib.Path` objects and references to `.mctf`
+files.
 
 [[mctf-materialization]]`.mctf` materialization::
     `materialize_mctf()` materializes an `.mctf` file into a CTF trace
