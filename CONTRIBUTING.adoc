@@ -1426,6 +1426,10 @@ Its role is to:
 
 * Set configuration attributes (paths).
 
+* Set the `.mctf` materialization cache directory of `bt_tests_utils`
+  to a pytest temporary directory when the session starts (see
+  <<mctf-materialization,`.mctf` materialization>>).
+
 * Collect and run {cpp} tests using
   https://github.com/catchorg/Catch2[Catch2].
 
@@ -1529,6 +1533,25 @@ Path resolution::
 Event collection::
     `tcmi_events()` collects and returns all event messages from a
     `bt2.TraceCollectionMessageIterator`.
+
+[[mctf-materialization]]`.mctf` materialization::
+    `materialize_mctf()` materializes an `.mctf` file into a CTF trace
+    directory and returns a `MaterializedMctf` named tuple (trace
+    directory path and non-CTF parts).
++
+It materializes a given `.mctf` file only once per cache directory,
+therefore all its callers get the same trace directory, which they must
+treat as read-only.
++
+The trace directory is `__BASE__/__N__/__STEM__`, where `__BASE__` is
+the cache directory, `__N__` is unique to the `.mctf` file, and
+`__STEM__` is the stem of the `.mctf` file path. Its parent directory
+contains only this trace.
++
+`set_mctf_cache_dir()` sets the cache directory, which the main
+`conftest.py` does when the pytest session starts. Without a call to
+`set_mctf_cache_dir()`, `materialize_mctf()` creates a temporary cache
+directory on first use and removes it at exit.
 
 === `bt_tests_cli_utils` module
 

@@ -356,15 +356,16 @@ def test_stored_values(
     ctf_traces_dir,
     test_data_dir,
     start_lttng_live_server,
-    materialize_mctf,
 ):
-    # `materialize_mctf` materializes into `<cache>/<N>/stored-values/`,
-    # therefore the parent directory is a valid prefix containing just
-    # one session.
+    # btu.materialize_mctf() materializes into
+    # `<cache>/<N>/stored-values/`, therefore the parent directory is a
+    # valid prefix containing just one session.
     server = start_lttng_live_server(
         str(test_data_dir / "stored-values.json"),
         trace_path_prefix=str(
-            materialize_mctf(ctf_traces_dir / "1/live/stored-values.mctf").path.parent
+            btu.materialize_mctf(
+                ctf_traces_dir / "1/live/stored-values.mctf"
+            ).path.parent
         ),
         max_minor_version=4,
     )

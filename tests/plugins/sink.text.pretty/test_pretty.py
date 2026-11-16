@@ -147,12 +147,11 @@ _DATA_DIR = pathlib.Path(__file__).parent / "data"
 # it writes.
 def _pretty_lines(
     build_root_dir: pathlib.Path,
-    materialize_mctf,
     mctf_name: str,
     params: Dict[str, Any],
     extra_env: Optional[Dict[str, str]] = None,
 ) -> List[str]:
-    trace = materialize_mctf(_DATA_DIR / mctf_name)
+    trace = btu.materialize_mctf(_DATA_DIR / mctf_name)
 
     result = btu_cli.run_cli(
         build_root_dir,
@@ -253,13 +252,10 @@ def _pretty_lines(
         ),
     ],
 )
-def test_ts_format_tz_id(
-    build_root_dir, materialize_mctf, ts_format: Dict[str, str], expected
-):
+def test_ts_format_tz_id(build_root_dir, ts_format: Dict[str, str], expected):
     assert (
         _pretty_lines(
             build_root_dir,
-            materialize_mctf,
             "jan-jul.mctf",
             {"ts-format": ts_format},
         )
@@ -367,7 +363,6 @@ def test_ts_format_tz_id(
 )
 def test_ts_format_tz_local(
     build_root_dir,
-    materialize_mctf,
     tz_env: str,
     ts_format: Dict[str, str],
     expected,
@@ -377,7 +372,6 @@ def test_ts_format_tz_local(
     assert (
         _pretty_lines(
             build_root_dir,
-            materialize_mctf,
             "jan-jul.mctf",
             params,
             extra_env={"TZ": tz_env},
@@ -417,11 +411,10 @@ def test_ts_format_tz_local(
     ],
 )
 def test_ts_format_rfc_3339_non_whole_minute_offset(
-    build_root_dir, materialize_mctf, ts_format, extra_env, expected
+    build_root_dir, ts_format, extra_env, expected
 ):
     assert _pretty_lines(
         build_root_dir,
-        materialize_mctf,
         "monrovia-1971.mctf",
         {"ts-format": ts_format},
         extra_env=extra_env,
@@ -699,8 +692,8 @@ def test_legacy_ts_format_ignored_warning(
         ),
     ],
 )
-def test_convert_ts_opts(build_root_dir, materialize_mctf, opts: List[str], expected):
-    trace = materialize_mctf(_DATA_DIR / "jan-jul.mctf")
+def test_convert_ts_opts(build_root_dir, opts: List[str], expected):
+    trace = btu.materialize_mctf(_DATA_DIR / "jan-jul.mctf")
 
     result = btu_cli.run_cli(
         build_root_dir,

@@ -8,8 +8,7 @@ import re
 import sys
 import logging
 import pathlib
-import itertools
-from typing import Any, Dict, List, Union, Callable, Optional, NamedTuple
+from typing import Any, List, Optional
 
 import pytest
 
@@ -25,11 +24,10 @@ _user_no_color = os.environ.pop("NO_COLOR", None)
 try:
     try:
         import bt2
-        import moultipart
         import bt_tests_utils as btu
     except ImportError as exc:
         pytest.exit(
-            f"Cannot import `bt2`, `moultipart`, or `bt_tests_utils`:\n\n"
+            f"Cannot import `bt2` or `bt_tests_utils`:\n\n"
             f"  {type(exc).__name__}: {exc}\n\n"
             "Make sure to source `tests/utils/env.sh` before you run `bt-pytest`!",
             returncode=1,
@@ -79,6 +77,10 @@ def _log_env_var(name: str) -> None:
 
 # pytest hook.
 def pytest_sessionstart(session: pytest.Session) -> None:
+    btu.set_mctf_cache_dir(
+        getattr(session.config, "_tmp_path_factory").mktemp("mctf-cache")
+    )
+
     _logger.info("pytest_sessionstart():")
     _logger.info(f"  Root source directory: `{_src_root_dir()}`")
     _logger.info(
@@ -156,47 +158,6 @@ def common_data_dir() -> pathlib.Path:
 @pytest.fixture(scope="session")
 def ctf_traces_dir() -> pathlib.Path:
     return _src_tests_dir() / "common-data/ctf-traces"
-
-
-class MaterializedMctf(NamedTuple):
-    path: pathlib.Path
-    non_ctf_parts: Dict[str, moultipart.Part]
-
-
-# A callable that materializes a single `.mctf` file into a generated
-# CTF trace directory and returns a `MaterializedMctf` named tuple with
-# the attributes `path` (the materialized trace directory) and
-# `non_ctf_parts` (the dictionary of non-CTF parts produced by
-# `mctf.generate()`, keyed by header info).
-#
-# Generates each `.mctf` trace once per session and caches it.
-@pytest.fixture(scope="session")
-def materialize_mctf(
-    tmp_path_factory: pytest.TempPathFactory,
-) -> Callable[[Union[str, pathlib.Path]], MaterializedMctf]:
-    import mctf
-
-    base_dir = tmp_path_factory.mktemp("mctf-cache")
-    cache: Dict[pathlib.Path, MaterializedMctf] = {}
-    counter = itertools.count()
-
-    def materialize(path: Union[str, pathlib.Path]) -> MaterializedMctf:
-        abs_path = pathlib.Path(path).resolve()
-
-        assert (
-            abs_path.is_file() and abs_path.suffix == ".mctf"
-        ), f"`{path}` isn't a `.mctf` file"
-
-        if abs_path in cache:
-            return cache[abs_path]
-
-        out_dir = base_dir / f"{next(counter):08d}" / abs_path.stem
-        _logger.info(f"Materializing `.mctf` file `{abs_path}` to `{out_dir}`")
-        non_ctf_parts = mctf.generate(str(abs_path), str(out_dir), False)
-        cache[abs_path] = MaterializedMctf(path=out_dir, non_ctf_parts=non_ctf_parts)
-        return cache[abs_path]
-
-    return materialize
 
 
 @pytest.fixture(scope="session")

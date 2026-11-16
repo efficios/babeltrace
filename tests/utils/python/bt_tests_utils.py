@@ -9,6 +9,8 @@ import enum
 import json
 import time
 import shlex
+import atexit
+import shutil
 import typing
 import logging
 import pathlib
@@ -29,10 +31,12 @@ from typing import (
     Optional,
     Sequence,
     Generator,
+    NamedTuple,
 )
 
 import bt2
 import pytest
+import moultipart
 
 _logger = logging.getLogger(__name__)
 
@@ -808,6 +812,80 @@ def build_dir_of_source_file(
 
     # Equivalent path in the build directory
     return build_root_dir / source_file.parent.relative_to(src_root_dir)
+
+
+# Result of materialize_mctf().
+class MaterializedMctf(NamedTuple):
+    # Materialized CTF trace directory
+    path: pathlib.Path
+
+    # Non-CTF parts of the `.mctf` file (see mctf.generate()), keyed by
+    # header info
+    non_ctf_parts: Dict[str, moultipart.Part]
+
+
+# Base directory of materialized `.mctf` files (see
+# set_mctf_cache_dir()).
+_mctf_cache_dir: Optional[pathlib.Path] = None
+
+# Materialized `.mctf` files, keyed by absolute `.mctf` file path.
+_mctf_cache: Dict[pathlib.Path, MaterializedMctf] = {}
+
+# Counter to create a unique subdirectory of `_mctf_cache_dir` per
+# materialized `.mctf` file.
+_mctf_counter = itertools.count()
+
+
+# Sets the base directory in which materialize_mctf() materializes
+# `.mctf` files to `path`, clearing the cache.
+#
+# Without a call to this function, materialize_mctf() creates a
+# temporary base directory on first use and removes it at exit.
+def set_mctf_cache_dir(path: pathlib.Path) -> None:
+    global _mctf_cache_dir
+
+    _mctf_cache_dir = path
+    _mctf_cache.clear()
+
+
+# Returns the base directory of materialized `.mctf` files, creating a
+# temporary one if needed.
+def _effective_mctf_cache_dir() -> pathlib.Path:
+    global _mctf_cache_dir
+
+    if _mctf_cache_dir is None:
+        _mctf_cache_dir = pathlib.Path(tempfile.mkdtemp(prefix="bt-tests-mctf-cache-"))
+        atexit.register(shutil.rmtree, _mctf_cache_dir, ignore_errors=True)
+
+    return _mctf_cache_dir
+
+
+# Materializes the `.mctf` file `path` into a CTF trace directory and
+# returns a `MaterializedMctf` named tuple.
+#
+# The materialized trace directory is `BASE/N/STEM`, where `BASE` is
+# the base directory (see set_mctf_cache_dir()), `N` is unique to
+# `path`, and `STEM` is the stem of `path`, therefore the parent
+# directory of the trace directory contains only this trace.
+#
+# Materializes a given `.mctf` file only once per base directory.
+def materialize_mctf(path: Union[str, pathlib.Path]) -> MaterializedMctf:
+    import mctf
+
+    abs_path = pathlib.Path(path).resolve()
+
+    assert (
+        abs_path.is_file() and abs_path.suffix == ".mctf"
+    ), f"`{path}` isn't a `.mctf` file"
+
+    if abs_path in _mctf_cache:
+        return _mctf_cache[abs_path]
+
+    out_dir = _effective_mctf_cache_dir() / f"{next(_mctf_counter):08d}" / abs_path.stem
+    _logger.info(f"Materializing `.mctf` file `{abs_path}` to `{out_dir}`")
+    non_ctf_parts = mctf.generate(str(abs_path), str(out_dir), False)
+    _mctf_cache[abs_path] = MaterializedMctf(path=out_dir, non_ctf_parts=non_ctf_parts)
+    return _mctf_cache[abs_path]
 
 
 # Builds a `bt2.TraceCollectionMessageIterator` with `args` and

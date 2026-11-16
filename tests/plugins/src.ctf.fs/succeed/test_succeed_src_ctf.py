@@ -169,12 +169,12 @@ def test_packet_end(
 
 # Test for clock offset going back in time (generated from
 # `.mctf` files).
-def test_clock_offset_goes_back_in_time(expect_dir, materialize_mctf):
+def test_clock_offset_goes_back_in_time(expect_dir):
     mctf_dir = expect_dir / "clock-offset-goes-back-in-time"
     btu.convert_sink_text_details_test(
         [
-            materialize_mctf(mctf_dir / "chunk1.mctf").path,
-            materialize_mctf(mctf_dir / "chunk2.mctf").path,
+            btu.materialize_mctf(mctf_dir / "chunk1.mctf").path,
+            btu.materialize_mctf(mctf_dir / "chunk2.mctf").path,
         ],
         expect_dir / "trace-clock-offset-goes-back-in-time.expect",
         details_params={"with-stream-name": False},
