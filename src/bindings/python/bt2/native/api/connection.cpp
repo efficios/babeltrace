@@ -4,6 +4,8 @@
  * Copyright (c) 2026 EfficiOS Inc.
  */
 
+#include <Python.h>
+
 #include <babeltrace2/babeltrace.h>
 
 #include "../api.hpp"
