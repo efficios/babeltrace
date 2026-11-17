@@ -12,16 +12,14 @@ class TestIter(bt2._UserMessageIterator):
         tc = sc.trace_class
         s = tc().create_stream(sc)
 
-        self._msgs = [
-            self._create_stream_beginning_message(s),
-            self._create_stream_end_message(s),
-        ]
+        self._msgs = self._gen_msgs(s)
+
+    def _gen_msgs(self, stream):
+        yield self._create_stream_beginning_message(stream)
+        yield self._create_stream_end_message(stream)
 
     def __next__(self):
-        if len(self._msgs) == 0:
-            raise StopIteration
-
-        return self._msgs.pop(0)
+        return next(self._msgs)
 
 
 @bt2.plugin_component_class

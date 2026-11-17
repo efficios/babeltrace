@@ -11,81 +11,64 @@ import pytest
 def _create_all_msgs(with_clk_cls, with_stream_msgs_cs=False):
     class MyIter(bt2._UserMessageIterator):
         def __init__(self, config, self_port_output):
-            self._at = 0
-            self._with_stream_msgs_cs = self_port_output.user_data.get(
-                "with_stream_msgs_cs", False
+            self._msgs = self._gen_msgs(
+                self_port_output.user_data.get("with_stream_msgs_cs", False)
             )
 
-        def __next__(self):
+        def _gen_msgs(self, with_stream_msgs_cs):
             if data.clk_cls:
-                if self._at == 0:
-                    if self._with_stream_msgs_cs:
-                        msg = self._create_stream_beginning_message(
-                            data.stream, default_clock_snapshot=self._at
-                        )
-                    else:
-                        msg = self._create_stream_beginning_message(data.stream)
-
-                    assert type(msg) is bt2._StreamBeginningMessage
-                elif self._at == 1:
-                    msg = self._create_packet_beginning_message(data.pkt, self._at)
-
-                    assert type(msg) is bt2._PacketBeginningMessage
-                elif self._at == 2:
-                    msg = self._create_event_message(data.ec, data.pkt, self._at)
-
-                    assert type(msg) is bt2._EventMessage
-                elif self._at == 3:
-                    msg = self._create_message_iterator_inactivity_message(
-                        data.clk_cls, self._at
+                if with_stream_msgs_cs:
+                    msg = self._create_stream_beginning_message(
+                        data.stream, default_clock_snapshot=0
                     )
-                elif self._at == 4:
-                    msg = self._create_discarded_events_message(
-                        data.stream, 890, self._at, self._at
-                    )
-
-                    assert type(msg) is bt2._DiscardedEventsMessage
-                elif self._at == 5:
-                    msg = self._create_packet_end_message(data.pkt, self._at)
-
-                    assert type(msg) is bt2._PacketEndMessage
-                elif self._at == 6:
-                    msg = self._create_discarded_packets_message(
-                        data.stream, 678, self._at, self._at
-                    )
-
-                    assert type(msg) is bt2._DiscardedPacketsMessage
-                elif self._at == 7:
-                    if self._with_stream_msgs_cs:
-                        msg = self._create_stream_end_message(
-                            data.stream, default_clock_snapshot=self._at
-                        )
-                    else:
-                        msg = self._create_stream_end_message(data.stream)
-
-                    assert type(msg) is bt2._StreamEndMessage
-                elif self._at >= 8:
-                    raise bt2.Stop
-            else:
-                if self._at == 0:
+                else:
                     msg = self._create_stream_beginning_message(data.stream)
-                elif self._at == 1:
-                    msg = self._create_packet_beginning_message(data.pkt)
-                elif self._at == 2:
-                    msg = self._create_event_message(data.ec, data.pkt)
-                elif self._at == 3:
-                    msg = self._create_discarded_events_message(data.stream, 890)
-                elif self._at == 4:
-                    msg = self._create_packet_end_message(data.pkt)
-                elif self._at == 5:
-                    msg = self._create_discarded_packets_message(data.stream, 678)
-                elif self._at == 6:
-                    msg = self._create_stream_end_message(data.stream)
-                elif self._at >= 7:
-                    raise bt2.Stop
 
-            self._at += 1
-            return msg
+                assert type(msg) is bt2._StreamBeginningMessage
+                yield msg
+
+                msg = self._create_packet_beginning_message(data.pkt, 1)
+                assert type(msg) is bt2._PacketBeginningMessage
+                yield msg
+
+                msg = self._create_event_message(data.ec, data.pkt, 2)
+                assert type(msg) is bt2._EventMessage
+                yield msg
+
+                yield self._create_message_iterator_inactivity_message(data.clk_cls, 3)
+
+                msg = self._create_discarded_events_message(data.stream, 890, 4, 4)
+                assert type(msg) is bt2._DiscardedEventsMessage
+                yield msg
+
+                msg = self._create_packet_end_message(data.pkt, 5)
+                assert type(msg) is bt2._PacketEndMessage
+                yield msg
+
+                msg = self._create_discarded_packets_message(data.stream, 678, 6, 6)
+                assert type(msg) is bt2._DiscardedPacketsMessage
+                yield msg
+
+                if with_stream_msgs_cs:
+                    msg = self._create_stream_end_message(
+                        data.stream, default_clock_snapshot=7
+                    )
+                else:
+                    msg = self._create_stream_end_message(data.stream)
+
+                assert type(msg) is bt2._StreamEndMessage
+                yield msg
+            else:
+                yield self._create_stream_beginning_message(data.stream)
+                yield self._create_packet_beginning_message(data.pkt)
+                yield self._create_event_message(data.ec, data.pkt)
+                yield self._create_discarded_events_message(data.stream, 890)
+                yield self._create_packet_end_message(data.pkt)
+                yield self._create_discarded_packets_message(data.stream, 678)
+                yield self._create_stream_end_message(data.stream)
+
+        def __next__(self):
+            return next(self._msgs)
 
     class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIter):
         def __init__(self, config, params, obj):

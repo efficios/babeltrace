@@ -8,27 +8,29 @@ import bt_tests_utils as btu
 
 class _MyIter(bt2._UserMessageIterator):
     def __init__(self, config, port):
-        tc, sc, ec = port.user_data
-        stream = tc().create_stream(sc, name="the-stream")
-        self._msgs = [
-            self._create_stream_beginning_message(stream),
-            self._create_event_message(ec, stream),
-            self._create_stream_end_message(stream),
-        ]
+        ec = port.user_data
+        sc = ec.stream_class
+        self._msgs = self._gen_msgs(
+            ec, sc.trace_class().create_stream(sc, name="the-stream")
+        )
+
+    def _gen_msgs(self, ec, stream):
+        yield self._create_stream_beginning_message(stream)
+        yield self._create_event_message(ec, stream)
+        yield self._create_stream_end_message(stream)
 
     def __next__(self):
-        if len(self._msgs) == 0:
-            raise StopIteration
-
-        return self._msgs.pop(0)
+        return next(self._msgs)
 
 
 class _MySrc(bt2._UserSourceComponent, message_iterator_class=_MyIter):
     def __init__(self, config, params, obj):
-        tc = self._create_trace_class()
-        sc = tc.create_stream_class()
-        ec = sc.create_event_class(name="the-event")
-        self._add_output_port("out", user_data=(tc, sc, ec))
+        self._add_output_port(
+            "out",
+            user_data=self._create_trace_class()
+            .create_stream_class()
+            .create_event_class(name="the-event"),
+        )
 
 
 @pytest.fixture(scope="module")

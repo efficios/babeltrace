@@ -21,20 +21,18 @@ class TestIter(bt2._UserMessageIterator):
         t = tc()
         s = t.create_stream(sc, name=self._make_stream_name(inputs))
 
-        self._msgs = [
-            self._create_stream_beginning_message(s),
-            self._create_stream_end_message(s),
-        ]
+        self._msgs = self._gen_msgs(s)
 
     def _make_stream_name(self, inputs):
         comp_cls_name = self._component.__class__.__name__
         return f"{comp_cls_name}: {', '.join(sorted([os.path.basename(str(x)) for x in inputs]))}"
 
-    def __next__(self):
-        if len(self._msgs) == 0:
-            raise StopIteration
+    def _gen_msgs(self, stream):
+        yield self._create_stream_beginning_message(stream)
+        yield self._create_stream_end_message(stream)
 
-        return self._msgs.pop(0)
+    def __next__(self):
+        return next(self._msgs)
 
 
 class Base:

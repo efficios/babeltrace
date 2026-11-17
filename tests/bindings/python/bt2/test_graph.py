@@ -312,23 +312,22 @@ def test_interrupt_while_running():
 
 def test_run():
     class MyIterLocal(_MyIter):
+        def __init__(self, config, self_output_port):
+            super().__init__(config, self_output_port)
+            self._msgs = self._gen_msgs()
+
+        def _gen_msgs(self):
+            yield self._create_stream_beginning_message(self._stream)
+            yield self._create_packet_beginning_message(self._pkt)
+
+            for _ in range(5):
+                yield self._create_event_message(self._ec, self._pkt)
+
+            yield self._create_packet_end_message(self._pkt)
+            yield self._create_stream_end_message(self._stream)
+
         def __next__(self):
-            if self._at == 9:
-                raise StopIteration
-
-            if self._at == 0:
-                msg = self._create_stream_beginning_message(self._stream)
-            elif self._at == 1:
-                msg = self._create_packet_beginning_message(self._pkt)
-            elif self._at == 7:
-                msg = self._create_packet_end_message(self._pkt)
-            elif self._at == 8:
-                msg = self._create_stream_end_message(self._stream)
-            else:
-                msg = self._create_event_message(self._ec, self._pkt)
-
-            self._at += 1
-            return msg
+            return next(self._msgs)
 
     class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIterLocal):
         def __init__(self_comp, config, params, obj):

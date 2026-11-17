@@ -8,8 +8,9 @@ import bt_tests_utils as btu
 
 class _MsgIter(bt2._UserMessageIterator):
     def __init__(self, config, port):
-        tc, sc, ec = port.user_data
-        trace = tc()
+        ec = port.user_data
+        sc = ec.stream_class
+        trace = sc.trace_class()
 
         # Make two streams with the same name, to verify the stream file
         # names are de-duplicated properly. Make one with the name
@@ -20,31 +21,31 @@ class _MsgIter(bt2._UserMessageIterator):
         stream_3 = trace.create_stream(sc, name="metadata")
 
         # Create messages
-        self._msgs = [
-            self._create_stream_beginning_message(stream_1),
-            self._create_stream_beginning_message(stream_2),
-            self._create_stream_beginning_message(stream_3),
-            self._create_event_message(ec, stream_1),
-            self._create_event_message(ec, stream_2),
-            self._create_event_message(ec, stream_3),
-            self._create_stream_end_message(stream_1),
-            self._create_stream_end_message(stream_2),
-            self._create_stream_end_message(stream_3),
-        ]
+        self._msgs = self._gen_msgs(ec, stream_1, stream_2, stream_3)
+
+    def _gen_msgs(self, ec, stream_1, stream_2, stream_3):
+        yield self._create_stream_beginning_message(stream_1)
+        yield self._create_stream_beginning_message(stream_2)
+        yield self._create_stream_beginning_message(stream_3)
+        yield self._create_event_message(ec, stream_1)
+        yield self._create_event_message(ec, stream_2)
+        yield self._create_event_message(ec, stream_3)
+        yield self._create_stream_end_message(stream_1)
+        yield self._create_stream_end_message(stream_2)
+        yield self._create_stream_end_message(stream_3)
 
     def __next__(self):
-        if len(self._msgs) == 0:
-            raise StopIteration
-
-        return self._msgs.pop(0)
+        return next(self._msgs)
 
 
 class _Src(bt2._UserSourceComponent, message_iterator_class=_MsgIter):
     def __init__(self, config, params, obj):
-        tc = self._create_trace_class()
-        sc = tc.create_stream_class()
-        ec = sc.create_event_class(name="the-event")
-        self._add_output_port("out", user_data=(tc, sc, ec))
+        self._add_output_port(
+            "out",
+            user_data=self._create_trace_class()
+            .create_stream_class()
+            .create_event_class(name="the-event"),
+        )
 
 
 @pytest.fixture(scope="module")

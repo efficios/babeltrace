@@ -3,7 +3,6 @@
 # Copyright (C) 2019 EfficiOS Inc.
 #
 
-import types
 import typing
 
 import bt2
@@ -61,43 +60,26 @@ def def_tc():
 def _get_all_msg_types():
     class MyIter(bt2._UserMessageIterator):
         def __init__(self, config, self_output_port):
-            nonlocal bound_msgs
+            packet, event_class = self_output_port.user_data
+            self._msgs = self._gen_msgs(packet, event_class)
 
-            self._at = 0
-            self._msgs = [
-                self._create_stream_beginning_message(
-                    self_output_port.user_data.stream
-                ),
-                self._create_packet_beginning_message(
-                    self_output_port.user_data.packet
-                ),
-            ]
+        def _gen_msgs(self, packet, event_class):
+            stream = packet.stream
+            yield self._create_stream_beginning_message(stream)
+            yield self._create_packet_beginning_message(packet)
 
-            msg = self._create_event_message(
-                self_output_port.user_data.event_class,
-                self_output_port.user_data.packet,
-                789,
-            )
+            msg = self._create_event_message(event_class, packet, 789)
             msg.event.payload_field["giraffe"] = 1
             msg.event.specific_context_field["ant"] = -1
             msg.event.common_context_field["cpu_id"] = 1
-            self._msgs.append(msg)
+            yield msg
 
-            self._msgs.append(
-                self._create_packet_end_message(self_output_port.user_data.packet)
-            )
-            self._msgs.append(
-                self._create_stream_end_message(self_output_port.user_data.stream)
-            )
-
-            bound_msgs = self._msgs
+            yield self._create_packet_end_message(packet)
+            yield self._create_stream_end_message(stream)
 
         def __next__(self):
-            if self._at == len(self._msgs):
-                raise bt2.Stop
-
-            msg = self._msgs[self._at]
-            self._at += 1
+            msg = next(self._msgs)
+            non_const_msgs.append(msg)
             return msg
 
     class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIter):
@@ -131,10 +113,9 @@ def _get_all_msg_types():
 
             self._add_output_port(
                 "out",
-                types.SimpleNamespace(
-                    tc=tc,
-                    stream=stream,
-                    event_class=sc.create_event_class(
+                (
+                    pkt,
+                    sc.create_event_class(
                         name="garou",
                         specific_context_field_class=tc.create_structure_field_class(
                             members=(("ant", tc.create_signed_integer_field_class(16)),)
@@ -146,12 +127,10 @@ def _get_all_msg_types():
                         ),
                         user_attributes={"an-event-class-attribute": 1},
                     ),
-                    trace=trace,
-                    packet=pkt,
                 ),
             )
 
-    bound_msgs = None
+    non_const_msgs = []
     graph = bt2.Graph()
     msg_iter = TestOutputPortMessageIterator(
         graph, graph.add_component(MySrc, "my_source").output_ports["out"]
@@ -159,7 +138,7 @@ def _get_all_msg_types():
     const_msgs = list(msg_iter)
 
     # Return dicts keyed by message type for easy lookup
-    return {type(m): m for m in bound_msgs}, {type(m): m for m in const_msgs}
+    return {type(m): m for m in non_const_msgs}, {type(m): m for m in const_msgs}
 
 
 def stream_beginning_msg():
@@ -271,16 +250,14 @@ def create_const_field(tc, fc, field_value_setter_func):
             pkt = stream.create_packet()
             field_value_setter_func(pkt.context_field[field_name])
 
-            self._msgs = [
-                self._create_stream_beginning_message(stream),
-                self._create_packet_beginning_message(pkt),
-            ]
+            self._msgs = self._gen_msgs(stream, pkt)
+
+        def _gen_msgs(self, stream, pkt):
+            yield self._create_stream_beginning_message(stream)
+            yield self._create_packet_beginning_message(pkt)
 
         def __next__(self):
-            if len(self._msgs) == 0:
-                raise StopIteration
-
-            return self._msgs.pop(0)
+            return next(self._msgs)
 
     class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIter):
         def __init__(self, config, params, obj):
@@ -326,16 +303,14 @@ def create_const_fc(tc, fc, field_value_setter_func):
             pkt = stream.create_packet()
             field_value_setter_func(pkt.context_field[field_name])
 
-            self._msgs = [
-                self._create_stream_beginning_message(stream),
-                self._create_packet_beginning_message(pkt),
-            ]
+            self._msgs = self._gen_msgs(stream, pkt)
+
+        def _gen_msgs(self, stream, pkt):
+            yield self._create_stream_beginning_message(stream)
+            yield self._create_packet_beginning_message(pkt)
 
         def __next__(self):
-            if len(self._msgs) == 0:
-                raise StopIteration
-
-            return self._msgs.pop(0)
+            return next(self._msgs)
 
     class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIter):
         def __init__(self, config, params, obj):

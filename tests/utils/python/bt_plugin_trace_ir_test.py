@@ -138,17 +138,15 @@ class AllFieldsIter(bt2._UserMessageIterator):
             dynamic_blob_with_length_field.length = 5
             dynamic_blob_with_length_field.data = b"buick"
 
-        self._msgs = [
-            self._create_stream_beginning_message(stream),
-            ev,
-            self._create_stream_end_message(stream),
-        ]
+        self._msgs = self._gen_msgs(stream, ev)
+
+    def _gen_msgs(self, stream, ev):
+        yield self._create_stream_beginning_message(stream)
+        yield ev
+        yield self._create_stream_end_message(stream)
 
     def __next__(self):
-        if len(self._msgs) > 0:
-            return self._msgs.pop(0)
-        else:
-            raise StopIteration
+        return next(self._msgs)
 
 
 @bt2.plugin_component_class

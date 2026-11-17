@@ -21,18 +21,14 @@ def const_ec(def_tc, sc):
 
     class MyIter(bt2._UserMessageIterator):
         def __init__(self, config, self_port_output):
-            trace = def_tc()
-            stream = trace.create_stream(sc)
-            self._msgs = [
-                self._create_stream_beginning_message(stream),
-                self._create_event_message(ec, stream),
-            ]
+            self._msgs = self._gen_msgs(ec, def_tc().create_stream(sc))
+
+        def _gen_msgs(self, ec, stream):
+            yield self._create_stream_beginning_message(stream)
+            yield self._create_event_message(ec, stream)
 
         def __next__(self):
-            if len(self._msgs) == 0:
-                raise StopIteration
-
-            return self._msgs.pop(0)
+            return next(self._msgs)
 
     class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIter):
         def __init__(self, config, params, obj):

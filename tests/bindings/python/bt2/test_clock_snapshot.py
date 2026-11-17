@@ -24,18 +24,16 @@ def cs_setup():
         def __init__(self, config, self_port_output):
             ec, stream = self_port_output.user_data
 
-            self._msgs = [
-                self._create_stream_beginning_message(stream),
-                self._create_event_message(ec, stream, 123),
-                self._create_event_message(ec, stream, 2**63),
-                self._create_stream_end_message(stream),
-            ]
+            self._msgs = self._gen_msgs(ec, stream)
+
+        def _gen_msgs(self, ec, stream):
+            yield self._create_stream_beginning_message(stream)
+            yield self._create_event_message(ec, stream, 123)
+            yield self._create_event_message(ec, stream, 2**63)
+            yield self._create_stream_end_message(stream)
 
         def __next__(self):
-            if self._msgs:
-                return self._msgs.pop(0)
-
-            raise bt2.Stop
+            return next(self._msgs)
 
     class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIter):
         def __init__(self, config, params, obj):

@@ -65,34 +65,40 @@ def _parse_index_file(path):
 
 class _Iter(bt2._UserMessageIterator):
     def __init__(self, config, port):
-        tc, sc, ec, opts = port.user_data
-        environment = (
-            {"tracer_name": opts.tracer_name} if opts.tracer_name is not None else None
+        ec, opts = port.user_data
+        sc = ec.stream_class
+        self._msgs = self._gen_msgs(
+            sc.trace_class(
+                environment=(
+                    {"tracer_name": opts.tracer_name}
+                    if opts.tracer_name is not None
+                    else None
+                )
+            ).create_stream(sc, name="the-stream"),
+            ec,
+            opts,
         )
-        stream = tc(environment=environment).create_stream(sc, name="the-stream")
-        msgs = [self._create_stream_beginning_message(stream)]
+
+    def _gen_msgs(self, stream, ec, opts):
+        yield self._create_stream_beginning_message(stream)
 
         if opts.with_packets:
             for _ in range(opts.num_packets):
                 pkt = stream.create_packet()
-                msgs.append(self._create_packet_beginning_message(pkt))
+                yield self._create_packet_beginning_message(pkt)
 
                 for _ in range(opts.events_per_pkt):
-                    msgs.append(self._create_event_message(ec, pkt))
+                    yield self._create_event_message(ec, pkt)
 
-                msgs.append(self._create_packet_end_message(pkt))
+                yield self._create_packet_end_message(pkt)
         else:
             for _ in range(opts.events_per_pkt):
-                msgs.append(self._create_event_message(ec, stream))
+                yield self._create_event_message(ec, stream)
 
-        msgs.append(self._create_stream_end_message(stream))
-        self._msgs = msgs
+        yield self._create_stream_end_message(stream)
 
     def __next__(self):
-        if not self._msgs:
-            raise StopIteration
-
-        return self._msgs.pop(0)
+        return next(self._msgs)
 
 
 # Test source component class.
@@ -128,8 +134,9 @@ class _Src(bt2._UserSourceComponent, message_iterator_class=_Iter):
         else:
             sc = tc.create_stream_class()
 
-        ec = sc.create_event_class(name="the-event")
-        self._add_output_port("out", user_data=(tc, sc, ec, obj))
+        self._add_output_port(
+            "out", user_data=(sc.create_event_class(name="the-event"), obj)
+        )
 
     @staticmethod
     def _user_get_supported_mip_versions(params, obj, log_level):

@@ -8,25 +8,27 @@ import bt_tests_utils as btu
 
 class _Iter(bt2._UserMessageIterator):
     def __init__(self, config, port):
-        tc, sc, ec, tracer_name = port.user_data
-        environment = {"tracer_name": tracer_name} if tracer_name is not None else None
-        stream = tc(environment=environment).create_stream(sc, name="the-stream")
+        ec, tracer_name = port.user_data
+        sc = ec.stream_class
+        stream = sc.trace_class(
+            environment=(
+                {"tracer_name": tracer_name} if tracer_name is not None else None
+            )
+        ).create_stream(sc, name="the-stream")
         pkt = stream.create_packet()
         pkt.context_field["cpu_id"] = 0
 
-        self._msgs = [
-            self._create_stream_beginning_message(stream),
-            self._create_packet_beginning_message(pkt),
-            self._create_event_message(ec, pkt),
-            self._create_packet_end_message(pkt),
-            self._create_stream_end_message(stream),
-        ]
+        self._msgs = self._gen_msgs(ec, stream, pkt)
+
+    def _gen_msgs(self, ec, stream, pkt):
+        yield self._create_stream_beginning_message(stream)
+        yield self._create_packet_beginning_message(pkt)
+        yield self._create_event_message(ec, pkt)
+        yield self._create_packet_end_message(pkt)
+        yield self._create_stream_end_message(stream)
 
     def __next__(self):
-        if not self._msgs:
-            raise StopIteration
-
-        return self._msgs.pop(0)
+        return next(self._msgs)
 
 
 # Test source component class.
@@ -51,8 +53,9 @@ class _Src(bt2._UserSourceComponent, message_iterator_class=_Iter):
                 members=[("cpu_id", tc.create_unsigned_integer_field_class())]
             ),
         )
-        ec = sc.create_event_class(name="the-event")
-        self._add_output_port("out", user_data=(tc, sc, ec, obj))
+        self._add_output_port(
+            "out", user_data=(sc.create_event_class(name="the-event"), obj)
+        )
 
     @staticmethod
     def _user_get_supported_mip_versions(params, obj, log_level):

@@ -17,13 +17,6 @@ class _MsgType(enum.Enum):
     MSG_ITER_INACTIVITY = 2
 
 
-class _TestSourceData:
-    def __init__(self, create_clk_cls_func, msg_type, clock_snapshot):
-        self.create_clk_cls_func = create_clk_cls_func
-        self.msg_type = msg_type
-        self.clock_snapshot = clock_snapshot
-
-
 def _create_no_clk_cls(comp):
     return None
 
@@ -77,46 +70,30 @@ def _is_valid_combo(
 
 class _TestSourceIter(bt2._UserMessageIterator):
     def __init__(self, config, port):
-        self._done = False
-        self._data = port.user_data
-        self._msgs = None
-        self._stream = None
+        create_clk_cls_func, msg_type, clock_snapshot = port.user_data
+        self._msgs = self._gen_msgs(create_clk_cls_func, msg_type, clock_snapshot)
 
-    def __next__(self):
-        if self._done:
-            raise StopIteration
-
-        clk_cls = self._data.create_clk_cls_func(self._component)
-        msg_type = self._data.msg_type
-        clock_snapshot = self._data.clock_snapshot
+    def _gen_msgs(self, create_clk_cls_func, msg_type, clock_snapshot):
+        clk_cls = create_clk_cls_func(self._component)
 
         if msg_type == _MsgType.STREAM:
-            # Store messages to return them one at a time
-            if self._msgs is None:
-                tc = self._component._create_trace_class()
-                sc = tc.create_stream_class(default_clock_class=clk_cls)
-                self._stream = tc().create_stream(sc)
+            tc = self._component._create_trace_class()
+            sc = tc.create_stream_class(default_clock_class=clk_cls)
+            stream = tc().create_stream(sc)
 
-                if clock_snapshot is not None:
-                    sb_msg = self._create_stream_beginning_message(
-                        self._stream, clock_snapshot
-                    )
-                else:
-                    sb_msg = self._create_stream_beginning_message(self._stream)
-
-                self._msgs = [sb_msg, self._create_stream_end_message(self._stream)]
-
-            if self._msgs:
-                return self._msgs.pop(0)
+            if clock_snapshot is not None:
+                yield self._create_stream_beginning_message(stream, clock_snapshot)
             else:
-                self._done = True
-                raise StopIteration
+                yield self._create_stream_beginning_message(stream)
+
+            yield self._create_stream_end_message(stream)
         elif msg_type == _MsgType.MSG_ITER_INACTIVITY:
-            msg = self._create_message_iterator_inactivity_message(
+            yield self._create_message_iterator_inactivity_message(
                 clk_cls, clock_snapshot
             )
-            self._done = True
-            return msg
+
+    def __next__(self):
+        return next(self._msgs)
 
 
 class _TestSource(bt2._UserSourceComponent, message_iterator_class=_TestSourceIter):
@@ -156,12 +133,12 @@ def _run_graph(
     src_comp1 = graph.add_component(
         _TestSource,
         "source-1",
-        obj=_TestSourceData(create_clk_cls_func_1, msg_type_1, clock_snapshot_1),
+        obj=(create_clk_cls_func_1, msg_type_1, clock_snapshot_1),
     )
     src_comp2 = graph.add_component(
         _TestSource,
         "source-2",
-        obj=_TestSourceData(create_clk_cls_func_2, msg_type_2, clock_snapshot_2),
+        obj=(create_clk_cls_func_2, msg_type_2, clock_snapshot_2),
     )
 
     # Add muxer component

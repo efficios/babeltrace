@@ -7,20 +7,14 @@ import pytest
 import bt_tests_utils as btu
 
 
-# Generic message iterator that calls the message function stored in its
-# user data.
+# Generic message iterator that calls the generator function stored in its
+# user data, passing itself, and returns the messages it yields.
 class _MsgIter(bt2._UserMessageIterator):
     def __init__(self, config, port):
-        port.user_data(self)
-        self._at = 0
+        self._msgs = port.user_data(self)
 
     def __next__(self):
-        if self._at < len(self._msgs):
-            msg = self._msgs[self._at]
-            self._at += 1
-            return msg
-
-        raise StopIteration
+        return next(self._msgs)
 
 
 # Tests that messages are ordered by timestamp across
@@ -33,10 +27,8 @@ class _BasicTsOrderingSrc(bt2._UserSourceComponent, message_iterator_class=_MsgI
                     tc.create_stream_class(default_clock_class=clk_cls)
                 )
 
-                msg_iter._msgs = [
-                    msg_iter._create_stream_beginning_message(stream, ts),
-                    msg_iter._create_stream_end_message(stream, iter_id * 193),
-                ]
+                yield msg_iter._create_stream_beginning_message(stream, ts)
+                yield msg_iter._create_stream_end_message(stream, iter_id * 193)
 
             return func
 
@@ -65,11 +57,9 @@ class _DiffEcIdSrc(bt2._UserSourceComponent, message_iterator_class=_MsgIter):
 
                 # Use event class ID as timestamp so that both stream
                 # beginning messages are not at the same time!
-                msg_iter._msgs = [
-                    msg_iter._create_stream_beginning_message(stream, ec.id),
-                    msg_iter._create_event_message(ec, stream, 50),
-                    msg_iter._create_stream_end_message(stream, iter_id * 193),
-                ]
+                yield msg_iter._create_stream_beginning_message(stream, ec.id)
+                yield msg_iter._create_event_message(ec, stream, 50)
+                yield msg_iter._create_stream_end_message(stream, iter_id * 193)
 
             return func
 
@@ -98,11 +88,9 @@ class _DiffEcNameSrc(bt2._UserSourceComponent, message_iterator_class=_MsgIter):
 
                 # Use event class name length as timestamp so that both
                 # stream beginning messages are not at the same time.
-                msg_iter._msgs = [
-                    msg_iter._create_stream_beginning_message(stream, len(ec.name)),
-                    msg_iter._create_event_message(ec, stream, 50),
-                    msg_iter._create_stream_end_message(stream, iter_id * 193),
-                ]
+                yield msg_iter._create_stream_beginning_message(stream, len(ec.name))
+                yield msg_iter._create_event_message(ec, stream, 50)
+                yield msg_iter._create_stream_end_message(stream, iter_id * 193)
 
             return func
 
@@ -121,9 +109,7 @@ class _DiffInactivityMsgCsSrc(
     def __init__(self, config, params, obj):
         def make_msgs(clk_cls):
             def func(msg_iter):
-                msg_iter._msgs = [
-                    msg_iter._create_message_iterator_inactivity_message(clk_cls, 0)
-                ]
+                yield msg_iter._create_message_iterator_inactivity_message(clk_cls, 0)
 
             return func
 
@@ -150,10 +136,8 @@ class _DiffScIdSrc(bt2._UserSourceComponent, message_iterator_class=_MsgIter):
 
                 stream = tc().create_stream(sc, 0)
 
-                msg_iter._msgs = [
-                    msg_iter._create_stream_beginning_message(stream, 0),
-                    msg_iter._create_stream_end_message(stream, iter_id * 193),
-                ]
+                yield msg_iter._create_stream_beginning_message(stream, 0)
+                yield msg_iter._create_stream_end_message(stream, iter_id * 193)
 
             return func
 
@@ -179,10 +163,8 @@ class _DiffScNameSrc(bt2._UserSourceComponent, message_iterator_class=_MsgIter):
 
                 stream = tc().create_stream(sc, 0)
 
-                msg_iter._msgs = [
-                    msg_iter._create_stream_beginning_message(stream, 0),
-                    msg_iter._create_stream_end_message(stream, iter_id * 193),
-                ]
+                yield msg_iter._create_stream_beginning_message(stream, 0)
+                yield msg_iter._create_stream_end_message(stream, iter_id * 193)
 
             return func
 
@@ -209,10 +191,8 @@ class _DiffScNoNameSrc(bt2._UserSourceComponent, message_iterator_class=_MsgIter
 
                 stream = tc().create_stream(sc, 0)
 
-                msg_iter._msgs = [
-                    msg_iter._create_stream_beginning_message(stream, 0),
-                    msg_iter._create_stream_end_message(stream, iter_id * 193),
-                ]
+                yield msg_iter._create_stream_beginning_message(stream, 0)
+                yield msg_iter._create_stream_end_message(stream, iter_id * 193)
 
             return func
 
@@ -235,10 +215,8 @@ class _DiffStreamIdSrc(bt2._UserSourceComponent, message_iterator_class=_MsgIter
 
                 stream = tc().create_stream(sc, stream_id)
 
-                msg_iter._msgs = [
-                    msg_iter._create_stream_beginning_message(stream, 0),
-                    msg_iter._create_stream_end_message(stream, iter_id * 193),
-                ]
+                yield msg_iter._create_stream_beginning_message(stream, 0)
+                yield msg_iter._create_stream_end_message(stream, iter_id * 193)
 
             return func
 
@@ -261,10 +239,8 @@ class _DiffStreamNameSrc(bt2._UserSourceComponent, message_iterator_class=_MsgIt
 
                 stream = tc().create_stream(sc, 0, stream_name)
 
-                msg_iter._msgs = [
-                    msg_iter._create_stream_beginning_message(stream, 0),
-                    msg_iter._create_stream_end_message(stream, iter_id * 193),
-                ]
+                yield msg_iter._create_stream_beginning_message(stream, 0)
+                yield msg_iter._create_stream_end_message(stream, iter_id * 193)
 
             return func
 
@@ -288,10 +264,8 @@ class _DiffStreamNoNameSrc(bt2._UserSourceComponent, message_iterator_class=_Msg
 
                 stream = tc().create_stream(sc, 0, name=stream_name)
 
-                msg_iter._msgs = [
-                    msg_iter._create_stream_beginning_message(stream, 0),
-                    msg_iter._create_stream_end_message(stream, iter_id * 193),
-                ]
+                yield msg_iter._create_stream_beginning_message(stream, 0)
+                yield msg_iter._create_stream_end_message(stream, iter_id * 193)
 
             return func
 
@@ -314,10 +288,8 @@ class _DiffTraceNameSrc(bt2._UserSourceComponent, message_iterator_class=_MsgIte
 
                 stream = tc(name=trace_name).create_stream(sc, 0)
 
-                msg_iter._msgs = [
-                    msg_iter._create_stream_beginning_message(stream, 0),
-                    msg_iter._create_stream_end_message(stream, iter_id * 193),
-                ]
+                yield msg_iter._create_stream_beginning_message(stream, 0)
+                yield msg_iter._create_stream_end_message(stream, iter_id * 193)
 
             return func
 
@@ -344,11 +316,9 @@ class _MultiMsgIterOrderingSrc(
             sc_0_stream_1 = tc1(name="hello").create_stream(stream_class0, id=1)
             event_class = stream_class0.create_event_class(name="saumon atlantique")
 
-            msg_iter._msgs = [
-                msg_iter._create_stream_beginning_message(sc_0_stream_1, 0),
-                msg_iter._create_event_message(event_class, sc_0_stream_1, cs_value),
-                msg_iter._create_stream_end_message(sc_0_stream_1, 193),
-            ]
+            yield msg_iter._create_stream_beginning_message(sc_0_stream_1, 0)
+            yield msg_iter._create_event_message(event_class, sc_0_stream_1, cs_value)
+            yield msg_iter._create_stream_end_message(sc_0_stream_1, 193)
 
         def make_msgs_2(msg_iter):
             # Packet beginning, 2500 ns, trace "meow", stream class 0, stream 1
@@ -364,12 +334,10 @@ class _MultiMsgIterOrderingSrc(
             sc_0_stream_1 = tc2(name="meow").create_stream(stream_class0, id=1)
             packet = sc_0_stream_1.create_packet()
 
-            msg_iter._msgs = [
-                msg_iter._create_stream_beginning_message(sc_0_stream_1, 1),
-                msg_iter._create_packet_beginning_message(packet, cs_value),
-                msg_iter._create_packet_end_message(packet, 2 * 79),
-                msg_iter._create_stream_end_message(sc_0_stream_1, 2 * 193),
-            ]
+            yield msg_iter._create_stream_beginning_message(sc_0_stream_1, 1)
+            yield msg_iter._create_packet_beginning_message(packet, cs_value)
+            yield msg_iter._create_packet_end_message(packet, 2 * 79)
+            yield msg_iter._create_stream_end_message(sc_0_stream_1, 2 * 193)
 
         def make_msgs_3(msg_iter):
             # Stream beginning, 2500 ns, trace "hello", stream class 0, stream 0
@@ -379,10 +347,8 @@ class _MultiMsgIterOrderingSrc(
 
             sc_0_stream_0 = tc3(name="hello").create_stream(stream_class0, id=0)
 
-            msg_iter._msgs = [
-                msg_iter._create_stream_beginning_message(sc_0_stream_0, cs_value),
-                msg_iter._create_stream_end_message(sc_0_stream_0, 3 * 193),
-            ]
+            yield msg_iter._create_stream_beginning_message(sc_0_stream_0, cs_value)
+            yield msg_iter._create_stream_end_message(sc_0_stream_0, 3 * 193)
 
         def make_msgs_4(msg_iter):
             # Event, 2500 ns, trace "meow", stream class 1, stream 1
@@ -393,11 +359,9 @@ class _MultiMsgIterOrderingSrc(
             sc_1_stream_1 = tc4(name="meow").create_stream(stream_class1, id=1)
             event_class = stream_class1.create_event_class(name="bar rayé")
 
-            msg_iter._msgs = [
-                msg_iter._create_stream_beginning_message(sc_1_stream_1, 3),
-                msg_iter._create_event_message(event_class, sc_1_stream_1, cs_value),
-                msg_iter._create_stream_end_message(sc_1_stream_1, 4 * 193),
-            ]
+            yield msg_iter._create_stream_beginning_message(sc_1_stream_1, 3)
+            yield msg_iter._create_event_message(event_class, sc_1_stream_1, cs_value)
+            yield msg_iter._create_stream_end_message(sc_1_stream_1, 4 * 193)
 
         tc1 = self._create_trace_class(assigns_automatic_stream_class_id=False)
         tc2 = self._create_trace_class(assigns_automatic_stream_class_id=False)

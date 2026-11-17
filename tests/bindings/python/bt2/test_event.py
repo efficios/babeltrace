@@ -24,12 +24,14 @@ def _const_ev_msg(
 ):
     class MyIter(bt2._UserMessageIterator):
         def __init__(self, config, self_output_port):
-            self._at = 0
-            self._msgs = [self._create_stream_beginning_message(test_data.stream)]
+            self._msgs = self._gen_msgs()
+
+        def _gen_msgs(self):
+            yield self._create_stream_beginning_message(test_data.stream)
 
             if with_pkt:
                 assert test_data.pkt
-                self._msgs.append(self._create_packet_beginning_message(test_data.pkt))
+                yield self._create_packet_beginning_message(test_data.pkt)
 
             def_cs = 789 if with_clk_cls else None
 
@@ -45,20 +47,15 @@ def _const_ev_msg(
             if ec_fc_cfg is not None:
                 ec_fc_cfg(msg.event)
 
-            self._msgs.append(msg)
+            yield msg
 
             if with_pkt:
-                self._msgs.append(self._create_packet_end_message(test_data.pkt))
+                yield self._create_packet_end_message(test_data.pkt)
 
-            self._msgs.append(self._create_stream_end_message(test_data.stream))
+            yield self._create_stream_end_message(test_data.stream)
 
         def __next__(self):
-            if self._at == len(self._msgs):
-                raise bt2.Stop
-
-            msg = self._msgs[self._at]
-            self._at += 1
-            return msg
+            return next(self._msgs)
 
     class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIter):
         def __init__(self, config, params, obj):

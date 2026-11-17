@@ -343,28 +343,32 @@ def test_addr():
 def test_reuse_msg():
     class MyIter(bt2._UserMessageIterator):
         def __init__(self, config, port):
-            tc, sc, ec = port.user_data
-            stream = tc().create_stream(sc)
+            ec = port.user_data
+            sc = ec.stream_class
+            stream = sc.trace_class().create_stream(sc)
             pkt = stream.create_packet()
+            self._msgs = self._gen_msgs(stream, pkt, ec)
 
-            # This message will be returned twice by __next__()
+        def _gen_msgs(self, stream, pkt, ec):
+            yield self._create_stream_beginning_message(stream)
+            yield self._create_packet_beginning_message(pkt)
+
+            # This message is returned twice
             ev_msg = self._create_event_message(ec, pkt)
-
-            self._msgs = [
-                self._create_stream_beginning_message(stream),
-                self._create_packet_beginning_message(pkt),
-                ev_msg,
-                ev_msg,
-            ]
+            yield ev_msg
+            yield ev_msg
 
         def __next__(self):
-            return self._msgs.pop(0)
+            return next(self._msgs)
 
     class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIter):
         def __init__(self, config, params, obj):
-            tc = self._create_trace_class()
-            sc = tc.create_stream_class(supports_packets=True)
-            self._add_output_port("out", (tc, sc, sc.create_event_class()))
+            self._add_output_port(
+                "out",
+                self._create_trace_class()
+                .create_stream_class(supports_packets=True)
+                .create_event_class(),
+            )
 
     graph = bt2.Graph()
     src_comp = graph.add_component(MySrc, "src")
@@ -487,29 +491,23 @@ def _setup_seek_test(
 ):
     class MySrcIter(bt2._UserMessageIterator):
         def __init__(self, config, port):
-            tc, sc, ec = port.user_data
-            stream = tc().create_stream(sc)
-            pkt = stream.create_packet()
-
-            self._msgs = [
-                self._create_stream_beginning_message(stream),
-                self._create_packet_beginning_message(pkt),
-                self._create_event_message(ec, pkt),
-                self._create_event_message(ec, pkt),
-                self._create_packet_end_message(pkt),
-                self._create_stream_end_message(stream),
-            ]
-
-            self._at = 0
+            self._ec = port.user_data
+            sc = self._ec.stream_class
+            self._stream = sc.trace_class().create_stream(sc)
+            self._pkt = self._stream.create_packet()
+            self._msgs = self._gen_msgs()
             config.can_seek_forward = can_seek_forward
 
+        def _gen_msgs(self):
+            yield self._create_stream_beginning_message(self._stream)
+            yield self._create_packet_beginning_message(self._pkt)
+            yield self._create_event_message(self._ec, self._pkt)
+            yield self._create_event_message(self._ec, self._pkt)
+            yield self._create_packet_end_message(self._pkt)
+            yield self._create_stream_end_message(self._stream)
+
         def __next__(self):
-            if self._at < len(self._msgs):
-                msg = self._msgs[self._at]
-                self._at += 1
-                return msg
-            else:
-                raise StopIteration
+            return next(self._msgs)
 
     if user_seek_beginning is not None:
         MySrcIter._user_seek_beginning = user_seek_beginning
@@ -525,9 +523,12 @@ def _setup_seek_test(
 
     class MySrc(bt2._UserSourceComponent, message_iterator_class=MySrcIter):
         def __init__(self, config, params, obj):
-            tc = self._create_trace_class()
-            sc = tc.create_stream_class(supports_packets=True)
-            self._add_output_port("out", (tc, sc, sc.create_event_class()))
+            self._add_output_port(
+                "out",
+                self._create_trace_class()
+                .create_stream_class(supports_packets=True)
+                .create_event_class(),
+            )
 
     class MyFltIter(bt2._UserMessageIterator):
         def __init__(self, config, port):
@@ -712,7 +713,7 @@ def test_seek_beginning():
             msg = next(self._msg_iter)
 
     def _user_seek_beginning(self):
-        self._at = 0
+        self._msgs = self._gen_msgs()
 
     msg = None
     graph = _setup_seek_test(MySink, user_seek_beginning=_user_seek_beginning)

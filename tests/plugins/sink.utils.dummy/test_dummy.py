@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
 
 import enum
-import types
 
 import bt2
 import pytest
@@ -19,71 +18,64 @@ class _Scenario(enum.Enum):
 # message type the `sink.utils.dummy` component is expected to consume.
 class _Iter(bt2._UserMessageIterator):
     def __init__(self, config, port):
-        test_cfg = port.user_data
+        ec, scenario, name = port.user_data
 
-        if test_cfg.scenario is _Scenario.FAIL_IMMEDIATELY:
+        if scenario is _Scenario.FAIL_IMMEDIATELY:
             self._msgs = None
             return
 
-        stream = test_cfg.tc().create_stream(test_cfg.sc, name=test_cfg.name)
+        sc = ec.stream_class
+        stream = sc.trace_class().create_stream(sc, name=name)
+        self._msgs = self._gen_msgs(stream, ec, scenario)
 
-        if test_cfg.scenario is _Scenario.EMPTY_STREAM:
-            self._msgs = [
-                self._create_stream_beginning_message(stream, 0),
-                self._create_stream_end_message(stream, 100),
-            ]
-        elif test_cfg.scenario is _Scenario.ALL_MSGS:
+    def _gen_msgs(self, stream, ec, scenario):
+        if scenario is _Scenario.EMPTY_STREAM:
+            yield self._create_stream_beginning_message(stream, 0)
+            yield self._create_stream_end_message(stream, 100)
+        elif scenario is _Scenario.ALL_MSGS:
             pkt = stream.create_packet()
 
-            self._msgs = [
-                self._create_stream_beginning_message(stream, 0),
-                self._create_packet_beginning_message(pkt, 10),
-                self._create_event_message(test_cfg.ec, pkt, 20),
-                self._create_message_iterator_inactivity_message(test_cfg.clk_cls, 25),
-                self._create_discarded_events_message(stream, 3, 26, 28),
-                self._create_event_message(test_cfg.ec, pkt, 30),
-                self._create_packet_end_message(pkt, 40),
-                self._create_discarded_packets_message(stream, 5, 41, 50),
-                self._create_stream_end_message(stream, 60),
-            ]
+            yield self._create_stream_beginning_message(stream, 0)
+            yield self._create_packet_beginning_message(pkt, 10)
+            yield self._create_event_message(ec, pkt, 20)
+            yield self._create_message_iterator_inactivity_message(
+                ec.stream_class.default_clock_class, 25
+            )
+            yield self._create_discarded_events_message(stream, 3, 26, 28)
+            yield self._create_event_message(ec, pkt, 30)
+            yield self._create_packet_end_message(pkt, 40)
+            yield self._create_discarded_packets_message(stream, 5, 41, 50)
+            yield self._create_stream_end_message(stream, 60)
         else:
-            raise AssertionError(f"unknown scenario `{test_cfg.scenario}`")
+            raise AssertionError(f"unknown scenario `{scenario}`")
 
     def __next__(self):
         if self._msgs is None:
             raise ValueError("source failure")
 
-        if not self._msgs:
-            raise bt2.Stop
-
-        return self._msgs.pop(0)
+        return next(self._msgs)
 
 
 # Source component class to feed the `sink.utils.dummy` component.
 class _Src(bt2._UserSourceComponent, message_iterator_class=_Iter):
     def __init__(self, config, params, obj):
-        tc = self._create_trace_class()
-        clk_cls = self._create_clock_class()
-        sc = tc.create_stream_class(
-            default_clock_class=clk_cls,
-            supports_packets=True,
-            packets_have_beginning_default_clock_snapshot=True,
-            packets_have_end_default_clock_snapshot=True,
-            supports_discarded_events=True,
-            discarded_events_have_default_clock_snapshots=True,
-            supports_discarded_packets=True,
-            discarded_packets_have_default_clock_snapshots=True,
-        )
-        ec = sc.create_event_class(name="the-event")
         self._add_output_port(
             "out",
-            user_data=types.SimpleNamespace(
-                tc=tc,
-                sc=sc,
-                ec=ec,
-                clk_cls=clk_cls,
-                scenario=obj,
-                name=str(params["name"]) if "name" in params else "the-stream",
+            user_data=(
+                self._create_trace_class()
+                .create_stream_class(
+                    default_clock_class=self._create_clock_class(),
+                    supports_packets=True,
+                    packets_have_beginning_default_clock_snapshot=True,
+                    packets_have_end_default_clock_snapshot=True,
+                    supports_discarded_events=True,
+                    discarded_events_have_default_clock_snapshots=True,
+                    supports_discarded_packets=True,
+                    discarded_packets_have_default_clock_snapshots=True,
+                )
+                .create_event_class(name="the-event"),
+                obj,
+                str(params["name"]) if "name" in params else "the-stream",
             ),
         )
 

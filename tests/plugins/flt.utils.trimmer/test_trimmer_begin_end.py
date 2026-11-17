@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-2.0-only
 
 import time
-import types
 import datetime
+import functools
 from typing import Any, Dict, List, Union, Callable, Iterator, Optional
 
 import bt2
@@ -35,30 +35,28 @@ def _event_name(ns: int) -> str:
 
 class _MsgIter(bt2._UserMessageIterator):
     def __init__(self, config, port):
-        stream = port.user_data.tc().create_stream(port.user_data.sc)
-        self._msgs = [self._create_stream_beginning_message(stream)]
+        sc, ec, times = port.user_data
+        stream = sc.trace_class().create_stream(sc)
 
-        for ns in port.user_data.times:
-            self._msgs.append(
-                self._create_event_message(
-                    port.user_data.ec(_event_name(ns)), stream, ns
-                )
-            )
-
-        self._msgs.append(self._create_stream_end_message(stream))
-        self._at = 0
+        # Returns a new generator of the messages, used again when
+        # seeking to the beginning.
+        self._new_msgs = functools.partial(self._gen_msgs, stream, ec, times)
+        self._msgs = self._new_msgs()
         config.can_seek_forward = True
 
+    def _gen_msgs(self, stream, ec, times):
+        yield self._create_stream_beginning_message(stream)
+
+        for ns in times:
+            yield self._create_event_message(ec(_event_name(ns)), stream, ns)
+
+        yield self._create_stream_end_message(stream)
+
     def _user_seek_beginning(self):
-        self._at = 0
+        self._msgs = self._new_msgs()
 
     def __next__(self):
-        if self._at < len(self._msgs):
-            msg = self._msgs[self._at]
-            self._at += 1
-            return msg
-
-        raise StopIteration
+        return next(self._msgs)
 
 
 # Source of which the single stream contains one event message for each
@@ -81,9 +79,7 @@ class _Src(bt2._UserSourceComponent, message_iterator_class=_MsgIter):
 
             return ecs[name]
 
-        self._add_output_port(
-            "out", types.SimpleNamespace(tc=tc, sc=sc, ec=ec, times=times)
-        )
+        self._add_output_port("out", (sc, ec, times))
 
 
 # Returns the names of the events which a trimmer having the

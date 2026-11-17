@@ -24,21 +24,17 @@ class _Iter(bt2._UserMessageIterator):
     def __init__(self, config, port):
         tc, stream_clss, event_clss = port.user_data
         trace = tc()
-        self._msgs = []
+        self._msgs = self._gen_msgs(trace, stream_clss, event_clss)
 
+    def _gen_msgs(self, trace, stream_clss, event_clss):
         for i, (sc, ec) in enumerate(zip(stream_clss, event_clss)):
             stream = trace.create_stream(sc, name="stream-{}".format(i))
-            self._msgs += [
-                self._create_stream_beginning_message(stream),
-                self._create_event_message(ec, stream, default_clock_snapshot=100 + i),
-                self._create_stream_end_message(stream),
-            ]
+            yield self._create_stream_beginning_message(stream)
+            yield self._create_event_message(ec, stream, default_clock_snapshot=100 + i)
+            yield self._create_stream_end_message(stream)
 
     def __next__(self):
-        if not self._msgs:
-            raise StopIteration
-
-        return self._msgs.pop(0)
+        return next(self._msgs)
 
 
 # Test source component class.

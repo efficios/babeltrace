@@ -102,17 +102,15 @@ class _NamesMsgIter(bt2._UserMessageIterator):
         stream = tc(name="the-trace", **mip1_kwargs).create_stream(
             sc, name="the-stream"
         )
-        self._msgs = [
-            self._create_stream_beginning_message(stream),
-            self._create_event_message(ec, stream),
-            self._create_stream_end_message(stream),
-        ]
+        self._msgs = self._gen_msgs(ec, stream)
+
+    def _gen_msgs(self, ec, stream):
+        yield self._create_stream_beginning_message(stream)
+        yield self._create_event_message(ec, stream)
+        yield self._create_stream_end_message(stream)
 
     def __next__(self):
-        if len(self._msgs) == 0:
-            raise StopIteration
-
-        return self._msgs.pop(0)
+        return next(self._msgs)
 
 
 class _NamesSrc(bt2._UserSourceComponent, message_iterator_class=_NamesMsgIter):

@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2025 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
-import types
+import functools
 
 import bt2
 import pytest
@@ -11,50 +11,45 @@ import bt_tests_utils as btu
 
 class _MsgIter(bt2._UserMessageIterator):
     def __init__(self, config, port):
-        stream = port.user_data.tc().create_stream(port.user_data.sc)
+        ec1, ec2, with_pkt_msgs, with_stream_msgs_cs = port.user_data
+        sc = ec1.stream_class
+        stream = sc.trace_class().create_stream(sc)
+        pkt = stream.create_packet() if with_pkt_msgs else None
 
-        if port.user_data.with_pkt_msgs:
-            pkt = stream.create_packet()
-
-        if port.user_data.with_stream_msgs_cs:
-            stream_beginning_msg = self._create_stream_beginning_message(stream, 100)
-        else:
-            stream_beginning_msg = self._create_stream_beginning_message(stream)
-
-        parent = pkt if port.user_data.with_pkt_msgs else stream
-        ev_msg1 = self._create_event_message(port.user_data.ec1, parent, 300)
-        ev_msg2 = self._create_event_message(port.user_data.ec2, parent, 400)
-
-        if port.user_data.with_stream_msgs_cs:
-            stream_end_msg = self._create_stream_end_message(stream, 1000)
-        else:
-            stream_end_msg = self._create_stream_end_message(stream)
-
-        self._msgs = [stream_beginning_msg]
-
-        if port.user_data.with_pkt_msgs:
-            self._msgs.append(self._create_packet_beginning_message(pkt, 200))
-
-        self._msgs.append(ev_msg1)
-        self._msgs.append(ev_msg2)
-
-        if port.user_data.with_pkt_msgs:
-            self._msgs.append(self._create_packet_end_message(pkt, 900))
-
-        self._msgs.append(stream_end_msg)
-        self._at = 0
+        # Returns a new generator of the messages, used again when
+        # seeking to the beginning.
+        self._new_msgs = functools.partial(
+            self._gen_msgs, stream, pkt, ec1, ec2, with_stream_msgs_cs
+        )
+        self._msgs = self._new_msgs()
         config.can_seek_forward = True
 
+    def _gen_msgs(self, stream, pkt, ec1, ec2, with_stream_msgs_cs):
+        if with_stream_msgs_cs:
+            yield self._create_stream_beginning_message(stream, 100)
+        else:
+            yield self._create_stream_beginning_message(stream)
+
+        if pkt is not None:
+            yield self._create_packet_beginning_message(pkt, 200)
+
+        parent = pkt if pkt is not None else stream
+        yield self._create_event_message(ec1, parent, 300)
+        yield self._create_event_message(ec2, parent, 400)
+
+        if pkt is not None:
+            yield self._create_packet_end_message(pkt, 900)
+
+        if with_stream_msgs_cs:
+            yield self._create_stream_end_message(stream, 1000)
+        else:
+            yield self._create_stream_end_message(stream)
+
     def _user_seek_beginning(self):
-        self._at = 0
+        self._msgs = self._new_msgs()
 
     def __next__(self):
-        if self._at < len(self._msgs):
-            msg = self._msgs[self._at]
-            self._at += 1
-            return msg
-
-        raise StopIteration
+        return next(self._msgs)
 
 
 class _Src(bt2._UserSourceComponent, message_iterator_class=_MsgIter):
@@ -77,13 +72,11 @@ class _Src(bt2._UserSourceComponent, message_iterator_class=_MsgIter):
 
         self._add_output_port(
             "out",
-            types.SimpleNamespace(
-                tc=tc,
-                sc=sc,
-                ec1=sc.create_event_class(name="event 1"),
-                ec2=sc.create_event_class(name="event 2"),
-                with_pkt_msgs=with_pkt_msgs,
-                with_stream_msgs_cs=bool(params["with-stream-msgs-cs"]),
+            (
+                sc.create_event_class(name="event 1"),
+                sc.create_event_class(name="event 2"),
+                with_pkt_msgs,
+                bool(params["with-stream-msgs-cs"]),
             ),
         )
 

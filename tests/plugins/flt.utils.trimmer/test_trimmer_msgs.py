@@ -1,23 +1,31 @@
 # SPDX-FileCopyrightText: 2026 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
-from typing import Any, Dict, List, Tuple, Callable, Optional
+from typing import Any, Dict, List, Tuple, Callable, Iterator, Optional
 
 import bt2
 import pytest
 import bt_tests_utils as btu
+
+# Function which returns a new iterator of the messages of a
+# `_SrcMsgIter` instance.
+_GenMsgs = Callable[[], Iterator[bt2._MessageConst]]
+
+# Function which does the setup of a `_SrcMsgIter` instance (stream,
+# etc.) from the latter and returns a `_GenMsgs` function.
+_SetupMsgIter = Callable[[bt2._UserMessageIterator], _GenMsgs]
 
 
 # Data of the output port of a `_Src` component.
 class _SrcPortData:
     def __init__(
         self,
-        create_msgs: Callable[[bt2._UserMessageIterator], List[bt2._MessageConst]],
+        setup_msg_iter: _SetupMsgIter,
         seek_try_again_count: int = 0,
     ):
-        # Function which creates and returns the messages of a
-        # `_SrcMsgIter` instance from the latter.
-        self.create_msgs = create_msgs
+        # Function which sets up a `_SrcMsgIter` instance and returns its
+        # messages generator function.
+        self.setup_msg_iter = setup_msg_iter
 
         # Remaining number of times the "seek beginning" method of a
         # `_SrcMsgIter` instance raises `bt2.TryAgain`
@@ -25,13 +33,14 @@ class _SrcPortData:
         self.seek_try_again_count = seek_try_again_count
 
 
-# Message iterator of a `_Src` component: sends the messages which
-# `create_msgs` of its port data returns.
+# Message iterator of a `_Src` component: sends the messages of the
+# iterators which the function returned by `setup_msg_iter` of its port
+# data returns.
 class _SrcMsgIter(bt2._UserMessageIterator):
     def __init__(self, config, port):
         self._data = port.user_data
-        self._msgs = self._data.create_msgs(self)
-        self._at = 0
+        self._gen_msgs = self._data.setup_msg_iter(self)
+        self._msgs = self._gen_msgs()
         config.can_seek_forward = True
 
     def _user_seek_beginning(self):
@@ -39,15 +48,10 @@ class _SrcMsgIter(bt2._UserMessageIterator):
             self._data.seek_try_again_count -= 1
             raise bt2.TryAgain
 
-        self._at = 0
+        self._msgs = self._gen_msgs()
 
     def __next__(self):
-        if self._at == len(self._msgs):
-            raise StopIteration
-
-        msg = self._msgs[self._at]
-        self._at += 1
-        return msg
+        return next(self._msgs)
 
 
 # Source component of which the `obj` parameter is the data of its
@@ -147,19 +151,20 @@ def _msg_summary(msg: bt2._MessageConst) -> Tuple[str, Optional[int]]:
 def test_inactivity_infinite_end(
     trimmer_comp_cls: bt2._FilterComponentClassConst, trimmer_params: Dict[str, Any]
 ):
-    def create_msgs(msg_iter: bt2._UserMessageIterator):
+    def setup_msg_iter(msg_iter: bt2._UserMessageIterator):
         stream, ec = _create_stream(msg_iter, frequency=1)
         cc = stream.cls.default_clock_class
 
-        return [
-            msg_iter._create_stream_beginning_message(stream, 1),
-            msg_iter._create_event_message(ec, stream, 2),
-            msg_iter._create_message_iterator_inactivity_message(cc, 50),
-            msg_iter._create_event_message(ec, stream, 100),
-            msg_iter._create_stream_end_message(stream, 200),
-        ]
+        def gen_msgs():
+            yield msg_iter._create_stream_beginning_message(stream, 1)
+            yield msg_iter._create_event_message(ec, stream, 2)
+            yield msg_iter._create_message_iterator_inactivity_message(cc, 50)
+            yield msg_iter._create_event_message(ec, stream, 100)
+            yield msg_iter._create_stream_end_message(stream, 200)
 
-    msgs = _trim(trimmer_comp_cls, _SrcPortData(create_msgs), trimmer_params)
+        return gen_msgs
+
+    msgs = _trim(trimmer_comp_cls, _SrcPortData(setup_msg_iter), trimmer_params)
     assert [_msg_summary(msg) for msg in msgs] == [
         ("stream-beginning", 1),
         ("event", 2),
@@ -181,19 +186,20 @@ def test_inactivity_infinite_end(
 def test_no_default_clock_class(
     trimmer_comp_cls: bt2._FilterComponentClassConst, trimmer_params: Dict[str, Any]
 ):
-    def create_msgs(msg_iter: bt2._UserMessageIterator):
+    def setup_msg_iter(msg_iter: bt2._UserMessageIterator):
         stream, ec = _create_stream(msg_iter)
 
-        return [
-            msg_iter._create_stream_beginning_message(stream),
-            msg_iter._create_event_message(ec, stream),
-            msg_iter._create_stream_end_message(stream),
-        ]
+        def gen_msgs():
+            yield msg_iter._create_stream_beginning_message(stream)
+            yield msg_iter._create_event_message(ec, stream)
+            yield msg_iter._create_stream_end_message(stream)
+
+        return gen_msgs
 
     with btu.raises_bt2_error_with_causes(
         "Unsupported message: stream class has no default clock class"
     ):
-        _trim(trimmer_comp_cls, _SrcPortData(create_msgs), trimmer_params)
+        _trim(trimmer_comp_cls, _SrcPortData(setup_msg_iter), trimmer_params)
 
 
 # Tests that a `flt.utils.trimmer` message iterator appends an error
@@ -202,53 +208,55 @@ def test_no_default_clock_class(
 def test_clock_snapshot_ns_from_origin_overflow(
     trimmer_comp_cls: bt2._FilterComponentClassConst,
 ):
-    def create_msgs(msg_iter: bt2._UserMessageIterator):
+    def setup_msg_iter(msg_iter: bt2._UserMessageIterator):
         # The number of nanoseconds from origin of this offset doesn't
         # fit a signed 64-bit integer.
         stream, ec = _create_stream(
             msg_iter, frequency=1, offset=bt2.ClockOffset(10**10)
         )
 
-        return [
-            msg_iter._create_stream_beginning_message(stream),
-            msg_iter._create_event_message(ec, stream, 23),
-            msg_iter._create_stream_end_message(stream),
-        ]
+        def gen_msgs():
+            yield msg_iter._create_stream_beginning_message(stream)
+            yield msg_iter._create_event_message(ec, stream, 23)
+            yield msg_iter._create_stream_end_message(stream)
+
+        return gen_msgs
 
     with btu.raises_bt2_error_with_causes(
         "Cannot convert clock snapshot to nanoseconds from origin: "
         "msg-type=Event, clock-snapshot-value=23"
     ):
-        _trim(trimmer_comp_cls, _SrcPortData(create_msgs), {})
+        _trim(trimmer_comp_cls, _SrcPortData(setup_msg_iter), {})
 
 
 # Tests that a `flt.utils.trimmer` message iterator appends an error
 # cause when it can't convert the end time of the trimming time range
 # to a value of the default clock class of a stream to end.
 def test_end_clock_value_overflow(trimmer_comp_cls: bt2._FilterComponentClassConst):
-    def create_msgs(msg_iter: bt2._UserMessageIterator):
+    def setup_msg_iter(msg_iter: bt2._UserMessageIterator):
         # With this frequency, the end time of the trimming time range
         # (100 s) doesn't fit an unsigned 64-bit clock value.
         stream_fast, ec_fast = _create_stream(msg_iter, frequency=10**18, name="fast")
         stream_slow, ec_slow = _create_stream(msg_iter, frequency=1, name="slow")
 
-        return [
-            msg_iter._create_stream_beginning_message(stream_fast),
-            msg_iter._create_stream_beginning_message(stream_slow),
+        def gen_msgs():
+            yield msg_iter._create_stream_beginning_message(stream_fast)
+            yield msg_iter._create_stream_beginning_message(stream_slow)
             # 0.5 s: within the trimming time range
-            msg_iter._create_event_message(ec_fast, stream_fast, 5 * 10**17),
+            yield msg_iter._create_event_message(ec_fast, stream_fast, 5 * 10**17)
             # 200 s: ends the trimming operation, therefore
             # also `stream_fast`.
-            msg_iter._create_event_message(ec_slow, stream_slow, 200),
-            msg_iter._create_stream_end_message(stream_slow),
-            msg_iter._create_stream_end_message(stream_fast),
-        ]
+            yield msg_iter._create_event_message(ec_slow, stream_slow, 200)
+            yield msg_iter._create_stream_end_message(stream_slow)
+            yield msg_iter._create_stream_end_message(stream_fast)
+
+        return gen_msgs
 
     with btu.raises_bt2_error_with_causes(
         "Cannot convert the end time of the trimming time range to a clock value: "
         "end-ns-from-origin=100000000000, clock-class-name=fast"
     ):
-        _trim(trimmer_comp_cls, _SrcPortData(create_msgs), {"end": "100"})
+        _trim(trimmer_comp_cls, _SrcPortData(setup_msg_iter), {"end": "100"})
 
 
 # Tests that a `flt.utils.trimmer` message iterator, having found the
@@ -256,17 +264,18 @@ def test_end_clock_value_overflow(trimmer_comp_cls: bt2._FilterComponentClassCon
 # upstream message iterator seek again, without finding this date again,
 # when this seeking operation raises `bt2.TryAgain`.
 def test_seek_try_again(trimmer_comp_cls: bt2._FilterComponentClassConst):
-    def create_msgs(msg_iter: bt2._UserMessageIterator):
+    def setup_msg_iter(msg_iter: bt2._UserMessageIterator):
         stream, ec = _create_stream(msg_iter, frequency=1)
 
-        return [
-            msg_iter._create_stream_beginning_message(stream),
-            msg_iter._create_event_message(ec, stream, 0),
-            msg_iter._create_event_message(ec, stream, 2),
-            msg_iter._create_stream_end_message(stream),
-        ]
+        def gen_msgs():
+            yield msg_iter._create_stream_beginning_message(stream)
+            yield msg_iter._create_event_message(ec, stream, 0)
+            yield msg_iter._create_event_message(ec, stream, 2)
+            yield msg_iter._create_stream_end_message(stream)
 
-    port_data = _SrcPortData(create_msgs, seek_try_again_count=1)
+        return gen_msgs
+
+    port_data = _SrcPortData(setup_msg_iter, seek_try_again_count=1)
 
     # The date of the first message is 1970-01-01, therefore the
     # beginning time is 1 s.

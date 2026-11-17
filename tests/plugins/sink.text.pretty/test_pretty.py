@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2020 EfficiOS, Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
-import types
 import pathlib
 from typing import Any, Dict, List, Union, Optional
 
@@ -65,35 +64,34 @@ _SEC_2040 = 2_208_988_800
 
 class _After2038MsgIter(bt2._UserMessageIterator):
     def __init__(self, config, port):
-        stream = port.user_data.tc().create_stream(port.user_data.sc)
+        ec = port.user_data
+        sc = ec.stream_class
 
         # The default clock class has an offset of `_SEC_2040` seconds
         # from the Unix epoch, therefore this event message is at
         # 2040-01-01 00:00:00 UTC.
-        self._msgs = [
-            self._create_stream_beginning_message(stream),
-            self._create_event_message(port.user_data.ec, stream, 0),
-            self._create_stream_end_message(stream),
-        ]
+        self._msgs = self._gen_msgs(sc.trace_class().create_stream(sc), ec)
+
+    def _gen_msgs(self, stream, ec):
+        yield self._create_stream_beginning_message(stream)
+        yield self._create_event_message(ec, stream, 0)
+        yield self._create_stream_end_message(stream)
 
     def __next__(self):
-        if len(self._msgs) == 0:
-            raise StopIteration
-
-        return self._msgs.pop(0)
+        return next(self._msgs)
 
 
 class _After2038Src(bt2._UserSourceComponent, message_iterator_class=_After2038MsgIter):
     def __init__(self, config, params, obj):
-        tc = self._create_trace_class()
-        sc = tc.create_stream_class(
-            default_clock_class=self._create_clock_class(
-                frequency=1, offset=bt2.ClockOffset(_SEC_2040)
-            )
-        )
         self._add_output_port(
             "out",
-            types.SimpleNamespace(tc=tc, sc=sc, ec=sc.create_event_class(name="ev")),
+            self._create_trace_class()
+            .create_stream_class(
+                default_clock_class=self._create_clock_class(
+                    frequency=1, offset=bt2.ClockOffset(_SEC_2040)
+                )
+            )
+            .create_event_class(name="ev"),
         )
 
 
