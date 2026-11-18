@@ -58,50 +58,34 @@ def def_tc():
 
 # Creates and returns a pair of list, the first containing non-const
 # messages and the other containing const messages.
-def _get_all_msg_types(with_pkt=True):
+def _get_all_msg_types():
     class MyIter(bt2._UserMessageIterator):
         def __init__(self, config, self_output_port):
             nonlocal bound_msgs
 
             self._at = 0
             self._msgs = [
-                self._create_stream_beginning_message(self_output_port.user_data.stream)
+                self._create_stream_beginning_message(
+                    self_output_port.user_data.stream
+                ),
+                self._create_packet_beginning_message(
+                    self_output_port.user_data.packet
+                ),
             ]
-
-            if with_pkt:
-                assert self_output_port.user_data.packet
-
-                self._msgs.append(
-                    self._create_packet_beginning_message(
-                        self_output_port.user_data.packet
-                    )
-                )
-
-            def_cs = 789
-
-            if with_pkt:
-                assert self_output_port.user_data.packet
-                ev_parent = self_output_port.user_data.packet
-            else:
-                assert self_output_port.user_data.stream
-                ev_parent = self_output_port.user_data.stream
 
             msg = self._create_event_message(
                 self_output_port.user_data.event_class,
-                ev_parent,
-                def_cs,
+                self_output_port.user_data.packet,
+                789,
             )
-
             msg.event.payload_field["giraffe"] = 1
             msg.event.specific_context_field["ant"] = -1
             msg.event.common_context_field["cpu_id"] = 1
             self._msgs.append(msg)
 
-            if with_pkt:
-                self._msgs.append(
-                    self._create_packet_end_message(self_output_port.user_data.packet)
-                )
-
+            self._msgs.append(
+                self._create_packet_end_message(self_output_port.user_data.packet)
+            )
             self._msgs.append(
                 self._create_stream_end_message(self_output_port.user_data.stream)
             )
@@ -129,16 +113,10 @@ def _get_all_msg_types(with_pkt=True):
                 event_common_context_field_class=tc.create_structure_field_class(
                     members=(("cpu_id", tc.create_signed_integer_field_class(8)),)
                 ),
-                packet_context_field_class=(
-                    tc.create_structure_field_class(
-                        members=(
-                            ("something", tc.create_unsigned_integer_field_class(8)),
-                        )
-                    )
-                    if with_pkt
-                    else None
+                packet_context_field_class=tc.create_structure_field_class(
+                    members=(("something", tc.create_unsigned_integer_field_class(8)),)
                 ),
-                supports_packets=with_pkt,
+                supports_packets=True,
                 user_attributes={"a-stream-class-attribute": 1},
             )
 
@@ -148,11 +126,8 @@ def _get_all_msg_types(with_pkt=True):
 
             stream = trace.create_stream(sc, user_attributes={"a-stream-attribute": 1})
 
-            if with_pkt:
-                plt = stream.create_packet()
-                plt.context_field["something"] = 154
-            else:
-                plt = None
+            pkt = stream.create_packet()
+            pkt.context_field["something"] = 154
 
             self._add_output_port(
                 "out",
@@ -172,7 +147,7 @@ def _get_all_msg_types(with_pkt=True):
                         user_attributes={"an-event-class-attribute": 1},
                     ),
                     trace=trace,
-                    packet=plt,
+                    packet=pkt,
                 ),
             )
 
@@ -200,15 +175,15 @@ def stream_end_msg():
 
 
 def pkt_beginning_msg():
-    return _get_all_msg_types(with_pkt=True)[0][bt2._PacketBeginningMessage]
+    return _get_all_msg_types()[0][bt2._PacketBeginningMessage]
 
 
 def const_pkt_beginning_msg():
-    return _get_all_msg_types(with_pkt=True)[1][bt2._PacketBeginningMessageConst]
+    return _get_all_msg_types()[1][bt2._PacketBeginningMessageConst]
 
 
 def pkt_end_msg():
-    return _get_all_msg_types(with_pkt=True)[0][bt2._PacketEndMessage]
+    return _get_all_msg_types()[0][bt2._PacketEndMessage]
 
 
 def ev_msg():
