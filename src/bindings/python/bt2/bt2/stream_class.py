@@ -51,9 +51,6 @@ class _StreamClassConst(
     _borrow_event_common_context_field_class_ptr = staticmethod(
         native_bt.stream_class_borrow_event_common_context_field_class_const
     )
-    _borrow_default_clock_class_ptr = staticmethod(
-        native_bt.stream_class_borrow_default_clock_class_const
-    )
 
     @property
     def graph_mip_version(self) -> int:
@@ -65,7 +62,6 @@ class _StreamClassConst(
 
     _event_class_cls = property(lambda _: bt2_event_class._EventClassConst)
     _trace_class_cls = property(lambda _: _bt2_trace_class()._TraceClassConst)
-    _clock_class_cls = property(lambda _: bt2_clock_class._ClockClassConst)
 
     def __getitem__(self, key: int) -> bt2_event_class._EventClassConst:
         bt2_utils._check_uint64(key)
@@ -179,11 +175,11 @@ class _StreamClassConst(
 
     @property
     def default_clock_class(self) -> typing.Optional[bt2_clock_class._ClockClassConst]:
-        cc_ptr = self._borrow_default_clock_class_ptr(self._ptr)
+        cc_ptr = native_bt.stream_class_borrow_default_clock_class_const(self._ptr)
         if cc_ptr is None:
             return
 
-        return self._clock_class_cls._create_from_ptr_and_get_ref(cc_ptr)
+        return bt2_clock_class._ClockClassConst._create_from_ptr_and_get_ref(cc_ptr)
 
 
 class _StreamClass(bt2_user_attrs._WithUserAttrs, _StreamClassConst):
@@ -208,9 +204,6 @@ class _StreamClass(bt2_user_attrs._WithUserAttrs, _StreamClassConst):
     _borrow_event_common_context_field_class_ptr = staticmethod(
         native_bt.stream_class_borrow_event_common_context_field_class
     )
-    _borrow_default_clock_class_ptr = staticmethod(
-        native_bt.stream_class_borrow_default_clock_class
-    )
 
     @staticmethod
     def _borrow_user_attributes_ptr(ptr):
@@ -218,11 +211,18 @@ class _StreamClass(bt2_user_attrs._WithUserAttrs, _StreamClassConst):
 
     _event_class_cls = property(lambda s: bt2_event_class._EventClass)
     _trace_class_cls = property(lambda s: _bt2_trace_class()._TraceClass)
-    _clock_class_cls = property(lambda s: bt2_clock_class._ClockClass)
 
     @property
     def trace_class(self) -> "bt2_trace_class._TraceClass":
         return self._trace_class
+
+    @property
+    def default_clock_class(self) -> typing.Optional[bt2_clock_class._ClockClass]:
+        cc_ptr = native_bt.stream_class_borrow_default_clock_class(self._ptr)
+        if cc_ptr is None:
+            return
+
+        return bt2_clock_class._ClockClass._create_from_ptr_and_get_ref(cc_ptr)
 
     def create_event_class(
         self,
