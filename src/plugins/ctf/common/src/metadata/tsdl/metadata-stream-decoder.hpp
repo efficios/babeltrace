@@ -143,7 +143,7 @@ private:
             return majorVersion == 1 && minorVersion == 8;
         }
 
-        static const bt2c::DataLen len;
+        static constexpr auto len = bt2c::DataLen::fromBytes(37);
         std::uint32_t magic;
         bt2c::Uuid uuid;
         std::uint32_t checksum;

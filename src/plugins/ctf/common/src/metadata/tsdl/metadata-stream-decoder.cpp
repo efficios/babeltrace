@@ -17,8 +17,6 @@
 
 namespace ctf::src {
 
-const bt2c::DataLen MetadataStreamDecoder::_PktHeader::len = bt2c::DataLen::fromBytes(37);
-
 MetadataStreamDecoder::_PktHeader::_PktHeader(
     const std::uint32_t magicParam, const bt2c::Uuid& uuidParam, const std::uint32_t checksumParam,
     const bt2c::DataLen contentLenParam, const bt2c::DataLen totalLenParam,
