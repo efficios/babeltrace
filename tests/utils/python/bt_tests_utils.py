@@ -153,7 +153,7 @@ def exe_path(path: pathlib.Path) -> pathlib.Path:
 
 
 # Returns the shared library file path from `path`, appending `.dll`
-# on MinGW and Cygwin, or `.so` on other platforms if not already present.
+# on MinGW and Cygwin, or `.so` on other platforms.
 def shared_lib_path(path: pathlib.Path) -> pathlib.Path:
     if os_type() in (OsType.MINGW, OsType.CYGWIN):
         return path.with_suffix(f"{path.suffix}.dll")
@@ -353,8 +353,8 @@ def run(
 # If `params` starts with `{`, then this function decodes it as a JSON
 # object and returns the result as is.
 #
-# Otherwise, each non-empty line must have the form `NAME=VAL`, where
-# `VAL` is one of:
+# Otherwise, each line which isn't empty and doesn't start with `#`
+# (comment) must have the form `NAME=VAL`, where `VAL` is one of:
 #
 # `yes` or `no`:
 #     A boolean.
