@@ -3,11 +3,9 @@
 
 # pyright: strict, reportMissingTypeStubs=false, reportPrivateUsage=false
 
-import os
 import typing
 import logging
 import pathlib
-import textwrap
 import subprocess
 from typing import Any, Dict, List, Union, Iterable, Optional
 
@@ -154,10 +152,7 @@ def run_cli(
 # `details_params` is a dictionary of initialization parameters to pass
 # to the `sink.text.details` component.
 #
-# `expect` is the expected output, either:
-#
-# • A `pathlib.Path` object (expectation file path).
-# • A string (dedented before comparison).
+# `expect` is like the `expect` parameter of btu.assert_output_matches().
 #
 # The `sink.text.details` component receives its `color` initialization
 # parameter set to `never`, therefore the expectation string must not
@@ -165,8 +160,8 @@ def run_cli(
 #
 # `plugin_paths` is an optional list of plugin paths to pass to the CLI.
 #
-# This function asserts that the CLI output matches the expectation
-# (both stripped of leading/trailing whitespace).
+# This function asserts that the CLI output matches the expectation with
+# btu.assert_output_matches().
 #
 # Returns the `subprocess.CompletedProcess` result.
 def run_cli_sink_text_details_test(
@@ -190,22 +185,5 @@ def run_cli_sink_text_details_test(
         check=True,
     )
 
-    if isinstance(expect, pathlib.Path):
-        expected = expect.read_text(encoding="utf-8").strip()
-    else:
-        expected = textwrap.dedent(expect).strip()
-
-    output = result.stdout.strip()
-
-    if output != expected:
-        old_expected = expected
-
-        if (
-            isinstance(expect, pathlib.Path)
-            and os.environ.get("BT_TESTS_WRITE_EXPECTED") == "1"
-        ):
-            expect.write_text(f"{output}\n", encoding="utf-8")
-
-        assert output == old_expected
-
+    btu.assert_output_matches(result.stdout, expect)
     return result

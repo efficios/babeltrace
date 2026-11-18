@@ -854,6 +854,35 @@ def convert(
     _logger.info("  Graph completed")
 
 
+# Asserts that the output `output` matches the expectation `expect`,
+# both stripped of leading/trailing whitespace.
+#
+# `expect` is either:
+#
+# • A `pathlib.Path` object (expectation file path).
+# • A string (dedented before comparison).
+#
+# If `expect` is a path, `output` doesn't match it, and the
+# `BT_TESTS_WRITE_EXPECTED` environment variable is `1`, then this
+# function writes `output` to the expectation file before failing.
+def assert_output_matches(output: str, expect: Union[pathlib.Path, str]) -> None:
+    output = output.strip()
+
+    if isinstance(expect, pathlib.Path):
+        expected = expect.read_text(encoding="utf-8").strip()
+    else:
+        expected = textwrap.dedent(expect).strip()
+
+    if (
+        output != expected
+        and isinstance(expect, pathlib.Path)
+        and os.environ.get("BT_TESTS_WRITE_EXPECTED") == "1"
+    ):
+        expect.write_text(f"{output}\n", encoding="utf-8")
+
+    assert output == expected
+
+
 # Runs a graph with `sink.text.details` using convert() and compares
 # the output to the expectation `expect` (a string or the path of an
 # expectation file to open).
@@ -861,10 +890,7 @@ def convert(
 # `src_component_specs` and `flt_component_specs` are like
 # their convert() equivalent.
 #
-# `expect` is the expected output, either:
-#
-# • A `pathlib.Path` object (expectation file path).
-# • A string (dedented before comparison).
+# `expect` is like its assert_output_matches() equivalent.
 #
 # The `sink.text.details` component receives its `color` initialization
 # parameter set to `never`, therefore the expectation string must not
@@ -875,8 +901,8 @@ def convert(
 #
 # `mip_version` is like its convert() equivalent.
 #
-# This function asserts that the output matches the expectation
-# (both stripped of leading/trailing whitespace).
+# This function asserts that the output matches the expectation with
+# assert_output_matches().
 def convert_sink_text_details_test(
     src_component_specs: Union[
         str,
@@ -928,26 +954,8 @@ def convert_sink_text_details_test(
             mip_version=mip_version,
         )
 
-        # Read the output
-        output = temp_path.read_text(encoding="utf-8").strip()
-
-        # Get expected output
-        if isinstance(expect, pathlib.Path):
-            expected = expect.read_text(encoding="utf-8").strip()
-        else:
-            expected = textwrap.dedent(expect).strip()
-
-        # Compare
-        if output != expected:
-            old_expected = expected
-
-            if (
-                isinstance(expect, pathlib.Path)
-                and os.environ.get("BT_TESTS_WRITE_EXPECTED") == "1"
-            ):
-                expect.write_text(f"{output}\n", encoding="utf-8")
-
-            assert output == old_expected
+        # Compare the output to the expectation
+        assert_output_matches(temp_path.read_text(encoding="utf-8"), expect)
 
 
 # Result of materialize_mctf().

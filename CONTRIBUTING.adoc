@@ -1528,12 +1528,17 @@ directories instead. Such a reference is either a path (`str` or
 `pathlib.Path`), the input of a `bt2.AutoSourceComponentSpec`, or an
 element of the `inputs` parameter of a `bt2.ComponentSpec`.
 
-Output comparison test::
-    `convert_sink_text_details_test()` runs a graph with
-    `sink.text.details` and compares the output to an expectation.
+Output comparison::
+    `assert_output_matches()` asserts that some output matches an
+    expectation string or file.
 +
 Supports the `BT_TESTS_WRITE_EXPECTED` environment variable to write
 the expected file from the actual output.
+
+Output comparison test::
+    `convert_sink_text_details_test()` runs a graph with
+    `sink.text.details` and compares the output to an expectation with
+    `assert_output_matches()`.
 
 Path resolution::
     `this_src_dir()` returns the directory containing a source file
