@@ -545,7 +545,8 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
         },
         CondTrigger::Type::Pre, "stream-class-set-uid:mip-version-is-valid", 0));
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTriggerPerMipVersion(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
 
@@ -554,17 +555,18 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
                 traceCls->createStreamClass()->libObjPtr(),
                 traceCls->createStructureFieldClass()->libObjPtr());
         },
-        CondTrigger::Type::Pre, "stream-class-set-packet-context-field-class:supports-packets", 0));
+        "stream-class-set-packet-context-field-class:supports-packets", 0);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTriggerPerMipVersion(
+        triggers,
         [](const auto selfComp) {
             bt_stream_class_set_packet_context_field_class(
                 createBasicStreamCls(selfComp)->libObjPtr(), nullptr);
         },
-        CondTrigger::Type::Pre, "stream-class-set-packet-context-field-class:not-null:field-class",
-        0));
+        "stream-class-set-packet-context-field-class:not-null:field-class", 0);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTriggerPerMipVersion(
+        triggers,
         [](const auto selfComp) {
             const auto streamCls = createBasicStreamCls(selfComp);
 
@@ -574,10 +576,10 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
                 streamCls->libObjPtr(),
                 streamCls->traceClass().createStructureFieldClass()->libObjPtr());
         },
-        CondTrigger::Type::Pre,
-        "stream-class-set-packet-context-field-class:not-frozen:stream-class", 0));
+        "stream-class-set-packet-context-field-class:not-frozen:stream-class", 0);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTriggerPerMipVersion(
+        triggers,
         [](const auto selfComp) {
             const auto streamCls = createBasicStreamCls(selfComp);
 
@@ -585,18 +587,18 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
                 streamCls->libObjPtr(),
                 streamCls->traceClass().createUnsignedIntegerFieldClass()->libObjPtr());
         },
-        CondTrigger::Type::Pre,
-        "stream-class-set-packet-context-field-class:is-structure-field-class:field-class", 0));
+        "stream-class-set-packet-context-field-class:is-structure-field-class:field-class", 0);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTriggerPerMipVersion(
+        triggers,
         [](const auto selfComp) {
             bt_stream_class_set_event_common_context_field_class(
                 createBasicStreamCls(selfComp)->libObjPtr(), nullptr);
         },
-        CondTrigger::Type::Pre,
-        "stream-class-set-event-common-context-field-class:not-null:field-class", 0));
+        "stream-class-set-event-common-context-field-class:not-null:field-class", 0);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTriggerPerMipVersion(
+        triggers,
         [](const auto selfComp) {
             const auto streamCls = createBasicStreamCls(selfComp);
 
@@ -606,10 +608,10 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
                 streamCls->libObjPtr(),
                 streamCls->traceClass().createStructureFieldClass()->libObjPtr());
         },
-        CondTrigger::Type::Pre,
-        "stream-class-set-event-common-context-field-class:not-frozen:stream-class", 0));
+        "stream-class-set-event-common-context-field-class:not-frozen:stream-class", 0);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTriggerPerMipVersion(
+        triggers,
         [](const auto selfComp) {
             const auto streamCls = createBasicStreamCls(selfComp);
 
@@ -617,9 +619,8 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
                 streamCls->libObjPtr(),
                 streamCls->traceClass().createUnsignedIntegerFieldClass()->libObjPtr());
         },
-        CondTrigger::Type::Pre,
         "stream-class-set-event-common-context-field-class:is-structure-field-class:field-class",
-        0));
+        0);
 
     addRunInCompInitTriggerPerMipVersion(
         triggers,

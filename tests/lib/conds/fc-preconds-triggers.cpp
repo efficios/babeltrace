@@ -3362,13 +3362,13 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-blob-dynamic-with-length-field-location-create:not-null:trace-class");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTriggerPerMipVersion(
+        triggers,
         [](const auto selfComp) {
             bt_field_class_blob_dynamic_with_length_field_location_create(
                 selfComp.createTraceClass()->libObjPtr(), nullptr);
         },
-        CondTrigger::Type::Pre,
-        "field-class-blob-dynamic-with-length-field-location-create:not-null:field-location", 0));
+        "field-class-blob-dynamic-with-length-field-location-create:not-null:field-location", 0);
 
     triggers.emplace_back(makeRunInCompInitTrigger(
         [](const auto selfComp) {
