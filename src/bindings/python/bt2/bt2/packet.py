@@ -28,17 +28,15 @@ class _PacketConst(bt2_object._SharedObject):
     def _put_ref(ptr):
         native_bt.packet_put_ref(ptr)
 
-    _borrow_stream_ptr = staticmethod(native_bt.packet_borrow_stream_const)
     _borrow_context_field_ptr = staticmethod(
         native_bt.packet_borrow_context_field_const
     )
-    _stream_pycls = property(lambda _: _bt2_stream()._StreamConst)
     _create_field_from_ptr = staticmethod(bt2_field._create_field_from_const_ptr)
 
     @property
     def stream(self) -> "bt2_stream._StreamConst":
-        return self._stream_pycls._create_from_ptr_and_get_ref(
-            self._borrow_stream_ptr(self._ptr)
+        return _bt2_stream()._StreamConst._create_from_ptr_and_get_ref(
+            native_bt.packet_borrow_stream_const(self._ptr)
         )
 
     @property
@@ -54,7 +52,11 @@ class _PacketConst(bt2_object._SharedObject):
 
 
 class _Packet(_PacketConst):
-    _borrow_stream_ptr = staticmethod(native_bt.packet_borrow_stream)
     _borrow_context_field_ptr = staticmethod(native_bt.packet_borrow_context_field)
-    _stream_pycls = property(lambda _: _bt2_stream()._Stream)
     _create_field_from_ptr = staticmethod(bt2_field._create_field_from_ptr)
+
+    @property
+    def stream(self) -> "bt2_stream._Stream":
+        return _bt2_stream()._Stream._create_from_ptr_and_get_ref(
+            native_bt.packet_borrow_stream(self._ptr)
+        )
