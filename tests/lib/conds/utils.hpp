@@ -366,6 +366,130 @@ inline void addRunInCompInitTriggerPerMipVersion(CondTriggers& triggers, const O
 }
 
 /*
+ * Returns a dummy field location to use as a selector/length location.
+ */
+inline bt2::ConstFieldLocation::Shared createDummyFieldLoc(const bt2::TraceClass traceCls)
+{
+    const char * const items[] = {"sel"};
+
+    return traceCls.createFieldLocation(bt2::ConstFieldLocation::Scope::PacketContext,
+                                        bt2s::span<const char * const> {items, 1});
+}
+
+/*
+ * Returns a variant field class without a selector, created from
+ * `traceCls`.
+ */
+inline bt2::VariantWithoutSelectorFieldClass::Shared
+createVariantFc(const bt2::SelfComponent selfComp, const bt2::TraceClass traceCls)
+{
+    return selfComp.graphMipVersion() == 0 ?
+               traceCls.createVariantFieldClass() :
+               traceCls.createVariantWithoutSelectorFieldLocationFieldClass();
+}
+
+/*
+ * Returns a variant field class with an unsigned integer selector,
+ * created from `traceCls`.
+ *
+ * The variant field class uses a dummy selector field path or location.
+ */
+inline bt2::VariantWithUnsignedIntegerSelectorFieldClass::Shared
+createUIntSelVariantFc(const bt2::SelfComponent selfComp, const bt2::TraceClass traceCls)
+{
+    if (selfComp.graphMipVersion() == 0) {
+        return traceCls.createVariantWithUnsignedIntegerSelectorFieldClass(
+            *traceCls.createUnsignedIntegerFieldClass());
+    }
+
+    return traceCls.createVariantWithUnsignedIntegerSelectorFieldLocationFieldClass(
+        *createDummyFieldLoc(traceCls));
+}
+
+/*
+ * Returns a variant field class with a signed integer selector, created
+ * from `traceCls`.
+ *
+ * The variant field class uses a dummy selector field path or location.
+ */
+inline bt2::VariantWithSignedIntegerSelectorFieldClass::Shared
+createSIntSelVariantFc(const bt2::SelfComponent selfComp, const bt2::TraceClass traceCls)
+{
+    if (selfComp.graphMipVersion() == 0) {
+        return traceCls.createVariantWithSignedIntegerSelectorFieldClass(
+            *traceCls.createSignedIntegerFieldClass());
+    }
+
+    return traceCls.createVariantWithSignedIntegerSelectorFieldLocationFieldClass(
+        *createDummyFieldLoc(traceCls));
+}
+
+/*
+ * Returns an option field class having a boolean selector and a dummy
+ * content field class, created from `traceCls`.
+ *
+ * The option field class uses a dummy content field class and selector
+ * field path or location.
+ */
+inline bt2::OptionWithBoolSelectorFieldClass::Shared
+createBoolSelOptionFc(const bt2::SelfComponent selfComp, const bt2::TraceClass traceCls)
+{
+    const auto contentFc = traceCls.createUnsignedIntegerFieldClass();
+
+    if (selfComp.graphMipVersion() == 0) {
+        return traceCls.createOptionWithBoolSelectorFieldClass(*contentFc,
+                                                               *traceCls.createBoolFieldClass());
+    }
+
+    return traceCls.createOptionWithBoolSelectorFieldLocationFieldClass(
+        *contentFc, *createDummyFieldLoc(traceCls));
+}
+
+/*
+ * Returns an option field class having an unsigned integer selector
+ * with the selector ranges `ranges`, created from `traceCls`.
+ *
+ * The option field class uses a dummy content field class and selector
+ * field path or location.
+ */
+inline bt2::OptionWithUnsignedIntegerSelectorFieldClass::Shared
+createUIntSelOptionFc(const bt2::SelfComponent selfComp, const bt2::TraceClass traceCls,
+                      const bt2::ConstUnsignedIntegerRangeSet ranges)
+{
+    const auto contentFc = traceCls.createUnsignedIntegerFieldClass();
+
+    if (selfComp.graphMipVersion() == 0) {
+        return traceCls.createOptionWithUnsignedIntegerSelectorFieldClass(
+            *contentFc, *traceCls.createUnsignedIntegerFieldClass(), ranges);
+    }
+
+    return traceCls.createOptionWithUnsignedIntegerSelectorFieldLocationFieldClass(
+        *contentFc, *createDummyFieldLoc(traceCls), ranges);
+}
+
+/*
+ * Returns an option field class having a signed integer selector with
+ * the selector ranges `ranges`, created from `traceCls`.
+ *
+ * The option field class uses a dummy content field class and selector
+ * field path or location.
+ */
+inline bt2::OptionWithSignedIntegerSelectorFieldClass::Shared
+createSIntSelOptionFc(const bt2::SelfComponent selfComp, const bt2::TraceClass traceCls,
+                      const bt2::ConstSignedIntegerRangeSet ranges)
+{
+    const auto contentFc = traceCls.createUnsignedIntegerFieldClass();
+
+    if (selfComp.graphMipVersion() == 0) {
+        return traceCls.createOptionWithSignedIntegerSelectorFieldClass(
+            *contentFc, *traceCls.createSignedIntegerFieldClass(), ranges);
+    }
+
+    return traceCls.createOptionWithSignedIntegerSelectorFieldLocationFieldClass(
+        *contentFc, *createDummyFieldLoc(traceCls), ranges);
+}
+
+/*
  * The entry point of a condition trigger program.
  *
  * Call this from your own main() with your list of condition triggers

@@ -48,19 +48,17 @@ void addIntRangeSetPreCondsTriggers(CondTriggers& triggers)
         },
         "integer-range-set-unsigned-add-range:not-null:integer-range-set");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTriggerPerMipVersion(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
-            const auto contentFc = traceCls->createUnsignedIntegerFieldClass();
             const auto rangeSet = bt2::UnsignedIntegerRangeSet::create();
 
             rangeSet->addRange(0, 0);
-            traceCls->createOptionWithUnsignedIntegerSelectorFieldClass(
-                *contentFc, *traceCls->createUnsignedIntegerFieldClass(), *rangeSet);
+            createUIntSelOptionFc(selfComp, *traceCls, *rangeSet);
             bt_integer_range_set_unsigned_add_range(rangeSet->libObjPtr(), 1, 1);
         },
-        CondTrigger::Type::Pre, "integer-range-set-unsigned-add-range:not-frozen:integer-range-set",
-        0));
+        "integer-range-set-unsigned-add-range:not-frozen:integer-range-set", 0);
 
     addPreTrigger(
         triggers,
@@ -126,19 +124,17 @@ void addIntRangeSetPreCondsTriggers(CondTriggers& triggers)
         },
         "integer-range-set-signed-add-range:not-null:integer-range-set");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTriggerPerMipVersion(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
-            const auto contentFc = traceCls->createUnsignedIntegerFieldClass();
             const auto rangeSet = bt2::SignedIntegerRangeSet::create();
 
             rangeSet->addRange(0, 0);
-            traceCls->createOptionWithSignedIntegerSelectorFieldClass(
-                *contentFc, *traceCls->createSignedIntegerFieldClass(), *rangeSet);
+            createSIntSelOptionFc(selfComp, *traceCls, *rangeSet);
             bt_integer_range_set_signed_add_range(rangeSet->libObjPtr(), 1, 1);
         },
-        CondTrigger::Type::Pre, "integer-range-set-signed-add-range:not-frozen:integer-range-set",
-        0));
+        "integer-range-set-signed-add-range:not-frozen:integer-range-set", 0);
 
     addPreTrigger(
         triggers,

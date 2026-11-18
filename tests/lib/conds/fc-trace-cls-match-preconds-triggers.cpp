@@ -148,46 +148,43 @@ void addFcTcMatchTriggers(CondTriggers& triggers)
         },
         CondTrigger::Type::Pre, "field-class-variant-create:fc-has-expected-trace-class", 0));
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTriggerPerMipVersion(
+        triggers,
         [](const auto selfComp) {
-            selfComp.createTraceClass()->createVariantFieldClass()->appendOption(
-                "opt", *selfComp.createTraceClass()->createUnsignedIntegerFieldClass());
+            createVariantFc(selfComp, *selfComp.createTraceClass())
+                ->appendOption("opt",
+                               *selfComp.createTraceClass()->createUnsignedIntegerFieldClass());
         },
-        CondTrigger::Type::Pre,
-        "field-class-variant-without-selector-append-option:fcs-have-same-trace-class", 0));
+        "field-class-variant-without-selector-append-option:fcs-have-same-trace-class", 0);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTriggerPerMipVersion(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls1 = selfComp.createTraceClass();
             const auto ranges = bt2::UnsignedIntegerRangeSet::create();
 
             ranges->addRange(1, 10);
-            traceCls1
-                ->createVariantWithUnsignedIntegerSelectorFieldClass(
-                    *traceCls1->createUnsignedIntegerFieldClass())
+            createUIntSelVariantFc(selfComp, *traceCls1)
                 ->appendOption("opt",
                                *selfComp.createTraceClass()->createUnsignedIntegerFieldClass(),
                                *ranges);
         },
-        CondTrigger::Type::Pre,
         "field-class-variant-with-selector-field-integer-unsigned-append-option:fcs-have-same-trace-class",
-        0));
+        0);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTriggerPerMipVersion(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls1 = selfComp.createTraceClass();
             const auto ranges = bt2::SignedIntegerRangeSet::create();
 
             ranges->addRange(1, 10);
-            traceCls1
-                ->createVariantWithSignedIntegerSelectorFieldClass(
-                    *traceCls1->createSignedIntegerFieldClass())
+            createSIntSelVariantFc(selfComp, *traceCls1)
                 ->appendOption("opt", *selfComp.createTraceClass()->createSignedIntegerFieldClass(),
                                *ranges);
         },
-        CondTrigger::Type::Pre,
         "field-class-variant-with-selector-field-integer-signed-append-option:fcs-have-same-trace-class",
-        0));
+        0);
 
     addRunInCompInitTriggerPerMipVersion(
         triggers,
