@@ -7,9 +7,8 @@ import bt_tests_utils as btu
 import bt_tests_cli_utils as btu_cli
 
 
-def _run_exit_status_test(build_root_dir, case):
+def _run_exit_status_test(case):
     return btu_cli.run_cli(
-        build_root_dir,
         ["-c", "src.test-exit-status.StatusSrc", btu_cli.CliParams({"case": case})],
         plugin_paths=[btu.this_src_dir(__file__)],
     )
@@ -17,8 +16,8 @@ def _run_exit_status_test(build_root_dir, case):
 
 class TestInterruptedGraph:
     @pytest.fixture(scope="class")
-    def cli_run(self, build_root_dir):
-        return _run_exit_status_test(build_root_dir, "INTERRUPTED")
+    def cli_run(self):
+        return _run_exit_status_test("INTERRUPTED")
 
     def test_exit_status(self, cli_run):
         assert cli_run.returncode == 2
@@ -29,8 +28,8 @@ class TestInterruptedGraph:
 
 class TestErrorGraph:
     @pytest.fixture(scope="class")
-    def cli_run(self, build_root_dir):
-        return _run_exit_status_test(build_root_dir, "ERROR")
+    def cli_run(self):
+        return _run_exit_status_test("ERROR")
 
     def test_exit_status(self, cli_run):
         assert cli_run.returncode == 1
@@ -44,8 +43,8 @@ class TestErrorGraph:
 
 class TestStopGraph:
     @pytest.fixture(scope="class")
-    def cli_run(self, build_root_dir):
-        return _run_exit_status_test(build_root_dir, "STOP")
+    def cli_run(self):
+        return _run_exit_status_test("STOP")
 
     def test_exit_status(self, cli_run):
         assert cli_run.returncode == 0

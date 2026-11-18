@@ -34,11 +34,11 @@ _CTF_VERSIONS = [pytest.param(1, id="ctf-1.8"), pytest.param(2, id="ctf-2")]
     ],
 )
 def test_clock_class_offset(
-    ctf_fs_comp_cls, ctf_traces_dir, ctf_version, offset_s, offset_ns, expected_offset
+    ctf_fs_comp_cls, ctf_version, offset_s, offset_ns, expected_offset
 ):
     params = {
         "inputs": [
-            str(ctf_traces_dir / str(ctf_version) / "intersection/3eventsintersect")
+            str(btu.CTF_TRACES_DIR / str(ctf_version) / "intersection/3eventsintersect")
         ]
     }
 
@@ -64,12 +64,10 @@ def test_clock_class_offset(
         pytest.param(-(2**63), -1, id="offset-s-min-offset-ns-neg"),
     ],
 )
-def test_clock_class_offset_overflow(
-    ctf_fs_comp_cls, ctf_traces_dir, ctf_version, offset_s, offset_ns
-):
+def test_clock_class_offset_overflow(ctf_fs_comp_cls, ctf_version, offset_s, offset_ns):
     params = {
         "inputs": [
-            str(ctf_traces_dir / str(ctf_version) / "intersection/3eventsintersect")
+            str(btu.CTF_TRACES_DIR / str(ctf_version) / "intersection/3eventsintersect")
         ],
         "clock-class-offset-s": offset_s,
     }
@@ -95,7 +93,7 @@ def test_clock_class_offset_overflow(
     ],
 )
 def test_clock_class_offset_wrong_type(
-    ctf_fs_comp_cls, ctf_traces_dir, ctf_version, param_name, param_value
+    ctf_fs_comp_cls, ctf_version, param_name, param_value
 ):
     with btu.raises_bt2_error_with_causes(
         f"Error validating parameter `{param_name}`: unexpected type"
@@ -106,7 +104,7 @@ def test_clock_class_offset_wrong_type(
             {
                 "inputs": [
                     str(
-                        ctf_traces_dir
+                        btu.CTF_TRACES_DIR
                         / str(ctf_version)
                         / "intersection/3eventsintersect"
                     )
@@ -118,9 +116,9 @@ def test_clock_class_offset_wrong_type(
 
 @pytest.mark.parametrize("ctf_version", _CTF_VERSIONS)
 def test_port_name_trace_uuid_stream_class_id_no_stream_id(
-    ctf_fs_comp_cls, ctf_traces_dir, ctf_version
+    ctf_fs_comp_cls, ctf_version
 ):
-    trace_dir = ctf_traces_dir / str(ctf_version) / "intersection/3eventsintersect"
+    trace_dir = btu.CTF_TRACES_DIR / str(ctf_version) / "intersection/3eventsintersect"
     res = bt2.QueryExecutor(
         ctf_fs_comp_cls, _QUERY_OBJECT, {"inputs": [str(trace_dir)]}
     ).query()
@@ -138,10 +136,8 @@ def test_port_name_trace_uuid_stream_class_id_no_stream_id(
 
 
 # This test only applies to CTF 1.8.
-def test_port_name_trace_uuid_no_stream_class_id_no_stream_id(
-    ctf_fs_comp_cls, ctf_traces_dir
-):
-    trace_dir = ctf_traces_dir / "1/succeed/succeed1"
+def test_port_name_trace_uuid_no_stream_class_id_no_stream_id(ctf_fs_comp_cls):
+    trace_dir = btu.CTF_TRACES_DIR / "1/succeed/succeed1"
     res = bt2.QueryExecutor(
         ctf_fs_comp_cls, _QUERY_OBJECT, {"inputs": [str(trace_dir)]}
     ).query()
@@ -157,7 +153,7 @@ def test_port_name_trace_uuid_no_stream_class_id_no_stream_id(
 
 
 @pytest.mark.parametrize("ctf_version", _CTF_VERSIONS)
-def test_trace_no_range(ctf_fs_comp_cls, ctf_traces_dir, ctf_version):
+def test_trace_no_range(ctf_fs_comp_cls, ctf_version):
     # This trace has no `timestamp_begin` and `timestamp_end` in its
     # packet context. The `babeltrace.trace-infos` query should omit
     # the `range-ns` fields in the `trace` and `stream` data
@@ -165,7 +161,7 @@ def test_trace_no_range(ctf_fs_comp_cls, ctf_traces_dir, ctf_version):
     res = bt2.QueryExecutor(
         ctf_fs_comp_cls,
         _QUERY_OBJECT,
-        {"inputs": [str(ctf_traces_dir / str(ctf_version) / "succeed/succeed1")]},
+        {"inputs": [str(btu.CTF_TRACES_DIR / str(ctf_version) / "succeed/succeed1")]},
     ).query()
 
     assert len(res) == 1
@@ -177,14 +173,14 @@ def test_trace_no_range(ctf_fs_comp_cls, ctf_traces_dir, ctf_version):
 
 
 @pytest.mark.parametrize("ctf_version", _CTF_VERSIONS)
-def test_trace_with_tracefile_rotation(ctf_fs_comp_cls, ctf_traces_dir, ctf_version):
+def test_trace_with_tracefile_rotation(ctf_fs_comp_cls, ctf_version):
     res = bt2.QueryExecutor(
         ctf_fs_comp_cls,
         _QUERY_OBJECT,
         {
             "inputs": [
                 str(
-                    ctf_traces_dir
+                    btu.CTF_TRACES_DIR
                     / str(ctf_version)
                     / "succeed/lttng-tracefile-rotation/kernel"
                 )
@@ -230,7 +226,6 @@ def test_trace_with_tracefile_rotation(ctf_fs_comp_cls, ctf_traces_dir, ctf_vers
 )
 def test_lttng_quirks(
     ctf_fs_comp_cls,
-    ctf_traces_dir,
     ctf_version,
     trace_name,
     expected_begin,
@@ -239,7 +234,11 @@ def test_lttng_quirks(
     res = bt2.QueryExecutor(
         ctf_fs_comp_cls,
         _QUERY_OBJECT,
-        {"inputs": [str(ctf_traces_dir / str(ctf_version) / "succeed" / trace_name)]},
+        {
+            "inputs": [
+                str(btu.CTF_TRACES_DIR / str(ctf_version) / "succeed" / trace_name)
+            ]
+        },
     ).query()
 
     assert len(res) == 1

@@ -6,10 +6,9 @@ import bt_tests_utils as btu
 import bt_tests_cli_utils as btu_cli
 
 
-def test_valid_trace_output(ctf_traces_dir, build_root_dir):
+def test_valid_trace_output():
     result = btu_cli.run_cli(
-        build_root_dir,
-        ["-o", "ctf-metadata", str(ctf_traces_dir / "1/succeed/wk-heartbeat-u")],
+        ["-o", "ctf-metadata", str(btu.CTF_TRACES_DIR / "1/succeed/wk-heartbeat-u")],
         check=True,
     )
 
@@ -20,12 +19,9 @@ def test_valid_trace_output(ctf_traces_dir, build_root_dir):
     assert result.stdout == expected
 
 
-def test_invalid_trace_exit_status(ctf_traces_dir, build_root_dir):
+def test_invalid_trace_exit_status():
     # Using the root `ctf-traces` directory (not a valid trace
     # directory) should fail.
     assert (
-        btu_cli.run_cli(
-            build_root_dir, ["-o", "ctf-metadata", str(ctf_traces_dir)]
-        ).returncode
-        != 0
+        btu_cli.run_cli(["-o", "ctf-metadata", str(btu.CTF_TRACES_DIR)]).returncode != 0
     )

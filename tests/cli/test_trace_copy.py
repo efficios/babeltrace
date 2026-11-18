@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: 2025 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+import bt_tests_utils as btu
 import bt_tests_cli_utils as btu_cli
 
 # (CTF version, trace name) pairs of the succeed traces which contain
@@ -17,11 +18,11 @@ _EMPTY_TRACES = {
 
 # Returns a list of (CTF version, trace path) tuples for all
 # non-empty succeed traces.
-def _succeed_traces(ctf_traces_dir):
+def _succeed_traces():
     traces = []
 
     for ctf_version in 1, 2:
-        traces_dir = ctf_traces_dir / str(ctf_version) / "succeed"
+        traces_dir = btu.CTF_TRACES_DIR / str(ctf_version) / "succeed"
 
         for trace_path in sorted(traces_dir.iterdir()):
             if (ctf_version, trace_path.name) not in _EMPTY_TRACES:
@@ -32,7 +33,7 @@ def _succeed_traces(ctf_traces_dir):
 
 def pytest_generate_tests(metafunc):
     if "ctf_version" in metafunc.fixturenames and "trace_path" in metafunc.fixturenames:
-        traces = _succeed_traces(metafunc.config.ctf_traces_dir)
+        traces = _succeed_traces()
         metafunc.parametrize(
             ["ctf_version", "trace_path"],
             traces,
@@ -76,10 +77,9 @@ def _has_duplicate_timestamps(output_lines):
 # 2. Check for duplicate timestamps; if found, sort output for comparison.
 # 3. Copy trace using `sink.ctf.fs`.
 # 4. Read copied trace with `--no-delta` and compare with original.
-def test_trace_copy(build_root_dir, ctf_version, trace_path, tmp_path):
+def test_trace_copy(ctf_version, trace_path, tmp_path):
     # Read original trace with `--no-delta`
     orig_result = btu_cli.run_cli(
-        build_root_dir,
         ["--no-delta", str(trace_path)],
         check=True,
     )
@@ -98,7 +98,6 @@ def test_trace_copy(build_root_dir, ctf_version, trace_path, tmp_path):
 
     # Copy trace using `sink.ctf.fs`
     btu_cli.run_cli(
-        build_root_dir,
         [
             str(trace_path),
             "-c",
@@ -110,7 +109,6 @@ def test_trace_copy(build_root_dir, ctf_version, trace_path, tmp_path):
 
     # Read copied trace with `--no-delta` and compare
     copied_result = btu_cli.run_cli(
-        build_root_dir,
         ["--no-delta", str(tmp_path)],
         check=True,
     )

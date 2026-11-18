@@ -129,87 +129,85 @@ def test_comp_spec_create_from_name_wrong_log_level_type():
         )
 
 
-@pytest.fixture(scope="session")
-def three_events_intersect_trace_dir(ctf_traces_dir):
-    return ctf_traces_dir / "1/intersection/3eventsintersect"
+_THREE_EVENTS_INTERSECT_TRACE_DIR = (
+    btu.CTF_TRACES_DIR / "1/intersection/3eventsintersect"
+)
 
 
-def test_create_wrong_stream_intersection_mode_type(
-    three_events_intersect_trace_dir,
-):
+def test_create_wrong_stream_intersection_mode_type():
     with pytest.raises(TypeError):
         bt2.TraceCollectionMessageIterator(
             [
                 bt2.ComponentSpec.from_named_plugin_and_component_class(
-                    "ctf", "fs", str(three_events_intersect_trace_dir)
+                    "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
                 )
             ],
             stream_intersection_mode=23,
         )
 
 
-def test_create_wrong_begin_type(three_events_intersect_trace_dir):
+def test_create_wrong_begin_type():
     with pytest.raises(TypeError):
         bt2.TraceCollectionMessageIterator(
             [
                 bt2.ComponentSpec.from_named_plugin_and_component_class(
-                    "ctf", "fs", str(three_events_intersect_trace_dir)
+                    "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
                 )
             ],
             begin="hi",
         )
 
 
-def test_create_wrong_end_type(three_events_intersect_trace_dir):
+def test_create_wrong_end_type():
     with pytest.raises(TypeError):
         bt2.TraceCollectionMessageIterator(
             [
                 bt2.ComponentSpec.from_named_plugin_and_component_class(
-                    "ctf", "fs", str(three_events_intersect_trace_dir)
+                    "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
                 )
             ],
             end="lel",
         )
 
 
-def test_create_begin_s(three_events_intersect_trace_dir):
+def test_create_begin_s():
     bt2.TraceCollectionMessageIterator(
         [
             bt2.ComponentSpec.from_named_plugin_and_component_class(
-                "ctf", "fs", str(three_events_intersect_trace_dir)
+                "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
             )
         ],
         begin=19457.918232,
     )
 
 
-def test_create_end_s(three_events_intersect_trace_dir):
+def test_create_end_s():
     bt2.TraceCollectionMessageIterator(
         [
             bt2.ComponentSpec.from_named_plugin_and_component_class(
-                "ctf", "fs", str(three_events_intersect_trace_dir)
+                "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
             )
         ],
         end=123.12312,
     )
 
 
-def test_create_begin_datetime(three_events_intersect_trace_dir):
+def test_create_begin_datetime():
     bt2.TraceCollectionMessageIterator(
         [
             bt2.ComponentSpec.from_named_plugin_and_component_class(
-                "ctf", "fs", str(three_events_intersect_trace_dir)
+                "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
             )
         ],
         begin=datetime.datetime.now(),
     )
 
 
-def test_create_end_datetime(three_events_intersect_trace_dir):
+def test_create_end_datetime():
     bt2.TraceCollectionMessageIterator(
         [
             bt2.ComponentSpec.from_named_plugin_and_component_class(
-                "ctf", "fs", str(three_events_intersect_trace_dir)
+                "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
             )
         ],
         end=datetime.datetime.now(),
@@ -220,12 +218,12 @@ def _event_msg_count(msgs):
     return sum(1 for msg in msgs if type(msg) is bt2._EventMessageConst)
 
 
-def test_no_intersection(three_events_intersect_trace_dir):
+def test_no_intersection():
     msgs = list(
         bt2.TraceCollectionMessageIterator(
             [
                 bt2.ComponentSpec.from_named_plugin_and_component_class(
-                    "ctf", "fs", str(three_events_intersect_trace_dir)
+                    "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
                 )
             ]
         )
@@ -235,11 +233,11 @@ def test_no_intersection(three_events_intersect_trace_dir):
     assert _event_msg_count(msgs) == 8
 
 
-def test_specs_not_list(three_events_intersect_trace_dir):
+def test_specs_not_list():
     msgs = list(
         bt2.TraceCollectionMessageIterator(
             bt2.ComponentSpec.from_named_plugin_and_component_class(
-                "ctf", "fs", str(three_events_intersect_trace_dir)
+                "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
             )
         )
     )
@@ -248,10 +246,10 @@ def test_specs_not_list(three_events_intersect_trace_dir):
     assert _event_msg_count(msgs) == 8
 
 
-def test_custom_flt(three_events_intersect_trace_dir):
+def test_custom_flt():
     msg_iter = bt2.TraceCollectionMessageIterator(
         bt2.ComponentSpec.from_named_plugin_and_component_class(
-            "ctf", "fs", str(three_events_intersect_trace_dir)
+            "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
         ),
         bt2.ComponentSpec.from_named_plugin_and_component_class(
             "utils", "trimmer", {"end": "13515309.000000075"}
@@ -261,12 +259,12 @@ def test_custom_flt(three_events_intersect_trace_dir):
     assert _event_msg_count(msg_iter) == 5
 
 
-def test_intersection(three_events_intersect_trace_dir):
+def test_intersection():
     msgs = list(
         bt2.TraceCollectionMessageIterator(
             [
                 bt2.ComponentSpec.from_named_plugin_and_component_class(
-                    "ctf", "fs", str(three_events_intersect_trace_dir)
+                    "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
                 )
             ],
             stream_intersection_mode=True,
@@ -277,7 +275,7 @@ def test_intersection(three_events_intersect_trace_dir):
     assert _event_msg_count(msgs) == 3
 
 
-def test_intersection_params(three_events_intersect_trace_dir):
+def test_intersection_params():
     ev_msgs = [
         x
         for x in bt2.TraceCollectionMessageIterator(
@@ -286,7 +284,7 @@ def test_intersection_params(three_events_intersect_trace_dir):
                     "ctf",
                     "fs",
                     {
-                        "inputs": [str(three_events_intersect_trace_dir)],
+                        "inputs": [str(_THREE_EVENTS_INTERSECT_TRACE_DIR)],
                         "clock-class-offset-s": 1000,
                     },
                 )
@@ -302,9 +300,9 @@ def test_intersection_params(three_events_intersect_trace_dir):
     assert ev_msgs[2].default_clock_snapshot.ns_from_origin == 13516309000000082
 
 
-def test_no_intersection_two_traces(three_events_intersect_trace_dir):
+def test_no_intersection_two_traces():
     spec = bt2.ComponentSpec.from_named_plugin_and_component_class(
-        "ctf", "fs", str(three_events_intersect_trace_dir)
+        "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
     )
 
     msgs = list(bt2.TraceCollectionMessageIterator([spec, spec]))
@@ -312,12 +310,12 @@ def test_no_intersection_two_traces(three_events_intersect_trace_dir):
     assert _event_msg_count(msgs) == 16
 
 
-def test_no_intersection_begin(three_events_intersect_trace_dir):
+def test_no_intersection_begin():
     count = _event_msg_count(
         bt2.TraceCollectionMessageIterator(
             [
                 bt2.ComponentSpec.from_named_plugin_and_component_class(
-                    "ctf", "fs", str(three_events_intersect_trace_dir)
+                    "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
                 )
             ],
             begin=13515309.000000023,
@@ -327,12 +325,12 @@ def test_no_intersection_begin(three_events_intersect_trace_dir):
     assert count == 6
 
 
-def test_no_intersection_end(three_events_intersect_trace_dir):
+def test_no_intersection_end():
     count = _event_msg_count(
         bt2.TraceCollectionMessageIterator(
             [
                 bt2.ComponentSpec.from_named_plugin_and_component_class(
-                    "ctf", "fs", str(three_events_intersect_trace_dir)
+                    "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
                 )
             ],
             end=13515309.000000075,
@@ -342,10 +340,10 @@ def test_no_intersection_end(three_events_intersect_trace_dir):
     assert count == 5
 
 
-def test_auto_src_comp_spec(three_events_intersect_trace_dir):
+def test_auto_src_comp_spec():
     msgs = list(
         bt2.TraceCollectionMessageIterator(
-            [bt2.AutoSourceComponentSpec(three_events_intersect_trace_dir)]
+            [bt2.AutoSourceComponentSpec(_THREE_EVENTS_INTERSECT_TRACE_DIR)]
         )
     )
 
@@ -353,10 +351,10 @@ def test_auto_src_comp_spec(three_events_intersect_trace_dir):
     assert _event_msg_count(msgs) == 8
 
 
-def test_auto_src_comp_spec_str(three_events_intersect_trace_dir):
+def test_auto_src_comp_spec_str():
     msgs = list(
         bt2.TraceCollectionMessageIterator(
-            [bt2.AutoSourceComponentSpec(str(three_events_intersect_trace_dir))]
+            [bt2.AutoSourceComponentSpec(str(_THREE_EVENTS_INTERSECT_TRACE_DIR))]
         )
     )
 
@@ -364,63 +362,55 @@ def test_auto_src_comp_spec_str(three_events_intersect_trace_dir):
     assert _event_msg_count(msgs) == 8
 
 
-def test_auto_src_comp_spec_input_path(three_events_intersect_trace_dir):
-    spec = bt2.AutoSourceComponentSpec(three_events_intersect_trace_dir)
-    assert spec.input == str(three_events_intersect_trace_dir)
+def test_auto_src_comp_spec_input_path():
+    spec = bt2.AutoSourceComponentSpec(_THREE_EVENTS_INTERSECT_TRACE_DIR)
+    assert spec.input == str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
 
 
-def test_auto_src_comp_spec_list_of_paths(three_events_intersect_trace_dir):
-    msgs = list(bt2.TraceCollectionMessageIterator([three_events_intersect_trace_dir]))
-
-    assert len(msgs) == 28
-    assert _event_msg_count(msgs) == 8
-
-
-def test_auto_src_comp_spec_path(three_events_intersect_trace_dir):
-    msgs = list(bt2.TraceCollectionMessageIterator(three_events_intersect_trace_dir))
+def test_auto_src_comp_spec_list_of_paths():
+    msgs = list(bt2.TraceCollectionMessageIterator([_THREE_EVENTS_INTERSECT_TRACE_DIR]))
 
     assert len(msgs) == 28
     assert _event_msg_count(msgs) == 8
 
 
-def test_auto_src_comp_spec_list_of_strings(three_events_intersect_trace_dir):
+def test_auto_src_comp_spec_path():
+    msgs = list(bt2.TraceCollectionMessageIterator(_THREE_EVENTS_INTERSECT_TRACE_DIR))
+
+    assert len(msgs) == 28
+    assert _event_msg_count(msgs) == 8
+
+
+def test_auto_src_comp_spec_list_of_strings():
     msgs = list(
-        bt2.TraceCollectionMessageIterator([str(three_events_intersect_trace_dir)])
+        bt2.TraceCollectionMessageIterator([str(_THREE_EVENTS_INTERSECT_TRACE_DIR)])
     )
 
     assert len(msgs) == 28
     assert _event_msg_count(msgs) == 8
 
 
-def test_auto_src_comp_spec_string(three_events_intersect_trace_dir):
+def test_auto_src_comp_spec_string():
     msgs = list(
-        bt2.TraceCollectionMessageIterator(str(three_events_intersect_trace_dir))
+        bt2.TraceCollectionMessageIterator(str(_THREE_EVENTS_INTERSECT_TRACE_DIR))
     )
 
     assert len(msgs) == 28
     assert _event_msg_count(msgs) == 8
 
 
-@pytest.fixture(scope="session")
-def nointersect_trace_dir(ctf_traces_dir):
-    return ctf_traces_dir / "1/intersection/nointersect"
+_NOINTERSECT_TRACE_DIR = btu.CTF_TRACES_DIR / "1/intersection/nointersect"
+_SEQUENCE_TRACE_DIR = btu.CTF_TRACES_DIR / "1/succeed/sequence"
 
 
-@pytest.fixture(scope="session")
-def sequence_trace_dir(ctf_traces_dir):
-    return ctf_traces_dir / "1/succeed/sequence"
-
-
-def test_mixed_inputs(
-    three_events_intersect_trace_dir, sequence_trace_dir, nointersect_trace_dir
-):
+def test_mixed_inputs():
     msgs = list(
         bt2.TraceCollectionMessageIterator(
             [
-                three_events_intersect_trace_dir,
-                bt2.AutoSourceComponentSpec(sequence_trace_dir),
+                _THREE_EVENTS_INTERSECT_TRACE_DIR,
+                bt2.AutoSourceComponentSpec(_SEQUENCE_TRACE_DIR),
                 bt2.ComponentSpec.from_named_plugin_and_component_class(
-                    "ctf", "fs", str(nointersect_trace_dir)
+                    "ctf", "fs", str(_NOINTERSECT_TRACE_DIR)
                 ),
             ]
         )
@@ -430,13 +420,13 @@ def test_mixed_inputs(
     assert _event_msg_count(msgs) == 24
 
 
-def test_auto_src_comp_non_existent(sequence_trace_dir):
+def test_auto_src_comp_non_existent():
     with pytest.raises(
         RuntimeError,
         match="Some auto source component specs did not produce any component",
     ):
         bt2.TraceCollectionMessageIterator(
-            [sequence_trace_dir, "/this/path/better/not/exist"]
+            [_SEQUENCE_TRACE_DIR, "/this/path/better/not/exist"]
         )
 
 
@@ -456,25 +446,23 @@ def test_source_named_like_proxy_sink():
     bt2.TraceCollectionMessageIterator([bt2.ComponentSpec(MySource)])
 
 
-@pytest.fixture(scope="session")
-def ascd_grouping_dir(common_data_dir):
-    return common_data_dir / "auto-src-comp-discovery/grouping"
+_ASCD_GROUPING_DIR = btu.COMMON_DATA_DIR / "auto-src-comp-discovery/grouping"
 
 
 @pytest.fixture
-def ascd_grouping_env(monkeypatch, ascd_grouping_dir):
+def ascd_grouping_env(monkeypatch):
     monkeypatch.setenv(
-        "BABELTRACE_PLUGIN_PATH", str(ascd_grouping_dir), prepend=os.pathsep
+        "BABELTRACE_PLUGIN_PATH", str(_ASCD_GROUPING_DIR), prepend=os.pathsep
     )
 
 
-def test_ascd_grouping(ascd_grouping_env, ascd_grouping_dir):
+def test_ascd_grouping(ascd_grouping_env):
     msgs = [
         x
         for x in bt2.TraceCollectionMessageIterator(
             [
                 bt2.AutoSourceComponentSpec("ABCDE"),
-                bt2.AutoSourceComponentSpec(ascd_grouping_dir),
+                bt2.AutoSourceComponentSpec(_ASCD_GROUPING_DIR),
             ]
         )
         if type(x) is bt2._StreamBeginningMessageConst
@@ -491,18 +479,16 @@ def test_ascd_grouping(ascd_grouping_env, ascd_grouping_dir):
     assert msgs[7].stream.name == "TestSourceSomeDir: some-dir"
 
 
-@pytest.fixture(scope="session")
-def ascd_plugin_set_dir(common_data_dir):
-    return common_data_dir / "auto-src-comp-discovery/plugin-set"
+_ASCD_PLUGIN_SET_DIR = btu.COMMON_DATA_DIR / "auto-src-comp-discovery/plugin-set"
 
 
-def test_scsfascs_from_plugin_set(ascd_plugin_set_dir):
+def test_scsfascs_from_plugin_set():
     # Test calling
     # bt2.source_component_specs_from_auto_source_component_specs() with
     # a plugin set containing a plugin that can't be found via the
     # standard plugin search paths.
     plugin_set = bt2.find_plugins_in_path(
-        str(ascd_plugin_set_dir / "bt_plugin_test.py")
+        str(_ASCD_PLUGIN_SET_DIR / "bt_plugin_test.py")
     )
 
     assert plugin_set is not None
@@ -517,13 +503,13 @@ def test_scsfascs_from_plugin_set(ascd_plugin_set_dir):
     assert comp_specs[0].component_class.name == "TestSource"
 
 
-def test_comp_spec_create_from_name_with_plugin_set(ascd_plugin_set_dir):
+def test_comp_spec_create_from_name_with_plugin_set():
     # Test calling
     # bt2.ComponentSpec.from_named_plugin_and_component_class() with a
     # plugin set containing a plugin that can't be found via the
     # standard plugin search paths.
     plugin_set = bt2.find_plugins_in_path(
-        str(ascd_plugin_set_dir / "bt_plugin_test.py")
+        str(_ASCD_PLUGIN_SET_DIR / "bt_plugin_test.py")
     )
 
     assert plugin_set is not None
@@ -536,11 +522,9 @@ def test_comp_spec_create_from_name_with_plugin_set(ascd_plugin_set_dir):
     assert spec.component_class.name == "TestSource"
 
 
-def test_comp_spec_create_from_name_with_plugin_set_non_existent_plugin(
-    ascd_plugin_set_dir,
-):
+def test_comp_spec_create_from_name_with_plugin_set_non_existent_plugin():
     plugin_set = bt2.find_plugins_in_path(
-        str(ascd_plugin_set_dir / "bt_plugin_test.py")
+        str(_ASCD_PLUGIN_SET_DIR / "bt_plugin_test.py")
     )
 
     assert plugin_set is not None
@@ -551,12 +535,12 @@ def test_comp_spec_create_from_name_with_plugin_set_non_existent_plugin(
         )
 
 
-def test_tcmi_ascd_from_plugin_set(ascd_plugin_set_dir):
+def test_tcmi_ascd_from_plugin_set():
     # Test `bt2.TraceCollectionMessageIterator` with a plugin set
     # containing a plugin that can't be found via the standard plugin
     # search paths.
     plugin_set = bt2.find_plugins_in_path(
-        str(ascd_plugin_set_dir / "bt_plugin_test.py")
+        str(_ASCD_PLUGIN_SET_DIR / "bt_plugin_test.py")
     )
 
     assert plugin_set is not None
@@ -573,42 +557,42 @@ def test_tcmi_ascd_from_plugin_set(ascd_plugin_set_dir):
     assert type(msgs[1]) is bt2._StreamEndMessageConst
 
 
-@pytest.fixture(scope="session")
-def ascd_params_log_level_dir(common_data_dir):
-    return common_data_dir / "auto-src-comp-discovery/params-log-level"
+_ASCD_PARAMS_LOG_LEVEL_DIR = (
+    btu.COMMON_DATA_DIR / "auto-src-comp-discovery/params-log-level"
+)
 
 
 @pytest.fixture
-def ascd_params_log_level_env(monkeypatch, ascd_params_log_level_dir):
+def ascd_params_log_level_env(monkeypatch):
     monkeypatch.setenv(
-        "BABELTRACE_PLUGIN_PATH", str(ascd_params_log_level_dir), prepend=os.pathsep
+        "BABELTRACE_PLUGIN_PATH", str(_ASCD_PARAMS_LOG_LEVEL_DIR), prepend=os.pathsep
     )
 
 
 @pytest.fixture(scope="session")
-def dir_a(ascd_params_log_level_dir):
-    return ascd_params_log_level_dir / "dir-a"
+def dir_a():
+    return _ASCD_PARAMS_LOG_LEVEL_DIR / "dir-a"
 
 
 @pytest.fixture(scope="session")
-def dir_b(ascd_params_log_level_dir):
-    return ascd_params_log_level_dir / "dir-b"
+def dir_b():
+    return _ASCD_PARAMS_LOG_LEVEL_DIR / "dir-b"
 
 
 @pytest.fixture(scope="session")
-def dir_ab(ascd_params_log_level_dir):
-    return ascd_params_log_level_dir / "dir-ab"
+def dir_ab():
+    return _ASCD_PARAMS_LOG_LEVEL_DIR / "dir-ab"
 
 
-@pytest.fixture(scope="session")
-def ascd_query_log_level_dir(common_data_dir):
-    return common_data_dir / "auto-src-comp-discovery/query-log-level"
+_ASCD_QUERY_LOG_LEVEL_DIR = (
+    btu.COMMON_DATA_DIR / "auto-src-comp-discovery/query-log-level"
+)
 
 
 @pytest.fixture
-def ascd_query_log_level_env(monkeypatch, ascd_query_log_level_dir):
+def ascd_query_log_level_env(monkeypatch):
     monkeypatch.setenv(
-        "BABELTRACE_PLUGIN_PATH", str(ascd_query_log_level_dir), prepend=os.pathsep
+        "BABELTRACE_PLUGIN_PATH", str(_ASCD_QUERY_LOG_LEVEL_DIR), prepend=os.pathsep
     )
 
 
@@ -1045,16 +1029,14 @@ def test_ascd_log_level_in_query(
     ]
 
 
-@pytest.fixture(scope="session")
-def metadata_syntax_error_trace_dir(ctf_traces_dir):
-    return ctf_traces_dir / "1/fail/metadata-syntax-error"
+_METADATA_SYNTAX_ERROR_TRACE_DIR = btu.CTF_TRACES_DIR / "1/fail/metadata-syntax-error"
 
 
-def test_ascd_metadata_syntax_error(metadata_syntax_error_trace_dir):
+def test_ascd_metadata_syntax_error():
     with btu.raises_bt2_error_with_causes(
         'At line 3 in metadata stream: syntax error, unexpected CTF_RSBRAC: token="]"',
         first_only=True,
     ):
         bt2.TraceCollectionMessageIterator(
-            [bt2.AutoSourceComponentSpec(metadata_syntax_error_trace_dir)]
+            [bt2.AutoSourceComponentSpec(_METADATA_SYNTAX_ERROR_TRACE_DIR)]
         )

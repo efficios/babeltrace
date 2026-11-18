@@ -22,11 +22,11 @@ def test_non_map_params(ctf_fs_comp_cls):
 
 
 @pytest.mark.parametrize("trace_name", ["succeed1", "lf-metadata", "crlf-metadata"])
-def test_query_metadata_info(ctf_fs_comp_cls, ctf_traces_dir, trace_name):
+def test_query_metadata_info(ctf_fs_comp_cls, trace_name):
     result = bt2.QueryExecutor(
         ctf_fs_comp_cls,
         "metadata-info",
-        {"path": str(ctf_traces_dir / "1/succeed" / trace_name)},
+        {"path": str(btu.CTF_TRACES_DIR / "1/succeed" / trace_name)},
     ).query()
 
     assert not result["is-packetized"]
@@ -49,12 +49,12 @@ def test_non_existent_trace_dir(ctf_fs_comp_cls):
             ).query()
 
 
-def test_empty_metadata(ctf_fs_comp_cls, ctf_traces_dir):
+def test_empty_metadata(ctf_fs_comp_cls):
     with btu.raises_bt2_error_with_causes("Metadata stream is empty", first_only=True):
         bt2.QueryExecutor(
             ctf_fs_comp_cls,
             "metadata-info",
-            {"path": str(ctf_traces_dir / "1/fail/empty-metadata")},
+            {"path": str(btu.CTF_TRACES_DIR / "1/fail/empty-metadata")},
         ).query()
 
 

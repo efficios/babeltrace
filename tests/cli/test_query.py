@@ -6,10 +6,7 @@ import pytest
 import bt_tests_utils as btu
 import bt_tests_cli_utils as btu_cli
 
-
-@pytest.fixture(scope="module")
-def plugin_dir():
-    return btu.this_src_dir(__file__)
+_PLUGIN_DIR = btu.this_src_dir(__file__)
 
 
 @pytest.mark.parametrize(
@@ -34,13 +31,10 @@ def plugin_dir():
         ),
     ],
 )
-def test_query_success(
-    build_root_dir, plugin_dir, object_name, params, expected_output
-):
+def test_query_success(object_name, params, expected_output):
     result = btu_cli.run_cli(
-        build_root_dir,
         ["query", "src.query.SourceWithQueryThatPrintsParams", object_name] + params,
-        plugin_paths=[plugin_dir],
+        plugin_paths=[_PLUGIN_DIR],
         check=True,
     )
 
@@ -76,13 +70,10 @@ def test_query_success(
         ),
     ],
 )
-def test_query_failure(
-    build_root_dir, plugin_dir, component_class, object_name, params, expected_stderr
-):
+def test_query_failure(component_class, object_name, params, expected_stderr):
     result = btu_cli.run_cli(
-        build_root_dir,
         ["query", component_class, object_name] + params,
-        plugin_paths=[plugin_dir],
+        plugin_paths=[_PLUGIN_DIR],
     )
 
     # Expect non-zero exit code

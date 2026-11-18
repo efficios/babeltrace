@@ -5,17 +5,11 @@
 import shlex
 
 import pytest
+import bt_tests_utils as btu
 import bt_tests_cli_utils as btu_cli
 
-
-@pytest.fixture
-def path_to_trace(ctf_traces_dir):
-    return str(ctf_traces_dir / "1/succeed/succeed1")
-
-
-@pytest.fixture
-def path_to_trace_2(ctf_traces_dir):
-    return str(ctf_traces_dir / "1/succeed/succeed2")
+_PATH_TO_TRACE = str(btu.CTF_TRACES_DIR / "1/succeed/succeed1")
+_PATH_TO_TRACE_2 = str(btu.CTF_TRACES_DIR / "1/succeed/succeed2")
 
 
 @pytest.mark.parametrize(
@@ -329,26 +323,22 @@ def path_to_trace_2(ctf_traces_dir):
     ],
 )
 def test_convert_run_args_success(
-    build_root_dir,
-    path_to_trace,
-    path_to_trace_2,
     convert_args_templ,
     expected_run_args_templ,
 ):
     # Run the CLI with `convert --run-args`
     assert btu_cli.run_cli(
-        build_root_dir,
         ["convert", "--run-args"]
         + shlex.split(
             convert_args_templ.format(
-                path_to_trace=path_to_trace,
-                path_to_trace_2=path_to_trace_2,
+                path_to_trace=_PATH_TO_TRACE,
+                path_to_trace_2=_PATH_TO_TRACE_2,
             )
         ),
         check=True,
     ).stdout.strip() == expected_run_args_templ.format(
-        path_to_trace=path_to_trace,
-        path_to_trace_2=path_to_trace_2,
+        path_to_trace=_PATH_TO_TRACE,
+        path_to_trace_2=_PATH_TO_TRACE_2,
     )
 
 
@@ -608,20 +598,16 @@ def test_convert_run_args_success(
     ],
 )
 def test_convert_run_args_failure(
-    build_root_dir,
-    path_to_trace,
-    path_to_trace_2,
     convert_args_templ,
     expected_error_str,
 ):
     # Run the CLI with `convert --run-args`
     result = btu_cli.run_cli(
-        build_root_dir,
         ["convert", "--run-args"]
         + shlex.split(
             convert_args_templ.format(
-                path_to_trace=path_to_trace,
-                path_to_trace_2=path_to_trace_2,
+                path_to_trace=_PATH_TO_TRACE,
+                path_to_trace_2=_PATH_TO_TRACE_2,
             )
         ),
     )

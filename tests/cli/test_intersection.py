@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 
 import pytest
+import bt_tests_utils as btu
 import bt_tests_cli_utils as btu_cli
 
 
@@ -12,13 +13,13 @@ def _count_lines(stdout):
 
 
 # Runs the `babeltrace2` CLI.
-def _run_cli(build_root_dir, trace_path, stream_intersection=False):
+def _run_cli(trace_path, stream_intersection=False):
     args = [str(trace_path)]
 
     if stream_intersection:
         args = ["--stream-intersection"] + args
 
-    return btu_cli.run_cli(build_root_dir, args)
+    return btu_cli.run_cli(args)
 
 
 @pytest.mark.parametrize(
@@ -62,22 +63,20 @@ def _run_cli(build_root_dir, trace_path, stream_intersection=False):
     ],
 )
 def test_intersection(
-    ctf_traces_dir,
-    build_root_dir,
     trace_name,
     total_event_count,
     intersect_event_count,
     expected_error,
 ):
-    trace_path = ctf_traces_dir / "1/intersection" / trace_name
+    trace_path = btu.CTF_TRACES_DIR / "1/intersection" / trace_name
 
     # Run without `--stream-intersection`
-    result = _run_cli(build_root_dir, trace_path, stream_intersection=False)
+    result = _run_cli(trace_path, stream_intersection=False)
     assert result.returncode == 0
     assert _count_lines(result.stdout) == total_event_count
 
     # Run with `--stream-intersection`
-    result = _run_cli(build_root_dir, trace_path, stream_intersection=True)
+    result = _run_cli(trace_path, stream_intersection=True)
 
     if expected_error is not None:
         assert result.returncode != 0

@@ -26,10 +26,9 @@ _EST_ENV = {"TZ": "EST5"}
 
 # Runs the CLI on the `wk-heartbeat-u` trace with the additional
 # arguments `cli_args` and returns the number of printed events.
-def _trimmed_event_count(ctf_traces_dir, build_root_dir, cli_args, extra_env=None):
+def _trimmed_event_count(cli_args, extra_env=None):
     result = btu_cli.run_cli(
-        build_root_dir,
-        [str(ctf_traces_dir / "1/succeed/wk-heartbeat-u")] + cli_args,
+        [str(btu.CTF_TRACES_DIR / "1/succeed/wk-heartbeat-u")] + cli_args,
         check=True,
         extra_env=extra_env,
     )
@@ -93,8 +92,6 @@ _END = "48:17.588680018"
     ],
 )
 def test_trimmer_range(
-    ctf_traces_dir,
-    build_root_dir,
     absolute,
     tz_args,
     tz_env,
@@ -116,10 +113,7 @@ def test_trimmer_range(
     if end is not None:
         cli_args += ["--end", fmt_time(end)]
 
-    assert (
-        _trimmed_event_count(ctf_traces_dir, build_root_dir, cli_args, tz_env)
-        == expected_event_count
-    )
+    assert _trimmed_event_count(cli_args, tz_env) == expected_event_count
 
 
 # Trims with RFC 3339 `--begin` and/or `--end` times, of which the UTC
@@ -165,8 +159,6 @@ def test_trimmer_range(
     ],
 )
 def test_trimmer_rfc_3339(
-    ctf_traces_dir,
-    build_root_dir,
     tz_args,
     tz_env,
     offset,
@@ -189,26 +181,18 @@ def test_trimmer_rfc_3339(
     if end is not None:
         cli_args += ["--end", fmt_time(end)]
 
-    assert (
-        _trimmed_event_count(ctf_traces_dir, build_root_dir, cli_args, tz_env)
-        == expected_event_count
-    )
+    assert _trimmed_event_count(cli_args, tz_env) == expected_event_count
 
 
 # Trims with RFC 3339 times with `--timerange`.
 @pytest.mark.parametrize("brackets", [False, True], ids=["no-brackets", "brackets"])
-def test_trimmer_rfc_3339_timerange(ctf_traces_dir, build_root_dir, brackets):
+def test_trimmer_rfc_3339_timerange(brackets):
     arg = "2012-10-29T13:{}-04:00,2012-10-29T17:{}Z".format(_BEGIN, _END)
 
     if brackets:
         arg = "[{}]".format(arg)
 
-    assert (
-        _trimmed_event_count(
-            ctf_traces_dir, build_root_dir, ["--timerange", arg], _EST_ENV
-        )
-        == 7
-    )
+    assert _trimmed_event_count(["--timerange", arg], _EST_ENV) == 7
 
 
 # Returns the line timestamps of `stdout` (between `[` and `]` at the
@@ -243,8 +227,8 @@ def _line_timestamps(stdout):
         if not (fmt_args and tz_args == ["--clock-gmt"])
     ],
 )
-def test_trimmer_from_pretty(ctf_traces_dir, build_root_dir, fmt_args, tz_args):
-    _check_trimmer_from_pretty(ctf_traces_dir, build_root_dir, fmt_args + tz_args)
+def test_trimmer_from_pretty(fmt_args, tz_args):
+    _check_trimmer_from_pretty(fmt_args + tz_args)
 
 
 # Like test_trimmer_from_pretty(), but also requiring the format
@@ -272,12 +256,8 @@ def test_trimmer_from_pretty(ctf_traces_dir, build_root_dir, fmt_args, tz_args):
         ),
     ],
 )
-def test_trimmer_from_pretty_trimmer_ts_format(
-    ctf_traces_dir, build_root_dir, args, trimmer_ts_format
-):
+def test_trimmer_from_pretty_trimmer_ts_format(args, trimmer_ts_format):
     _check_trimmer_from_pretty(
-        ctf_traces_dir,
-        build_root_dir,
         args,
         ["--trimmer-ts-format=" + trimmer_ts_format],
     )
@@ -288,21 +268,18 @@ def test_trimmer_from_pretty_trimmer_ts_format(
 # arguments `args`, keeps the expected lines.
 #
 # `trim_args` are additional arguments for the trimming run only.
-def _check_trimmer_from_pretty(ctf_traces_dir, build_root_dir, args, trim_args=()):
+def _check_trimmer_from_pretty(args, trim_args=()):
     trace_args = [
-        str(ctf_traces_dir / "1/succeed/wk-heartbeat-u"),
+        str(btu.CTF_TRACES_DIR / "1/succeed/wk-heartbeat-u"),
         *args,
     ]
     all_ts = _line_timestamps(
-        btu_cli.run_cli(
-            build_root_dir, trace_args, check=True, extra_env=_EST_ENV
-        ).stdout
+        btu_cli.run_cli(trace_args, check=True, extra_env=_EST_ENV).stdout
     )
     begin = all_ts[5]
     end = all_ts[12]
     trimmed_ts = _line_timestamps(
         btu_cli.run_cli(
-            build_root_dir,
             trace_args + list(trim_args) + ["--begin", begin, "--end", end],
             check=True,
             extra_env=_EST_ENV,
@@ -322,13 +299,9 @@ def _check_trimmer_from_pretty(ctf_traces_dir, build_root_dir, args, trim_args=(
 # 13:48:17.588 at UTC-04:00 is 12:48:17.588 EST (see
 # test_trimmer_formats()).
 @pytest.mark.parametrize("fmt", ["cycles", "seconds-from-origin", "metar"])
-def test_trimmer_ts_tz_with_pretty_ts_format_without_tz(
-    ctf_traces_dir, build_root_dir, fmt
-):
+def test_trimmer_ts_tz_with_pretty_ts_format_without_tz(fmt):
     assert (
         _trimmed_event_count(
-            ctf_traces_dir,
-            build_root_dir,
             [
                 f"--pretty-ts-format={fmt}",
                 "--ts-tz=-04:00",
@@ -342,11 +315,10 @@ def test_trimmer_ts_tz_with_pretty_ts_format_without_tz(
 
 # Makes sure `--ts-tz` reaches the implicit `filter.utils.trimmer`
 # component, even without an implicit `sink.text.pretty` component.
-def test_trimmer_ts_tz_invalid(ctf_traces_dir, build_root_dir):
+def test_trimmer_ts_tz_invalid():
     result = btu_cli.run_cli(
-        build_root_dir,
         [
-            str(ctf_traces_dir / "1/succeed/wk-heartbeat-u"),
+            str(btu.CTF_TRACES_DIR / "1/succeed/wk-heartbeat-u"),
             "--output-format=dummy",
             "--ts-tz=+25:00",
             "--begin=17:48",
@@ -371,11 +343,10 @@ def test_trimmer_ts_tz_invalid(ctf_traces_dir, build_root_dir):
         pytest.param("rfc-3339", "1351532897", id="rfc-3339-sec"),
     ],
 )
-def test_trimmer_ts_format_mismatch(ctf_traces_dir, build_root_dir, ts_format, begin):
+def test_trimmer_ts_format_mismatch(ts_format, begin):
     result = btu_cli.run_cli(
-        build_root_dir,
         [
-            str(ctf_traces_dir / "1/succeed/wk-heartbeat-u"),
+            str(btu.CTF_TRACES_DIR / "1/succeed/wk-heartbeat-u"),
             "--output-format=dummy",
             "--trimmer-ts-format=" + ts_format,
             "--begin=" + begin,
@@ -432,13 +403,8 @@ def test_trimmer_ts_format_mismatch(ctf_traces_dir, build_root_dir, ts_format, b
         ),
     ],
 )
-def test_trimmer_formats(
-    ctf_traces_dir, build_root_dir, expected_event_count, cli_args
-):
-    assert (
-        _trimmed_event_count(ctf_traces_dir, build_root_dir, cli_args, _EST_ENV)
-        == expected_event_count
-    )
+def test_trimmer_formats(expected_event_count, cli_args):
+    assert _trimmed_event_count(cli_args, _EST_ENV) == expected_event_count
 
 
 @pytest.mark.parametrize(
@@ -558,10 +524,9 @@ def test_trimmer_formats(
         ),
     ],
 )
-def test_trimmer_failure(ctf_traces_dir, build_root_dir, cli_args):
+def test_trimmer_failure(cli_args):
     result = btu_cli.run_cli(
-        build_root_dir,
-        [str(ctf_traces_dir / "1/succeed/wk-heartbeat-u")] + cli_args,
+        [str(btu.CTF_TRACES_DIR / "1/succeed/wk-heartbeat-u")] + cli_args,
         check=False,
         extra_env={**_EST_ENV, "BABELTRACE_FLT_UTILS_TRIMMER_LOG_LEVEL": "E"},
     )
@@ -632,10 +597,9 @@ def test_trimmer_failure(ctf_traces_dir, build_root_dir, cli_args):
         ),
     ],
 )
-def test_trimmer_out_of_range(ctf_traces_dir, build_root_dir, cli_args, expected_msg):
+def test_trimmer_out_of_range(cli_args, expected_msg):
     result = btu_cli.run_cli(
-        build_root_dir,
-        [str(ctf_traces_dir / "1/succeed/wk-heartbeat-u")] + cli_args,
+        [str(btu.CTF_TRACES_DIR / "1/succeed/wk-heartbeat-u")] + cli_args,
         check=False,
         extra_env={**_EST_ENV, "BABELTRACE_FLT_UTILS_TRIMMER_LOG_LEVEL": "E"},
     )

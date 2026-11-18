@@ -60,8 +60,8 @@ import bt_tests_cli_utils as btu_cli
         ),
     ],
 )
-def test_help(build_root_dir, args, success, expected_stdout, expected_stderr):
-    result = btu_cli.run_cli(build_root_dir, ["help", *args])
+def test_help(args, success, expected_stdout, expected_stderr):
+    result = btu_cli.run_cli(["help", *args])
 
     assert (result.returncode == 0) == success
 

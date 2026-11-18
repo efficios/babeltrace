@@ -5,12 +5,10 @@
 import textwrap
 
 import pytest
+import bt_tests_utils as btu
 import bt_tests_cli_utils as btu_cli
 
-
-@pytest.fixture(scope="module")
-def plugin_dir(common_data_dir):
-    return common_data_dir / "auto-src-comp-discovery/params-log-level"
+_PLUGIN_DIR = btu.COMMON_DATA_DIR / "auto-src-comp-discovery/params-log-level"
 
 
 @pytest.mark.parametrize(
@@ -147,11 +145,10 @@ def plugin_dir(common_data_dir):
         ),
     ],
 )
-def test_params_log_level(build_root_dir, plugin_dir, cli_args, expected):
+def test_params_log_level(cli_args, expected):
     result = btu_cli.run_cli(
-        build_root_dir,
-        ["convert"] + cli_args(plugin_dir),
-        plugin_paths=[plugin_dir],
+        ["convert"] + cli_args(_PLUGIN_DIR),
+        plugin_paths=[_PLUGIN_DIR],
         check=True,
     )
 

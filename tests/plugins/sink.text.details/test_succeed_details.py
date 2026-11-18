@@ -69,7 +69,6 @@ def _find_expect_file(expect_dir, test_name, ctf_version, mip_version):
     ],
 )
 def test_details_succeed(
-    ctf_traces_dir,
     test_name,
     trace_name,
     details_params,
@@ -82,7 +81,7 @@ def test_details_succeed(
 
     btu.convert_sink_text_details_test(
         bt2.AutoSourceComponentSpec(
-            str(ctf_traces_dir / str(ctf_version) / "succeed" / trace_name),
+            str(btu.CTF_TRACES_DIR / str(ctf_version) / "succeed" / trace_name),
             params={"trace-name": "the-trace"},
         ),
         _find_expect_file(

@@ -7,6 +7,7 @@
 # convert command.
 
 import pytest
+import bt_tests_utils as btu
 import bt_tests_cli_utils as btu_cli
 
 
@@ -66,10 +67,9 @@ import bt_tests_cli_utils as btu_cli
         ),
     ],
 )
-def test_query_log_level(build_root_dir, common_data_dir, cli_args, expected):
-    plugin_dir = common_data_dir / "auto-src-comp-discovery/query-log-level"
+def test_query_log_level(cli_args, expected):
+    plugin_dir = btu.COMMON_DATA_DIR / "auto-src-comp-discovery/query-log-level"
     result = btu_cli.run_cli(
-        build_root_dir,
         cli_args,
         plugin_paths=[plugin_dir],
         check=True,

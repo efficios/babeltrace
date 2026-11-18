@@ -39,38 +39,6 @@ finally:
 _logger = logging.getLogger(__name__)
 
 
-# Helper functions to access/set dynamic config attributes (satisfies type checker)
-def _set_config_build_root_dir(config: pytest.Config, path: pathlib.Path) -> None:
-    setattr(config, "build_root_dir", path)
-
-
-def _config_build_tests_dir(config: pytest.Config) -> pathlib.Path:
-    return getattr(config, "build_tests_dir")
-
-
-def _src_root_dir() -> pathlib.Path:
-    return pathlib.Path(__file__).resolve().parent.parent
-
-
-def _src_tests_dir() -> pathlib.Path:
-    return pathlib.Path(__file__).resolve().parent
-
-
-def _set_config_build_root_tests_dirs(config: pytest.Config) -> None:
-    bt_tests_builddir = os.environ.get("BT_TESTS_BUILDDIR")
-
-    if bt_tests_builddir:
-        # `BT_TESTS_BUILDDIR` specifies the `tests` build directory
-        _set_config_build_root_dir(
-            config, pathlib.Path(bt_tests_builddir).resolve().parent
-        )
-    else:
-        # Default to the root source directory (in-tree build)
-        _set_config_build_root_dir(config, _src_root_dir())
-
-    setattr(config, "build_tests_dir", btu.config_build_root_dir(config) / "tests")
-
-
 def _log_env_var(name: str) -> None:
     _logger.info(f"  `{name}` environment variable: `{os.environ.get(name, '')}`")
 
@@ -82,13 +50,8 @@ def pytest_sessionstart(session: pytest.Session) -> None:
     )
 
     _logger.info("pytest_sessionstart():")
-    _logger.info(f"  Root source directory: `{_src_root_dir()}`")
-    _logger.info(
-        f"  Root build directory: `{btu.config_build_root_dir(session.config)}`"
-    )
-    _logger.info(
-        f"  `tests` build directory: `{_config_build_tests_dir(session.config)}`"
-    )
+    _logger.info(f"  Root source directory: `{btu.SRC_ROOT_DIR}`")
+    _logger.info(f"  Root build directory: `{btu.BUILD_ROOT_DIR}`")
     _log_env_var("ASAN_OPTIONS")
     _log_env_var("BABELTRACE_PLUGIN_PATH")
     _log_env_var("BABELTRACE_PLUGIN_PROVIDER_PATH")
@@ -107,13 +70,6 @@ def pytest_sessionstart(session: pytest.Session) -> None:
 
 
 # pytest hook.
-def pytest_configure(config: pytest.Config) -> None:
-    _set_config_build_root_tests_dirs(config)
-    setattr(config, "src_tests_dir", _src_tests_dir())
-    setattr(config, "ctf_traces_dir", _src_tests_dir() / "common-data/ctf-traces")
-
-
-# pytest hook.
 def pytest_collection_modifyitems(
     config: pytest.Config, items: List[pytest.Item]
 ) -> None:
@@ -128,26 +84,6 @@ def pytest_collection_modifyitems(
             item.add_marker(
                 pytest.mark.skip(reason="`lttng-utils` plugin isn't available")
             )
-
-
-@pytest.fixture(scope="session")
-def src_tests_dir() -> pathlib.Path:
-    return _src_tests_dir()
-
-
-@pytest.fixture(scope="session")
-def build_root_dir(request: pytest.FixtureRequest) -> pathlib.Path:
-    return btu.config_build_root_dir(request.config)
-
-
-@pytest.fixture(scope="session")
-def common_data_dir() -> pathlib.Path:
-    return _src_tests_dir() / "common-data"
-
-
-@pytest.fixture(scope="session")
-def ctf_traces_dir() -> pathlib.Path:
-    return _src_tests_dir() / "common-data/ctf-traces"
 
 
 @pytest.fixture(scope="session")
@@ -222,24 +158,17 @@ def dummy_comp_cls() -> bt2._SinkComponentClassConst:
     ]
 
 
-@pytest.fixture(scope="session")
-def os_type() -> btu.OsType:
-    return btu.os_type()
-
-
 class _Catch2TestItem(pytest.Item):
     def __init__(
         self,
         *,
         test_binary: pathlib.Path,
         catch2_test_name: str,
-        build_root_dir: pathlib.Path,
         **kwargs: Any,
     ):
         super().__init__(**kwargs)  # pyright: ignore[reportUnknownMemberType]
         self._test_binary = test_binary
         self._catch2_test_name = catch2_test_name
-        self._build_root_dir = build_root_dir
 
     # Catch2 test name with special test spec characters escaped.
     @property
@@ -251,7 +180,6 @@ class _Catch2TestItem(pytest.Item):
             f"Running Catch2 test case `{self._catch2_test_name}` in `{self._test_binary}`"
         )
         result = btu.run(
-            self._build_root_dir,
             self._test_binary,
             [self._escaped_catch2_test_name, "-s", "--colour-mode", "none"],
         )
@@ -282,8 +210,8 @@ class _Catch2TestFile(pytest.File):
     def collect(self) -> List[_Catch2TestItem]:
         # Build the test binary path (remove `.cpp` extension)
         test_binary = btu.exe_path(
-            _config_build_tests_dir(self.config)
-            / self.path.resolve().relative_to(_src_tests_dir()).with_suffix("")
+            btu.BUILD_TESTS_DIR
+            / self.path.resolve().relative_to(btu.SRC_TESTS_DIR).with_suffix("")
         )
 
         # Skip if the binary doesn't exist
@@ -294,9 +222,7 @@ class _Catch2TestFile(pytest.File):
 
         # List test names from Catch2.
         _logger.info(f"Listing Catch2 test case names from `{test_binary}`")
-        build_root_dir = btu.config_build_root_dir(self.config)
         result = btu.run(
-            build_root_dir,
             test_binary,
             ["--list-tests", "-v", "quiet", "--order", "decl", "--colour-mode", "none"],
             check=True,
@@ -320,7 +246,6 @@ class _Catch2TestFile(pytest.File):
                         parent=self,
                         test_binary=test_binary,
                         catch2_test_name=test_name,
-                        build_root_dir=build_root_dir,
                     )
                 )
 

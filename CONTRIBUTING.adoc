@@ -1424,8 +1424,6 @@ $ bt-pytest tests/cpp-common/test-uuid.cpp::test_bt2c_uuid_size_returns_16
 
 Its role is to:
 
-* Set configuration attributes (paths).
-
 * Set the `.mctf` materialization cache directory of `bt_tests_utils`
   to a pytest temporary directory when the session starts (see
   <<mctf-materialization,`.mctf` materialization>>).
@@ -1452,39 +1450,15 @@ file. The collector:
 This makes it possible to run, filter, and report {cpp} tests like any
 other pytest test.
 
-==== Configuration attributes
-
-`conftest.py` sets the following attributes on the pytest configuration
-object (`request.config`) and may be accessed by tests or fixtures:
-
-`build_root_dir` (`pathlib.Path`)::
-    Root build directory.
-
-`build_tests_dir` (`pathlib.Path`)::
-    `tests` build directory.
-
-`src_tests_dir` (`pathlib.Path`)::
-    `tests` source directory.
-
-`ctf_traces_dir` (`pathlib.Path`)::
-    CTF test traces directory (`tests/data/ctf-traces`).
-
 ==== Common fixtures
 
 The following session-scoped fixtures are available to all tests
 and fixtures:
 
-Path fixtures::
-    `src_tests_dir`, `build_root_dir`, `common_data_dir`, and
-    `ctf_traces_dir`.
-
 Component class fixtures::
     `muxer_comp_cls`, `sink_ctf_comp_cls`, `src_ctf_comp_cls`,
     `trimmer_comp_cls`, `details_comp_cls`, `pretty_comp_cls`,
     `dmesg_comp_cls`, and `dummy_comp_cls`.
-
-Other::
-    `os_type`: current OS type.
 
 ==== Markers
 
@@ -1506,6 +1480,34 @@ import bt_tests_utils as btu
 ----
 
 The module contains:
+
+Paths::
+    `pathlib.Path` constants which the module sets at import time from
+    the `BT_TESTS_SRCDIR` and `BT_TESTS_BUILDDIR` environment variables
+    (see `tests/utils/env.sh`):
++
+--
+`SRC_ROOT_DIR`::
+    Root source directory.
+
+`SRC_TESTS_DIR`::
+    `tests` source directory.
+
+`BUILD_ROOT_DIR`::
+    Root build directory.
+
+`BUILD_TESTS_DIR`::
+    `tests` build directory.
+
+`COMMON_DATA_DIR`::
+    Common test data directory (`tests/common-data`).
+
+`CTF_TRACES_DIR`::
+    CTF test traces directory (`tests/common-data/ctf-traces`).
+
+`CLI_PATH`::
+    Built `babeltrace2` CLI.
+--
 
 OS type::
     `OsType` enumeration and `os_type()` function.
@@ -1534,8 +1536,9 @@ Supports the `BT_TESTS_WRITE_EXPECTED` environment variable to write
 the expected file from the actual output.
 
 Path resolution::
-    `build_dir_of_source_file()` returns the build directory equivalent
-    of a source file path.
+    `this_src_dir()` returns the directory containing a source file
+    (typically `pass:[__file__]`) while `this_build_dir()` returns its
+    build directory equivalent.
 
 Event collection::
     `tcmi_events()` collects and returns all event messages from a

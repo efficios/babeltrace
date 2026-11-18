@@ -58,16 +58,14 @@ def test_non_map_params(ctf_fs_comp_cls, ctf_version):
         ),
     ],
 )
-def test_with_uuid(
-    ctf_fs_comp_cls, ctf_traces_dir, ctf_version, trace_subpath, expected_group
-):
+def test_with_uuid(ctf_fs_comp_cls, ctf_version, trace_subpath, expected_group):
     # Test that the right group is reported for each trace
     result = bt2.QueryExecutor(
         ctf_fs_comp_cls,
         "babeltrace.support-info",
         {
             "input": str(
-                ctf_traces_dir
+                btu.CTF_TRACES_DIR
                 / str(ctf_version)
                 / "succeed/session-rotation"
                 / trace_subpath
@@ -78,12 +76,12 @@ def test_with_uuid(
     assert result["group"] == expected_group
 
 
-def test_empty_metadata(ctf_fs_comp_cls, ctf_traces_dir):
+def test_empty_metadata(ctf_fs_comp_cls):
     result = bt2.QueryExecutor(
         ctf_fs_comp_cls,
         "babeltrace.support-info",
         {
-            "input": str(ctf_traces_dir / "1/fail/empty-metadata"),
+            "input": str(btu.CTF_TRACES_DIR / "1/fail/empty-metadata"),
             "type": "directory",
         },
     ).query()

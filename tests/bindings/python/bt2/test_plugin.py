@@ -7,23 +7,20 @@ import bt2
 import pytest
 import bt_tests_utils as btu
 
-
-@pytest.fixture(scope="module")
-def plugins_path(build_root_dir: pathlib.Path):
-    return build_root_dir / "src/plugins"
+_PLUGINS_PATH = btu.BUILD_ROOT_DIR / "src/plugins"
 
 
 class TestSet:
-    def test_create(self, plugins_path):
-        pset = bt2.find_plugins_in_path(str(plugins_path))
+    def test_create(self):
+        pset = bt2.find_plugins_in_path(str(_PLUGINS_PATH))
         assert len(pset) >= 3
 
-    def test_getitem(self, plugins_path):
-        pset = bt2.find_plugins_in_path(str(plugins_path))
-        assert pset[0].path.startswith(str(plugins_path))
+    def test_getitem(self):
+        pset = bt2.find_plugins_in_path(str(_PLUGINS_PATH))
+        assert pset[0].path.startswith(str(_PLUGINS_PATH))
 
-    def test_iter(self, plugins_path):
-        names = {plugin.name for plugin in bt2.find_plugins_in_path(str(plugins_path))}
+    def test_iter(self):
+        names = {plugin.name for plugin in bt2.find_plugins_in_path(str(_PLUGINS_PATH))}
         assert "ctf" in names
         assert "utils" in names
         assert "text" in names
@@ -36,19 +33,19 @@ class TestFind:
                 "/this/does/not/exist/246703df-cb85-46d5-8406-5e8dc4a88b41"
             )
 
-    def test_none_existing_dir(self, plugins_path):
-        plugins = bt2.find_plugins_in_path(str(plugins_path), recurse=False)
+    def test_none_existing_dir(self):
+        plugins = bt2.find_plugins_in_path(str(_PLUGINS_PATH), recurse=False)
         assert plugins is None
 
-    def test_dir(self, plugins_path):
-        pset = bt2.find_plugins_in_path(str(plugins_path))
+    def test_dir(self):
+        pset = bt2.find_plugins_in_path(str(_PLUGINS_PATH))
         assert len(pset) >= 3
 
-    def test_file(self, plugins_path, os_type):
+    def test_file(self):
         pset = bt2.find_plugins_in_path(
             str(
                 btu.shared_lib_path(
-                    plugins_path / "utils/.libs/babeltrace-plugin-utils"
+                    _PLUGINS_PATH / "utils/.libs/babeltrace-plugin-utils"
                 )
             )
         )
@@ -75,9 +72,9 @@ class TestProps:
     def test_name(self, ctf_plugin):
         assert ctf_plugin.name == "ctf"
 
-    def test_path(self, ctf_plugin, plugins_path):
+    def test_path(self, ctf_plugin):
         plugin_path = pathlib.Path(ctf_plugin.path).resolve()
-        assert str(plugin_path).startswith(str(plugins_path.resolve()))
+        assert str(plugin_path).startswith(str(_PLUGINS_PATH.resolve()))
 
     def test_author(self, ctf_plugin):
         assert ctf_plugin.author == "EfficiOS <https://www.efficios.com/>"

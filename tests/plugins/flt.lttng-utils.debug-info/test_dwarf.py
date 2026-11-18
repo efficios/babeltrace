@@ -5,16 +5,13 @@ import pytest
 import bt_tests_utils as btu
 
 
-def _run_dwarf_test(build_root_dir, arch, test_name):
-    binary = btu.exe_path(
-        btu.build_dir_of_source_file(build_root_dir, __file__) / "dwarf-test.bin"
-    )
+def _run_dwarf_test(arch, test_name):
+    binary = btu.exe_path(btu.this_build_dir(__file__) / "dwarf-test.bin")
 
     if not binary.exists():
         pytest.skip("`dwarf-test.bin` Catch2 binary doesn't exist")
 
     btu.run(
-        build_root_dir,
         binary,
         [test_name],
         extra_env={"DWARF_DATA_DIR": str(btu.this_src_dir(__file__) / "bins" / arch)},
@@ -31,18 +28,16 @@ _ARCHS = [
 
 
 @pytest.mark.parametrize("arch", _ARCHS)
-def test_dwarf_elf_without_dwarf(build_root_dir, arch):
+def test_dwarf_elf_without_dwarf(arch):
     _run_dwarf_test(
-        build_root_dir,
         arch,
         "ELF file without DWARF",
     )
 
 
 @pytest.mark.parametrize("arch", _ARCHS)
-def test_dwarf_elf_with_dwarf(build_root_dir, arch):
+def test_dwarf_elf_with_dwarf(arch):
     _run_dwarf_test(
-        build_root_dir,
         arch,
         "ELF file with DWARF",
     )

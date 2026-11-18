@@ -10,9 +10,8 @@ import bt_tests_cli_utils as btu_cli
 
 
 @pytest.fixture(scope="module")
-def cli_run(build_root_dir):
+def cli_run():
     return btu_cli.run_cli(
-        build_root_dir,
         ["list-plugins"],
         plugin_paths=[btu.this_src_dir(__file__)],
         check=True,

@@ -31,7 +31,6 @@ class _StderrMctfItem(btu_mctf.MCtfTestItem):
             pretty_params.update(btu.params_from_part(non_ctf_parts["@params"].content))
 
         actual_stderr = btu_cli.run_cli(
-            btu.config_build_root_dir(self.config),
             [
                 "-c",
                 "src.ctf.fs",

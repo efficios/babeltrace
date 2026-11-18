@@ -35,11 +35,10 @@ def test_invalid_param_error_cause(pretty_comp_cls):
 
 # Tests that the component emits the right terminal color codes when
 # asked to.
-def test_term_colors(build_root_dir, ctf_traces_dir):
+def test_term_colors():
     result = btu_cli.run_cli(
-        build_root_dir,
         [
-            str(ctf_traces_dir / "2/succeed/smalltrace"),
+            str(btu.CTF_TRACES_DIR / "2/succeed/smalltrace"),
             "-c",
             "sink.text.pretty",
             btu_cli.CliParams({"color": "always"}),
@@ -133,13 +132,11 @@ _DATA_DIR = pathlib.Path(__file__).parent / "data"
 # `params` (`no-delta` and `color` added) and returns the lines
 # it writes.
 def _pretty_lines(
-    build_root_dir: pathlib.Path,
     mctf_name: str,
     params: Dict[str, Any],
     extra_env: Optional[Dict[str, str]] = None,
 ) -> List[str]:
     result = btu_cli.run_cli(
-        build_root_dir,
         [
             _DATA_DIR / mctf_name,
             "-c",
@@ -237,10 +234,9 @@ def _pretty_lines(
         ),
     ],
 )
-def test_ts_format_tz_id(build_root_dir, ts_format: Dict[str, str], expected):
+def test_ts_format_tz_id(ts_format: Dict[str, str], expected):
     assert (
         _pretty_lines(
-            build_root_dir,
             "jan-jul.mctf",
             {"ts-format": ts_format},
         )
@@ -347,7 +343,6 @@ def test_ts_format_tz_id(build_root_dir, ts_format: Dict[str, str], expected):
     ],
 )
 def test_ts_format_tz_local(
-    build_root_dir,
     tz_env: str,
     ts_format: Dict[str, str],
     expected,
@@ -356,7 +351,6 @@ def test_ts_format_tz_local(
 
     assert (
         _pretty_lines(
-            build_root_dir,
             "jan-jul.mctf",
             params,
             extra_env={"TZ": tz_env},
@@ -395,11 +389,8 @@ def test_ts_format_tz_local(
         ),
     ],
 )
-def test_ts_format_rfc_3339_non_whole_minute_offset(
-    build_root_dir, ts_format, extra_env, expected
-):
+def test_ts_format_rfc_3339_non_whole_minute_offset(ts_format, extra_env, expected):
     assert _pretty_lines(
-        build_root_dir,
         "monrovia-1971.mctf",
         {"ts-format": ts_format},
         extra_env=extra_env,
@@ -568,13 +559,10 @@ def test_ts_format_invalid(
         ),
     ],
 )
-def test_legacy_ts_format_ignored_warning(
-    build_root_dir, ctf_traces_dir, params, expected_ignored
-):
+def test_legacy_ts_format_ignored_warning(params, expected_ignored):
     result = btu_cli.run_cli(
-        build_root_dir,
         [
-            str(ctf_traces_dir / "2/succeed/smalltrace"),
+            str(btu.CTF_TRACES_DIR / "2/succeed/smalltrace"),
             "-c",
             "sink.text.pretty",
             "-l",
@@ -677,9 +665,8 @@ def test_legacy_ts_format_ignored_warning(
         ),
     ],
 )
-def test_convert_ts_opts(build_root_dir, opts: List[str], expected):
+def test_convert_ts_opts(opts: List[str], expected):
     result = btu_cli.run_cli(
-        build_root_dir,
         [_DATA_DIR / "jan-jul.mctf", "--no-delta", "--color=never", *opts],
         check=True,
     )

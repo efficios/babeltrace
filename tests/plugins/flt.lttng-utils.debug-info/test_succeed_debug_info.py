@@ -51,11 +51,11 @@ _MIP_VERSIONS = [pytest.param(0, id="mip-0"), pytest.param(1, id="mip-1")]
 # Test that the `flt.lttng-utils.debug-info` filter component produces
 # expected output on a trace containing LTTng debug info fields.
 @pytest.mark.parametrize("mip_version", _MIP_VERSIONS)
-def test_debug_info_trace(ctf_traces_dir, mip_version, debug_info_comp_cls):
+def test_debug_info_trace(mip_version, debug_info_comp_cls):
     this_src_dir = btu.this_src_dir(__file__)
 
     btu.convert_sink_text_details_test(
-        ctf_traces_dir / "1/succeed/debug-info",
+        btu.CTF_TRACES_DIR / "1/succeed/debug-info",
         this_src_dir / f"trace-debug-info-mip{mip_version}.expect",
         bt2.ComponentSpec(
             debug_info_comp_cls,
@@ -102,10 +102,10 @@ def _compare_with_without_debug_info(
     ],
 )
 def test_compare_ctf_src_trace(
-    ctf_traces_dir, mip_version, trace_name, details_comp_cls, debug_info_comp_cls
+    mip_version, trace_name, details_comp_cls, debug_info_comp_cls
 ):
     _compare_with_without_debug_info(
-        str(ctf_traces_dir / "1/succeed" / trace_name),
+        str(btu.CTF_TRACES_DIR / "1/succeed" / trace_name),
         mip_version,
         details_comp_cls,
         debug_info_comp_cls,

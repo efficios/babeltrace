@@ -7,11 +7,10 @@ import bt_tests_cli_utils as btu_cli
 
 
 # Tests the automatic source component discovery mechanism of the CLI.
-def test_grouping(build_root_dir, common_data_dir):
-    plugin_dir = common_data_dir / "auto-src-comp-discovery/grouping"
+def test_grouping():
+    plugin_dir = btu.COMMON_DATA_DIR / "auto-src-comp-discovery/grouping"
 
     result = btu_cli.run_cli_sink_text_details_test(
-        build_root_dir,
         [
             "convert",
             "ABCDE",

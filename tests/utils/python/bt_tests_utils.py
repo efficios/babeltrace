@@ -41,6 +41,52 @@ import moultipart
 _logger = logging.getLogger(__name__)
 
 
+# Returns the resolved path of the existing directory which the
+# environment variable `name` contains.
+#
+# Sourcing `tests/utils/env.sh` sets all the environment variables
+# which this module needs.
+def _dir_from_env_var(name: str) -> pathlib.Path:
+    val = os.environ.get(name)
+
+    if not val:
+        raise ImportError(
+            f"`{name}` environment variable isn't set: source `tests/utils/env.sh` first"
+        )
+
+    path = pathlib.Path(val).resolve()
+
+    if not path.is_dir():
+        raise ImportError(
+            f"`{name}` environment variable value `{val}` isn't an existing directory"
+        )
+
+    return path
+
+
+# `tests` source directory
+SRC_TESTS_DIR = _dir_from_env_var("BT_TESTS_SRCDIR")
+
+# Root source directory (contains the `tests` source directory)
+SRC_ROOT_DIR = SRC_TESTS_DIR.parent
+
+# `tests` build directory
+BUILD_TESTS_DIR = _dir_from_env_var("BT_TESTS_BUILDDIR")
+
+# Root build directory (contains the `tests` build directory)
+BUILD_ROOT_DIR = BUILD_TESTS_DIR.parent
+
+# Common test data directory
+COMMON_DATA_DIR = SRC_TESTS_DIR / "common-data"
+
+# CTF trace directory
+CTF_TRACES_DIR = COMMON_DATA_DIR / "ctf-traces"
+
+# Path of the built `babeltrace2` CLI, without any `.exe` suffix (run()
+# adds it on Windows).
+CLI_PATH = BUILD_ROOT_DIR / "src/cli/babeltrace2"
+
+
 class OsType(enum.Enum):
     # MinGW (Windows)
     MINGW = "mingw"
@@ -81,6 +127,20 @@ def os_type() -> OsType:
 #     this_src_dir(__file__)
 def this_src_dir(source_file: Union[pathlib.Path, str]) -> pathlib.Path:
     return pathlib.Path(source_file).resolve().parent
+
+
+# Returns the build directory equivalent to the source directory
+# containing the source file `source_file`.
+#
+# Typical usage:
+#
+#     this_build_dir(__file__)
+#
+# For example, if `source_file` is `tests/meow/mix/test_lel.py` within
+# `SRC_ROOT_DIR`, then this function returns `tests/meow/mix`
+# within `BUILD_ROOT_DIR`.
+def this_build_dir(source_file: Union[pathlib.Path, str]) -> pathlib.Path:
+    return BUILD_ROOT_DIR / this_src_dir(source_file).relative_to(SRC_ROOT_DIR)
 
 
 # Returns the executable file path from `path`, appending `.exe`
@@ -229,15 +289,11 @@ def _log_run_cmd(
 # `args`. This function automatically adds the `.exe` suffix on Windows
 # if `windows_safe` is `True`.
 #
-# `build_root_dir` is the build directory containing the
-# `tests` directory
-#
 # This function adds the `extra_env` environment dictionary to the
 # current environment before running the subprocess.
 #
 # `check` and `timeout` are subprocess.run() parameters.
 def run(
-    build_root_dir: pathlib.Path,
     exec_path: pathlib.Path,
     args: List[str],
     check: bool = False,
@@ -892,42 +948,6 @@ def convert_sink_text_details_test(
                 expect.write_text(f"{output}\n", encoding="utf-8")
 
             assert output == old_expected
-
-
-# Returns the root build directory (the build directory containing the
-# `tests` directory) which the root `conftest.py` sets on the pytest
-# configuration object `config`.
-def config_build_root_dir(config: object) -> pathlib.Path:
-    return getattr(config, "build_root_dir")
-
-
-# Returns the build directory equivalent to the source directory
-# containing `source_file`.
-#
-# `build_root_dir` is the root build directory (the build directory
-# containing the `tests` directory).
-#
-# Typical usage examples:
-#
-#     build_dir_of_source_file(config_build_root_dir(config), __file__)
-#
-# For example, if `source_file` is
-# `/path/to/babeltrace/tests/meow/mix/test_lel.py`, then this function
-# returns `/path/to/build/tests/meow/mix`.
-def build_dir_of_source_file(
-    build_root_dir: pathlib.Path, source_file: Union[pathlib.Path, str]
-) -> pathlib.Path:
-    source_file = pathlib.Path(source_file).resolve()
-
-    # Find root source dir. by walking up until we find `pyproject.toml`
-    src_root_dir = source_file.parent
-
-    while not (src_root_dir / "pyproject.toml").exists():
-        assert src_root_dir.parent != src_root_dir
-        src_root_dir = src_root_dir.parent
-
-    # Equivalent path in the build directory
-    return build_root_dir / source_file.parent.relative_to(src_root_dir)
 
 
 # Result of materialize_mctf().

@@ -39,13 +39,12 @@ import bt_tests_utils as btu
     ],
 )
 def test_plugin_provider(
-    build_root_dir, provider_subdir, expected_init, expected_provider, expected_exit
+    provider_subdir, expected_init, expected_provider, expected_exit
 ):
-    build_dir = btu.build_dir_of_source_file(build_root_dir, __file__)
+    build_dir = btu.this_build_dir(__file__)
     provider_dir = build_dir / provider_subdir / ".libs"
 
     result = btu.run(
-        build_root_dir,
         build_dir / "load-plugin-providers.bin",
         [],
         extra_env={

@@ -15,35 +15,35 @@ import shutil
 import pathlib
 
 import pytest
+import bt_tests_utils as btu
 import bt_tests_cli_utils as btu_cli
 
 
 @pytest.fixture(scope="module")
-def output_dir(ctf_traces_dir, tmp_path_factory, build_root_dir):
+def output_dir(tmp_path_factory):
     tmp_path = tmp_path_factory.mktemp("data")
     input_dir = tmp_path / "input"
 
     # Create nested directory structure with traces
     (input_dir / "a/b/c").mkdir(parents=True)
     shutil.copytree(
-        ctf_traces_dir / "1/intersection/3eventsintersect",
+        btu.CTF_TRACES_DIR / "1/intersection/3eventsintersect",
         input_dir / "a/b/c/3eventsintersect",
     )
     shutil.copytree(
-        ctf_traces_dir / "1/intersection/3eventsintersectreverse",
+        btu.CTF_TRACES_DIR / "1/intersection/3eventsintersectreverse",
         input_dir / "a/b/c/3eventsintersectreverse",
     )
 
     (input_dir / "d/e/f").mkdir(parents=True)
     shutil.copytree(
-        ctf_traces_dir / "1/intersection/nointersect",
+        btu.CTF_TRACES_DIR / "1/intersection/nointersect",
         input_dir / "d/e/f/nointersect",
     )
 
     output_dir = tmp_path / "output"
 
     btu_cli.run_cli(
-        build_root_dir,
         [
             str(input_dir),
             "-c",

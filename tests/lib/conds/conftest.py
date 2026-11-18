@@ -99,7 +99,6 @@ class _CondTriggerTestItem(pytest.Item):
 
         try:
             result = btu.run(
-                btu.config_build_root_dir(self.config),
                 self._conds_triggers_bin,
                 ["run", self._descriptor.trigger_name],
                 timeout=timeout,
@@ -136,10 +135,7 @@ class _CondTriggersTestFile(pytest.File):
         # Build the path to the `conds-triggers` binary and make sure
         # it exists.
         conds_triggers_bin = btu.exe_path(
-            btu.build_dir_of_source_file(
-                btu.config_build_root_dir(self.config), __file__
-            )
-            / "conds-triggers.bin"
+            btu.this_build_dir(__file__) / "conds-triggers.bin"
         )
 
         # Skip if the binary doesn't exist
@@ -158,7 +154,6 @@ class _CondTriggersTestFile(pytest.File):
         for descriptor in _cond_trigger_descriptors_from_json(
             tjson.loads(
                 btu.run(
-                    btu.config_build_root_dir(self.config),
                     conds_triggers_bin,
                     ["list"],
                 ).stdout,

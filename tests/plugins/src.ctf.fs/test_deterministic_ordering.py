@@ -30,33 +30,21 @@ import bt_tests_utils as btu
 # successfully.
 
 
-@pytest.fixture(scope="module")
-def traces_dir(ctf_traces_dir):
-    return ctf_traces_dir / "1/deterministic-ordering"
-
-
-@pytest.fixture(scope="module")
-def trace_b_not_corrupted(traces_dir):
-    return traces_dir / "b-not-corrupted"
-
-
-@pytest.fixture(scope="module")
-def trace_c_corrupted(traces_dir):
-    return traces_dir / "c-corrupted"
+_TRACES_DIR = btu.CTF_TRACES_DIR / "1/deterministic-ordering"
+_TRACE_B_NOT_CORRUPTED = _TRACES_DIR / "b-not-corrupted"
+_TRACE_C_CORRUPTED = _TRACES_DIR / "c-corrupted"
 
 
 # Trace with corrupted packet comes first lexicographically: expect
 # a failure.
 @pytest.mark.parametrize("order", ["ab", "ba"])
-def test_expect_failure(
-    traces_dir, trace_b_not_corrupted, src_ctf_comp_cls, dummy_comp_cls, order
-):
-    trace_a_corrupted = traces_dir / "a-corrupted"
+def test_expect_failure(src_ctf_comp_cls, dummy_comp_cls, order):
+    trace_a_corrupted = _TRACES_DIR / "a-corrupted"
 
     if order == "ab":
-        inputs = [str(trace_a_corrupted), str(trace_b_not_corrupted)]
+        inputs = [str(trace_a_corrupted), str(_TRACE_B_NOT_CORRUPTED)]
     else:
-        inputs = [str(trace_b_not_corrupted), str(trace_a_corrupted)]
+        inputs = [str(_TRACE_B_NOT_CORRUPTED), str(trace_a_corrupted)]
 
     with btu.raises_bt2_error_with_causes(
         "At 48 bits: no event record class exists with ID 255 within the data stream",
@@ -71,17 +59,15 @@ def test_expect_failure(
 # Trace with non-corrupted packet comes first lexicographically: expect
 # a success.
 @pytest.mark.parametrize("order", ["bc", "cb"])
-def test_expect_success(
-    traces_dir, trace_b_not_corrupted, trace_c_corrupted, src_ctf_comp_cls, order
-):
+def test_expect_success(src_ctf_comp_cls, order):
     if order == "bc":
-        inputs = [str(trace_b_not_corrupted), str(trace_c_corrupted)]
+        inputs = [str(_TRACE_B_NOT_CORRUPTED), str(_TRACE_C_CORRUPTED)]
     else:
-        inputs = [str(trace_c_corrupted), str(trace_b_not_corrupted)]
+        inputs = [str(_TRACE_C_CORRUPTED), str(_TRACE_B_NOT_CORRUPTED)]
 
     btu.convert_sink_text_details_test(
         bt2.ComponentSpec(src_ctf_comp_cls, params={"inputs": inputs}),
-        traces_dir / "b-c.expect",
+        _TRACES_DIR / "b-c.expect",
         details_params={
             "with-trace-name": False,
             "with-stream-name": False,

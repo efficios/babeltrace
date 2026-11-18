@@ -32,17 +32,14 @@ _ARCH_PARAMS = {
 }
 
 
-def _run_bin_info_test(build_root_dir, arch, test_name):
-    binary = btu.exe_path(
-        btu.build_dir_of_source_file(build_root_dir, __file__) / "bin-info-test.bin"
-    )
+def _run_bin_info_test(arch, test_name):
+    binary = btu.exe_path(btu.this_build_dir(__file__) / "bin-info-test.bin")
 
     if not binary.exists():
         pytest.skip("`bin-info-test.bin` Catch2 binary doesn't exist")
 
     params = _ARCH_PARAMS[arch]
     btu.run(
-        build_root_dir,
         binary,
         [test_name],
         extra_env={
@@ -63,20 +60,20 @@ _ARCHS = list(_ARCH_PARAMS.keys())
 
 
 @pytest.mark.parametrize("arch", _ARCHS)
-def test_bin_info_elf_only(build_root_dir, arch):
-    _run_bin_info_test(build_root_dir, arch, "ELF only")
+def test_bin_info_elf_only(arch):
+    _run_bin_info_test(arch, "ELF only")
 
 
 @pytest.mark.parametrize("arch", _ARCHS)
-def test_bin_info_dwarf_bundled(build_root_dir, arch):
-    _run_bin_info_test(build_root_dir, arch, "DWARF bundled in SO file")
+def test_bin_info_dwarf_bundled(arch):
+    _run_bin_info_test(arch, "DWARF bundled in SO file")
 
 
 @pytest.mark.parametrize("arch", _ARCHS)
-def test_bin_info_build_id(build_root_dir, arch):
-    _run_bin_info_test(build_root_dir, arch, "Separate DWARF via build ID")
+def test_bin_info_build_id(arch):
+    _run_bin_info_test(arch, "Separate DWARF via build ID")
 
 
 @pytest.mark.parametrize("arch", _ARCHS)
-def test_bin_info_debug_link(build_root_dir, arch):
-    _run_bin_info_test(build_root_dir, arch, "Separate DWARF via debug link")
+def test_bin_info_debug_link(arch):
+    _run_bin_info_test(arch, "Separate DWARF via debug link")

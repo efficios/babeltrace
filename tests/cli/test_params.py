@@ -73,9 +73,8 @@ import bt_tests_cli_utils as btu_cli
         ),
     ],
 )
-def test_params(build_root_dir, params_str, expected_output):
+def test_params(params_str, expected_output):
     res = btu_cli.run_cli(
-        build_root_dir,
         [
             "-c",
             "src.text.dmesg",

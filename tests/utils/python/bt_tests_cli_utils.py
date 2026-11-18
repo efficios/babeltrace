@@ -83,9 +83,8 @@ class CliParams:
         return self._params
 
 
-# Runs the `babeltrace2` CLI compiled within `build_root_dir` (the build
-# directory containing the `tests` directory) with the arguments `args`
-# considering the plugin paths `plugin_paths`.
+# Runs the built `babeltrace2` CLI (`btu.CLI_PATH`) with the arguments
+# `args` considering the plugin paths `plugin_paths`.
 #
 # Each item of `args` may be a string, a `pathlib.Path` object, or a
 # `CliParams` instance:
@@ -109,7 +108,6 @@ class CliParams:
 #
 # `check`, `timeout`, and `extra_env` are passed to btu.run().
 def run_cli(
-    build_root_dir: pathlib.Path,
     args: Iterable[Union[str, pathlib.Path, CliParams]],
     plugin_paths: Optional[List[Any]] = None,
     check: bool = False,
@@ -138,8 +136,7 @@ def run_cli(
             cli_args.append(arg)
 
     return btu.run(
-        build_root_dir,
-        build_root_dir / "src/cli/babeltrace2",
+        btu.CLI_PATH,
         cli_args,
         check=check,
         timeout=timeout,
@@ -173,7 +170,6 @@ def run_cli(
 #
 # Returns the `subprocess.CompletedProcess` result.
 def run_cli_sink_text_details_test(
-    build_root_dir: pathlib.Path,
     cli_args: Iterable[Union[str, pathlib.Path, CliParams]],
     details_params: Dict[str, Any],
     expect: Union[pathlib.Path, str],
@@ -189,7 +185,6 @@ def run_cli_sink_text_details_test(
         full_cli_args.append(CliParams(details_params))
 
     result = run_cli(
-        build_root_dir,
         full_cli_args,
         plugin_paths=plugin_paths,
         check=True,

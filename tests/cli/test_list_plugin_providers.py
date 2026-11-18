@@ -7,17 +7,16 @@ import bt_tests_utils as btu
 import bt_tests_cli_utils as btu_cli
 
 
-def test_output(build_root_dir):
+def test_output():
     # Directory containing the test plugin provider, which provides the
     # deterministic `test-provider-{1,2,3}` providers.
-    provider_dir = build_root_dir / "tests/utils/plugin-providers/.libs"
+    provider_dir = btu.BUILD_ROOT_DIR / "tests/utils/plugin-providers/.libs"
     so_path = btu.shared_lib_path(provider_dir / "bt-plugin-provider")
 
     # Restrict plugin provider discovery to the test provider so that
     # the output is deterministic, independent of what else happens to
     # be built.
     cli_run = btu_cli.run_cli(
-        build_root_dir,
         ["list-plugin-providers"],
         check=True,
         extra_env={

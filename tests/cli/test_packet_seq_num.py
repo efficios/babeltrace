@@ -5,6 +5,7 @@
 import re
 
 import pytest
+import bt_tests_utils as btu
 import bt_tests_cli_utils as btu_cli
 
 
@@ -12,10 +13,9 @@ import bt_tests_cli_utils as btu_cli
     "trace_name",
     ["no-lost", "no-lost-not-starting-at-0"],
 )
-def test_no_lost(ctf_traces_dir, build_root_dir, trace_name):
+def test_no_lost(trace_name):
     result = btu_cli.run_cli(
-        build_root_dir,
-        [str(ctf_traces_dir / "1/packet-seq-num" / trace_name)],
+        [str(btu.CTF_TRACES_DIR / "1/packet-seq-num" / trace_name)],
         check=True,
     )
     assert "WARNING: Tracer discarded" not in result.stderr
@@ -29,10 +29,9 @@ def test_no_lost(ctf_traces_dir, build_root_dir, trace_name):
         ("2-streams-lost-in-2", [2, 3, 1]),
     ],
 )
-def test_lost(ctf_traces_dir, build_root_dir, trace_name, expected_counts):
+def test_lost(trace_name, expected_counts):
     result = btu_cli.run_cli(
-        build_root_dir,
-        [str(ctf_traces_dir / "1/packet-seq-num" / trace_name)],
+        [str(btu.CTF_TRACES_DIR / "1/packet-seq-num" / trace_name)],
         check=True,
     )
 

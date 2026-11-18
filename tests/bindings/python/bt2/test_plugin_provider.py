@@ -22,11 +22,11 @@ class TestSet:
     # `BABELTRACE_PLUGIN_PROVIDER_PATH`, therefore detect whether it
     # built the `python` provider by looking for its shared object.
     @pytest.fixture(scope="class")
-    def expected_provider_names(self, build_root_dir):
+    def expected_provider_names(self):
         names = {"so", "test-provider-1", "test-provider-2", "test-provider-3"}
 
         if btu.shared_lib_path(
-            build_root_dir
+            btu.BUILD_ROOT_DIR
             / ("src/python-plugin-provider/.libs/babeltrace2-python-plugin-provider")
         ).exists():
             names.add("python")

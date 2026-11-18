@@ -43,8 +43,6 @@ def test_sink_ctf_fs_succeed(
     name,
     ctf_version,
     is_generated,
-    build_root_dir,
-    ctf_traces_dir,
     tmp_path,
     sink_ctf_comp_cls,
 ):
@@ -54,18 +52,14 @@ def test_sink_ctf_fs_succeed(
         gen_trace_dir = tmp_path / "gen-trace"
         gen_trace_dir.mkdir()
         btu.run(
-            build_root_dir,
-            (
-                btu.build_dir_of_source_file(build_root_dir, __file__)
-                / f"gen-trace-{name}.bin"
-            ),
+            btu.this_build_dir(__file__) / f"gen-trace-{name}.bin",
             [str(gen_trace_dir)],
             check=True,
         )
         in_trace_dir = gen_trace_dir
     else:
         # Use existing trace
-        in_trace_dir = ctf_traces_dir / "1/succeed" / name
+        in_trace_dir = btu.CTF_TRACES_DIR / "1/succeed" / name
 
     # Convert trace to CTF using `sink.ctf.fs`
     out_trace_dir = tmp_path / "out-trace"
