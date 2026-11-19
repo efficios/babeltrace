@@ -687,7 +687,7 @@ createNullTerminatedStrFc(const bt2c::TextLoc& loc, const StrEncoding encoding, 
 }
 
 std::unique_ptr<StaticLenStrFc> createStaticLenStrFc(const bt2c::TextLoc& loc,
-                                                     const std::size_t len,
+                                                     const bt2c::ByteDataLen len,
                                                      const StrEncoding encoding, OptAttrs attrs)
 {
     return std::make_unique<StaticLenStrFc>(
@@ -703,10 +703,9 @@ std::unique_ptr<DynLenStrFc> createDynLenStrFc(const bt2c::TextLoc& loc, FieldLo
                                          std::move(lenFieldLoc), encoding, std::move(attrs));
 }
 
-std::unique_ptr<StaticLenBlobFc> createStaticLenBlobFc(const bt2c::TextLoc& loc,
-                                                       const std::size_t len, std::string mediaType,
-                                                       const bool hasMetadataStreamUuidRole,
-                                                       OptAttrs attrs)
+std::unique_ptr<StaticLenBlobFc>
+createStaticLenBlobFc(const bt2c::TextLoc& loc, const bt2c::ByteDataLen len, std::string mediaType,
+                      const bool hasMetadataStreamUuidRole, OptAttrs attrs)
 {
     const auto deepType = hasMetadataStreamUuidRole ?
                               FcDeepType::StaticLenBlobWithMetadataStreamUuidRole :

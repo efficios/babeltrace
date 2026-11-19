@@ -730,7 +730,7 @@ public:
     void visit(StaticLenBlobFc& fc) override
     {
         BT_ASSERT(_mMipVersion >= 1);
-        this->_setLibBlobFc(fc, _mTraceCls->libCls()->createStaticBlobFieldClass(fc.len()));
+        this->_setLibBlobFc(fc, _mTraceCls->libCls()->createStaticBlobFieldClass(fc.len().bytes()));
     }
 
     void visit(DynLenBlobFc& fc) override

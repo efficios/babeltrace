@@ -921,19 +921,19 @@ ItemSeqIter::_StateHandlingReaction ItemSeqIter::_handleReadSubstrUntilNullCodep
 }
 
 ItemSeqIter::_StateHandlingReaction
-ItemSeqIter::_handleCommonBeginReadStrBlobFieldState(const unsigned long long len,
+ItemSeqIter::_handleCommonBeginReadStrBlobFieldState(const bt2c::ByteDataLen len,
                                                      const _State contentState, const Fc& fc)
 {
     /* Align head for string/BLOB field */
     this->_alignHead(fc);
 
     /* Next step depends on whether or not the string/BLOB field is empty */
-    if (len == 0) {
+    if (len == 0_bytes) {
         /* Next: end reading the string/BLOB field */
         this->_restoreState();
     } else {
         /* Set length (byte count) */
-        this->_stackTop().len = len;
+        this->_stackTop().len = len.bytes();
 
         /* Next: new state */
         this->_state(contentState);
@@ -942,7 +942,7 @@ ItemSeqIter::_handleCommonBeginReadStrBlobFieldState(const unsigned long long le
     return _StateHandlingReaction::Stop;
 }
 
-bt2c::BitDataLen ItemSeqIter::_validatedDynLenStrBlobFieldLen(const unsigned long long len)
+bt2c::ByteDataLen ItemSeqIter::_validatedDynLenStrBlobFieldLen(const unsigned long long len)
 {
     /*
      * The string/BLOB field data must be within the remaining
@@ -950,7 +950,8 @@ bt2c::BitDataLen ItemSeqIter::_validatedDynLenStrBlobFieldLen(const unsigned lon
      *
      * Even when the expected content length is unknown (_infBitDataLen()),
      * `_remainingPktContentLen().bytes()` is less than 2^61, therefore
-     * this check also makes BitDataLen::fromBytesDbg() below safe.
+     * this check also makes converting the returned length to
+     * bits safe.
      */
     if (len > this->_remainingPktContentLen().bytes()) {
         CTF_SRC_ITEM_SEQ_ITER_CPPLOGE_APPEND_CAUSE_AND_THROW(
@@ -959,7 +960,7 @@ bt2c::BitDataLen ItemSeqIter::_validatedDynLenStrBlobFieldLen(const unsigned lon
             len, *this->_remainingPktContentLen());
     }
 
-    return bt2c::BitDataLen::fromBytesDbg(len);
+    return bt2c::ByteDataLen::fromBytes(len);
 }
 
 ItemSeqIter::_StateHandlingReaction ItemSeqIter::_handleBeginReadStaticLenStrFieldState()
@@ -992,7 +993,8 @@ ItemSeqIter::_StateHandlingReaction ItemSeqIter::_handleBeginReadDynLenStrFieldS
     _mItems.dynLenStrFieldBegin._mLen = this->_validatedDynLenStrBlobFieldLen(len);
 
     /* Begin reading dynamic-length string field */
-    return this->_handleCommonBeginReadStrBlobFieldState(len, _State::ReadRawData, strFc);
+    return this->_handleCommonBeginReadStrBlobFieldState(_mItems.dynLenStrFieldBegin._mLen,
+                                                         _State::ReadRawData, strFc);
 }
 
 ItemSeqIter::_StateHandlingReaction ItemSeqIter::_handleEndReadDynLenStrFieldState()
@@ -1017,12 +1019,8 @@ void ItemSeqIter::_handleCommonReadRawDataNoNextState()
     const auto end = begin + std::min(this->_remainingBufLen().bytes(),
                                       static_cast<unsigned long long>(top.len - top.elemIndex));
 
-    /*
-     * Make sure the section is completely part of the packet content.
-     *
-     * Can't overflow: the section is within the current buffer.
-     */
-    const auto len = bt2c::BitDataLen::fromBytesDbg(end - begin);
+    /* Make sure the section is completely part of the packet content */
+    const auto len = bt2c::ByteDataLen::fromBytes(end - begin);
 
     if (len > this->_remainingPktContentLen()) {
         CTF_SRC_ITEM_SEQ_ITER_CPPLOGE_APPEND_CAUSE_AND_THROW(
@@ -1037,7 +1035,7 @@ void ItemSeqIter::_handleCommonReadRawDataNoNextState()
     this->_updateForUser(_mItems.rawData);
 
     /* Mark the section as consumed */
-    this->_consumeAvailData(len);
+    this->_consumeAvailData(bt2c::BitDataLen::fromBytesDbg(len));
 
     /* Update `top.elemIndex` */
     top.elemIndex += len.bytes();
@@ -1099,7 +1097,8 @@ ItemSeqIter::_StateHandlingReaction ItemSeqIter::_handleBeginReadDynLenBlobField
     _mItems.dynLenBlobFieldBegin._mLen = this->_validatedDynLenStrBlobFieldLen(len);
 
     /* Begin reading dynamic-length BLOB field */
-    return this->_handleCommonBeginReadStrBlobFieldState(len, _State::ReadRawData, blobFc);
+    return this->_handleCommonBeginReadStrBlobFieldState(_mItems.dynLenBlobFieldBegin._mLen,
+                                                         _State::ReadRawData, blobFc);
 }
 
 ItemSeqIter::_StateHandlingReaction ItemSeqIter::_handleEndReadDynLenBlobFieldState()

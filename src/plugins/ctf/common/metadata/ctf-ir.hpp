@@ -1867,28 +1867,28 @@ private:
 namespace internal {
 
 /*
- * Internal mixin for static-length field class classes.
+ * Internal mixin for static-length string and BLOB field class classes.
  */
-class StaticLenFcMixin
+class StaticByteLenFcMixin
 {
 protected:
-    explicit StaticLenFcMixin(const std::size_t len)
+    explicit StaticByteLenFcMixin(const bt2c::ByteDataLen len) noexcept
         : _mLen {len}
     {
     }
 
 public:
     /*
-     * Length (bytes or elements) of instances of this field class.
+     * Length of instances of this field class.
      */
-    std::size_t len() const noexcept
+    bt2c::ByteDataLen len() const noexcept
     {
         return _mLen;
     }
 
 private:
     /* Length of instances of this field class */
-    std::size_t _mLen;
+    bt2c::ByteDataLen _mLen;
 };
 
 /*
@@ -1952,17 +1952,17 @@ protected:
 template <typename UserMixinsT>
 class StaticLenStrFc final :
     public NonNullTerminatedStrFc<UserMixinsT>,
-    public internal::StaticLenFcMixin,
+    public internal::StaticByteLenFcMixin,
     public UserMixinsT::StaticLenStrFc
 {
 public:
     explicit StaticLenStrFc(typename UserMixinsT::Fc fcMixin,
-                            typename UserMixinsT::StaticLenStrFc mixin, const std::size_t len,
+                            typename UserMixinsT::StaticLenStrFc mixin, const bt2c::ByteDataLen len,
                             const StrEncoding encoding = StrEncoding::Utf8,
                             OptAttrs attrs = OptAttrs {})
         : NonNullTerminatedStrFc<UserMixinsT> {FcType::StaticLenStr, std::move(fcMixin), encoding,
                                                std::move(attrs)},
-          internal::StaticLenFcMixin {len},
+          internal::StaticByteLenFcMixin {len},
           UserMixinsT::StaticLenStrFc(std::move(mixin))
     {
     }
@@ -2072,18 +2072,19 @@ private:
 template <typename UserMixinsT>
 class StaticLenBlobFc final :
     public BlobFc<UserMixinsT>,
-    public internal::StaticLenFcMixin,
+    public internal::StaticByteLenFcMixin,
     public UserMixinsT::StaticLenBlobFc
 {
 public:
     explicit StaticLenBlobFc(typename UserMixinsT::Fc fcMixin,
-                             typename UserMixinsT::StaticLenBlobFc mixin, const std::size_t len,
+                             typename UserMixinsT::StaticLenBlobFc mixin,
+                             const bt2c::ByteDataLen len,
                              std::string mediaType = defaultBlobMediaType,
                              const bool hasMetadataStreamUuidRole = false,
                              OptAttrs attrs = OptAttrs {})
         : BlobFc<UserMixinsT> {FcType::StaticLenBlob, std::move(fcMixin), std::move(mediaType),
                                std::move(attrs)},
-          internal::StaticLenFcMixin {len},
+          internal::StaticByteLenFcMixin {len},
           UserMixinsT::StaticLenBlobFc(std::move(mixin)),
           _mHasMetadataStreamUuidRole {hasMetadataStreamUuidRole}
     {
@@ -2251,10 +2252,7 @@ private:
  * • Length (number of elements) of instances.
  */
 template <typename UserMixinsT>
-class StaticLenArrayFc final :
-    public ArrayFc<UserMixinsT>,
-    public internal::StaticLenFcMixin,
-    public UserMixinsT::StaticLenArrayFc
+class StaticLenArrayFc final : public ArrayFc<UserMixinsT>, public UserMixinsT::StaticLenArrayFc
 {
 public:
     explicit StaticLenArrayFc(typename UserMixinsT::Fc fcMixin,
@@ -2263,9 +2261,17 @@ public:
                               OptAttrs attrs = OptAttrs {})
         : ArrayFc<UserMixinsT> {FcType::StaticLenArray, std::move(fcMixin), std::move(elemFc),
                                 minAlign, std::move(attrs)},
-          internal::StaticLenFcMixin {len},
-          UserMixinsT::StaticLenArrayFc(std::move(mixin))
+          UserMixinsT::StaticLenArrayFc(std::move(mixin)),
+          _mLen {len}
     {
+    }
+
+    /*
+     * Length (number of elements) of instances of this field class.
+     */
+    std::size_t len() const noexcept
+    {
+        return _mLen;
     }
 
     typename Fc<UserMixinsT>::UP clone() const override
@@ -2283,6 +2289,10 @@ public:
     {
         visitor.visit(*this);
     }
+
+private:
+    /* Length (number of elements) of instances of this field class */
+    std::size_t _mLen;
 };
 
 /*

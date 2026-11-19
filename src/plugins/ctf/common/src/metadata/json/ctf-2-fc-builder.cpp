@@ -314,7 +314,8 @@ Fc::UP fcFromJsonStrFc(const bt2c::JsonObjVal& jsonFc, const std::string& type, 
     if (type == jsonstr::nullTerminatedStr) {
         return createNullTerminatedStrFc(jsonFc.loc(), encoding, std::move(attrs));
     } else if (type == jsonstr::staticLenStr) {
-        return createStaticLenStrFc(jsonFc.loc(), lenOfJsonFc(jsonFc), encoding, std::move(attrs));
+        return createStaticLenStrFc(jsonFc.loc(), bt2c::ByteDataLen::fromBytes(lenOfJsonFc(jsonFc)),
+                                    encoding, std::move(attrs));
     } else {
         BT_ASSERT(type == jsonstr::dynLenStr);
         return createDynLenStrFc(jsonFc.loc(), fieldLocOfJsonFc(jsonFc, jsonstr::lenFieldLoc),
@@ -335,8 +336,8 @@ Fc::UP fcFromJsonStaticLenBlobFc(const bt2c::JsonObjVal& jsonFc, const char * co
     const auto hasMetadataStreamUuidRole = jsonRoles && jsonRoles->asArray().size() > 0;
 
     /* Create field class */
-    return createStaticLenBlobFc(jsonFc.loc(), lenOfJsonFc(jsonFc), mediaType,
-                                 hasMetadataStreamUuidRole, std::move(attrs));
+    return createStaticLenBlobFc(jsonFc.loc(), bt2c::ByteDataLen::fromBytes(lenOfJsonFc(jsonFc)),
+                                 mediaType, hasMetadataStreamUuidRole, std::move(attrs));
 }
 
 /*

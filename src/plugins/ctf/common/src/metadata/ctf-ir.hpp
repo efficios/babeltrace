@@ -1053,10 +1053,10 @@ std::unique_ptr<NullTerminatedStrFc> inline createNullTerminatedStrFc(
 
 /*
  * Creates and returns a class of static-length string fields having the
- * length `len` bytes, the encoding `encoding`, and the
- * attributes `attrs`.
+ * length `len`, the encoding `encoding`, and the attributes `attrs`.
  */
-std::unique_ptr<StaticLenStrFc> createStaticLenStrFc(const bt2c::TextLoc& loc, std::size_t len,
+std::unique_ptr<StaticLenStrFc> createStaticLenStrFc(const bt2c::TextLoc& loc,
+                                                     bt2c::ByteDataLen len,
                                                      StrEncoding encoding = StrEncoding::Utf8,
                                                      OptAttrs attrs = OptAttrs {});
 
@@ -1064,7 +1064,7 @@ std::unique_ptr<StaticLenStrFc> createStaticLenStrFc(const bt2c::TextLoc& loc, s
  * Overload without a text location.
  */
 inline std::unique_ptr<StaticLenStrFc>
-createStaticLenStrFc(const std::size_t len, const StrEncoding encoding = StrEncoding::Utf8,
+createStaticLenStrFc(const bt2c::ByteDataLen len, const StrEncoding encoding = StrEncoding::Utf8,
                      OptAttrs attrs = OptAttrs {})
 {
     return createStaticLenStrFc(bt2c::TextLoc {}, len, encoding, std::move(attrs));
@@ -1091,12 +1091,12 @@ createDynLenStrFc(FieldLoc lenFieldLoc, const StrEncoding encoding = StrEncoding
 
 /*
  * Creates and returns a class of static-length BLOB fields having the
- * length `len` bytes, the media type `mediaType`, the "metadata stream
+ * length `len`, the media type `mediaType`, the "metadata stream
  * Uuid" role if `hasMetadataStreamUuidRole` is true, and the user
  * attributes `attrs`.
  */
 std::unique_ptr<StaticLenBlobFc>
-createStaticLenBlobFc(const bt2c::TextLoc& loc, std::size_t len,
+createStaticLenBlobFc(const bt2c::TextLoc& loc, bt2c::ByteDataLen len,
                       std::string mediaType = ir::defaultBlobMediaType,
                       bool hasMetadataStreamUuidRole = false, OptAttrs attrs = OptAttrs {});
 

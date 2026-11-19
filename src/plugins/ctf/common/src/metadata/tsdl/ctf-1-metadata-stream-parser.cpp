@@ -300,7 +300,7 @@ Fc::UP Ctf1MetadataStreamParser::_fcFromOrigFc(const ctf_field_class_struct& ori
 Fc::UP Ctf1MetadataStreamParser::_fcFromOrigFc(const ctf_field_class_array& origFc)
 {
     if (origFc.base.is_text) {
-        return createStaticLenStrFc(origFc.length);
+        return createStaticLenStrFc(bt2c::ByteDataLen::fromBytes(origFc.length));
     }
 
     return createStaticLenArrayFc(origFc.length, this->_fcFromOrigFc(*origFc.base.elem_fc),

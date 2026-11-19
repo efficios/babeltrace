@@ -3201,9 +3201,9 @@ private:
      * Validates the length `len` (bytes) of the current dynamic-length
      * string/BLOB field, returning it as a data length.
      */
-    bt2c::BitDataLen _validatedDynLenStrBlobFieldLen(unsigned long long len);
+    bt2c::ByteDataLen _validatedDynLenStrBlobFieldLen(unsigned long long len);
 
-    _StateHandlingReaction _handleCommonBeginReadStrBlobFieldState(unsigned long long len,
+    _StateHandlingReaction _handleCommonBeginReadStrBlobFieldState(bt2c::ByteDataLen len,
                                                                    _State contentState,
                                                                    const Fc& fc);
     _StateHandlingReaction _handleCommonBeginReadStaticLenBlobFieldState(_State contentState);
@@ -3284,8 +3284,7 @@ private:
          * packet content.
          */
         {
-            /* Can't overflow: the string data is within the current buffer */
-            if (const auto strDataLen = bt2c::BitDataLen::fromBytesDbg(end - begin);
+            if (const auto strDataLen = bt2c::ByteDataLen::fromBytes(end - begin);
                 strDataLen > this->_remainingPktContentLen()) {
                 CTF_SRC_ITEM_SEQ_ITER_CPPLOGE_APPEND_CAUSE_AND_THROW(
                     "{} null-terminated string field bytes required at this point, "
@@ -3300,7 +3299,7 @@ private:
         this->_updateForUser(_mItems.rawData);
 
         /* Mark the string data as consumed */
-        this->_consumeAvailData(_mItems.rawData.len());
+        this->_consumeAvailData(bt2c::BitDataLen::fromBytesDbg(_mItems.rawData.len()));
 
         /* End found yet? */
         if (foundNullCodepoint) {
@@ -3954,7 +3953,8 @@ private:
                                                                    _mCurVarLenInt.val));
                 item._mLen = _mCurVarLenInt.len;
                 this->_setFieldItemFc(item, *_mCurScalarFc);
-                this->_updateForUser(item, this->_headOffsetInItemSeq().subDbg(item.fieldLen()));
+                this->_updateForUser(item, this->_headOffsetInItemSeq().subDbg(
+                                               bt2c::BitDataLen::fromBytesDbg(item.fieldLen())));
 
                 /*
                  * Any state handler which calls this method template

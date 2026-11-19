@@ -1630,10 +1630,10 @@ public:
      * This is the length of the field itself, not the length of the
      * decoded integer (use len()).
      */
-    bt2c::BitDataLen fieldLen() const noexcept
+    bt2c::ByteDataLen fieldLen() const noexcept
     {
         /* `*_mLen` doesn't need to be a multiple of 7 */
-        return bt2c::BitDataLen::fromBytesDbg((*_mLen + 6) / 7);
+        return bt2c::ByteDataLen::fromBytes((*_mLen + 6) / 7);
     }
 
 private:
@@ -1828,11 +1828,11 @@ public:
     }
 
     /*
-     * Length as a `bt2c::BitDataLen` object.
+     * Length as a `bt2c::ByteDataLen` object.
      */
-    bt2c::BitDataLen len() const noexcept
+    bt2c::ByteDataLen len() const noexcept
     {
-        return bt2c::BitDataLen::fromBytesDbg(_mData.size());
+        return bt2c::ByteDataLen::fromBytes(_mData.size());
     }
 
     void accept(ItemVisitor& visitor) const override;
@@ -2086,7 +2086,7 @@ public:
     /*
      * Field length.
      */
-    bt2c::BitDataLen len() const noexcept
+    bt2c::ByteDataLen len() const noexcept
     {
         return _mLen;
     }
@@ -2094,7 +2094,7 @@ public:
     void accept(ItemVisitor& visitor) const override;
 
 protected:
-    bt2c::BitDataLen _mLen = bt2c::BitDataLen::fromBits(0);
+    bt2c::ByteDataLen _mLen = bt2c::ByteDataLen::fromBytes(0);
 };
 
 /*
@@ -2223,7 +2223,7 @@ public:
     /*
      * Field length.
      */
-    bt2c::BitDataLen len() const noexcept
+    bt2c::ByteDataLen len() const noexcept
     {
         return _mLen;
     }
@@ -2231,7 +2231,7 @@ public:
     void accept(ItemVisitor& visitor) const override;
 
 protected:
-    bt2c::BitDataLen _mLen = bt2c::BitDataLen::fromBits(0);
+    bt2c::ByteDataLen _mLen = bt2c::ByteDataLen::fromBytes(0);
 };
 
 /*
