@@ -88,7 +88,7 @@ void Ctf2MetadataStreamParser::_parseFragments(const bt2c::ConstByteSpan buffer)
         }
 
         _mCurOffsetInStream =
-            curSectionOffsetInStream + bt2c::DataLen::fromBytes(fragmentBegin - buffer.begin());
+            curSectionOffsetInStream + bt2c::BitDataLen::fromBytes(fragmentBegin - buffer.begin());
 
         if (fragmentBegin == buffer.end()) {
             /* We're done */
@@ -110,7 +110,7 @@ void Ctf2MetadataStreamParser::_parseFragments(const bt2c::ConstByteSpan buffer)
 
         /* Parse one fragment */
         _mCurOffsetInStream =
-            curSectionOffsetInStream + bt2c::DataLen::fromBytes(fragmentBegin - buffer.begin());
+            curSectionOffsetInStream + bt2c::BitDataLen::fromBytes(fragmentBegin - buffer.begin());
         this->_parseFragment(bt2c::makeSpan(fragmentBegin, fragmentEnd));
 
         /* Go to next fragment */

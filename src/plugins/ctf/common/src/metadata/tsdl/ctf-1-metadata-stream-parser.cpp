@@ -112,12 +112,12 @@ Fc::UP fcFromOrigFc(const ctf_field_class_int& oldFc)
 {
     if (oldFc.is_signed) {
         return createFixedLenSIntFc(oldFc.base.base.alignment,
-                                    bt2c::DataLen::fromBits(oldFc.base.size),
+                                    bt2c::BitDataLen::fromBits(oldFc.base.size),
                                     byteOrderFromOrigByteOrder(oldFc.base.byte_order), std::nullopt,
                                     dispBaseFromIrDispBase(oldFc.disp_base));
     } else {
         return createFixedLenUIntFc(
-            oldFc.base.base.alignment, bt2c::DataLen::fromBits(oldFc.base.size),
+            oldFc.base.base.alignment, bt2c::BitDataLen::fromBits(oldFc.base.size),
             byteOrderFromOrigByteOrder(oldFc.base.byte_order), std::nullopt,
             dispBaseFromIrDispBase(oldFc.disp_base), {}, rolesFromOrigIntFc(oldFc));
     }
@@ -166,11 +166,11 @@ Fc::UP fcFromOrigFc(const ctf_field_class_enum& origFc)
 
     if (origFc.base.is_signed) {
         return createFixedLenSIntFc(
-            origFc.base.base.base.alignment, bt2c::DataLen::fromBits(origFc.base.base.size),
+            origFc.base.base.base.alignment, bt2c::BitDataLen::fromBits(origFc.base.base.size),
             byteOrder, std::nullopt, dispBase, intFcMappingsFromOrigEnumFc<FixedLenSIntFc>(origFc));
     } else {
         return createFixedLenUIntFc(
-            origFc.base.base.base.alignment, bt2c::DataLen::fromBits(origFc.base.base.size),
+            origFc.base.base.base.alignment, bt2c::BitDataLen::fromBits(origFc.base.base.size),
             byteOrder, std::nullopt, dispBase, intFcMappingsFromOrigEnumFc<FixedLenUIntFc>(origFc),
             rolesFromOrigIntFc(origFc.base));
     }
@@ -183,7 +183,7 @@ Fc::UP fcFromOrigFc(const ctf_field_class_enum& origFc)
 Fc::UP fcFromOrigFc(const ctf_field_class_float& origFc)
 {
     return createFixedLenFloatFc(origFc.base.base.alignment,
-                                 bt2c::DataLen::fromBits(origFc.base.size),
+                                 bt2c::BitDataLen::fromBits(origFc.base.size),
                                  byteOrderFromOrigByteOrder(origFc.base.byte_order));
 }
 

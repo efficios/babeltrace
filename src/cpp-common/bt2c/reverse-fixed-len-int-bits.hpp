@@ -69,7 +69,7 @@ Examples:
     \bt_p{*len}&nbsp;&le;&nbsp;64.
 */
 template <typename ValT>
-ValT reverseFixedLenIntBits(const ValT val, const DataLen len)
+ValT reverseFixedLenIntBits(const ValT val, const BitDataLen len)
 {
     static_assert(sizeof(val) == sizeof(std::uint64_t), "`val` is a 64-bit integer");
 

@@ -118,7 +118,7 @@ DispBase prefDispBaseOfJsonIntFc(const bt2c::JsonObjVal& jsonFc) noexcept
  * other parameters.
  */
 Fc::UP fcFromJsonFixedLenIntFc(const bt2c::JsonObjVal& jsonFc, const std::string& type,
-                               const unsigned int align, const bt2c::DataLen len,
+                               const unsigned int align, const bt2c::BitDataLen len,
                                const ByteOrder byteOrder, const BitOrder bitOrder, OptAttrs&& attrs)
 {
     /* Preferred display base */
@@ -176,7 +176,7 @@ Fc::UP fcFromJsonFixedLenBitArrayFc(const bt2c::JsonObjVal& jsonFc, const std::s
     const auto align = jsonFc.rawVal(jsonstr::align, 1ULL);
 
     /* Length */
-    const auto len = bt2c::DataLen::fromBits(lenOfJsonFc(jsonFc));
+    const auto len = bt2c::BitDataLen::fromBits(lenOfJsonFc(jsonFc));
 
     /* Byte order */
     const auto byteOrder = jsonFc.rawStrVal(jsonstr::byteOrder) == jsonstr::littleEndian ?

@@ -37,12 +37,12 @@ void appendField(std::ostringstream& ss, const char * const name, const ValT& va
 
 namespace {
 
-void appendDataLenBitsField(std::ostringstream& ss, const bt2c::DataLen& len)
+void appendDataLenBitsField(std::ostringstream& ss, const bt2c::BitDataLen& len)
 {
     appendField(ss, "len", fmt::format("{:b}", len));
 }
 
-void appendDataLenBytesField(std::ostringstream& ss, const bt2c::DataLen& len)
+void appendDataLenBytesField(std::ostringstream& ss, const bt2c::BitDataLen& len)
 {
     appendField(ss, "len", fmt::format("{}", len));
 }
@@ -441,7 +441,7 @@ void LoggingItemVisitor::visit(const StaticLenBlobFieldBeginItem& item)
     std::ostringstream ss;
 
     appendBlobFieldBeginItemMediaTypeField(ss, item);
-    appendDataLenBytesField(ss, bt2c::DataLen::fromBytes(item.cls().len()));
+    appendDataLenBytesField(ss, bt2c::BitDataLen::fromBytes(item.cls().len()));
     this->_log(item, ss);
 }
 
@@ -449,7 +449,7 @@ void LoggingItemVisitor::visit(const StaticLenStrFieldBeginItem& item)
 {
     std::ostringstream ss;
 
-    appendDataLenBytesField(ss, bt2c::DataLen::fromBytes(item.cls().len()));
+    appendDataLenBytesField(ss, bt2c::BitDataLen::fromBytes(item.cls().len()));
     this->_log(item, ss);
 }
 

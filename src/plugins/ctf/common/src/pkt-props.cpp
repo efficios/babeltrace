@@ -43,7 +43,7 @@ private:
 };
 } /* namespace */
 
-PktProps readPktProps(const TraceCls& traceCls, Medium::UP medium, const bt2c::DataLen pktOffset,
+PktProps readPktProps(const TraceCls& traceCls, Medium::UP medium, const bt2c::BitDataLen pktOffset,
                       const bt2c::Logger& parentLogger)
 {
     bt2c::Logger logger {parentLogger, "PLUGIN/CTF/PKT-PROPS"};

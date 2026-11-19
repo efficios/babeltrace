@@ -1281,7 +1281,7 @@ public:
      * This length _includes the packet padding bits before the end of
      * the packet, if any.
     */
-    const std::optional<bt2c::DataLen>& expectedTotalLen() const noexcept
+    const std::optional<bt2c::BitDataLen>& expectedTotalLen() const noexcept
     {
         return _mExpectedTotalLen;
     }
@@ -1293,7 +1293,7 @@ public:
      * the packet, if any: the total length of the packet minus its
      * content length provides its padding length.
      */
-    const std::optional<bt2c::DataLen>& expectedContentLen() const noexcept
+    const std::optional<bt2c::BitDataLen>& expectedContentLen() const noexcept
     {
         return _mExpectedContentLen;
     }
@@ -1332,8 +1332,8 @@ private:
 
     std::optional<unsigned long long> _mSeqNum;
     std::optional<unsigned long long> _mDiscErCounterSnap;
-    std::optional<bt2c::DataLen> _mExpectedTotalLen;
-    std::optional<bt2c::DataLen> _mExpectedContentLen;
+    std::optional<bt2c::BitDataLen> _mExpectedTotalLen;
+    std::optional<bt2c::BitDataLen> _mExpectedContentLen;
     std::optional<unsigned long long> _mBeginDefClkVal;
     std::optional<unsigned long long> _mEndDefClkVal;
 };
@@ -1619,7 +1619,7 @@ public:
      * This is the length of the decoded integer, not the length of the
      * field (use fieldLen()).
      */
-    bt2c::DataLen len() const noexcept
+    bt2c::BitDataLen len() const noexcept
     {
         return _mLen;
     }
@@ -1630,14 +1630,14 @@ public:
      * This is the length of the field itself, not the length of the
      * decoded integer (use len()).
      */
-    bt2c::DataLen fieldLen() const noexcept
+    bt2c::BitDataLen fieldLen() const noexcept
     {
         /* `*_mLen` doesn't need to be a multiple of 7 */
-        return bt2c::DataLen::fromBytesDbg((*_mLen + 6) / 7);
+        return bt2c::BitDataLen::fromBytesDbg((*_mLen + 6) / 7);
     }
 
 private:
-    bt2c::DataLen _mLen;
+    bt2c::BitDataLen _mLen;
 };
 
 /*
@@ -1828,11 +1828,11 @@ public:
     }
 
     /*
-     * Length as a `bt2c::DataLen` object.
+     * Length as a `bt2c::BitDataLen` object.
      */
-    bt2c::DataLen len() const noexcept
+    bt2c::BitDataLen len() const noexcept
     {
-        return bt2c::DataLen::fromBytesDbg(_mData.size());
+        return bt2c::BitDataLen::fromBytesDbg(_mData.size());
     }
 
     void accept(ItemVisitor& visitor) const override;
@@ -2086,7 +2086,7 @@ public:
     /*
      * Field length.
      */
-    bt2c::DataLen len() const noexcept
+    bt2c::BitDataLen len() const noexcept
     {
         return _mLen;
     }
@@ -2094,7 +2094,7 @@ public:
     void accept(ItemVisitor& visitor) const override;
 
 protected:
-    bt2c::DataLen _mLen = bt2c::DataLen::fromBits(0);
+    bt2c::BitDataLen _mLen = bt2c::BitDataLen::fromBits(0);
 };
 
 /*
@@ -2223,7 +2223,7 @@ public:
     /*
      * Field length.
      */
-    bt2c::DataLen len() const noexcept
+    bt2c::BitDataLen len() const noexcept
     {
         return _mLen;
     }
@@ -2231,7 +2231,7 @@ public:
     void accept(ItemVisitor& visitor) const override;
 
 protected:
-    bt2c::DataLen _mLen = bt2c::DataLen::fromBits(0);
+    bt2c::BitDataLen _mLen = bt2c::BitDataLen::fromBits(0);
 };
 
 /*

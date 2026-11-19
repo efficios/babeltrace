@@ -49,7 +49,7 @@ void TraceClsMixin::sharedLibCls(bt2::TraceClass::Shared cls) noexcept
 
 namespace {
 
-bool isStdBitArrayFc(const unsigned int align, const bt2c::DataLen len) noexcept
+bool isStdBitArrayFc(const unsigned int align, const bt2c::BitDataLen len) noexcept
 {
     return align % 8 == 0 && (*len == 8 || *len == 16 || *len == 32 || *len == 64);
 }
@@ -64,7 +64,7 @@ FieldLoc createFieldLoc(const bt2c::TextLoc& loc, std::optional<Scope> origin,
 
 std::unique_ptr<FixedLenBitArrayFc>
 createFixedLenBitArrayFc(const bt2c::TextLoc& loc, const unsigned int align,
-                         const bt2c::DataLen len, const ByteOrder byteOrder,
+                         const bt2c::BitDataLen len, const ByteOrder byteOrder,
                          const std::optional<BitOrder>& bitOrder, OptAttrs attrs)
 {
     const auto deepType = std::invoke([align, len, byteOrder, &bitOrder] {
@@ -153,9 +153,10 @@ createFixedLenBitArrayFc(const bt2c::TextLoc& loc, const unsigned int align,
 }
 
 std::unique_ptr<FixedLenBitMapFc>
-createFixedLenBitMapFc(const bt2c::TextLoc& loc, const unsigned int align, const bt2c::DataLen len,
-                       const ByteOrder byteOrder, FixedLenBitMapFc::Flags flags,
-                       const std::optional<BitOrder>& bitOrder, OptAttrs attrs)
+createFixedLenBitMapFc(const bt2c::TextLoc& loc, const unsigned int align,
+                       const bt2c::BitDataLen len, const ByteOrder byteOrder,
+                       FixedLenBitMapFc::Flags flags, const std::optional<BitOrder>& bitOrder,
+                       OptAttrs attrs)
 {
     const auto deepType = std::invoke([align, len, byteOrder, &bitOrder] {
         const auto isRev = FixedLenBitArrayFc::isRev(byteOrder, bitOrder);
@@ -244,7 +245,7 @@ createFixedLenBitMapFc(const bt2c::TextLoc& loc, const unsigned int align, const
 }
 
 std::unique_ptr<FixedLenBoolFc>
-createFixedLenBoolFc(const bt2c::TextLoc& loc, const unsigned int align, const bt2c::DataLen len,
+createFixedLenBoolFc(const bt2c::TextLoc& loc, const unsigned int align, const bt2c::BitDataLen len,
                      const ByteOrder byteOrder, const std::optional<BitOrder>& bitOrder,
                      OptAttrs attrs)
 {
@@ -335,9 +336,9 @@ createFixedLenBoolFc(const bt2c::TextLoc& loc, const unsigned int align, const b
 }
 
 std::unique_ptr<FixedLenFloatFc>
-createFixedLenFloatFc(const bt2c::TextLoc& loc, const unsigned int align, const bt2c::DataLen len,
-                      const ByteOrder byteOrder, const std::optional<BitOrder>& bitOrder,
-                      OptAttrs attrs)
+createFixedLenFloatFc(const bt2c::TextLoc& loc, const unsigned int align,
+                      const bt2c::BitDataLen len, const ByteOrder byteOrder,
+                      const std::optional<BitOrder>& bitOrder, OptAttrs attrs)
 {
     const auto deepType = std::invoke([align, len, byteOrder, &bitOrder] {
         const auto isRev = FixedLenBitArrayFc::isRev(byteOrder, bitOrder);
@@ -437,7 +438,7 @@ createFixedLenFloatFc(const bt2c::TextLoc& loc, const unsigned int align, const 
 }
 
 std::unique_ptr<FixedLenUIntFc>
-createFixedLenUIntFc(const bt2c::TextLoc& loc, const unsigned int align, const bt2c::DataLen len,
+createFixedLenUIntFc(const bt2c::TextLoc& loc, const unsigned int align, const bt2c::BitDataLen len,
                      const ByteOrder byteOrder, const std::optional<BitOrder>& bitOrder,
                      const DispBase prefDispBase, FixedLenUIntFc::Mappings mappings,
                      UIntFieldRoles roles, OptAttrs attrs)
@@ -551,7 +552,7 @@ createFixedLenUIntFc(const bt2c::TextLoc& loc, const unsigned int align, const b
 }
 
 std::unique_ptr<FixedLenSIntFc>
-createFixedLenSIntFc(const bt2c::TextLoc& loc, const unsigned int align, const bt2c::DataLen len,
+createFixedLenSIntFc(const bt2c::TextLoc& loc, const unsigned int align, const bt2c::BitDataLen len,
                      const ByteOrder byteOrder, const std::optional<BitOrder>& bitOrder,
                      const DispBase prefDispBase, FixedLenSIntFc::Mappings mappings, OptAttrs attrs)
 {

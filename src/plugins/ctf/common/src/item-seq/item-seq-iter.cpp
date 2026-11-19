@@ -30,7 +30,7 @@ ItemSeqIter::ItemSeqIter(std::unique_ptr<Medium> medium, const TraceCls& traceCl
 }
 
 ItemSeqIter::ItemSeqIter(std::unique_ptr<Medium> medium, const TraceCls& traceCls,
-                         const bt2c::DataLen pktOffset, const bt2c::Logger& parentLogger)
+                         const bt2c::BitDataLen pktOffset, const bt2c::Logger& parentLogger)
     : ItemSeqIter {std::move(medium), traceCls, parentLogger}
 {
     this->seekPkt(pktOffset);
@@ -47,7 +47,7 @@ ItemSeqIter::_StackFrame::_StackFrame(const _State restoringStateParam, const Fc
 {
 }
 
-void ItemSeqIter::seekPkt(const bt2c::DataLen pktOffset)
+void ItemSeqIter::seekPkt(const bt2c::BitDataLen pktOffset)
 {
     /* New packet offset within the whole item sequence */
     _mCurPktOffsetInItemSeq = pktOffset;
@@ -63,7 +63,8 @@ void ItemSeqIter::seekPkt(const bt2c::DataLen pktOffset)
     this->_state(_State::TryBeginReadPkt);
 }
 
-void ItemSeqIter::_updateDefClkVal(const unsigned long long val, const bt2c::DataLen len) noexcept
+void ItemSeqIter::_updateDefClkVal(const unsigned long long val,
+                                   const bt2c::BitDataLen len) noexcept
 {
     /*
      * Special case for a 64-bit new value, which is the limit of a
@@ -121,8 +122,8 @@ void ItemSeqIter::_resetForNewPkt()
      * will always return a very large value so as to read the whole
      * medium data (the medium offers a single packet).
      */
-    _mCurPktExpectedLens.total = this->_infDataLen();
-    _mCurPktExpectedLens.content = this->_infDataLen();
+    _mCurPktExpectedLens.total = this->_infBitDataLen();
+    _mCurPktExpectedLens.content = this->_infBitDataLen();
 
     /*
      * Any state handler which calls _handleCommonVarLenIntFieldState()
@@ -147,7 +148,7 @@ void ItemSeqIter::_resetForNewPkt()
     _mCurVarLenInt.len = 0_bits;
 }
 
-void ItemSeqIter::_newBuf(const bt2c::DataLen offsetInItemSeq, const bt2c::DataLen minSize)
+void ItemSeqIter::_newBuf(const bt2c::BitDataLen offsetInItemSeq, const bt2c::BitDataLen minSize)
 {
     BT_ASSERT_DBG(minSize <= 9_bytes);
     _mBuf = _mMedium->buf(offsetInItemSeq, minSize);
@@ -214,7 +215,7 @@ ItemSeqIter::_StateHandlingReaction ItemSeqIter::_handleEndReadPktState()
     _mHeadOffsetInCurPkt = 0_bits;
 
     /* Adjust current buffer for the next packet, if any */
-    if (_mCurPktExpectedLens.total == this->_infDataLen()) {
+    if (_mCurPktExpectedLens.total == this->_infBitDataLen()) {
         /* Item sequence contains a single packet: reset the buffer */
         _mBuf = Buf {};
     } else {
@@ -270,7 +271,7 @@ ItemSeqIter::_StateHandlingReaction ItemSeqIter::_handleEndReadPktContentState()
     this->_updateForUser(_mItems.pktContentEnd);
 
     /* Next step depends on whether or not there's a single packet */
-    if (_mCurPktExpectedLens.total == this->_infDataLen()) {
+    if (_mCurPktExpectedLens.total == this->_infBitDataLen()) {
         /* Single packet: next, end reading the packet */
         this->_state(_State::EndReadPkt);
     } else {
@@ -278,7 +279,7 @@ ItemSeqIter::_StateHandlingReaction ItemSeqIter::_handleEndReadPktContentState()
          * Compute the non-content padding data to skip to reach the end
          * of the packet.
          */
-        BT_ASSERT_DBG(_mCurPktExpectedLens.content != this->_infDataLen());
+        BT_ASSERT_DBG(_mCurPktExpectedLens.content != this->_infBitDataLen());
 
         if (const auto lenToSkip = _mCurPktExpectedLens.total - _mHeadOffsetInCurPkt;
             lenToSkip > 0_bits) {
@@ -555,11 +556,11 @@ ItemSeqIter::_StateHandlingReaction ItemSeqIter::_handleSetPktInfoItemState()
 {
     /* Automatically set expected packet lengths from each other */
     {
-        if (_mCurPktExpectedLens.total == this->_infDataLen()) {
+        if (_mCurPktExpectedLens.total == this->_infBitDataLen()) {
             _mCurPktExpectedLens.total = _mCurPktExpectedLens.content;
         }
 
-        if (_mCurPktExpectedLens.content == this->_infDataLen()) {
+        if (_mCurPktExpectedLens.content == this->_infBitDataLen()) {
             _mCurPktExpectedLens.content = _mCurPktExpectedLens.total;
         }
     }
@@ -588,7 +589,7 @@ ItemSeqIter::_StateHandlingReaction ItemSeqIter::_handleSetPktInfoItemState()
          * involving packet offsets and lengths, as well as aligning the
          * decoding head (see _alignHead()), safe.
          */
-        if (_mCurPktExpectedLens.total != this->_infDataLen() &&
+        if (_mCurPktExpectedLens.total != this->_infBitDataLen() &&
             (*_mCurPktOffsetInItemSeq > _maxEndOffsetInItemSeq ||
              *_mCurPktExpectedLens.total > _maxEndOffsetInItemSeq - *_mCurPktOffsetInItemSeq)) {
             CTF_SRC_ITEM_SEQ_ITER_CPPLOGE_APPEND_CAUSE_AND_THROW(
@@ -673,7 +674,7 @@ ItemSeqIter::_StateHandlingReaction ItemSeqIter::_handleTryBeginReadEventRecordS
      */
     BT_ASSERT_DBG(_mItems.dataStreamInfo._mCls);
 
-    if (_mCurPktExpectedLens.content == this->_infDataLen()) {
+    if (_mCurPktExpectedLens.content == this->_infBitDataLen()) {
         /* Single packet */
         if (this->_remainingBufLen() == 0_bits) {
             /*
@@ -909,15 +910,15 @@ ItemSeqIter::_handleCommonBeginReadStrBlobFieldState(const unsigned long long le
     return _StateHandlingReaction::Stop;
 }
 
-bt2c::DataLen ItemSeqIter::_validatedDynLenStrBlobFieldLen(const unsigned long long len)
+bt2c::BitDataLen ItemSeqIter::_validatedDynLenStrBlobFieldLen(const unsigned long long len)
 {
     /*
      * The string/BLOB field data must be within the remaining
      * packet content.
      *
-     * Even when the expected content length is unknown (_infDataLen()),
+     * Even when the expected content length is unknown (_infBitDataLen()),
      * `_remainingPktContentLen().bytes()` is less than 2^61, therefore
-     * this check also makes DataLen::fromBytesDbg() below safe.
+     * this check also makes BitDataLen::fromBytesDbg() below safe.
      */
     if (len > this->_remainingPktContentLen().bytes()) {
         CTF_SRC_ITEM_SEQ_ITER_CPPLOGE_APPEND_CAUSE_AND_THROW(
@@ -926,7 +927,7 @@ bt2c::DataLen ItemSeqIter::_validatedDynLenStrBlobFieldLen(const unsigned long l
             len, *this->_remainingPktContentLen());
     }
 
-    return bt2c::DataLen::fromBytesDbg(len);
+    return bt2c::BitDataLen::fromBytesDbg(len);
 }
 
 ItemSeqIter::_StateHandlingReaction ItemSeqIter::_handleBeginReadStaticLenStrFieldState()
@@ -989,7 +990,7 @@ void ItemSeqIter::_handleCommonReadRawDataNoNextState()
      *
      * Can't overflow: the section is within the current buffer.
      */
-    const auto len = bt2c::DataLen::fromBytesDbg(end - begin);
+    const auto len = bt2c::BitDataLen::fromBytesDbg(end - begin);
 
     if (len > this->_remainingPktContentLen()) {
         CTF_SRC_ITEM_SEQ_ITER_CPPLOGE_APPEND_CAUSE_AND_THROW(

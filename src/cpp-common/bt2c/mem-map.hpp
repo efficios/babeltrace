@@ -29,7 +29,7 @@ namespace internal {
  */
 struct MunmapDeleter final
 {
-    DataLen len = DataLen::fromBits(0);
+    BitDataLen len = BitDataLen::fromBits(0);
 
     void operator()(void *addr) const noexcept;
 };
@@ -139,7 +139,7 @@ public:
         - <code>*windowLen</code> is greater than zero.
         - \bt_p{windowLen} is a whole number of bytes (no extra bits).
     */
-    explicit MemMap(int fd, std::string_view path, const Logger& parentLogger, DataLen windowLen,
+    explicit MemMap(int fd, std::string_view path, const Logger& parentLogger, BitDataLen windowLen,
                     AccessPattern accessPattern = AccessPattern::Normal);
 
     /*!
@@ -160,7 +160,7 @@ public:
         See the other constructor.
     */
     explicit MemMap(std::FILE& file, std::string_view path, const Logger& parentLogger,
-                    DataLen windowLen, AccessPattern accessPattern = AccessPattern::Normal);
+                    BitDataLen windowLen, AccessPattern accessPattern = AccessPattern::Normal);
 
     MemMap(const MemMap&) = delete;
     MemMap(MemMap&&) = default;
@@ -202,7 +202,7 @@ public:
         - (\bt_p{offset}&nbsp;+&nbsp;\bt_p{len}) is less than or equal
           to what fileLen() returns.
     */
-    ConstByteSpan data(DataLen offset, DataLen len);
+    ConstByteSpan data(BitDataLen offset, BitDataLen len);
 
     /*!
     @brief
@@ -228,7 +228,7 @@ public:
     @returns
         Length of the file.
     */
-    DataLen fileLen() const noexcept
+    BitDataLen fileLen() const noexcept
     {
         return _mFileLen;
     }
@@ -241,7 +241,7 @@ public:
     @returns
         Effective window length.
     */
-    DataLen windowLen() const noexcept
+    BitDataLen windowLen() const noexcept
     {
         return _mWindowLen;
     }
@@ -251,7 +251,7 @@ private:
      * Unmaps the current window (if any) and maps a new one which
      * contains the range [`offset`, `offset` + `len`[.
      */
-    void _remap(DataLen offset, DataLen len);
+    void _remap(BitDataLen offset, BitDataLen len);
 
     /*
      * Applies the access pattern hint to the current mapping.
@@ -263,16 +263,16 @@ private:
     /* Borrowed file descriptor (not owned) */
     int _mFd;
 
-    DataLen _mFileLen = DataLen::fromBits(0);
-    DataLen _mWindowLen = DataLen::fromBits(0);
+    BitDataLen _mFileLen = BitDataLen::fromBits(0);
+    BitDataLen _mWindowLen = BitDataLen::fromBits(0);
     AccessPattern _mAccessPattern;
 
     /* Current mapping (its `mapping` is empty when none) */
     struct
     {
         internal::MmapUP mapping;
-        DataLen offset = DataLen::fromBits(0);
-        DataLen len = DataLen::fromBits(0);
+        BitDataLen offset = BitDataLen::fromBits(0);
+        BitDataLen len = BitDataLen::fromBits(0);
     } _mCurMmap;
 };
 

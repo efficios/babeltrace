@@ -240,7 +240,7 @@ void FixedLenFloatFieldItem::accept(ItemVisitor& visitor) const
 
 VarLenIntFieldItem::VarLenIntFieldItem(const Type type) noexcept
     : Item {type},
-      _mLen {bt2c::DataLen::fromBits(0)}
+      _mLen {bt2c::BitDataLen::fromBits(0)}
 {
 }
 

@@ -133,8 +133,8 @@ private:
     struct _PktHeader final
     {
         explicit _PktHeader(std::uint32_t magicParam, const bt2c::Uuid& uuidParam,
-                            std::uint32_t checksumParam, bt2c::DataLen contentLenParam,
-                            bt2c::DataLen totalLenParam, std::uint8_t compressionSchemeParam,
+                            std::uint32_t checksumParam, bt2c::BitDataLen contentLenParam,
+                            bt2c::BitDataLen totalLenParam, std::uint8_t compressionSchemeParam,
                             std::uint8_t encryptionSchemeParam, std::uint8_t checksumSchemeParam,
                             std::uint8_t majorVersionParam, std::uint8_t minorVersionParam);
 
@@ -143,12 +143,12 @@ private:
             return majorVersion == 1 && minorVersion == 8;
         }
 
-        static constexpr auto len = bt2c::DataLen::fromBytes(37);
+        static constexpr auto len = bt2c::BitDataLen::fromBytes(37);
         std::uint32_t magic;
         bt2c::Uuid uuid;
         std::uint32_t checksum;
-        bt2c::DataLen contentLen;
-        bt2c::DataLen totalLen;
+        bt2c::BitDataLen contentLen;
+        bt2c::BitDataLen totalLen;
         std::uint8_t compressionScheme;
         std::uint8_t encryptionScheme;
         std::uint8_t checksumScheme;
@@ -175,7 +175,7 @@ private:
      * `curOffset.hasExtraBits()` must return false.
      */
     _PktHeader _readPktHeader(const std::uint8_t *buf, ByteOrder byteOrder,
-                              bt2c::DataLen curOffset) const;
+                              bt2c::BitDataLen curOffset) const;
 
     /*
      * Validates the packet header `header`, throwing

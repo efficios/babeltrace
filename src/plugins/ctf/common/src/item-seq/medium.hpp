@@ -37,7 +37,7 @@ public:
      *
      * `size.hasExtraBits()` must be false.
      */
-    explicit Buf(const std::uint8_t *addr, bt2c::DataLen size) noexcept;
+    explicit Buf(const std::uint8_t *addr, bt2c::BitDataLen size) noexcept;
 
     /*
      * Address of this buffer.
@@ -52,7 +52,7 @@ public:
     /*
      * Size of this buffer.
      */
-    bt2c::DataLen size() const noexcept
+    bt2c::BitDataLen size() const noexcept
     {
         return _mSize;
     }
@@ -65,11 +65,11 @@ public:
      *
      * `offset.hasExtraBits()` must be false.
      */
-    Buf slice(bt2c::DataLen offset) const noexcept;
+    Buf slice(bt2c::BitDataLen offset) const noexcept;
 
 private:
     const std::uint8_t *_mAddr = nullptr;
-    bt2c::DataLen _mSize = bt2c::DataLen::fromBits(0);
+    bt2c::BitDataLen _mSize = bt2c::BitDataLen::fromBits(0);
 };
 
 class NoData final : public std::exception
@@ -126,7 +126,7 @@ public:
      * Other:
      *     User error.
      */
-    virtual Buf buf(bt2c::DataLen offset, bt2c::DataLen minSize) = 0;
+    virtual Buf buf(bt2c::BitDataLen offset, bt2c::BitDataLen minSize) = 0;
 };
 
 } /* namespace ctf::src */

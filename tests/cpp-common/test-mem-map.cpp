@@ -64,7 +64,7 @@ std::vector<std::uint8_t> groundTruth()
  * expected bytes from `expected`.
  */
 void checkData(bt2c::MemMap& map, const std::vector<std::uint8_t>& expected,
-               const bt2c::DataLen offset, const bt2c::DataLen len)
+               const bt2c::BitDataLen offset, const bt2c::BitDataLen len)
 {
     const auto buf = map.data(offset, len);
 
@@ -79,7 +79,7 @@ TEST_CASE("`bt2c::MemMap` reports the correct file and window lengths")
     const auto file = openTestFile();
     bt2c::MemMap map {fileno(file.get()), BT_MEM_MAP_TEST_FILE_PATH, logger(), 8_KiBytes};
 
-    CHECK(map.fileLen() == bt2c::DataLen::fromBytes(groundTruth().size()));
+    CHECK(map.fileLen() == bt2c::BitDataLen::fromBytes(groundTruth().size()));
     CHECK(map.windowLen() >= 8_KiBytes);
 }
 
@@ -89,12 +89,12 @@ TEST_CASE("`bt2c::MemMap` accepts an `std::FILE`")
     bt2c::MemMap map {*file, BT_MEM_MAP_TEST_FILE_PATH, logger(), 8_KiBytes};
 
     CHECK(map.fd() == fileno(file.get()));
-    CHECK(map.fileLen() == bt2c::DataLen::fromBytes(groundTruth().size()));
+    CHECK(map.fileLen() == bt2c::BitDataLen::fromBytes(groundTruth().size()));
 
     const auto expected = groundTruth();
 
     checkData(map, expected, 0_bytes,
-              std::min(map.windowLen(), bt2c::DataLen::fromBytes(expected.size())));
+              std::min(map.windowLen(), bt2c::BitDataLen::fromBytes(expected.size())));
 }
 
 TEST_CASE("bt2c::MemMap::fd() returns the borrowed file descriptor")
@@ -115,11 +115,11 @@ TEST_CASE("bt2c::MemMap::data() returns correct bytes across window boundaries")
 
     const auto windowLen = map.windowLen();
     const auto expected = groundTruth();
-    const auto fileLen = bt2c::DataLen::fromBytes(expected.size());
+    const auto fileLen = bt2c::BitDataLen::fromBytes(expected.size());
 
     /* Walk the whole file in chunks which straddle window boundaries */
     const auto chunkLen =
-        bt2c::DataLen::fromBytes(std::max<std::uint64_t>(windowLen.bytes() / 3, 1));
+        bt2c::BitDataLen::fromBytes(std::max<std::uint64_t>(windowLen.bytes() / 3, 1));
 
     for (auto offset = 0_bytes; offset < fileLen; offset += chunkLen) {
         checkData(map, expected, offset, std::min(chunkLen, fileLen - offset));
@@ -138,7 +138,7 @@ TEST_CASE("bt2c::MemMap::data() reuses the current window when possible")
     bt2c::MemMap map {fileno(file.get()), BT_MEM_MAP_TEST_FILE_PATH, logger(), 8_KiBytes};
 
     const auto windowLen = map.windowLen();
-    const auto chunk = bt2c::DataLen::fromBytes(
+    const auto chunk = bt2c::BitDataLen::fromBytes(
         std::min<std::uint64_t>(windowLen.bytes() / 4, map.fileLen().bytes() / 4));
 
     REQUIRE(chunk > 0_bytes);
@@ -166,7 +166,7 @@ TEST_CASE("bt2c::MemMap::data() handles a maximum-length read at an unaligned of
 
     const auto windowLen = map.windowLen();
     const auto expected = groundTruth();
-    const auto fileLen = bt2c::DataLen::fromBytes(expected.size());
+    const auto fileLen = bt2c::BitDataLen::fromBytes(expected.size());
 
     /*
      * A read of exactly windowLen() bytes at an unaligned offset
@@ -191,7 +191,7 @@ TEST_CASE("bt2c::MemMap::data() works with every access pattern")
 
         /* Walk the whole file in window-length chunks */
         const auto chunkLen = map.windowLen();
-        const auto fileLen = bt2c::DataLen::fromBytes(expected.size());
+        const auto fileLen = bt2c::BitDataLen::fromBytes(expected.size());
 
         for (auto offset = 0_bytes; offset < fileLen; offset += chunkLen) {
             checkData(map, expected, offset, std::min(chunkLen, fileLen - offset));

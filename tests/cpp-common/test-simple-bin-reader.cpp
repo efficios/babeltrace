@@ -366,7 +366,7 @@ TEST_CASE("bt2c::SimpleBinReader::readInt() decodes the last integer of the data
 {
     LeReader reader {theData, theLogger, 6_bytes};
 
-    REQUIRE(reader.hasRemainingBytes(bt2c::DataLen::fromBytes(sizeof(std::uint16_t))));
+    REQUIRE(reader.hasRemainingBytes(bt2c::BitDataLen::fromBytes(sizeof(std::uint16_t))));
     CHECK(reader.readInt<std::uint16_t>() == 0xf0de);
     CHECK(reader.remainingLen().bits() == 0);
 }
@@ -520,7 +520,7 @@ void checkIntHelpers(IntT (ReaderT::* const readFunc)() noexcept,
                      IntT (ReaderT::* const tryPeekFunc)() const)
 {
     for (auto offset = 0U; offset + sizeof(IntT) <= theData.size(); ++offset) {
-        const auto initPos = bt2c::DataLen::fromBytes(offset);
+        const auto initPos = bt2c::BitDataLen::fromBytes(offset);
         const auto expected = ReaderT {theData, theLogger, initPos}.template peekInt<IntT>();
         const ReaderT constReader {theData, theLogger, initPos};
 
@@ -539,7 +539,7 @@ void checkIntHelpers(IntT (ReaderT::* const readFunc)() noexcept,
 
     /* Not enough remaining data for the `try*()` helpers */
     ReaderT reader {theData, theLogger,
-                    bt2c::DataLen::fromBytes(theData.size() - sizeof(IntT) + 1)};
+                    bt2c::BitDataLen::fromBytes(theData.size() - sizeof(IntT) + 1)};
     const auto pos = reader.pos();
 
     checkThrowsAndClearError(

@@ -25,13 +25,13 @@ struct CtfLiveMedium : Medium
     {
     }
 
-    Buf buf(bt2c::DataLen offset, bt2c::DataLen minSize) override;
+    Buf buf(bt2c::BitDataLen offset, bt2c::BitDataLen minSize) override;
 
 private:
     bt2c::Logger _mLogger;
     lttng_live_stream_iterator& _mLiveStreamIter;
 
-    bt2c::DataLen _mCurPktBegOffsetInStream = bt2c::DataLen::fromBits(0);
+    bt2c::BitDataLen _mCurPktBegOffsetInStream = bt2c::BitDataLen::fromBits(0);
     std::vector<uint8_t> _mBuf;
 };
 

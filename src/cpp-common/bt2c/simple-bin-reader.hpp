@@ -153,7 +153,7 @@ public:
           \bt_p{data}.
     */
     explicit SimpleBinReader(const ConstByteSpan data, const Logger& logger,
-                             const DataLen initPos = DataLen::fromBits(0))
+                             const BitDataLen initPos = BitDataLen::fromBits(0))
         : _mData {data},
           _mPos {initPos},
           _mLogger {&logger}
@@ -170,7 +170,7 @@ public:
         Current reading position, from the beginning of what data()
         returns.
     */
-    DataLen pos() const noexcept
+    BitDataLen pos() const noexcept
     {
         return _mPos;
     }
@@ -187,7 +187,7 @@ public:
         - \bt_p{pos} is less than or equal to the length of what data()
           returns.
     */
-    void seek(const DataLen pos) noexcept
+    void seek(const BitDataLen pos) noexcept
     {
         BT_ASSERT_DBG(!pos.hasExtraBits());
         BT_ASSERT_DBG(pos.bytes() <= _mData.size());
@@ -207,7 +207,7 @@ public:
         - (pos()&nbsp;+&nbsp;\bt_p{len}) is less than or equal to the
           length of what data() returns.
     */
-    void skip(const DataLen len) noexcept
+    void skip(const BitDataLen len) noexcept
     {
         BT_ASSERT_DBG(!len.hasExtraBits());
         this->seek(_mPos.addDbg(len));
@@ -252,9 +252,9 @@ public:
 
     @sa hasRemainingBytes()
     */
-    DataLen remainingLen() const noexcept
+    BitDataLen remainingLen() const noexcept
     {
-        return DataLen::fromBytesDbg(_mData.size()).subDbg(_mPos);
+        return BitDataLen::fromBytesDbg(_mData.size()).subDbg(_mPos);
     }
 
     /*!
@@ -272,7 +272,7 @@ public:
         \c true if what remainingLen() returns is greater than or equal
         to \bt_p{len}.
     */
-    bool hasRemainingBytes(const DataLen len) const noexcept
+    bool hasRemainingBytes(const BitDataLen len) const noexcept
     {
         return len <= this->remainingLen();
     }
@@ -299,7 +299,7 @@ public:
 
     @sa readBytes()
     */
-    ConstByteSpan peekBytes(const DataLen len) const noexcept
+    ConstByteSpan peekBytes(const BitDataLen len) const noexcept
     {
         BT_ASSERT_DBG(!len.hasExtraBits());
         BT_ASSERT_DBG(this->hasRemainingBytes(len));
@@ -332,7 +332,7 @@ public:
 
     @sa peekBytes()
     */
-    ConstByteSpan readBytes(const DataLen len) noexcept
+    ConstByteSpan readBytes(const BitDataLen len) noexcept
     {
         const auto view = this->peekBytes(len);
 
@@ -367,7 +367,7 @@ public:
     @sa peekBytes()
     @sa tryReadBytes()
     */
-    ConstByteSpan tryPeekBytes(const DataLen len) const
+    ConstByteSpan tryPeekBytes(const BitDataLen len) const
     {
         this->_validateRemainingBytes(len);
         return this->peekBytes(len);
@@ -400,7 +400,7 @@ public:
     @sa readBytes()
     @sa tryPeekBytes()
     */
-    ConstByteSpan tryReadBytes(const DataLen len)
+    ConstByteSpan tryReadBytes(const BitDataLen len)
     {
         this->_validateRemainingBytes(len);
         return this->readBytes(len);
@@ -416,7 +416,7 @@ public:
         Decoded integer at the current reading position.
 
     @pre
-        <code>hasRemainingBytes(bt2c::DataLen::fromBytes(sizeof(IntT)))</code>
+        <code>hasRemainingBytes(bt2c::BitDataLen::fromBytes(sizeof(IntT)))</code>
         returns \c true.
 
     @sa readInt()
@@ -425,7 +425,7 @@ public:
     IntT peekInt() const noexcept
     {
         return readFixedLenInt<IntT, EndiannessV>(
-            this->peekBytes(DataLen::fromBytesDbg(sizeof(IntT))).data());
+            this->peekBytes(BitDataLen::fromBytesDbg(sizeof(IntT))).data());
     }
 
     /*!
@@ -438,7 +438,7 @@ public:
         Decoded integer at the current reading position.
 
     @pre
-        <code>hasRemainingBytes(bt2c::DataLen::fromBytes(sizeof(IntT)))</code>
+        <code>hasRemainingBytes(bt2c::BitDataLen::fromBytes(sizeof(IntT)))</code>
         returns \c true.
 
     @sa peekInt()
@@ -447,7 +447,7 @@ public:
     IntT readInt() noexcept
     {
         return readFixedLenInt<IntT, EndiannessV>(
-            this->readBytes(DataLen::fromBytesDbg(sizeof(IntT))).data());
+            this->readBytes(BitDataLen::fromBytesDbg(sizeof(IntT))).data());
     }
 
     /*!
@@ -469,7 +469,7 @@ public:
     template <typename IntT>
     IntT tryPeekInt() const
     {
-        this->_validateRemainingBytes(DataLen::fromBytesDbg(sizeof(IntT)));
+        this->_validateRemainingBytes(BitDataLen::fromBytesDbg(sizeof(IntT)));
         return this->peekInt<IntT>();
     }
 
@@ -492,7 +492,7 @@ public:
     template <typename IntT>
     IntT tryReadInt()
     {
-        this->_validateRemainingBytes(DataLen::fromBytesDbg(sizeof(IntT)));
+        this->_validateRemainingBytes(BitDataLen::fromBytesDbg(sizeof(IntT)));
         return this->readInt<IntT>();
     }
 
@@ -531,7 +531,7 @@ public:
                                                    "null-terminated string: "
                                                    "offset={}, len={}",
                                                    _mPos,
-                                                   bt2c::DataLen::fromBytesDbg(_mData.size()));
+                                                   bt2c::BitDataLen::fromBytesDbg(_mData.size()));
         }
 
         return std::string_view {reinterpret_cast<const char *>(begin),
@@ -564,7 +564,7 @@ public:
     {
         const auto str = this->tryPeekNullTerminatedStr();
 
-        _mPos = _mPos.addDbg(DataLen::fromBytesDbg(str.size() + 1));
+        _mPos = _mPos.addDbg(BitDataLen::fromBytesDbg(str.size() + 1));
         return str;
     }
 
@@ -965,7 +965,7 @@ private:
      * `len`, appending a cause to the error of the current thread and
      * throwing `Error` otherwise.
      */
-    void _validateRemainingBytes(const DataLen len) const
+    void _validateRemainingBytes(const BitDataLen len) const
     {
         if (!this->hasRemainingBytes(len)) {
             BT_CPPLOGE_APPEND_CAUSE_AND_THROW_SPEC(
@@ -979,7 +979,7 @@ private:
     ConstByteSpan _mData;
 
     /* Current reading position within `_mData` */
-    DataLen _mPos;
+    BitDataLen _mPos;
 
     /* Borrowed logger */
     const Logger *_mLogger;

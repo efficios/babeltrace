@@ -23,7 +23,7 @@
 
 using namespace bt2c::literals::datalen;
 
-static bt2c::DataLen getFileSize(const char * const path, const bt2c::Logger& logger)
+static bt2c::BitDataLen getFileSize(const char * const path, const bt2c::Logger& logger)
 {
     struct stat st;
     if (stat(path, &st) != 0) {
@@ -31,7 +31,7 @@ static bt2c::DataLen getFileSize(const char * const path, const bt2c::Logger& lo
             logger, bt2::Error, "Failed to stat stream file", ": path={}", path);
     }
 
-    return bt2c::DataLen::fromBytes(st.st_size);
+    return bt2c::BitDataLen::fromBytes(st.st_size);
 }
 
 ctf_fs_ds_file_info::ctf_fs_ds_file_info(std::string path, const bt2c::Logger& parentLogger)
@@ -161,7 +161,7 @@ static std::optional<ctf_fs_ds_index> build_index_from_idx_file(const ctf_fs_ds_
     try {
         for (size_t i = 0; i < file_entry_count; i++) {
             struct ctf_packet_index *file_index = (struct ctf_packet_index *) file_pos;
-            const auto packetSize = bt2c::DataLen::fromBits(be64toh(file_index->packet_size));
+            const auto packetSize = bt2c::BitDataLen::fromBits(be64toh(file_index->packet_size));
 
             if (packetSize.hasExtraBits()) {
                 BT_CPPLOGW_SPEC(fileInfo.logger(),
@@ -169,7 +169,7 @@ static std::optional<ctf_fs_ds_index> build_index_from_idx_file(const ctf_fs_ds_
                 return std::nullopt;
             }
 
-            const auto offset = bt2c::DataLen::fromBytes(be64toh(file_index->offset));
+            const auto offset = bt2c::BitDataLen::fromBytes(be64toh(file_index->offset));
 
             if (i != 0 && offset < prev_index_entry->offsetInFile) {
                 BT_CPPLOGW_SPEC(
@@ -319,14 +319,14 @@ namespace ctf::src::fs {
 Medium::Medium(const ctf_fs_ds_index& index, const bt2c::Logger& parentLogger)
     : _mIndex(index),
       _mLogger {parentLogger, "PLUGIN/SRC.CTF.FS/DS-MEDIUM"},
-      _mWindowLen {bt2c::DataLen::fromBytes(
+      _mWindowLen {bt2c::BitDataLen::fromBytes(
           bt_mmap_get_offset_align_size(static_cast<int>(_mLogger.level())) * 2048)}
 {
     BT_ASSERT(!_mIndex.entries.empty());
 }
 
 ctf_fs_ds_index::EntriesT::const_iterator
-Medium::_mFindIndexEntryForOffset(bt2c::DataLen offsetInStream) const
+Medium::_mFindIndexEntryForOffset(bt2c::BitDataLen offsetInStream) const
 {
     return std::lower_bound(_mIndex.entries.begin(), _mIndex.entries.end(), offsetInStream,
                             [](const auto& entry, const auto offsetInStreamLambda) {
@@ -335,7 +335,8 @@ Medium::_mFindIndexEntryForOffset(bt2c::DataLen offsetInStream) const
                             });
 }
 
-ctf::src::Buf Medium::buf(const bt2c::DataLen requestedOffsetInStream, const bt2c::DataLen minSize)
+ctf::src::Buf Medium::buf(const bt2c::BitDataLen requestedOffsetInStream,
+                          const bt2c::BitDataLen minSize)
 {
     BT_CPPLOGD("buf called: offset={}, min-size={}", requestedOffsetInStream, minSize);
 

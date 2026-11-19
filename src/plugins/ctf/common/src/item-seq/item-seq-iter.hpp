@@ -85,7 +85,7 @@ enum class BitOrder
  */
 template <bt2c::Signedness SignednessV, BitOrder BitOrderV>
 auto reverseFixedLenIntBitsIfNeeded(const ReadFixedLenIntFuncRet<SignednessV> val,
-                                    const bt2c::DataLen len) noexcept
+                                    const bt2c::BitDataLen len) noexcept
 {
     if constexpr (BitOrderV == BitOrder::Natural) {
         return val;
@@ -123,7 +123,7 @@ ReadFixedLenIntFuncRet<SignednessV> readFixedLenInt(const ItemSeqIter& iter,
  * of a given length.
  */
 template <bt2c::Signedness SignednessV>
-unsigned long long varLenIntFieldVal(const bt2c::DataLen len, unsigned long long v) noexcept
+unsigned long long varLenIntFieldVal(const bt2c::BitDataLen len, unsigned long long v) noexcept
 {
     if constexpr (SignednessV == bt2c::Signedness::Unsigned) {
         static_cast<void>(len);
@@ -752,7 +752,7 @@ public:
      * It's guaranteed that this constructor doesn't throw
      * `bt2c::TryAgain` or a medium error.
      */
-    explicit ItemSeqIter(Medium::UP medium, const TraceCls& traceCls, bt2c::DataLen pktOffset,
+    explicit ItemSeqIter(Medium::UP medium, const TraceCls& traceCls, bt2c::BitDataLen pktOffset,
                          const bt2c::Logger& parentLogger);
 
     /*
@@ -769,7 +769,7 @@ public:
      * It's guaranteed that this method doesn't throw `bt2c::TryAgain`
      * or a medium error.
      */
-    void seekPkt(bt2c::DataLen pktOffset);
+    void seekPkt(bt2c::BitDataLen pktOffset);
 
     /*
      * Advances the iterator to the next item, returning one of:
@@ -814,7 +814,7 @@ public:
      * Current offset of this iterator relative to the beginning of the
      * item sequence (_not_ to the beginning of some current packet).
      */
-    bt2c::DataLen offset() const noexcept
+    bt2c::BitDataLen offset() const noexcept
     {
         return _mCurItemOffsetInItemSeq;
     }
@@ -1235,7 +1235,7 @@ private:
      * Updates the current default clock value (`_mDefClkVal`) from the
      * value `val` having the length `len`.
      */
-    void _updateDefClkVal(const unsigned long long val, bt2c::DataLen len) noexcept;
+    void _updateDefClkVal(const unsigned long long val, bt2c::BitDataLen len) noexcept;
 
     /*
      * Resets some members of this iterator to prepare to decode a new
@@ -1247,18 +1247,18 @@ private:
      * Requests a new buffer from the medium, setting the corresponding
      * members accordingly on success.
      */
-    void _newBuf(bt2c::DataLen offsetInItemSeq, bt2c::DataLen minSize);
+    void _newBuf(bt2c::BitDataLen offsetInItemSeq, bt2c::BitDataLen minSize);
 
     /*
      * Length of remaining content in the current packet.
      *
-     * If `_mCurPktExpectedLens.content` is `this->_infDataLen()`,
+     * If `_mCurPktExpectedLens.content` is `this->_infBitDataLen()`,
      * then this method never returns zero (in practice).
      */
-    bt2c::DataLen _remainingPktContentLen() const noexcept
+    bt2c::BitDataLen _remainingPktContentLen() const noexcept
     {
         if (G_UNLIKELY(_mHeadOffsetInCurPkt >= _mCurPktExpectedLens.content)) {
-            return bt2c::DataLen::fromBits(0);
+            return bt2c::BitDataLen::fromBits(0);
         }
 
         /* Can't underflow: checked above */
@@ -1268,7 +1268,7 @@ private:
     /*
      * Offset of the decoding head within the whole item sequence.
      */
-    bt2c::DataLen _headOffsetInItemSeq() const noexcept
+    bt2c::BitDataLen _headOffsetInItemSeq() const noexcept
     {
         /*
          * Can't overflow: the head is always within the current buffer,
@@ -1390,7 +1390,7 @@ private:
      * Updates the user-visible members: current item and offset
      * relative to the item sequence beginning.
      */
-    void _updateForUser(const Item& item, const bt2c::DataLen offset) noexcept
+    void _updateForUser(const Item& item, const bt2c::BitDataLen offset) noexcept
     {
         _mCurItem = &item;
         _mCurItemOffsetInItemSeq = offset;
@@ -1429,11 +1429,11 @@ private:
         BT_ASSERT_DBG(*_mHeadOffsetInCurPkt <= _maxEndOffsetInItemSeq);
 
         const auto newHeadOffset =
-            bt2c::DataLen::fromBits(bt2c::align(*_mHeadOffsetInCurPkt, align));
+            bt2c::BitDataLen::fromBits(bt2c::align(*_mHeadOffsetInCurPkt, align));
         const auto lenToSkip = newHeadOffset.subDbg(_mHeadOffsetInCurPkt);
 
         /* Already aligned? */
-        if (G_LIKELY(lenToSkip == bt2c::DataLen::fromBits(0))) {
+        if (G_LIKELY(lenToSkip == bt2c::BitDataLen::fromBits(0))) {
             /* Yes */
             return;
         }
@@ -1448,8 +1448,8 @@ private:
      * Not inline to keep the fast path of _alignHead(), which reading
      * any field requires, small.
      */
-    [[gnu::noinline]] void _alignHeadSlow(const bt2c::DataLen newHeadOffset,
-                                          const bt2c::DataLen lenToSkip)
+    [[gnu::noinline]] void _alignHeadSlow(const bt2c::BitDataLen newHeadOffset,
+                                          const bt2c::BitDataLen lenToSkip)
     {
         /* Do align */
         CTF_SRC_ITEM_SEQ_ITER_CPPLOGT(
@@ -1534,9 +1534,9 @@ private:
      * This method may still throw `bt2c::TryAgain`, but it won't
      * throw `NoData`.
      */
-    [[gnu::always_inline]] bool _tryHaveData(const bt2c::DataLen len)
+    [[gnu::always_inline]] bool _tryHaveData(const bt2c::BitDataLen len)
     {
-        BT_ASSERT_DBG(len <= bt2c::DataLen::fromBits(64));
+        BT_ASSERT_DBG(len <= bt2c::BitDataLen::fromBits(64));
 
         if (len <= this->_remainingBufLen()) {
             /* We already have enough */
@@ -1553,7 +1553,7 @@ private:
      * Not inline to keep the fast path of _tryHaveData(), which
      * reading any field requires, small.
      */
-    [[gnu::noinline]] bool _tryHaveDataSlow(const bt2c::DataLen len)
+    [[gnu::noinline]] bool _tryHaveDataSlow(const bt2c::BitDataLen len)
     {
         /*
          * In the initializations below:
@@ -1561,7 +1561,7 @@ private:
          * • `_mHeadOffsetInCurPkt.bytes()` is a flooring operation.
          *
          * • Adding seven bits to `len` and the extra bit count of
-         *   `_mHeadOffsetInCurPkt`, and then using DataLen::fromBytes()
+         *   `_mHeadOffsetInCurPkt`, and then using BitDataLen::fromBytes()
          *   is a way to perform a ceiling operation.
          *
          *   For example, if `*_mHeadOffsetInCurPkt` is 1963 and `*len`
@@ -1570,10 +1570,10 @@ private:
          *
          *       floor((75 + 7 + (1963 mod 8)) / 8)
          */
-        const auto reqOffsetInElemSeq = bt2c::DataLen::fromBytes(_mCurPktOffsetInItemSeq.bytes() +
-                                                                 _mHeadOffsetInCurPkt.bytes());
-        const auto reqSize = bt2c::DataLen::fromBytes(
-            bt2c::DataLen::fromBits(*len + 7 + _mHeadOffsetInCurPkt.extraBitCount()).bytes());
+        const auto reqOffsetInElemSeq = bt2c::BitDataLen::fromBytes(
+            _mCurPktOffsetInItemSeq.bytes() + _mHeadOffsetInCurPkt.bytes());
+        const auto reqSize = bt2c::BitDataLen::fromBytes(
+            bt2c::BitDataLen::fromBits(*len + 7 + _mHeadOffsetInCurPkt.extraBitCount()).bytes());
 
         try {
             this->_newBuf(reqOffsetInElemSeq, reqSize);
@@ -1589,7 +1589,7 @@ private:
      *
      * Not inline to keep _requireData() small.
      */
-    [[noreturn, gnu::noinline, gnu::cold]] void _throwDataRequired(const bt2c::DataLen len)
+    [[noreturn, gnu::noinline, gnu::cold]] void _throwDataRequired(const bt2c::BitDataLen len)
     {
         CTF_SRC_ITEM_SEQ_ITER_CPPLOGE_APPEND_CAUSE_AND_THROW(
             "{} bits of data required at this point.", *len);
@@ -1601,7 +1601,7 @@ private:
      *
      * Not inline to keep _requireContentData() small.
      */
-    [[noreturn, gnu::noinline, gnu::cold]] void _throwPktContentRequired(const bt2c::DataLen len)
+    [[noreturn, gnu::noinline, gnu::cold]] void _throwPktContentRequired(const bt2c::BitDataLen len)
     {
         CTF_SRC_ITEM_SEQ_ITER_CPPLOGE_APPEND_CAUSE_AND_THROW(
             "{} bits of packet content required at this point, "
@@ -1612,7 +1612,7 @@ private:
     /*
      * Requires `len` bits of data, throwing if not possible.
      */
-    [[gnu::always_inline]] void _requireData(const bt2c::DataLen len)
+    [[gnu::always_inline]] void _requireData(const bt2c::BitDataLen len)
     {
         if (G_UNLIKELY(!this->_tryHaveData(len))) {
             this->_throwDataRequired(len);
@@ -1622,7 +1622,7 @@ private:
     /*
      * Requires `len` bits of content data, throwing if not possible.
      */
-    [[gnu::always_inline]] void _requireContentData(const bt2c::DataLen len)
+    [[gnu::always_inline]] void _requireContentData(const bt2c::BitDataLen len)
     {
         if (G_UNLIKELY(len > this->_remainingPktContentLen())) {
             /* Going past the packet content */
@@ -1649,7 +1649,7 @@ private:
     /*
      * Length of remaining data in the current buffer.
      */
-    bt2c::DataLen _remainingBufLen() const noexcept
+    bt2c::BitDataLen _remainingBufLen() const noexcept
     {
         /* The head is always within the current buffer */
         return _mBufOffsetInCurPkt.addDbg(_mBuf.size()).subDbg(_mHeadOffsetInCurPkt);
@@ -1658,7 +1658,7 @@ private:
     /*
      * Marks `len` bits as consumed.
      */
-    void _consumeAvailData(const bt2c::DataLen len) noexcept
+    void _consumeAvailData(const bt2c::BitDataLen len) noexcept
     {
         BT_ASSERT_DBG(len <= this->_remainingBufLen());
         CTF_SRC_ITEM_SEQ_ITER_CPPLOGT("Marking data as consumed: len={:b}", len);
@@ -3192,7 +3192,7 @@ private:
      * Validates the length `len` (bytes) of the current dynamic-length
      * string/BLOB field, returning it as a data length.
      */
-    bt2c::DataLen _validatedDynLenStrBlobFieldLen(unsigned long long len);
+    bt2c::BitDataLen _validatedDynLenStrBlobFieldLen(unsigned long long len);
 
     _StateHandlingReaction _handleCommonBeginReadStrBlobFieldState(unsigned long long len,
                                                                    _State contentState,
@@ -3276,7 +3276,7 @@ private:
          */
         {
             /* Can't overflow: the string data is within the current buffer */
-            if (const auto strDataLen = bt2c::DataLen::fromBytesDbg(end - begin);
+            if (const auto strDataLen = bt2c::BitDataLen::fromBytesDbg(end - begin);
                 strDataLen > this->_remainingPktContentLen()) {
                 CTF_SRC_ITEM_SEQ_ITER_CPPLOGE_APPEND_CAUSE_AND_THROW(
                     "{} null-terminated string field bytes required at this point, "
@@ -3513,7 +3513,7 @@ private:
      * `_State::SetPktMagicNumberItem` or
      * `_State::SetDefClkValItem`.
      */
-    void _handleUIntFieldRole(const UIntFieldRole role, const bt2c::DataLen len,
+    void _handleUIntFieldRole(const UIntFieldRole role, const bt2c::BitDataLen len,
                               const unsigned long long val)
     {
         switch (role) {
@@ -3533,7 +3533,7 @@ private:
             break;
         case UIntFieldRole::PktTotalLen:
         {
-            const auto totalLen = bt2c::DataLen::fromBits(val);
+            const auto totalLen = bt2c::BitDataLen::fromBits(val);
 
             if (totalLen.hasExtraBits()) {
                 CTF_SRC_ITEM_SEQ_ITER_CPPLOGE_APPEND_CAUSE_AND_THROW(
@@ -3546,7 +3546,7 @@ private:
             break;
         }
         case UIntFieldRole::PktContentLen:
-            _mCurPktExpectedLens.content = bt2c::DataLen::fromBits(val);
+            _mCurPktExpectedLens.content = bt2c::BitDataLen::fromBits(val);
             _mItems.pktInfo._mExpectedContentLen = _mCurPktExpectedLens.content;
             break;
         case UIntFieldRole::DefClkTs:
@@ -3576,7 +3576,7 @@ private:
     /*
      * Returns the length of a current instance of `fc`.
      */
-    bt2c::DataLen _uIntFieldLen(const FixedLenBitArrayFc& fc) const noexcept
+    bt2c::BitDataLen _uIntFieldLen(const FixedLenBitArrayFc& fc) const noexcept
     {
         return fc.len();
     }
@@ -3585,7 +3585,7 @@ private:
      * Returns the length of the current variable-length unsigned
      * integer instance.
      */
-    bt2c::DataLen _uIntFieldLen(const VarLenUIntFc&) const noexcept
+    bt2c::BitDataLen _uIntFieldLen(const VarLenUIntFc&) const noexcept
     {
         /* Variable-length integer field length is dynamic */
         return _mCurVarLenInt.len;
@@ -3925,7 +3925,7 @@ private:
             BT_ASSERT_DBG(!_mHeadOffsetInCurPkt.hasExtraBits());
 
             /* Require at least one byte */
-            this->_requireContentData(bt2c::DataLen::fromBits(8));
+            this->_requireContentData(bt2c::BitDataLen::fromBits(8));
 
             /* Read current byte */
             const auto byte = *this->_bufAtHead();
@@ -3968,7 +3968,7 @@ private:
                  * starting to read a packet.
                  */
                 _mCurVarLenInt.val = 0;
-                _mCurVarLenInt.len = bt2c::DataLen::fromBits(0);
+                _mCurVarLenInt.len = bt2c::BitDataLen::fromBits(0);
 
                 /* Done */
                 return;
@@ -4043,9 +4043,9 @@ private:
      * expected total packet length, the check in
      * _handleSetPktInfoItemState() passes.
      */
-    static constexpr bt2c::DataLen _infDataLen() noexcept
+    static constexpr bt2c::BitDataLen _infBitDataLen() noexcept
     {
-        return bt2c::DataLen::fromBits(std::numeric_limits<unsigned long long>::max() & ~7ULL);
+        return bt2c::BitDataLen::fromBits(std::numeric_limits<unsigned long long>::max() & ~7ULL);
     }
 
     /*
@@ -4089,16 +4089,16 @@ private:
     Buf _mBuf;
 
     /* Offset of current data buffer within current packet */
-    bt2c::DataLen _mBufOffsetInCurPkt = bt2c::DataLen::fromBits(0);
+    bt2c::BitDataLen _mBufOffsetInCurPkt = bt2c::BitDataLen::fromBits(0);
 
     /* Offset of current packet beginning within its item sequence */
-    bt2c::DataLen _mCurPktOffsetInItemSeq = bt2c::DataLen::fromBits(0);
+    bt2c::BitDataLen _mCurPktOffsetInItemSeq = bt2c::BitDataLen::fromBits(0);
 
     /* Head offset within current packet */
-    bt2c::DataLen _mHeadOffsetInCurPkt = bt2c::DataLen::fromBits(0);
+    bt2c::BitDataLen _mHeadOffsetInCurPkt = bt2c::BitDataLen::fromBits(0);
 
     /* Current user-visible item offset within the item sequence */
-    bt2c::DataLen _mCurItemOffsetInItemSeq = bt2c::DataLen::fromBits(0);
+    bt2c::BitDataLen _mCurItemOffsetInItemSeq = bt2c::BitDataLen::fromBits(0);
 
     /* Current item */
     const Item *_mCurItem = nullptr;
@@ -4167,10 +4167,10 @@ private:
      * This is used to detect an empty event record which is invalid
      * because it inhibits decoding progress.
      */
-    bt2c::DataLen _mCurEventRecordHeadOffsetInCurPkt = bt2c::DataLen::fromBits(0);
+    bt2c::BitDataLen _mCurEventRecordHeadOffsetInCurPkt = bt2c::BitDataLen::fromBits(0);
 
     /* Remaining padding bits to skip for alignment */
-    bt2c::DataLen _mRemainingLenToSkip = bt2c::DataLen::fromBits(0);
+    bt2c::BitDataLen _mRemainingLenToSkip = bt2c::BitDataLen::fromBits(0);
 
     /* Current data stream class or event record class ID */
     std::optional<unsigned long long> _mCurClsId;
@@ -4185,7 +4185,7 @@ private:
         unsigned long long val = 0;
 
         /* Current length */
-        bt2c::DataLen len = bt2c::DataLen::fromBits(0);
+        bt2c::BitDataLen len = bt2c::BitDataLen::fromBits(0);
     } _mCurVarLenInt;
 
     /*
@@ -4208,10 +4208,10 @@ private:
     struct
     {
         /* Expected total length of current packet */
-        bt2c::DataLen total = bt2c::DataLen::fromBits(0);
+        bt2c::BitDataLen total = bt2c::BitDataLen::fromBits(0);
 
         /* Expected content length of current packet */
-        bt2c::DataLen content = bt2c::DataLen::fromBits(0);
+        bt2c::BitDataLen content = bt2c::BitDataLen::fromBits(0);
     } _mCurPktExpectedLens;
 
     /* Stack */
@@ -4246,13 +4246,13 @@ ReadFixedLenIntFuncRet<SignednessV> readFixedLenInt(const ItemSeqIter& iter,
                 static_cast<ReadFixedLenIntFuncRet<SignednessV>>(
                     bt2c::readFixedLenIntBe<bt2c::StdIntT<LenBitsV, SignednessV>>(
                         iter._bufAtHead())),
-                bt2c::DataLen::fromBits(LenBitsV));
+                bt2c::BitDataLen::fromBits(LenBitsV));
         } else {
             return reverseFixedLenIntBitsIfNeeded<SignednessV, BitOrderV>(
                 static_cast<ReadFixedLenIntFuncRet<SignednessV>>(
                     bt2c::readFixedLenIntLe<bt2c::StdIntT<LenBitsV, SignednessV>>(
                         iter._bufAtHead())),
-                bt2c::DataLen::fromBits(LenBitsV));
+                bt2c::BitDataLen::fromBits(LenBitsV));
         }
     } else {
         /* Any alignment, any length: use bt_bitfield_read_{be,le}() */

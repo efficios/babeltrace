@@ -247,7 +247,7 @@ private:
     bt2c::Logger _mLogger;
 
     /* Current offset within the whole metadata stream */
-    bt2c::DataLen _mCurOffsetInStream = bt2c::DataLen::fromBytes(0);
+    bt2c::BitDataLen _mCurOffsetInStream = bt2c::BitDataLen::fromBytes(0);
 
     /* Current fragment index */
     std::size_t _mCurFragmentIndex = 0;

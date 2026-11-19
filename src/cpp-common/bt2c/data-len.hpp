@@ -19,7 +19,7 @@
 #include "cpp-common/bt2c/data-len.hpp"
 @endcode
 
-This file mainly offers the bt2c::DataLen class as well as related
+This file mainly offers the bt2c::BitDataLen class as well as related
 functions: operators and useful user-defined literals under the
 \c bt2c::literals::datalen namespace, for example:
 
@@ -38,14 +38,14 @@ namespace bt2c {
 
 /*!
 @brief
-    Data length.
+    Bit data length.
 
-A data length is a quantity of binary data (bits). You may also use it
+A bit data length is a quantity of bits. You may also use it
 for an offset which is just a number of bits from a given position.
 
 This class can make some code clearer and safer because its
-constructor is private so that you need to call DataLen::fromBits()
-or DataLen::fromBytes() to create an instance.
+constructor is private so that you need to call BitDataLen::fromBits()
+or BitDataLen::fromBytes() to create an instance.
 
 Get the quantity in bits with bits() or operator*().
 
@@ -53,9 +53,10 @@ Get the quantity in bytes (floored) with bytes().
 
 Get the number of extra bits with extraBitCount().
 
-Check whether or not a data length is a power of two with isPowOfTwo().
+Check whether or not a bit data length is a power of two with
+isPowOfTwo().
 
-You may add to and subtract from a data length. All the comparison
+You may add to and subtract from a bit data length. All the comparison
 operators are also implemented.
 
 The operations which may overflow, that is, fromBytes() (bytes to bits
@@ -64,24 +65,24 @@ bt2c::OverflowError on overflow, for example:
 
 @code{.cpp}
 // Throws bt2c::OverflowError if `lenBytes × 8` doesn't fit
-const auto len = bt2c::DataLen::fromBytes(lenBytes);
+const auto len = bt2c::BitDataLen::fromBytes(lenBytes);
 @endcode
 
-This makes it safe to use a data length with untrusted data.
+This makes it safe to use a bit data length with untrusted data.
 
 When an overflow would be a programming error instead (in a
 \c noexcept function, for example), use fromBytesDbg(), addDbg(), and
 subDbg() which only check in debug mode, like BT_ASSERT_DBG() does.
 
-A DataLen instance is lightweight: it only contains an unsigned integer.
-Pass and return by copy.
+A BitDataLen instance is lightweight: it only contains an unsigned
+integer. Pass and return by copy.
 */
-class DataLen final
+class BitDataLen final
 {
 private:
     using _Bits = SafeInt<unsigned long long>;
 
-    constexpr explicit DataLen(const _Bits lenBits) noexcept
+    constexpr explicit BitDataLen(const _Bits lenBits) noexcept
         : _mLenBits {lenBits}
     {
     }
@@ -89,33 +90,33 @@ private:
 public:
     /*!
     @brief
-        Builds and returns a data length of \bt_p{lenBits} bits.
+        Builds and returns a bit data length of \bt_p{lenBits} bits.
 
     @param[in] lenBits
-        Length of the created data length (bits).
+        Length of the created bit data length (bits).
 
     @returns
-        Data length of \bt_p{lenBits} bits.
+        Bit data length of \bt_p{lenBits} bits.
 
     @sa fromBytes()
     @sa
         The \c _bits user-defined literal under the \c bt2c::literals::datalen
         namespace.
     */
-    static constexpr DataLen fromBits(const unsigned long long lenBits) noexcept
+    static constexpr BitDataLen fromBits(const unsigned long long lenBits) noexcept
     {
-        return DataLen {lenBits};
+        return BitDataLen {lenBits};
     }
 
     /*!
     @brief
-        Builds and returns a data length of \bt_p{lenBytes} bytes.
+        Builds and returns a bit data length of \bt_p{lenBytes} bytes.
 
     @param[in] lenBytes
-        Length of the created data length (bytes).
+        Length of the created bit data length (bytes).
 
     @returns
-        Data length of \bt_p{lenBytes} bytes.
+        Bit data length of \bt_p{lenBytes} bytes.
 
     @throws bt2c::OverflowError
         \bt_p{lenBytes}&nbsp;×&nbsp;8 doesn't fit an
@@ -127,9 +128,9 @@ public:
         The \c _bytes user-defined literal under the
         \c bt2c::literals::datalen namespace.
     */
-    static constexpr DataLen fromBytes(const unsigned long long lenBytes)
+    static constexpr BitDataLen fromBytes(const unsigned long long lenBytes)
     {
-        return DataLen {_Bits {lenBytes} * 8ULL};
+        return BitDataLen {_Bits {lenBytes} * 8ULL};
     }
 
     /*!
@@ -139,18 +140,18 @@ public:
         <code>unsigned long long</code>.
 
     @param[in] lenBytes
-        Length of the created data length (bytes).
+        Length of the created bit data length (bytes).
 
     @returns
-        Data length of \bt_p{lenBytes} bytes.
+        Bit data length of \bt_p{lenBytes} bytes.
 
     @pre
         \bt_p{lenBytes}&nbsp;×&nbsp;8 fits an
         <code>unsigned long long</code>.
     */
-    static constexpr DataLen fromBytesDbg(const unsigned long long lenBytes) noexcept
+    static constexpr BitDataLen fromBytesDbg(const unsigned long long lenBytes) noexcept
     {
-        return DataLen::fromBits((SafeIntDbg<unsigned long long> {lenBytes} * 8ULL).val());
+        return BitDataLen::fromBits((SafeIntDbg<unsigned long long> {lenBytes} * 8ULL).val());
     }
 
     /*!
@@ -191,13 +192,13 @@ public:
 
     /*!
     @brief
-        Whether or not this data length is not a multiple
+        Whether or not this bit data length is not a multiple
         of 8&nbsp;bits.
 
     @retval false
-        This data length is a multiple of 8&nbsp;bits.
+        This bit data length is a multiple of 8&nbsp;bits.
     @retval true
-        This data length is \em not a multiple of 8&nbsp;bits.
+        This bit data length is \em not a multiple of 8&nbsp;bits.
     */
     constexpr bool hasExtraBits() const noexcept
     {
@@ -206,10 +207,10 @@ public:
 
     /*!
     @brief
-        Remainder of this data length, in bits, divided by eight.
+        Remainder of this bit data length, in bits, divided by eight.
 
     @returns
-        Remainder of this data length, in bits, divided by eight.
+        Remainder of this bit data length, in bits, divided by eight.
     */
     constexpr unsigned int extraBitCount() const noexcept
     {
@@ -218,10 +219,10 @@ public:
 
     /*!
     @brief
-        Whether or not this data length, in bits, is a power of two.
+        Whether or not this bit data length, in bits, is a power of two.
 
     @returns
-        \c true if this data length is a power of two.
+        \c true if this bit data length is a power of two.
     */
     constexpr bool isPowOfTwo() const noexcept
     {
@@ -233,113 +234,113 @@ public:
 
     /*!
     @brief
-        Returns whether or not this data length is equal
+        Returns whether or not this bit data length is equal
         to \bt_p{other}.
 
     @param[in] other
-        Other data length to compare to.
+        Other bit data length to compare to.
 
     @returns
-        \c true if this data length is equal to \bt_p{other}.
+        \c true if this bit data length is equal to \bt_p{other}.
     */
-    constexpr bool operator==(const DataLen& other) const noexcept
+    constexpr bool operator==(const BitDataLen& other) const noexcept
     {
         return _mLenBits.val() == other._mLenBits.val();
     }
 
     /*!
     @brief
-        Returns whether or not this data length isn't equal
+        Returns whether or not this bit data length isn't equal
         to \bt_p{other}.
 
     @param[in] other
-        Other data length to compare to.
+        Other bit data length to compare to.
 
     @returns
-        \c true if this data length isn't equal to \bt_p{other}.
+        \c true if this bit data length isn't equal to \bt_p{other}.
     */
-    constexpr bool operator!=(const DataLen& other) const noexcept
+    constexpr bool operator!=(const BitDataLen& other) const noexcept
     {
         return !(*this == other);
     }
 
     /*!
     @brief
-        Returns whether or not this data length is less than
+        Returns whether or not this bit data length is less than
         \bt_p{other}.
 
     @param[in] other
-        Other data length to compare to.
+        Other bit data length to compare to.
 
     @returns
-        \c true if this data length is less than \bt_p{other}.
+        \c true if this bit data length is less than \bt_p{other}.
     */
-    constexpr bool operator<(const DataLen& other) const noexcept
+    constexpr bool operator<(const BitDataLen& other) const noexcept
     {
         return _mLenBits.val() < other._mLenBits.val();
     }
 
     /*!
     @brief
-        Returns whether or not this data length is less than or equal to
-        \bt_p{other}.
+        Returns whether or not this bit data length is less than or
+        equal to \bt_p{other}.
 
     @param[in] other
-        Other data length to compare to.
+        Other bit data length to compare to.
 
     @returns
-        \c true if this data length is less than or equal
+        \c true if this bit data length is less than or equal
         to \bt_p{other}.
     */
-    constexpr bool operator<=(const DataLen& other) const noexcept
+    constexpr bool operator<=(const BitDataLen& other) const noexcept
     {
         return (*this == other) || (*this < other);
     }
 
     /*!
     @brief
-        Returns whether or not this data length is greater than
+        Returns whether or not this bit data length is greater than
         \bt_p{other}.
 
     @param[in] other
-        Other data length to compare to.
+        Other bit data length to compare to.
 
     @returns
-        \c true if this data length is greater than \bt_p{other}.
+        \c true if this bit data length is greater than \bt_p{other}.
     */
-    constexpr bool operator>(const DataLen& other) const noexcept
+    constexpr bool operator>(const BitDataLen& other) const noexcept
     {
         return !(*this <= other);
     }
 
     /*!
     @brief
-        Returns whether or not this data length is greater than or
+        Returns whether or not this bit data length is greater than or
         equal to \bt_p{other}.
 
     @param[in] other
-        Other data length to compare to.
+        Other bit data length to compare to.
 
     @returns
-        \c true if this data length is greater than or equal
+        \c true if this bit data length is greater than or equal
         to \bt_p{other}.
     */
-    constexpr bool operator>=(const DataLen& other) const noexcept
+    constexpr bool operator>=(const BitDataLen& other) const noexcept
     {
         return (*this > other) || (*this == other);
     }
 
     /*!
     @brief
-        Returns a data length of
+        Returns a bit data length of
         (bits()&nbsp;+&nbsp;\bt_p{*len})&nbsp;bits, only checking in
         debug mode that it fits an <code>unsigned long long</code>.
 
     @param[in] len
-        Quantity to add to this data length.
+        Quantity to add to this bit data length.
 
     @returns
-        Data length of (bits()&nbsp;+&nbsp;\bt_p{*len})&nbsp;bits.
+        Bit data length of (bits()&nbsp;+&nbsp;\bt_p{*len})&nbsp;bits.
 
     @pre
         bits()&nbsp;+&nbsp;\bt_p{*len} fits an
@@ -347,54 +348,54 @@ public:
 
     @sa operator+=()
     */
-    constexpr DataLen addDbg(const DataLen len) const noexcept
+    constexpr BitDataLen addDbg(const BitDataLen len) const noexcept
     {
-        return DataLen::fromBits(
+        return BitDataLen::fromBits(
             (SafeIntDbg<unsigned long long> {this->bits()} + len.bits()).val());
     }
 
     /*!
     @brief
-        Returns a data length of
+        Returns a bit data length of
         (bits()&nbsp;−&nbsp;\bt_p{*len})&nbsp;bits, only checking in
         debug mode that \bt_p{len} isn't greater than this
-        data length.
+        bit data length.
 
     @param[in] len
-        Quantity to subtract from this data length.
+        Quantity to subtract from this bit data length.
 
     @returns
-        Data length of (bits()&nbsp;−&nbsp;\bt_p{*len})&nbsp;bits.
+        Bit data length of (bits()&nbsp;−&nbsp;\bt_p{*len})&nbsp;bits.
 
     @pre
-        \bt_p{len} isn't greater than this data length.
+        \bt_p{len} isn't greater than this bit data length.
 
     @sa operator-=()
     */
-    constexpr DataLen subDbg(const DataLen len) const noexcept
+    constexpr BitDataLen subDbg(const BitDataLen len) const noexcept
     {
-        return DataLen::fromBits(
+        return BitDataLen::fromBits(
             (SafeIntDbg<unsigned long long> {this->bits()} - len.bits()).val());
     }
 
     /*!
     @brief
-        Adds \bt_p{*len} bits to this data length.
+        Adds \bt_p{*len} bits to this bit data length.
 
     @param[in] len
-        Quantity to add to this data length.
+        Quantity to add to this bit data length.
 
     @returns
         <code>*this</code>
 
     @throws bt2c::OverflowError
         bits()&nbsp;+&nbsp;\bt_p{*len} doesn't fit an
-        <code>unsigned long long</code> (this data length doesn't
+        <code>unsigned long long</code> (this bit data length doesn't
         change).
 
     @sa addDbg()
     */
-    constexpr DataLen& operator+=(const DataLen len)
+    constexpr BitDataLen& operator+=(const BitDataLen len)
     {
         _mLenBits += len._mLenBits;
         return *this;
@@ -402,21 +403,21 @@ public:
 
     /*!
     @brief
-        Subtract \bt_p{*len} bits from this data length.
+        Subtract \bt_p{*len} bits from this bit data length.
 
     @param[in] len
-        Quantity to subtract from this data length.
+        Quantity to subtract from this bit data length.
 
     @returns
         <code>*this</code>
 
     @throws bt2c::OverflowError
-        \bt_p{len} is greater than this data length (this data length
-        doesn't change).
+        \bt_p{len} is greater than this bit data length (this bit
+        data length doesn't change).
 
     @sa subDbg()
     */
-    constexpr DataLen& operator-=(const DataLen len)
+    constexpr BitDataLen& operator-=(const BitDataLen len)
     {
         _mLenBits -= len._mLenBits;
         return *this;
@@ -429,7 +430,7 @@ private:
 
 /*!
 @brief
-    Returns a data length of
+    Returns a bit data length of
     (\bt_p{*lenA}&nbsp;+&nbsp;\bt_p{*lenB})&nbsp;bits.
 
 @param[in] lenA
@@ -438,23 +439,23 @@ private:
     Second term.
 
 @returns
-    Data length of
+    Bit data length of
     (\bt_p{*lenA}&nbsp;+&nbsp;\bt_p{*lenB})&nbsp;bits.
 
 @throws bt2c::OverflowError
     \bt_p{*lenA}&nbsp;+&nbsp;\bt_p{*lenB} doesn't fit an
     <code>unsigned long long</code>.
 
-@sa DataLen::addDbg()
+@sa BitDataLen::addDbg()
 */
-constexpr DataLen operator+(DataLen lenA, const DataLen lenB)
+constexpr BitDataLen operator+(BitDataLen lenA, const BitDataLen lenB)
 {
     return lenA += lenB;
 }
 
 /*!
 @brief
-    Returns a data length of
+    Returns a bit data length of
     (\bt_p{*lenA}&nbsp;−&nbsp;\bt_p{*lenB})&nbsp;bits.
 
 @param[in] lenA
@@ -463,15 +464,15 @@ constexpr DataLen operator+(DataLen lenA, const DataLen lenB)
     Subtrahend.
 
 @returns
-    Data length of
+    Bit data length of
     (\bt_p{*lenA}&nbsp;−&nbsp;\bt_p{*lenB})&nbsp;bits.
 
 @throws bt2c::OverflowError
     \bt_p{lenB} is greater than \bt_p{lenA}.
 
-@sa DataLen::subDbg()
+@sa BitDataLen::subDbg()
 */
-constexpr DataLen operator-(DataLen lenA, const DataLen lenB)
+constexpr BitDataLen operator-(BitDataLen lenA, const BitDataLen lenB)
 {
     return lenA -= lenB;
 }
@@ -488,152 +489,153 @@ namespace literals::datalen {
 
 /*!
 @brief
-    User-defined literal which returns a data length
+    User-defined literal which returns a bit data length
     of \bt_p{val}&nbsp;bits.
 
 @param[in] val
     Number of bits.
 
 @returns
-    Data length of \bt_p{val}&nbsp;bits.
+    Bit data length of \bt_p{val}&nbsp;bits.
 */
-constexpr DataLen operator"" _bits(const unsigned long long val) noexcept
+constexpr BitDataLen operator"" _bits(const unsigned long long val) noexcept
 {
-    return DataLen::fromBits(val);
+    return BitDataLen::fromBits(val);
 }
 
 /*!
 @brief
-    User-defined literal which returns a data length
+    User-defined literal which returns a bit data length
     of \bt_p{val}&nbsp;kibibits.
 
 @param[in] val
     Number of kibibits.
 
 @returns
-    Data length of \bt_p{val}&nbsp;kibibits.
+    Bit data length of \bt_p{val}&nbsp;kibibits.
 
 @pre
     \bt_p{val}&nbsp;×&nbsp;1024 fits an <code>unsigned long long</code>.
 */
-constexpr DataLen operator"" _KiBits(const unsigned long long val) noexcept
+constexpr BitDataLen operator"" _KiBits(const unsigned long long val) noexcept
 {
-    return DataLen::fromBits((SafeIntDbg<unsigned long long> {val} * 1024ULL).val());
+    return BitDataLen::fromBits((SafeIntDbg<unsigned long long> {val} * 1024ULL).val());
 }
 
 /*!
 @brief
-    User-defined literal which returns a data length
+    User-defined literal which returns a bit data length
     of \bt_p{val}&nbsp;mibibits.
 
 @param[in] val
     Number of mibibits.
 
 @returns
-    Data length of \bt_p{val}&nbsp;mibibits.
+    Bit data length of \bt_p{val}&nbsp;mibibits.
 
 @pre
     \bt_p{val}&nbsp;×&nbsp;1024<sup>2</sup> fits an <code>unsigned long long</code>.
 */
-constexpr DataLen operator"" _MiBits(const unsigned long long val) noexcept
+constexpr BitDataLen operator"" _MiBits(const unsigned long long val) noexcept
 {
-    return DataLen::fromBits((SafeIntDbg<unsigned long long> {val} * (1024ULL * 1024)).val());
+    return BitDataLen::fromBits((SafeIntDbg<unsigned long long> {val} * (1024ULL * 1024)).val());
 }
 
 /*!
 @brief
-    User-defined literal which returns a data length
+    User-defined literal which returns a bit data length
     of \bt_p{val}&nbsp;gibibits.
 
 @param[in] val
     Number of gibibits.
 
 @returns
-    Data length of \bt_p{val}&nbsp;gibibits.
+    Bit data length of \bt_p{val}&nbsp;gibibits.
 
 @pre
     \bt_p{val}&nbsp;×&nbsp;1024<sup>3</sup> fits an <code>unsigned long long</code>.
 */
-constexpr DataLen operator"" _GiBits(const unsigned long long val) noexcept
+constexpr BitDataLen operator"" _GiBits(const unsigned long long val) noexcept
 {
-    return DataLen::fromBits(
+    return BitDataLen::fromBits(
         (SafeIntDbg<unsigned long long> {val} * (1024ULL * 1024 * 1024)).val());
 }
 
 /*!
 @brief
-    User-defined literal which returns a data length
+    User-defined literal which returns a bit data length
     of \bt_p{val}&nbsp;bytes.
 
 @param[in] val
     Number of bytes.
 
 @returns
-    Data length of \bt_p{val}&nbsp;bytes.
+    Bit data length of \bt_p{val}&nbsp;bytes.
 
 @pre
     \bt_p{val}&nbsp;×&nbsp;8 fits an <code>unsigned long long</code>.
 */
-constexpr DataLen operator"" _bytes(const unsigned long long val) noexcept
+constexpr BitDataLen operator"" _bytes(const unsigned long long val) noexcept
 {
-    return DataLen::fromBytesDbg(val);
+    return BitDataLen::fromBytesDbg(val);
 }
 
 /*!
 @brief
-    User-defined literal which returns a data length
+    User-defined literal which returns a bit data length
     of \bt_p{val}&nbsp;kibibytes.
 
 @param[in] val
     Number of kibibytes.
 
 @returns
-    Data length of \bt_p{val}&nbsp;kibibytes.
+    Bit data length of \bt_p{val}&nbsp;kibibytes.
 
 @pre
     \bt_p{val}&nbsp;×&nbsp;8&nbsp;×&nbsp;1024 fits an <code>unsigned long long</code>.
 */
-constexpr DataLen operator"" _KiBytes(const unsigned long long val) noexcept
+constexpr BitDataLen operator"" _KiBytes(const unsigned long long val) noexcept
 {
-    return DataLen::fromBytesDbg((SafeIntDbg<unsigned long long> {val} * 1024ULL).val());
+    return BitDataLen::fromBytesDbg((SafeIntDbg<unsigned long long> {val} * 1024ULL).val());
 }
 
 /*!
 @brief
-    User-defined literal which returns a data length
+    User-defined literal which returns a bit data length
     of \bt_p{val}&nbsp;mibibytes.
 
 @param[in] val
     Number of mibibytes.
 
 @returns
-    Data length of \bt_p{val}&nbsp;mibibytes.
+    Bit data length of \bt_p{val}&nbsp;mibibytes.
 
 @pre
     \bt_p{val}&nbsp;×&nbsp;8&nbsp;×&nbsp;1024<sup>2</sup> fits an <code>unsigned long long</code>.
 */
-constexpr DataLen operator"" _MiBytes(const unsigned long long val) noexcept
+constexpr BitDataLen operator"" _MiBytes(const unsigned long long val) noexcept
 {
-    return DataLen::fromBytesDbg((SafeIntDbg<unsigned long long> {val} * (1024ULL * 1024)).val());
+    return BitDataLen::fromBytesDbg(
+        (SafeIntDbg<unsigned long long> {val} * (1024ULL * 1024)).val());
 }
 
 /*!
 @brief
-    User-defined literal which returns a data length
+    User-defined literal which returns a bit data length
     of \bt_p{val}&nbsp;gibibytes.
 
 @param[in] val
     Number of gibibytes.
 
 @returns
-    Data length of \bt_p{val}&nbsp;gibibytes.
+    Bit data length of \bt_p{val}&nbsp;gibibytes.
 
 @pre
     \bt_p{val}&nbsp;×&nbsp;8&nbsp;×&nbsp;1024<sup>3</sup> fits an <code>unsigned long long</code>.
 */
-constexpr DataLen operator"" _GiBytes(const unsigned long long val) noexcept
+constexpr BitDataLen operator"" _GiBytes(const unsigned long long val) noexcept
 {
-    return DataLen::fromBytesDbg(
+    return BitDataLen::fromBytesDbg(
         (SafeIntDbg<unsigned long long> {val} * (1024ULL * 1024 * 1024)).val());
 }
 

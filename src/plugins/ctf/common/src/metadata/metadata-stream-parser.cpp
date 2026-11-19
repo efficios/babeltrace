@@ -996,7 +996,7 @@ private:
      * field class.
      */
     template <typename CreateLibIntFcFuncT, typename FcT>
-    void _setLibIntFc(FcT& fc, const bt2c::DataLen len)
+    void _setLibIntFc(FcT& fc, const bt2c::BitDataLen len)
     {
         /* Create trace IR field class */
         auto libFc = CreateLibIntFcFuncT::create(*_mTraceCls->libCls());
@@ -1036,7 +1036,7 @@ private:
      * unsigned integer field class.
      */
     template <typename CreateLibIntFcFuncT, typename FcT>
-    void _setLibUIntFc(FcT& fc, const bt2c::DataLen len)
+    void _setLibUIntFc(FcT& fc, const bt2c::BitDataLen len)
     {
         if (!fc.roles().empty()) {
             /* Field class has a role: don't translate it to trace IR */
@@ -1072,7 +1072,7 @@ private:
      * the last translated trace IR field class.
      */
     template <typename FcT>
-    void _setLibUEnumFc(FcT& fc, const bt2c::DataLen len)
+    void _setLibUEnumFc(FcT& fc, const bt2c::BitDataLen len)
     {
         this->_setLibUIntFc<_CreateLibUEnumFcFunc>(fc, len);
 
@@ -1091,7 +1091,7 @@ private:
      * translated trace IR field class.
      */
     template <typename FcT>
-    void _setLibSEnumFc(FcT& fc, const bt2c::DataLen len)
+    void _setLibSEnumFc(FcT& fc, const bt2c::BitDataLen len)
     {
         this->_setLibIntFc<_CreateLibSEnumFcFunc>(fc, len);
         BT_ASSERT(_mLastTranslatedLibFc);

@@ -991,7 +991,7 @@ class FixedLenBitArrayFc : public Fc<UserMixinsT>, public UserMixinsT::FixedLenB
 protected:
     explicit FixedLenBitArrayFc(const FcType type, typename UserMixinsT::Fc fcMixin,
                                 typename UserMixinsT::FixedLenBitArrayFc mixin,
-                                const unsigned int align, const bt2c::DataLen len,
+                                const unsigned int align, const bt2c::BitDataLen len,
                                 const ByteOrder byteOrder, const std::optional<BitOrder>& bitOrder,
                                 OptAttrs&& attrs)
         : Fc<UserMixinsT> {type, std::move(fcMixin), align, std::move(attrs)},
@@ -1011,7 +1011,7 @@ protected:
 public:
     explicit FixedLenBitArrayFc(typename UserMixinsT::Fc fcMixin,
                                 typename UserMixinsT::FixedLenBitArrayFc mixin,
-                                const unsigned int align, const bt2c::DataLen len,
+                                const unsigned int align, const bt2c::BitDataLen len,
                                 const ByteOrder byteOrder,
                                 const std::optional<BitOrder>& bitOrder = std::nullopt,
                                 OptAttrs attrs = OptAttrs {})
@@ -1029,7 +1029,7 @@ public:
     /*
      * Length of instances of this field class.
      */
-    bt2c::DataLen len() const noexcept
+    bt2c::BitDataLen len() const noexcept
     {
         return _mLen;
     }
@@ -1092,7 +1092,7 @@ public:
 
 private:
     /* Length of instances of this field class */
-    bt2c::DataLen _mLen;
+    bt2c::BitDataLen _mLen;
 
     /* Byte order of instances of this field class */
     ByteOrder _mByteOrder;
@@ -1119,7 +1119,7 @@ public:
     explicit FixedLenBitMapFc(typename UserMixinsT::Fc fcMixin,
                               typename UserMixinsT::FixedLenBitArrayFc fixedLenBitArrayFcMixin,
                               typename UserMixinsT::FixedLenBitMapFc mixin,
-                              const unsigned int align, const bt2c::DataLen len,
+                              const unsigned int align, const bt2c::BitDataLen len,
                               const ByteOrder byteOrder, Flags flags,
                               const std::optional<BitOrder>& bitOrder = std::nullopt,
                               OptAttrs attrs = OptAttrs {})
@@ -1178,7 +1178,7 @@ public:
     explicit FixedLenBoolFc(typename UserMixinsT::Fc fcMixin,
                             typename UserMixinsT::FixedLenBitArrayFc fixedLenBitArrayFcMixin,
                             typename UserMixinsT::FixedLenBoolFc mixin, const unsigned int align,
-                            const bt2c::DataLen len, const ByteOrder byteOrder,
+                            const bt2c::BitDataLen len, const ByteOrder byteOrder,
                             const std::optional<BitOrder>& bitOrder = std::nullopt,
                             OptAttrs attrs = OptAttrs {})
         : FixedLenBitArrayFc<UserMixinsT> {FcType::FixedLenBool,
@@ -1219,7 +1219,7 @@ class FixedLenFloatFc final : public FixedLenBitArrayFc<UserMixinsT>
 public:
     explicit FixedLenFloatFc(typename UserMixinsT::Fc fcMixin,
                              typename UserMixinsT::FixedLenBitArrayFc fixedLenBitArrayFcMixin,
-                             const unsigned int align, const bt2c::DataLen len,
+                             const unsigned int align, const bt2c::BitDataLen len,
                              const ByteOrder byteOrder,
                              const std::optional<BitOrder>& bitOrder = std::nullopt,
                              OptAttrs attrs = OptAttrs {})
@@ -1353,7 +1353,7 @@ protected:
     explicit FixedLenIntFc(const FcType type, typename UserMixinsT::Fc fcMixin,
                            typename UserMixinsT::FixedLenBitArrayFc fixedLenBitArrayFcMixin,
                            typename UserMixinsT::FixedLenIntFc mixin, const unsigned int align,
-                           const bt2c::DataLen len, const ByteOrder byteOrder,
+                           const bt2c::BitDataLen len, const ByteOrder byteOrder,
                            const std::optional<BitOrder>& bitOrder, const DispBase prefDispBase,
                            OptAttrs&& attrs)
         : FixedLenBitArrayFc<UserMixinsT> {type,
@@ -1474,7 +1474,7 @@ public:
                             typename UserMixinsT::FixedLenBitArrayFc fixedLenBitArrayFcMixin,
                             typename UserMixinsT::FixedLenIntFc fixedLenIntFcMixin,
                             typename UserMixinsT::FixedLenUIntFc mixin, const unsigned int align,
-                            const bt2c::DataLen len, const ByteOrder byteOrder,
+                            const bt2c::BitDataLen len, const ByteOrder byteOrder,
                             const std::optional<BitOrder>& bitOrder = std::nullopt,
                             const DispBase prefDispBase = DispBase::Dec, Mappings mappings = {},
                             UIntFieldRoles roles = {}, OptAttrs attrs = OptAttrs {})
@@ -1530,7 +1530,7 @@ public:
     explicit FixedLenSIntFc(typename UserMixinsT::Fc fcMixin,
                             typename UserMixinsT::FixedLenBitArrayFc fixedLenBitArrayFcMixin,
                             typename UserMixinsT::FixedLenIntFc fixedLenIntFcMixin,
-                            const unsigned int align, const bt2c::DataLen len,
+                            const unsigned int align, const bt2c::BitDataLen len,
                             const ByteOrder byteOrder,
                             const std::optional<BitOrder>& bitOrder = std::nullopt,
                             const DispBase prefDispBase = DispBase::Dec, Mappings mappings = {},

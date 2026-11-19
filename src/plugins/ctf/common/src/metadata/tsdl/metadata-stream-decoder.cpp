@@ -19,7 +19,7 @@ namespace ctf::src {
 
 MetadataStreamDecoder::_PktHeader::_PktHeader(
     const std::uint32_t magicParam, const bt2c::Uuid& uuidParam, const std::uint32_t checksumParam,
-    const bt2c::DataLen contentLenParam, const bt2c::DataLen totalLenParam,
+    const bt2c::BitDataLen contentLenParam, const bt2c::BitDataLen totalLenParam,
     const std::uint8_t compressionSchemeParam, const std::uint8_t encryptionSchemeParam,
     const std::uint8_t checksumSchemeParam, const std::uint8_t majorVersionParam,
     const std::uint8_t minorVersionParam)
@@ -185,7 +185,7 @@ private:
 
 MetadataStreamDecoder::_PktHeader
 MetadataStreamDecoder::_readPktHeader(const std::uint8_t * const buf, const ByteOrder byteOrder,
-                                      const bt2c::DataLen curOffset) const
+                                      const bt2c::BitDataLen curOffset) const
 {
     BT_ASSERT(!curOffset.hasExtraBits());
 
@@ -194,8 +194,8 @@ MetadataStreamDecoder::_readPktHeader(const std::uint8_t * const buf, const Byte
     const auto magic = reader.readNextUInt32Field();
     const auto uuid = reader.readNextUuidField();
     const auto checksum = reader.readNextUInt32Field();
-    const auto contentLen = bt2c::DataLen::fromBits(reader.readNextUInt32Field());
-    const auto totalLen = bt2c::DataLen::fromBits(reader.readNextUInt32Field());
+    const auto contentLen = bt2c::BitDataLen::fromBits(reader.readNextUInt32Field());
+    const auto totalLen = bt2c::BitDataLen::fromBits(reader.readNextUInt32Field());
     const auto compressionScheme = reader.readNextUInt8Field();
     const auto encryptionScheme = reader.readNextUInt8Field();
     const auto checksumScheme = reader.readNextUInt8Field();
@@ -236,13 +236,13 @@ std::string MetadataStreamDecoder::_textFromPacketizedMetadata(const bt2c::Const
     BT_ASSERT(byteOrder);
 
     std::string plainTextMetadata;
-    auto curOffset = bt2c::DataLen::fromBits(0);
+    auto curOffset = bt2c::BitDataLen::fromBits(0);
 
     while (curOffset.bytes() < buffer.size()) {
         try {
             const auto pktData = buffer.data() + curOffset.bytes();
 
-            if (curOffset + _PktHeader::len > bt2c::DataLen::fromBytes(buffer.size())) {
+            if (curOffset + _PktHeader::len > bt2c::BitDataLen::fromBytes(buffer.size())) {
                 BT_CPPLOGW("Remaining buffer isn't large enough to hold a packet header.");
                 break;
             }
@@ -315,7 +315,7 @@ std::string MetadataStreamDecoder::decode(const bt2c::ConstByteSpan buffer)
     } catch (const bt2c::Error&) {
         BT_CPPLOGE_APPEND_CAUSE_AND_RETHROW(
             "Failed to decode metadata stream section: data-ptr={}, data-len={}",
-            fmt::ptr(buffer.data()), bt2c::DataLen::fromBytesDbg(buffer.size()));
+            fmt::ptr(buffer.data()), bt2c::BitDataLen::fromBytesDbg(buffer.size()));
     }
 }
 

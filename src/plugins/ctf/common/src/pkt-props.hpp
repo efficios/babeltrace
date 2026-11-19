@@ -19,8 +19,8 @@ namespace ctf::src {
 
 struct PktProps final
 {
-    std::optional<bt2c::DataLen> expectedTotalLen;
-    std::optional<bt2c::DataLen> expectedContentLen;
+    std::optional<bt2c::BitDataLen> expectedTotalLen;
+    std::optional<bt2c::BitDataLen> expectedContentLen;
     const DataStreamCls *dataStreamCls;
     std::optional<unsigned long long> dataStreamId;
 
@@ -35,7 +35,7 @@ struct PktProps final
 /*
  * Extract packet properties at offset.
  */
-PktProps readPktProps(const TraceCls& traceCls, Medium::UP medium, bt2c::DataLen pktOffset,
+PktProps readPktProps(const TraceCls& traceCls, Medium::UP medium, bt2c::BitDataLen pktOffset,
                       const bt2c::Logger& parentLogger);
 
 } /* namespace ctf::src */

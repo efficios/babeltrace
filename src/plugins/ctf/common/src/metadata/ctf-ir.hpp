@@ -891,7 +891,7 @@ inline FieldLoc createFieldLoc(std::optional<Scope> origin, FieldLoc::Items item
  * `byteOrder`, the bit order `bitOrder`, and the attributes `attrs`.
  */
 std::unique_ptr<FixedLenBitArrayFc> createFixedLenBitArrayFc(
-    const bt2c::TextLoc& loc, unsigned int align, bt2c::DataLen len, ByteOrder byteOrder,
+    const bt2c::TextLoc& loc, unsigned int align, bt2c::BitDataLen len, ByteOrder byteOrder,
     const std::optional<BitOrder>& bitOrder = std::nullopt, OptAttrs attrs = OptAttrs {});
 
 /*
@@ -901,7 +901,7 @@ std::unique_ptr<FixedLenBitArrayFc> createFixedLenBitArrayFc(
  * attributes `attrs`.
  */
 std::unique_ptr<FixedLenBitMapFc>
-createFixedLenBitMapFc(const bt2c::TextLoc& loc, unsigned int align, bt2c::DataLen len,
+createFixedLenBitMapFc(const bt2c::TextLoc& loc, unsigned int align, bt2c::BitDataLen len,
                        ByteOrder byteOrder, FixedLenBitMapFc::Flags flags,
                        const std::optional<BitOrder>& bitOrder = std::nullopt,
                        OptAttrs attrs = OptAttrs {});
@@ -912,7 +912,7 @@ createFixedLenBitMapFc(const bt2c::TextLoc& loc, unsigned int align, bt2c::DataL
  * the bit order `bitOrder`, and the attributes `attrs`.
  */
 std::unique_ptr<FixedLenBoolFc>
-createFixedLenBoolFc(const bt2c::TextLoc& loc, unsigned int align, bt2c::DataLen len,
+createFixedLenBoolFc(const bt2c::TextLoc& loc, unsigned int align, bt2c::BitDataLen len,
                      ByteOrder byteOrder, const std::optional<BitOrder>& bitOrder = std::nullopt,
                      OptAttrs attrs = OptAttrs {});
 
@@ -923,17 +923,16 @@ createFixedLenBoolFc(const bt2c::TextLoc& loc, unsigned int align, bt2c::DataLen
  * attributes `attrs`.
  */
 std::unique_ptr<FixedLenFloatFc>
-createFixedLenFloatFc(const bt2c::TextLoc& loc, unsigned int align, bt2c::DataLen len,
+createFixedLenFloatFc(const bt2c::TextLoc& loc, unsigned int align, bt2c::BitDataLen len,
                       ByteOrder byteOrder, const std::optional<BitOrder>& bitOrder = std::nullopt,
                       OptAttrs attrs = OptAttrs {});
 
 /*
  * Overload without a text location.
  */
-inline std::unique_ptr<FixedLenFloatFc>
-createFixedLenFloatFc(const unsigned int align, const bt2c::DataLen len, const ByteOrder byteOrder,
-                      const std::optional<BitOrder>& bitOrder = std::nullopt,
-                      OptAttrs attrs = OptAttrs {})
+inline std::unique_ptr<FixedLenFloatFc> createFixedLenFloatFc(
+    const unsigned int align, const bt2c::BitDataLen len, const ByteOrder byteOrder,
+    const std::optional<BitOrder>& bitOrder = std::nullopt, OptAttrs attrs = OptAttrs {})
 {
     return createFixedLenFloatFc(bt2c::TextLoc {}, align, len, byteOrder, bitOrder,
                                  std::move(attrs));
@@ -947,7 +946,7 @@ createFixedLenFloatFc(const unsigned int align, const bt2c::DataLen len, const B
  * attributes `attrs`.
  */
 std::unique_ptr<FixedLenUIntFc>
-createFixedLenUIntFc(const bt2c::TextLoc& loc, unsigned int align, bt2c::DataLen len,
+createFixedLenUIntFc(const bt2c::TextLoc& loc, unsigned int align, bt2c::BitDataLen len,
                      ByteOrder byteOrder, const std::optional<BitOrder>& bitOrder = std::nullopt,
                      DispBase prefDispBase = DispBase::Dec, FixedLenUIntFc::Mappings mappings = {},
                      UIntFieldRoles roles = {}, OptAttrs attrs = OptAttrs {});
@@ -955,12 +954,11 @@ createFixedLenUIntFc(const bt2c::TextLoc& loc, unsigned int align, bt2c::DataLen
 /*
  * Overload without a text location.
  */
-inline std::unique_ptr<FixedLenUIntFc>
-createFixedLenUIntFc(const unsigned int align, const bt2c::DataLen len, const ByteOrder byteOrder,
-                     const std::optional<BitOrder>& bitOrder = std::nullopt,
-                     const DispBase prefDispBase = DispBase::Dec,
-                     FixedLenUIntFc::Mappings mappings = {}, UIntFieldRoles roles = {},
-                     OptAttrs attrs = OptAttrs {})
+inline std::unique_ptr<FixedLenUIntFc> createFixedLenUIntFc(
+    const unsigned int align, const bt2c::BitDataLen len, const ByteOrder byteOrder,
+    const std::optional<BitOrder>& bitOrder = std::nullopt,
+    const DispBase prefDispBase = DispBase::Dec, FixedLenUIntFc::Mappings mappings = {},
+    UIntFieldRoles roles = {}, OptAttrs attrs = OptAttrs {})
 {
     return createFixedLenUIntFc(bt2c::TextLoc {}, align, len, byteOrder, bitOrder, prefDispBase,
                                 std::move(mappings), std::move(roles), std::move(attrs));
@@ -973,7 +971,7 @@ createFixedLenUIntFc(const unsigned int align, const bt2c::DataLen len, const By
  * `prefDispBase`, the mappings `mappings`, and the attributes `attrs`.
  */
 std::unique_ptr<FixedLenSIntFc>
-createFixedLenSIntFc(const bt2c::TextLoc& loc, unsigned int align, bt2c::DataLen len,
+createFixedLenSIntFc(const bt2c::TextLoc& loc, unsigned int align, bt2c::BitDataLen len,
                      ByteOrder byteOrder, const std::optional<BitOrder>& bitOrder = std::nullopt,
                      DispBase prefDispBase = DispBase::Dec, FixedLenSIntFc::Mappings mappings = {},
                      OptAttrs attrs = OptAttrs {});
@@ -982,7 +980,8 @@ createFixedLenSIntFc(const bt2c::TextLoc& loc, unsigned int align, bt2c::DataLen
  * Overload without a text location.
  */
 inline std::unique_ptr<FixedLenSIntFc>
-createFixedLenSIntFc(const unsigned int align, const bt2c::DataLen len, const ByteOrder byteOrder,
+createFixedLenSIntFc(const unsigned int align, const bt2c::BitDataLen len,
+                     const ByteOrder byteOrder,
                      const std::optional<BitOrder>& bitOrder = std::nullopt,
                      const DispBase prefDispBase = DispBase::Dec,
                      FixedLenSIntFc::Mappings mappings = {}, OptAttrs attrs = OptAttrs {})

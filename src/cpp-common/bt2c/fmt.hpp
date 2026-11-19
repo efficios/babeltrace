@@ -22,7 +22,7 @@
 When you include this file, you get custom {fmt} formatting of:
 
 - A bt2::ConstValue instance.
-- A bt2c::DataLen instance.
+- A bt2c::BitDataLen instance.
 - A bt2c::Date, bt2c::TimeOfDay, or bt2c::DateTime instance, using the
   ISO&nbsp;8601 extended format (for example, <code>2026-10-23</code>,
   <code>14:10:33</code>, and <code>2026-10-23T14:10:33</code>).
@@ -136,7 +136,7 @@ constexpr ValT format_as(const SafeInt<ValT, PolicyV> safeVal) noexcept
 } /* namespace bt2c */
 
 /*
- * Formatter for a `bt2c::DataLen` instance.
+ * Formatter for a `bt2c::BitDataLen` instance.
  *
  * The format specifier is one of:
  *
@@ -158,7 +158,7 @@ constexpr ValT format_as(const SafeInt<ValT, PolicyV> safeVal) noexcept
  *     `~` prefix, for example, `~133.4GiB`.
  */
 template <>
-struct fmt::formatter<bt2c::DataLen>
+struct fmt::formatter<bt2c::BitDataLen>
 {
     constexpr fmt::format_parse_context::iterator parse(fmt::format_parse_context& ctx)
     {
@@ -178,13 +178,13 @@ struct fmt::formatter<bt2c::DataLen>
         }
 
         if (it != ctx.end() && *it != '}') {
-            throw fmt::format_error {"invalid `bt2c::DataLen` format specifier"};
+            throw fmt::format_error {"invalid `bt2c::BitDataLen` format specifier"};
         }
 
         return it;
     }
 
-    fmt::format_context::iterator format(const bt2c::DataLen len, fmt::format_context& ctx) const
+    fmt::format_context::iterator format(const bt2c::BitDataLen len, fmt::format_context& ctx) const
     {
         if (_mUnit == _Unit::Bits) {
             return fmt::format_to(ctx.out(), "{}b", len.bits());
@@ -218,7 +218,7 @@ private:
      * has a single decimal digit and a `~` prefix, for example,
      * `~133.4GiB`.
      */
-    static fmt::format_context::iterator _formatHumanReadableBytes(const bt2c::DataLen len,
+    static fmt::format_context::iterator _formatHumanReadableBytes(const bt2c::BitDataLen len,
                                                                    fmt::format_context& ctx)
     {
         static constexpr std::array<std::string_view, 7> units {"B",   "KiB", "MiB", "GiB",

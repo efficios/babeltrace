@@ -40,7 +40,7 @@ struct ctf_fs_ds_file_info
         return _mPath;
     }
 
-    bt2c::DataLen size() const noexcept
+    bt2c::BitDataLen size() const noexcept
     {
         return _mSize;
     }
@@ -48,13 +48,14 @@ struct ctf_fs_ds_file_info
 private:
     bt2c::Logger _mLogger;
     std::string _mPath;
-    bt2c::DataLen _mSize;
+    bt2c::BitDataLen _mSize;
 };
 
 struct ctf_fs_ds_index_entry
 {
-    ctf_fs_ds_index_entry(const bt2c::CStringView pathParam, const bt2c::DataLen offsetInFileParam,
-                          const bt2c::DataLen packetSizeParam)
+    ctf_fs_ds_index_entry(const bt2c::CStringView pathParam,
+                          const bt2c::BitDataLen offsetInFileParam,
+                          const bt2c::BitDataLen packetSizeParam)
         : path {pathParam},
           offsetInFile {offsetInFileParam},
           offsetInStream {offsetInFileParam},
@@ -67,17 +68,17 @@ struct ctf_fs_ds_index_entry
     const char *path;
 
     /* Position of the packet from the beginning of the file. */
-    bt2c::DataLen offsetInFile;
+    bt2c::BitDataLen offsetInFile;
 
     /*
      * Position of the packet from the beginning of the stream.  Starts equal
      * to `offsetInFile`, but can change when multiple data stream files
      * belonging to the same stream are merged.
      */
-    bt2c::DataLen offsetInStream;
+    bt2c::BitDataLen offsetInStream;
 
     /* Size of the packet. */
-    bt2c::DataLen packetSize;
+    bt2c::BitDataLen packetSize;
 
     /*
      * Extracted from the packet context, relative to the respective fields'
@@ -153,17 +154,17 @@ struct Medium : public ctf::src::Medium
     Medium(const Medium&) = delete;
     Medium& operator=(const Medium&) = delete;
 
-    ctf::src::Buf buf(bt2c::DataLen offset, bt2c::DataLen minSize) override;
+    ctf::src::Buf buf(bt2c::BitDataLen offset, bt2c::BitDataLen minSize) override;
 
 private:
     ctf_fs_ds_index::EntriesT::const_iterator
-    _mFindIndexEntryForOffset(bt2c::DataLen offsetInStream) const;
+    _mFindIndexEntryForOffset(bt2c::BitDataLen offsetInStream) const;
 
     const ctf_fs_ds_index& _mIndex;
     bt2c::Logger _mLogger;
 
     /* Target length of each memory-mapped window */
-    bt2c::DataLen _mWindowLen;
+    bt2c::BitDataLen _mWindowLen;
 
     /*
      * Path (weak, owned by a `ctf_fs_ds_file_info`) of the file which

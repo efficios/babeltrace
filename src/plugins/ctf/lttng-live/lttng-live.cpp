@@ -261,8 +261,8 @@ static enum lttng_live_iterator_status lttng_live_iterator_next_handle_one_no_da
 
     try {
         lttng_live_stream->curPktInfo.emplace(lttng_live_stream_iterator::CurPktInfo {
-            bt2c::DataLen::fromBytes(index.offset),
-            bt2c::DataLen::fromBits(index.packet_size),
+            bt2c::BitDataLen::fromBytes(index.offset),
+            bt2c::BitDataLen::fromBits(index.packet_size),
         });
     } catch (const bt2c::OverflowError& exc) {
         BT_CPPLOGE_APPEND_CAUSE_SPEC(lttng_live_msg_iter->logger,

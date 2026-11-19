@@ -27,7 +27,7 @@ using namespace bt2c::literals::datalen;
 
 namespace ctf::src::live {
 
-Buf CtfLiveMedium::buf(bt2c::DataLen requestedOffsetInStream, bt2c::DataLen minSize)
+Buf CtfLiveMedium::buf(bt2c::BitDataLen requestedOffsetInStream, bt2c::BitDataLen minSize)
 {
     BT_CPPLOGD("CtfLiveMedium::buf called: stream-id={}, offset={}, min-size={}",
                _mLiveStreamIter.stream ? _mLiveStreamIter.stream->id() : -1,
@@ -52,7 +52,7 @@ Buf CtfLiveMedium::buf(bt2c::DataLen requestedOffsetInStream, bt2c::DataLen minS
         _mLiveStreamIter.curPktInfo->offsetInRelay + requestedOffsetInPacket;
     auto lenUntilEndOfPacket = _mLiveStreamIter.curPktInfo->len - requestedOffsetInPacket;
 
-    auto maxReqLen = bt2c::DataLen::fromBytes(
+    auto maxReqLen = bt2c::BitDataLen::fromBytes(
         _mLiveStreamIter.trace->session->lttng_live_msg_iter->lttng_live_comp->max_query_size);
     auto reqLen = std::min(lenUntilEndOfPacket, maxReqLen);
     uint64_t recvLen;
@@ -80,7 +80,7 @@ Buf CtfLiveMedium::buf(bt2c::DataLen requestedOffsetInStream, bt2c::DataLen minS
         throw bt2c::Error();
     }
 
-    const Buf buf {_mBuf.data(), bt2c::DataLen::fromBytes(_mBuf.size())};
+    const Buf buf {_mBuf.data(), bt2c::BitDataLen::fromBytes(_mBuf.size())};
 
     BT_CPPLOGD("CtfLiveMedium::buf returns: stream-id={}, buf-addr={}, buf-size={}",
                _mLiveStreamIter.stream ? _mLiveStreamIter.stream->id() : -1, fmt::ptr(buf.addr()),
