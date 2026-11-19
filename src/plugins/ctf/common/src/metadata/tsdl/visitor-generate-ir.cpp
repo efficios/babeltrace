@@ -1636,8 +1636,10 @@ static int visit_struct_decl(struct ctf_visitor_generate_ir *ctx, const char *na
     return 0;
 
 error:
-    ctf_field_class_destroy(&(*struct_decl)->base);
-    *struct_decl = NULL;
+    if (*struct_decl) {
+        ctf_field_class_destroy(&(*struct_decl)->base);
+        *struct_decl = NULL;
+    }
     return ret;
 }
 
@@ -1734,10 +1736,16 @@ static int visit_variant_decl(struct ctf_visitor_generate_ir *ctx, const char *n
     return 0;
 
 error:
-    ctf_field_class_destroy(&untagged_variant_decl->base);
-    untagged_variant_decl = NULL;
-    ctf_field_class_destroy(&(*variant_decl)->base);
-    *variant_decl = NULL;
+    if (untagged_variant_decl) {
+        ctf_field_class_destroy(&untagged_variant_decl->base);
+        untagged_variant_decl = NULL;
+    }
+
+    if (*variant_decl) {
+        ctf_field_class_destroy(&(*variant_decl)->base);
+        *variant_decl = NULL;
+    }
+
     return ret;
 }
 
@@ -1961,12 +1969,17 @@ static int visit_enum_decl(struct ctf_visitor_generate_ir *ctx, const char *name
     goto end;
 
 error:
-    ctf_field_class_destroy(&(*enum_decl)->base.base.base);
-    *enum_decl = NULL;
+    if (*enum_decl) {
+        ctf_field_class_destroy(&(*enum_decl)->base.base.base);
+        *enum_decl = NULL;
+    }
 
 end:
-    ctf_field_class_destroy(&integer_decl->base.base);
-    integer_decl = NULL;
+    if (integer_decl) {
+        ctf_field_class_destroy(&integer_decl->base.base);
+        integer_decl = NULL;
+    }
+
     return ret;
 }
 
@@ -2360,8 +2373,10 @@ static int visit_integer_decl(struct ctf_visitor_generate_ir *ctx, struct bt_lis
     return 0;
 
 error:
-    ctf_field_class_destroy(&(*integer_decl)->base.base);
-    *integer_decl = NULL;
+    if (*integer_decl) {
+        ctf_field_class_destroy(&(*integer_decl)->base.base);
+        *integer_decl = NULL;
+    }
     return ret;
 }
 
@@ -2546,8 +2561,10 @@ static int visit_floating_point_number_decl(struct ctf_visitor_generate_ir *ctx,
     return 0;
 
 error:
-    ctf_field_class_destroy(&(*float_decl)->base.base);
-    *float_decl = NULL;
+    if (*float_decl) {
+        ctf_field_class_destroy(&(*float_decl)->base.base);
+        *float_decl = NULL;
+    }
     return ret;
 }
 
@@ -2631,8 +2648,10 @@ static int visit_string_decl(struct ctf_visitor_generate_ir *ctx, struct bt_list
     return 0;
 
 error:
-    ctf_field_class_destroy(&(*string_decl)->base);
-    *string_decl = NULL;
+    if (*string_decl) {
+        ctf_field_class_destroy(&(*string_decl)->base);
+        *string_decl = NULL;
+    }
     return ret;
 }
 
