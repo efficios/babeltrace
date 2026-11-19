@@ -157,8 +157,8 @@ struct lttng_live_stream_iterator
 
     struct CurPktInfo
     {
-        bt2c::BitDataLen offsetInRelay;
-        bt2c::BitDataLen len;
+        bt2c::ByteDataLen offsetInRelay;
+        bt2c::ByteDataLen len;
     };
 
     std::optional<CurPktInfo> curPktInfo;

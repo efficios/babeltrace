@@ -755,7 +755,7 @@ public:
      * Throws `bt2c::Error` if `pktOffset` is greater than the maximum
      * supported offset.
      */
-    explicit ItemSeqIter(Medium::UP medium, const TraceCls& traceCls, bt2c::BitDataLen pktOffset,
+    explicit ItemSeqIter(Medium::UP medium, const TraceCls& traceCls, bt2c::ByteDataLen pktOffset,
                          const bt2c::Logger& parentLogger);
 
     /*
@@ -775,7 +775,7 @@ public:
      * Throws `bt2c::Error` if `pktOffset` is greater than the maximum
      * supported offset.
      */
-    void seekPkt(bt2c::BitDataLen pktOffset);
+    void seekPkt(bt2c::ByteDataLen pktOffset);
 
     /*
      * Advances the iterator to the next item, returning one of:
@@ -1253,7 +1253,7 @@ private:
      * Requests a new buffer from the medium, setting the corresponding
      * members accordingly on success.
      */
-    void _newBuf(bt2c::BitDataLen offsetInItemSeq, bt2c::BitDataLen minSize);
+    void _newBuf(bt2c::ByteDataLen offsetInItemSeq, bt2c::ByteDataLen minSize);
 
     /*
      * Length of remaining content in the current packet.
@@ -1280,7 +1280,7 @@ private:
          * Can't overflow: the head is always within the current buffer,
          * of which _newBuf() checks that the end offset fits.
          */
-        return _mCurPktOffsetInItemSeq.addDbg(_mHeadOffsetInCurPkt);
+        return bt2c::BitDataLen::fromBytesDbg(_mCurPktOffsetInItemSeq).addDbg(_mHeadOffsetInCurPkt);
     }
 
     /*
@@ -1432,7 +1432,8 @@ private:
          * guarantee that `align` is at most `maxAlign`.
          */
         BT_ASSERT_DBG(align <= maxAlign);
-        BT_ASSERT_DBG(*_mHeadOffsetInCurPkt <= _maxEndOffsetInItemSeq);
+        BT_ASSERT_DBG(_mHeadOffsetInCurPkt <=
+                      bt2c::BitDataLen::fromBytesDbg(_maxEndOffsetInItemSeq));
 
         const auto newHeadOffset =
             bt2c::BitDataLen::fromBits(bt2c::align(*_mHeadOffsetInCurPkt, align));
@@ -1567,7 +1568,7 @@ private:
          * • `_mHeadOffsetInCurPkt.bytes()` is a flooring operation.
          *
          * • Adding seven bits to `len` and the extra bit count of
-         *   `_mHeadOffsetInCurPkt`, and then using BitDataLen::fromBytes()
+         *   `_mHeadOffsetInCurPkt`, and then using BitDataLen::bytes()
          *   is a way to perform a ceiling operation.
          *
          *   For example, if `*_mHeadOffsetInCurPkt` is 1963 and `*len`
@@ -1576,9 +1577,9 @@ private:
          *
          *       floor((75 + 7 + (1963 mod 8)) / 8)
          */
-        const auto reqOffsetInElemSeq = bt2c::BitDataLen::fromBytes(
-            _mCurPktOffsetInItemSeq.bytes() + _mHeadOffsetInCurPkt.bytes());
-        const auto reqSize = bt2c::BitDataLen::fromBytes(
+        const auto reqOffsetInElemSeq = _mCurPktOffsetInItemSeq.addDbg(
+            bt2c::ByteDataLen::fromBytes(_mHeadOffsetInCurPkt.bytes()));
+        const auto reqSize = bt2c::ByteDataLen::fromBytes(
             bt2c::BitDataLen::fromBits(*len + 7 + _mHeadOffsetInCurPkt.extraBitCount()).bytes());
 
         try {
@@ -1649,7 +1650,8 @@ private:
     const std::uint8_t *_bufAtHead() const noexcept
     {
         /* The head is always within the current buffer */
-        return _mBuf.addr() + _mHeadOffsetInCurPkt.subDbg(_mBufOffsetInCurPkt).bytes();
+        return _mBuf.addr() + *bt2c::ByteDataLen::fromBytes(_mHeadOffsetInCurPkt.bytes())
+                                   .subDbg(_mBufOffsetInCurPkt);
     }
 
     /*
@@ -1658,7 +1660,8 @@ private:
     bt2c::BitDataLen _remainingBufLen() const noexcept
     {
         /* The head is always within the current buffer */
-        return _mBufOffsetInCurPkt.addDbg(_mBuf.size()).subDbg(_mHeadOffsetInCurPkt);
+        return bt2c::BitDataLen::fromBytesDbg(_mBufOffsetInCurPkt.addDbg(_mBuf.size()))
+            .subDbg(_mHeadOffsetInCurPkt);
     }
 
     /*
@@ -3547,8 +3550,8 @@ private:
                     *totalLen);
             }
 
-            _mCurPktExpectedLens.total = totalLen;
-            _mItems.pktInfo._mExpectedTotalLen = totalLen;
+            _mCurPktExpectedLens.total = bt2c::ByteDataLen::fromBitsDbg(totalLen);
+            _mItems.pktInfo._mExpectedTotalLen = _mCurPktExpectedLens.total;
             break;
         }
         case UIntFieldRole::PktContentLen:
@@ -4047,7 +4050,9 @@ private:
      *
      * We make it a multiple of eight bits so that, when there's no
      * expected total packet length, the check in
-     * _handleSetPktInfoItemState() passes.
+     * _handleSetPktInfoItemState() passes. It also allows for
+     * _infByteDataLen() to convert it to a byte data length and use the
+     * same value.
      */
     static constexpr bt2c::BitDataLen _infBitDataLen() noexcept
     {
@@ -4055,14 +4060,25 @@ private:
     }
 
     /*
-     * Maximum end offset (bits) of a packet or of a medium buffer
-     * within the item sequence.
+     * Byte data length version of _infBitDataLen().
+     */
+    static constexpr bt2c::ByteDataLen _infByteDataLen() noexcept
+    {
+        return bt2c::ByteDataLen::fromBitsDbg(_infBitDataLen());
+    }
+
+    /*
+     * Maximum end offset of a packet or of a medium buffer within the
+     * item sequence.
      *
      * This leaves `maxAlign` bits of headroom so that aligning any
      * decoding head offset (at most this value) never overflows.
+     *
+     * `maxAlign` is a power of two greater than or equal to 8, so this
+     * is a whole number of bytes.
      */
-    static constexpr unsigned long long _maxEndOffsetInItemSeq =
-        std::numeric_limits<unsigned long long>::max() - maxAlign + 1;
+    static constexpr bt2c::ByteDataLen _maxEndOffsetInItemSeq = bt2c::ByteDataLen::fromBitsDbg(
+        std::numeric_limits<unsigned long long>::max() - maxAlign + 1);
 
     /*
      * Observer notified when the number of saved key values required by
@@ -4095,10 +4111,10 @@ private:
     Buf _mBuf;
 
     /* Offset of current data buffer within current packet */
-    bt2c::BitDataLen _mBufOffsetInCurPkt = bt2c::BitDataLen::fromBits(0);
+    bt2c::ByteDataLen _mBufOffsetInCurPkt = bt2c::ByteDataLen::fromBytes(0);
 
     /* Offset of current packet beginning within its item sequence */
-    bt2c::BitDataLen _mCurPktOffsetInItemSeq = bt2c::BitDataLen::fromBits(0);
+    bt2c::ByteDataLen _mCurPktOffsetInItemSeq = bt2c::ByteDataLen::fromBytes(0);
 
     /* Head offset within current packet */
     bt2c::BitDataLen _mHeadOffsetInCurPkt = bt2c::BitDataLen::fromBits(0);
@@ -4214,7 +4230,7 @@ private:
     struct
     {
         /* Expected total length of current packet */
-        bt2c::BitDataLen total = bt2c::BitDataLen::fromBits(0);
+        bt2c::ByteDataLen total = bt2c::ByteDataLen::fromBytes(0);
 
         /* Expected content length of current packet */
         bt2c::BitDataLen content = bt2c::BitDataLen::fromBits(0);

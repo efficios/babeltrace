@@ -41,4 +41,4 @@ event {
 05                      # `v`
 
 --- @error
-At 40 bits: expected total length of current packet (43 bits) isn't a multiple of 8 bits.
+At 40 bits: expected total length of current packet, inferred from expected content length (43 bits), isn't a multiple of 8 bits.

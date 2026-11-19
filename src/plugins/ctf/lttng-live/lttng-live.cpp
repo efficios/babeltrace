@@ -259,19 +259,24 @@ static enum lttng_live_iterator_status lttng_live_iterator_next_handle_one_no_da
         goto end;
     }
 
-    try {
+    {
+        const auto pktLen = bt2c::BitDataLen::fromBits(index.packet_size);
+
+        if (pktLen.hasExtraBits()) {
+            BT_CPPLOGE_APPEND_CAUSE_SPEC(
+                lttng_live_msg_iter->logger,
+                "Invalid packet size received from the relay daemon: "
+                "not a multiple of 8 bits: "
+                "stream-name=\"{}\", viewer-stream-id={}, packet-size-bits={}",
+                lttng_live_stream->name, lttng_live_stream->viewer_stream_id, index.packet_size);
+            ret = LTTNG_LIVE_ITERATOR_STATUS_ERROR;
+            goto end;
+        }
+
         lttng_live_stream->curPktInfo.emplace(lttng_live_stream_iterator::CurPktInfo {
-            bt2c::BitDataLen::fromBytes(index.offset),
-            bt2c::BitDataLen::fromBits(index.packet_size),
+            bt2c::ByteDataLen::fromBytes(index.offset),
+            bt2c::ByteDataLen::fromBitsDbg(pktLen),
         });
-    } catch (const bt2c::OverflowError& exc) {
-        BT_CPPLOGE_APPEND_CAUSE_SPEC(lttng_live_msg_iter->logger,
-                                     "Invalid packet offset received from the relay daemon: {}: "
-                                     "stream-name=\"{}\", viewer-stream-id={}, offset-bytes={}",
-                                     exc.what(), lttng_live_stream->name,
-                                     lttng_live_stream->viewer_stream_id, index.offset);
-        ret = LTTNG_LIVE_ITERATOR_STATUS_ERROR;
-        goto end;
     }
 
     BT_CPPLOGD_SPEC(lttng_live_msg_iter->logger,

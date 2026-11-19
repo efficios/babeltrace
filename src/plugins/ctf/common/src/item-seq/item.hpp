@@ -1281,7 +1281,7 @@ public:
      * This length _includes the packet padding bits before the end of
      * the packet, if any.
     */
-    const std::optional<bt2c::BitDataLen>& expectedTotalLen() const noexcept
+    const std::optional<bt2c::ByteDataLen>& expectedTotalLen() const noexcept
     {
         return _mExpectedTotalLen;
     }
@@ -1332,7 +1332,7 @@ private:
 
     std::optional<unsigned long long> _mSeqNum;
     std::optional<unsigned long long> _mDiscErCounterSnap;
-    std::optional<bt2c::BitDataLen> _mExpectedTotalLen;
+    std::optional<bt2c::ByteDataLen> _mExpectedTotalLen;
     std::optional<bt2c::BitDataLen> _mExpectedContentLen;
     std::optional<unsigned long long> _mBeginDefClkVal;
     std::optional<unsigned long long> _mEndDefClkVal;

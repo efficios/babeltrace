@@ -31,7 +31,7 @@ namespace {
 class NoDataMedium final : public ctf::src::Medium
 {
 public:
-    [[noreturn]] ctf::src::Buf buf(bt2c::BitDataLen, bt2c::BitDataLen) override
+    [[noreturn]] ctf::src::Buf buf(bt2c::ByteDataLen, bt2c::ByteDataLen) override
     {
         throw ctf::src::NoData {};
     }
@@ -94,9 +94,10 @@ const std::string pktOffsetTooLargeMsg =
     "Packet offset is greater than the maximum supported offset";
 
 /*
- * Maximum supported packet offset (bits): 2^64 - `ctf::src::maxAlign`.
+ * Maximum supported packet offset (bytes): (2^64 - `ctf::src::maxAlign`)
+ * bits.
  */
-constexpr unsigned long long maxPktOffsetBits = 0ULL - ctf::src::maxAlign;
+constexpr unsigned long long maxPktOffsetBytes = (0ULL - ctf::src::maxAlign) / 8;
 
 /*
  * Fixture providing a trace class from `minimalMetadata` and an item
@@ -114,18 +115,18 @@ protected:
 TEST_CASE_METHOD(ItemSeqIterFixture,
                  "ctf::src::ItemSeqIter::seekPkt() accepts the maximum supported offset")
 {
-    CHECK_NOTHROW(_mIter.seekPkt(bt2c::BitDataLen::fromBits(maxPktOffsetBits)));
+    CHECK_NOTHROW(_mIter.seekPkt(bt2c::ByteDataLen::fromBytes(maxPktOffsetBytes)));
     CHECK(!_mIter.next());
 }
 
 TEST_CASE_METHOD(ItemSeqIterFixture,
                  "ctf::src::ItemSeqIter::seekPkt() throws when the offset is too large")
 {
-    const auto pktOffsetBits = GENERATE(maxPktOffsetBits + 8, ~7ULL);
+    const auto pktOffsetBytes = GENERATE(maxPktOffsetBytes + 1, 1ULL << 61, ~0ULL);
 
     requireThrowsAndClearError(
-        [this, pktOffsetBits] {
-            _mIter.seekPkt(bt2c::BitDataLen::fromBits(pktOffsetBits));
+        [this, pktOffsetBytes] {
+            _mIter.seekPkt(bt2c::ByteDataLen::fromBytes(pktOffsetBytes));
         },
         pktOffsetTooLargeMsg);
 }
@@ -137,7 +138,8 @@ TEST_CASE("`ctf::src::ItemSeqIter` constructor throws when the packet offset is 
     requireThrowsAndClearError(
         [&traceCls] {
             ctf::src::ItemSeqIter {std::make_unique<NoDataMedium>(), *traceCls,
-                                   bt2c::BitDataLen::fromBits(maxPktOffsetBits + 8), testLogger()};
+                                   bt2c::ByteDataLen::fromBytes(maxPktOffsetBytes + 1),
+                                   testLogger()};
         },
         pktOffsetTooLargeMsg);
 }

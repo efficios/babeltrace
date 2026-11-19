@@ -30,7 +30,7 @@ ItemSeqIter::ItemSeqIter(std::unique_ptr<Medium> medium, const TraceCls& traceCl
 }
 
 ItemSeqIter::ItemSeqIter(std::unique_ptr<Medium> medium, const TraceCls& traceCls,
-                         const bt2c::BitDataLen pktOffset, const bt2c::Logger& parentLogger)
+                         const bt2c::ByteDataLen pktOffset, const bt2c::Logger& parentLogger)
     : ItemSeqIter {std::move(medium), traceCls, parentLogger}
 {
     this->seekPkt(pktOffset);
@@ -47,22 +47,23 @@ ItemSeqIter::_StackFrame::_StackFrame(const _State restoringStateParam, const Fc
 {
 }
 
-void ItemSeqIter::seekPkt(const bt2c::BitDataLen pktOffset)
+void ItemSeqIter::seekPkt(const bt2c::ByteDataLen pktOffset)
 {
     /*
      * Make sure that `pktOffset` is at most `_maxEndOffsetInItemSeq`:
      * the end offset check of _handleSetPktInfoItemState() relies on
-     * it.
+     * it, and it also makes converting `_mCurPktOffsetInItemSeq` to
+     * bits safe.
      *
      * Not using CTF_SRC_ITEM_SEQ_ITER_CPPLOGE_APPEND_CAUSE_AND_THROW()
      * because the current head offset is meaningless here.
      */
-    if (*pktOffset > _maxEndOffsetInItemSeq) {
+    if (pktOffset > _maxEndOffsetInItemSeq) {
         BT_CPPLOGE_APPEND_CAUSE_AND_THROW(
             bt2c::Error,
             "Packet offset is greater than the maximum supported offset "
-            "({} bits): pkt-offset-in-item-seq={:b}",
-            _maxEndOffsetInItemSeq, pktOffset);
+            "({} bytes): pkt-offset-in-item-seq={}",
+            *_maxEndOffsetInItemSeq, pktOffset);
     }
 
     /* New packet offset within the whole item sequence */
@@ -73,7 +74,7 @@ void ItemSeqIter::seekPkt(const bt2c::BitDataLen pktOffset)
      * request a new buffer at the beginning of this packet from the medium.
      */
     _mBuf = Buf {};
-    _mBufOffsetInCurPkt = 0_bits;
+    _mBufOffsetInCurPkt = 0_bytes;
 
     /* Next: try to begin reading a packet */
     this->_state(_State::TryBeginReadPkt);
@@ -138,7 +139,7 @@ void ItemSeqIter::_resetForNewPkt()
      * will always return a very large value so as to read the whole
      * medium data (the medium offers a single packet).
      */
-    _mCurPktExpectedLens.total = this->_infBitDataLen();
+    _mCurPktExpectedLens.total = this->_infByteDataLen();
     _mCurPktExpectedLens.content = this->_infBitDataLen();
 
     /*
@@ -164,7 +165,7 @@ void ItemSeqIter::_resetForNewPkt()
     _mCurVarLenInt.len = 0_bits;
 }
 
-void ItemSeqIter::_newBuf(const bt2c::BitDataLen offsetInItemSeq, const bt2c::BitDataLen minSize)
+void ItemSeqIter::_newBuf(const bt2c::ByteDataLen offsetInItemSeq, const bt2c::ByteDataLen minSize)
 {
     BT_ASSERT_DBG(minSize <= 9_bytes);
     _mBuf = _mMedium->buf(offsetInItemSeq, minSize);
@@ -178,12 +179,12 @@ void ItemSeqIter::_newBuf(const bt2c::BitDataLen offsetInItemSeq, const bt2c::Bi
      * (see _alignHead()), safe because the head is always within the
      * current buffer.
      */
-    if (*offsetInItemSeq > _maxEndOffsetInItemSeq ||
-        *_mBuf.size() > _maxEndOffsetInItemSeq - *offsetInItemSeq) {
+    if (offsetInItemSeq > _maxEndOffsetInItemSeq ||
+        _mBuf.size() > _maxEndOffsetInItemSeq.subDbg(offsetInItemSeq)) {
         CTF_SRC_ITEM_SEQ_ITER_CPPLOGE_APPEND_CAUSE_AND_THROW(
             "end offset of medium buffer is greater than the maximum supported offset "
-            "({} bits): buf-offset-in-item-seq={:b}, buf-size={:b}",
-            _maxEndOffsetInItemSeq, offsetInItemSeq, _mBuf.size());
+            "({} bytes): buf-offset-in-item-seq={}, buf-size={}",
+            *_maxEndOffsetInItemSeq, offsetInItemSeq, _mBuf.size());
     }
 }
 
@@ -226,12 +227,11 @@ ItemSeqIter::_StateHandlingReaction ItemSeqIter::_handleEndReadPktState()
     this->_updateForUser(_mItems.pktEnd);
 
     /* Adjust offsets */
-    _mCurPktOffsetInItemSeq = this->_headOffsetInItemSeq();
-    BT_ASSERT_DBG(!_mCurPktOffsetInItemSeq.hasExtraBits());
+    _mCurPktOffsetInItemSeq = bt2c::ByteDataLen::fromBitsDbg(this->_headOffsetInItemSeq());
     _mHeadOffsetInCurPkt = 0_bits;
 
     /* Adjust current buffer for the next packet, if any */
-    if (_mCurPktExpectedLens.total == this->_infBitDataLen()) {
+    if (_mCurPktExpectedLens.total == this->_infByteDataLen()) {
         /* Item sequence contains a single packet: reset the buffer */
         _mBuf = Buf {};
     } else {
@@ -263,7 +263,7 @@ ItemSeqIter::_StateHandlingReaction ItemSeqIter::_handleEndReadPktState()
         _mBuf = _mBuf.slice(_mCurPktExpectedLens.total - _mBufOffsetInCurPkt);
     }
 
-    _mBufOffsetInCurPkt = 0_bits;
+    _mBufOffsetInCurPkt = 0_bytes;
 
     /* Next: try reading a packet */
     this->_state(_State::TryBeginReadPkt);
@@ -287,7 +287,7 @@ ItemSeqIter::_StateHandlingReaction ItemSeqIter::_handleEndReadPktContentState()
     this->_updateForUser(_mItems.pktContentEnd);
 
     /* Next step depends on whether or not there's a single packet */
-    if (_mCurPktExpectedLens.total == this->_infBitDataLen()) {
+    if (_mCurPktExpectedLens.total == this->_infByteDataLen()) {
         /* Single packet: next, end reading the packet */
         this->_state(_State::EndReadPkt);
     } else {
@@ -297,7 +297,8 @@ ItemSeqIter::_StateHandlingReaction ItemSeqIter::_handleEndReadPktContentState()
          */
         BT_ASSERT_DBG(_mCurPktExpectedLens.content != this->_infBitDataLen());
 
-        if (const auto lenToSkip = _mCurPktExpectedLens.total - _mHeadOffsetInCurPkt;
+        if (const auto lenToSkip =
+                bt2c::BitDataLen::fromBytesDbg(_mCurPktExpectedLens.total) - _mHeadOffsetInCurPkt;
             lenToSkip > 0_bits) {
             /*
              * Set the state so as to skip padding, but also try to skip
@@ -572,28 +573,40 @@ ItemSeqIter::_StateHandlingReaction ItemSeqIter::_handleSetPktInfoItemState()
 {
     /* Automatically set expected packet lengths from each other */
     {
-        if (_mCurPktExpectedLens.total == this->_infBitDataLen()) {
-            _mCurPktExpectedLens.total = _mCurPktExpectedLens.content;
+        if (_mCurPktExpectedLens.total == this->_infByteDataLen()) {
+            if (_mCurPktExpectedLens.content.hasExtraBits()) {
+                CTF_SRC_ITEM_SEQ_ITER_CPPLOGE_APPEND_CAUSE_AND_THROW(
+                    "expected total length of current packet, "
+                    "inferred from expected content length ({} bits), "
+                    "isn't a multiple of 8 bits.",
+                    *_mCurPktExpectedLens.content);
+            }
+
+            _mCurPktExpectedLens.total =
+                bt2c::ByteDataLen::fromBitsDbg(_mCurPktExpectedLens.content);
         }
 
         if (_mCurPktExpectedLens.content == this->_infBitDataLen()) {
-            _mCurPktExpectedLens.content = _mCurPktExpectedLens.total;
+            _mCurPktExpectedLens.content =
+                bt2c::BitDataLen::fromBytesDbg(_mCurPktExpectedLens.total);
         }
     }
 
     /* Validate expected packet lengths */
     {
-        if (_mCurPktExpectedLens.total.hasExtraBits()) {
-            CTF_SRC_ITEM_SEQ_ITER_CPPLOGE_APPEND_CAUSE_AND_THROW(
-                "expected total length of current packet ({} bits) isn't a multiple of 8 bits.",
-                *_mCurPktExpectedLens.total);
-        }
-
-        if (_mCurPktExpectedLens.content > _mCurPktExpectedLens.total) {
+        /*
+         * The expected total length always comes from a quantity of
+         * bits (see the `UIntFieldRole::PktTotalLen` case of
+         * _handleUIntFieldRole(), _infByteDataLen(), and above), so
+         * converting it back to bits can't overflow.
+         */
+        if (_mCurPktExpectedLens.content >
+            bt2c::BitDataLen::fromBytesDbg(_mCurPktExpectedLens.total)) {
             CTF_SRC_ITEM_SEQ_ITER_CPPLOGE_APPEND_CAUSE_AND_THROW(
                 "expected content length of current packet ({} bits) "
                 "is greater than its expected total length ({} bits).",
-                *_mCurPktExpectedLens.content, *_mCurPktExpectedLens.total);
+                *_mCurPktExpectedLens.content,
+                *bt2c::BitDataLen::fromBytesDbg(_mCurPktExpectedLens.total));
         }
 
         /*
@@ -609,12 +622,12 @@ ItemSeqIter::_StateHandlingReaction ItemSeqIter::_handleSetPktInfoItemState()
          * (see seekPkt() and _handleEndReadPktState()), so the
          * subtraction can't overflow.
          */
-        if (_mCurPktExpectedLens.total != this->_infBitDataLen() &&
-            *_mCurPktExpectedLens.total > _maxEndOffsetInItemSeq - *_mCurPktOffsetInItemSeq) {
+        if (_mCurPktExpectedLens.total != this->_infByteDataLen() &&
+            _mCurPktExpectedLens.total > _maxEndOffsetInItemSeq.subDbg(_mCurPktOffsetInItemSeq)) {
             CTF_SRC_ITEM_SEQ_ITER_CPPLOGE_APPEND_CAUSE_AND_THROW(
                 "end offset of current packet is greater than the maximum supported offset "
-                "({} bits): pkt-offset-in-item-seq={:b}, expected-total-len={:b}",
-                _maxEndOffsetInItemSeq, _mCurPktOffsetInItemSeq, _mCurPktExpectedLens.total);
+                "({} bytes): pkt-offset-in-item-seq={}, expected-total-len={}",
+                *_maxEndOffsetInItemSeq, _mCurPktOffsetInItemSeq, _mCurPktExpectedLens.total);
         }
 
         /*

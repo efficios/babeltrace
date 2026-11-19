@@ -34,10 +34,8 @@ public:
      * `addr` must not be `nullptr`.
      *
      * `*size` must be greater than zero.
-     *
-     * `size.hasExtraBits()` must be false.
      */
-    explicit Buf(const std::uint8_t *addr, bt2c::BitDataLen size) noexcept;
+    explicit Buf(const std::uint8_t *addr, bt2c::ByteDataLen size) noexcept;
 
     /*
      * Address of this buffer.
@@ -52,7 +50,7 @@ public:
     /*
      * Size of this buffer.
      */
-    bt2c::BitDataLen size() const noexcept
+    bt2c::ByteDataLen size() const noexcept
     {
         return _mSize;
     }
@@ -62,14 +60,12 @@ public:
      * the end.
      *
      * `offset` must be less than or equal to what size() returns.
-     *
-     * `offset.hasExtraBits()` must be false.
      */
-    Buf slice(bt2c::BitDataLen offset) const noexcept;
+    Buf slice(bt2c::ByteDataLen offset) const noexcept;
 
 private:
     const std::uint8_t *_mAddr = nullptr;
-    bt2c::BitDataLen _mSize = bt2c::BitDataLen::fromBits(0);
+    bt2c::ByteDataLen _mSize = bt2c::ByteDataLen::fromBytes(0);
 };
 
 class NoData final : public std::exception
@@ -107,13 +103,9 @@ public:
      * owned by this medium. Calling this method invalidates the
      * previously returned buffer by the same medium.
      *
-     * `offset.hasExtraBits()` must be false.
-     *
      * `offset` doesn't need to be aligned in any special way.
      *
      * `minSize.bytes()` must be less than ten.
-     *
-     * `minSize.hasExtraBits()` must be false.
      *
      * This method may throw:
      *
@@ -126,7 +118,7 @@ public:
      * Other:
      *     User error.
      */
-    virtual Buf buf(bt2c::BitDataLen offset, bt2c::BitDataLen minSize) = 0;
+    virtual Buf buf(bt2c::ByteDataLen offset, bt2c::ByteDataLen minSize) = 0;
 };
 
 } /* namespace ctf::src */

@@ -40,7 +40,7 @@ struct ctf_fs_ds_file_info
         return _mPath;
     }
 
-    bt2c::BitDataLen size() const noexcept
+    bt2c::ByteDataLen size() const noexcept
     {
         return _mSize;
     }
@@ -48,14 +48,14 @@ struct ctf_fs_ds_file_info
 private:
     bt2c::Logger _mLogger;
     std::string _mPath;
-    bt2c::BitDataLen _mSize;
+    bt2c::ByteDataLen _mSize;
 };
 
 struct ctf_fs_ds_index_entry
 {
     ctf_fs_ds_index_entry(const bt2c::CStringView pathParam,
-                          const bt2c::BitDataLen offsetInFileParam,
-                          const bt2c::BitDataLen packetSizeParam)
+                          const bt2c::ByteDataLen offsetInFileParam,
+                          const bt2c::ByteDataLen packetSizeParam)
         : path {pathParam},
           offsetInFile {offsetInFileParam},
           offsetInStream {offsetInFileParam},
@@ -68,17 +68,17 @@ struct ctf_fs_ds_index_entry
     const char *path;
 
     /* Position of the packet from the beginning of the file. */
-    bt2c::BitDataLen offsetInFile;
+    bt2c::ByteDataLen offsetInFile;
 
     /*
      * Position of the packet from the beginning of the stream.  Starts equal
      * to `offsetInFile`, but can change when multiple data stream files
      * belonging to the same stream are merged.
      */
-    bt2c::BitDataLen offsetInStream;
+    bt2c::ByteDataLen offsetInStream;
 
     /* Size of the packet. */
-    bt2c::BitDataLen packetSize;
+    bt2c::ByteDataLen packetSize;
 
     /*
      * Extracted from the packet context, relative to the respective fields'
@@ -154,11 +154,11 @@ struct Medium : public ctf::src::Medium
     Medium(const Medium&) = delete;
     Medium& operator=(const Medium&) = delete;
 
-    ctf::src::Buf buf(bt2c::BitDataLen offset, bt2c::BitDataLen minSize) override;
+    ctf::src::Buf buf(bt2c::ByteDataLen offset, bt2c::ByteDataLen minSize) override;
 
 private:
     ctf_fs_ds_index::EntriesT::const_iterator
-    _mFindIndexEntryForOffset(bt2c::BitDataLen offsetInStream) const;
+    _mFindIndexEntryForOffset(bt2c::ByteDataLen offsetInStream) const;
 
     const ctf_fs_ds_index& _mIndex;
     bt2c::Logger _mLogger;

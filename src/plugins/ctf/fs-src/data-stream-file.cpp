@@ -23,7 +23,7 @@
 
 using namespace bt2c::literals::datalen;
 
-static bt2c::BitDataLen getFileSize(const char * const path, const bt2c::Logger& logger)
+static bt2c::ByteDataLen getFileSize(const char * const path, const bt2c::Logger& logger)
 {
     struct stat st;
     if (stat(path, &st) != 0) {
@@ -31,7 +31,7 @@ static bt2c::BitDataLen getFileSize(const char * const path, const bt2c::Logger&
             logger, bt2::Error, "Failed to stat stream file", ": path={}", path);
     }
 
-    return bt2c::BitDataLen::fromBytes(st.st_size);
+    return bt2c::ByteDataLen::fromBytes(st.st_size);
 }
 
 ctf_fs_ds_file_info::ctf_fs_ds_file_info(std::string path, const bt2c::Logger& parentLogger)
@@ -43,7 +43,7 @@ ctf_fs_ds_file_info::ctf_fs_ds_file_info(std::string path, const bt2c::Logger& p
 
 void ctf_fs_ds_index::updateOffsetsInStream()
 {
-    auto offsetInStream = 0_bits;
+    auto offsetInStream = 0_bytes;
 
     for (ctf_fs_ds_index_entry& entry : this->entries) {
         entry.offsetInStream = offsetInStream;
@@ -138,14 +138,14 @@ static std::optional<ctf_fs_ds_index> build_index_from_idx_file(const ctf_fs_ds_
      * We don't know the size of that packet yet, so pretend that it spans the
      * whole file (the reader will only read the header anyway).
      */
-    ctf_fs_ds_index_entry tempIndexEntry {path, 0_bits, fileInfo.size()};
+    ctf_fs_ds_index_entry tempIndexEntry {path, 0_bytes, fileInfo.size()};
     ctf_fs_ds_index tempIndex;
     tempIndex.entries.emplace_back(tempIndexEntry);
 
     ctf::src::fs::Medium::UP medium =
         std::make_unique<ctf::src::fs::Medium>(tempIndex, fileInfo.logger());
     ctf::src::PktProps props =
-        ctf::src::readPktProps(traceCls, std::move(medium), 0_bits, fileInfo.logger());
+        ctf::src::readPktProps(traceCls, std::move(medium), 0_bytes, fileInfo.logger());
 
     const ctf::src::DataStreamCls *sc = props.dataStreamCls;
     BT_ASSERT(sc);
@@ -156,20 +156,22 @@ static std::optional<ctf_fs_ds_index> build_index_from_idx_file(const ctf_fs_ds_
 
     ctf_fs_ds_index index;
     ctf_fs_ds_index_entry *prev_index_entry = nullptr;
-    auto totalPacketsSize = 0_bits;
+    auto totalPacketsSize = 0_bytes;
 
     try {
         for (size_t i = 0; i < file_entry_count; i++) {
             struct ctf_packet_index *file_index = (struct ctf_packet_index *) file_pos;
-            const auto packetSize = bt2c::BitDataLen::fromBits(be64toh(file_index->packet_size));
+            const auto packetSizeBits =
+                bt2c::BitDataLen::fromBits(be64toh(file_index->packet_size));
 
-            if (packetSize.hasExtraBits()) {
+            if (packetSizeBits.hasExtraBits()) {
                 BT_CPPLOGW_SPEC(fileInfo.logger(),
                                 "Invalid packet size encountered in LTTng trace index file");
                 return std::nullopt;
             }
 
-            const auto offset = bt2c::BitDataLen::fromBytes(be64toh(file_index->offset));
+            const auto packetSize = bt2c::ByteDataLen::fromBitsDbg(packetSizeBits);
+            const auto offset = bt2c::ByteDataLen::fromBytes(be64toh(file_index->offset));
 
             if (i != 0 && offset < prev_index_entry->offsetInFile) {
                 BT_CPPLOGW_SPEC(
@@ -204,8 +206,7 @@ static std::optional<ctf_fs_ds_index> build_index_from_idx_file(const ctf_fs_ds_
             prev_index_entry = &index.entries.back();
         }
     } catch (const bt2c::OverflowError& exc) {
-        BT_CPPLOGW_SPEC(fileInfo.logger(),
-                        "Invalid packet offset or size encountered in LTTng trace index file: {}",
+        BT_CPPLOGW_SPEC(fileInfo.logger(), "Invalid packet size in LTTng trace index file: {}",
                         exc.what());
         return std::nullopt;
     }
@@ -248,7 +249,7 @@ build_index_from_stream_file(const ctf_fs_ds_file_info& fileInfo,
     BT_CPPLOGI_SPEC(fileInfo.logger(), "Indexing stream file {}", path);
 
     ctf_fs_ds_index index;
-    auto currentPacketOffset = 0_bits;
+    auto currentPacketOffset = 0_bytes;
 
     while (true) {
         if (currentPacketOffset > fileInfo.size()) {
@@ -326,24 +327,19 @@ Medium::Medium(const ctf_fs_ds_index& index, const bt2c::Logger& parentLogger)
 }
 
 ctf_fs_ds_index::EntriesT::const_iterator
-Medium::_mFindIndexEntryForOffset(bt2c::BitDataLen offsetInStream) const
+Medium::_mFindIndexEntryForOffset(const bt2c::ByteDataLen offsetInStream) const
 {
     return std::lower_bound(_mIndex.entries.begin(), _mIndex.entries.end(), offsetInStream,
                             [](const auto& entry, const auto offsetInStreamLambda) {
-                                return (entry.offsetInStream + entry.packetSize -
-                                        bt2c::BitDataLen::fromBytesDbg(1_bytes)) <
+                                return (entry.offsetInStream + entry.packetSize - 1_bytes) <
                                        offsetInStreamLambda;
                             });
 }
 
-ctf::src::Buf Medium::buf(const bt2c::BitDataLen requestedOffsetInStream,
-                          const bt2c::BitDataLen minSize)
+ctf::src::Buf Medium::buf(const bt2c::ByteDataLen requestedOffsetInStream,
+                          const bt2c::ByteDataLen minSize)
 {
     BT_CPPLOGD("buf called: offset={}, min-size={}", requestedOffsetInStream, minSize);
-
-    /* The medium only gets asked about whole byte offsets and min sizes. */
-    BT_ASSERT_DBG(requestedOffsetInStream.extraBitCount() == 0);
-    BT_ASSERT_DBG(minSize.extraBitCount() == 0);
 
     /*
      *  +-file 1-----+  +-file 2-----+------------+------------+
@@ -415,8 +411,7 @@ ctf::src::Buf Medium::buf(const bt2c::BitDataLen requestedOffsetInStream,
      * expected and fine, as the caller only reads what it needs and
      * asks again for the rest.
      */
-    const auto maxBufEndInFile =
-        requestedOffsetInFile + bt2c::BitDataLen::fromBytesDbg(_mMemMap->windowLen());
+    const auto maxBufEndInFile = requestedOffsetInFile + _mMemMap->windowLen();
     auto endIndexEntryIt = indexEntryIt;
 
     while (true) {
@@ -440,7 +435,7 @@ ctf::src::Buf Medium::buf(const bt2c::BitDataLen requestedOffsetInStream,
      */
     const auto bufLen =
         std::min({maxBufEndInFile, endIndexEntryIt->offsetInFile + endIndexEntryIt->packetSize,
-                  bt2c::BitDataLen::fromBytesDbg(_mMemMap->fileLen())}) -
+                  _mMemMap->fileLen()}) -
         requestedOffsetInFile;
 
     if (bufLen < minSize) {
@@ -451,11 +446,7 @@ ctf::src::Buf Medium::buf(const bt2c::BitDataLen requestedOffsetInStream,
             indexEntry.path, requestedOffsetInFile, bufLen, minSize);
     }
 
-    const ctf::src::Buf buf {_mMemMap
-                                 ->data(bt2c::ByteDataLen::fromBitsDbg(requestedOffsetInFile),
-                                        bt2c::ByteDataLen::fromBitsDbg(bufLen))
-                                 .data(),
-                             bufLen};
+    const ctf::src::Buf buf {_mMemMap->data(requestedOffsetInFile, bufLen).data(), bufLen};
 
     BT_CPPLOGD("CtfFsMedium::buf returns: buf-addr={}, buf-size={}", fmt::ptr(buf.addr()),
                buf.size());
