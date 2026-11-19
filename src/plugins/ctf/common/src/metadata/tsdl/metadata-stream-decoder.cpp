@@ -19,7 +19,7 @@ namespace ctf::src {
 
 MetadataStreamDecoder::_PktHeader::_PktHeader(
     const std::uint32_t magicParam, const bt2c::Uuid& uuidParam, const std::uint32_t checksumParam,
-    const bt2c::BitDataLen contentLenParam, const bt2c::BitDataLen totalLenParam,
+    const bt2c::ByteDataLen contentLenParam, const bt2c::ByteDataLen totalLenParam,
     const std::uint8_t compressionSchemeParam, const std::uint8_t encryptionSchemeParam,
     const std::uint8_t checksumSchemeParam, const std::uint8_t majorVersionParam,
     const std::uint8_t minorVersionParam)
@@ -69,35 +69,34 @@ void MetadataStreamDecoder::_validatePktHeader(const _PktHeader& header) const
                                           header.majorVersion, header.minorVersion);
     }
 
-    try {
-        if (header.contentLen < _PktHeader::len) {
-            BT_CPPLOGE_APPEND_CAUSE_AND_THROW(
-                bt2c::Error, "Packet content length is less than the header length.");
-        }
-
-        if (header.contentLen.hasExtraBits()) {
-            BT_CPPLOGE_APPEND_CAUSE_AND_THROW(bt2c::Error,
-                                              "Packet content length is not a multiple of 8.");
-        }
-    } catch (const bt2c::Error&) {
-        BT_CPPLOGE_APPEND_CAUSE_AND_RETHROW(
-            "Invalid metadata stream packet content length: content-len={:b}", header.contentLen);
+    if (header.contentLen < _PktHeader::len) {
+        BT_CPPLOGE_APPEND_CAUSE_AND_THROW(
+            bt2c::Error,
+            "Invalid metadata stream packet content length: "
+            "packet content length is less than the header length: content-len={}",
+            header.contentLen);
     }
 
-    try {
-        if (header.totalLen < header.contentLen) {
-            BT_CPPLOGE_APPEND_CAUSE_AND_THROW(
-                bt2c::Error, "Packet total length is less than packet content length.");
-        }
-
-        if (header.totalLen.hasExtraBits()) {
-            BT_CPPLOGE_APPEND_CAUSE_AND_THROW(bt2c::Error,
-                                              "Packet total length is not a multiple of 8.");
-        }
-    } catch (const bt2c::Error&) {
-        BT_CPPLOGE_APPEND_CAUSE_AND_RETHROW(
-            "Invalid metadata stream packet total length: total-len={:b}", header.totalLen);
+    if (header.totalLen < header.contentLen) {
+        BT_CPPLOGE_APPEND_CAUSE_AND_THROW(bt2c::Error,
+                                          "Invalid metadata stream packet total length: "
+                                          "packet total length is less than packet content length: "
+                                          "total-len={}, content-len={}",
+                                          header.totalLen, header.contentLen);
     }
+}
+
+bt2c::ByteDataLen MetadataStreamDecoder::_pktHeaderLenFromBits(const bt2c::BitDataLen len,
+                                                               const char * const name) const
+{
+    if (len.hasExtraBits()) {
+        BT_CPPLOGE_APPEND_CAUSE_AND_THROW(bt2c::Error,
+                                          "Invalid metadata stream packet {0} length: "
+                                          "packet {0} length is not a multiple of 8: {0}-len={1:b}",
+                                          name, len);
+    }
+
+    return bt2c::ByteDataLen::fromBitsDbg(len);
 }
 
 std::optional<ByteOrder>
@@ -185,10 +184,8 @@ private:
 
 MetadataStreamDecoder::_PktHeader
 MetadataStreamDecoder::_readPktHeader(const std::uint8_t * const buf, const ByteOrder byteOrder,
-                                      const bt2c::BitDataLen curOffset) const
+                                      const bt2c::ByteDataLen curOffset) const
 {
-    BT_ASSERT(!curOffset.hasExtraBits());
-
     PktHeaderReader reader {byteOrder, buf};
 
     const auto magic = reader.readNextUInt32Field();
@@ -202,24 +199,23 @@ MetadataStreamDecoder::_readPktHeader(const std::uint8_t * const buf, const Byte
     const auto majorVersion = reader.readNextUInt8Field();
     const auto minorVersion = reader.readNextUInt8Field();
 
-    const _PktHeader header {magic,
-                             uuid,
-                             checksum,
-                             contentLen,
-                             totalLen,
-                             compressionScheme,
-                             encryptionScheme,
-                             checksumScheme,
-                             majorVersion,
-                             minorVersion};
-
     try {
+        const _PktHeader header {magic,
+                                 uuid,
+                                 checksum,
+                                 this->_pktHeaderLenFromBits(contentLen, "content"),
+                                 this->_pktHeaderLenFromBits(totalLen, "total"),
+                                 compressionScheme,
+                                 encryptionScheme,
+                                 checksumScheme,
+                                 majorVersion,
+                                 minorVersion};
+
         this->_validatePktHeader(header);
+        return header;
     } catch (const bt2c::Error&) {
         BT_CPPLOGE_APPEND_CAUSE_AND_RETHROW("Invalid packet header: offset={}", curOffset);
     }
-
-    return header;
 }
 
 MetadataStreamDecoder::MetadataStreamDecoder(const bt2c::Logger& parentLogger) noexcept
@@ -236,13 +232,13 @@ std::string MetadataStreamDecoder::_textFromPacketizedMetadata(const bt2c::Const
     BT_ASSERT(byteOrder);
 
     std::string plainTextMetadata;
-    auto curOffset = bt2c::BitDataLen::fromBits(0);
+    auto curOffset = bt2c::ByteDataLen::fromBytes(0);
 
     while (curOffset.bytes() < buffer.size()) {
         try {
             const auto pktData = buffer.data() + curOffset.bytes();
 
-            if (curOffset + _PktHeader::len > bt2c::BitDataLen::fromBytes(buffer.size())) {
+            if (curOffset + _PktHeader::len > bt2c::ByteDataLen::fromBytes(buffer.size())) {
                 BT_CPPLOGW("Remaining buffer isn't large enough to hold a packet header.");
                 break;
             }

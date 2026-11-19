@@ -133,8 +133,8 @@ private:
     struct _PktHeader final
     {
         explicit _PktHeader(std::uint32_t magicParam, const bt2c::Uuid& uuidParam,
-                            std::uint32_t checksumParam, bt2c::BitDataLen contentLenParam,
-                            bt2c::BitDataLen totalLenParam, std::uint8_t compressionSchemeParam,
+                            std::uint32_t checksumParam, bt2c::ByteDataLen contentLenParam,
+                            bt2c::ByteDataLen totalLenParam, std::uint8_t compressionSchemeParam,
                             std::uint8_t encryptionSchemeParam, std::uint8_t checksumSchemeParam,
                             std::uint8_t majorVersionParam, std::uint8_t minorVersionParam);
 
@@ -143,12 +143,12 @@ private:
             return majorVersion == 1 && minorVersion == 8;
         }
 
-        static constexpr auto len = bt2c::BitDataLen::fromBytes(37);
+        static constexpr auto len = bt2c::ByteDataLen::fromBytes(37);
         std::uint32_t magic;
         bt2c::Uuid uuid;
         std::uint32_t checksum;
-        bt2c::BitDataLen contentLen;
-        bt2c::BitDataLen totalLen;
+        bt2c::ByteDataLen contentLen;
+        bt2c::ByteDataLen totalLen;
         std::uint8_t compressionScheme;
         std::uint8_t encryptionScheme;
         std::uint8_t checksumScheme;
@@ -171,11 +171,16 @@ private:
      *
      * `buf` must offer at least `_PktHeader::len.bytes()` bytes
      * of data.
-     *
-     * `curOffset.hasExtraBits()` must return false.
      */
     _PktHeader _readPktHeader(const std::uint8_t *buf, ByteOrder byteOrder,
-                              bt2c::BitDataLen curOffset) const;
+                              bt2c::ByteDataLen curOffset) const;
+
+    /*
+     * Returns the packet header length `len`, named `name` (`content`
+     * or `total`), as a byte data length, throwing `bt2c::Error` if
+     * it's not a multiple of 8 bits.
+     */
+    bt2c::ByteDataLen _pktHeaderLenFromBits(bt2c::BitDataLen len, const char *name) const;
 
     /*
      * Validates the packet header `header`, throwing
