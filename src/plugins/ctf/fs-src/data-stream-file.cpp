@@ -43,7 +43,7 @@ ctf_fs_ds_file_info::ctf_fs_ds_file_info(std::string path, const bt2c::Logger& p
 
 void ctf_fs_ds_index::updateOffsetsInStream()
 {
-    auto offsetInStream = 0_bytes;
+    auto offsetInStream = 0_bits;
 
     for (ctf_fs_ds_index_entry& entry : this->entries) {
         entry.offsetInStream = offsetInStream;
@@ -145,7 +145,7 @@ static std::optional<ctf_fs_ds_index> build_index_from_idx_file(const ctf_fs_ds_
     ctf::src::fs::Medium::UP medium =
         std::make_unique<ctf::src::fs::Medium>(tempIndex, fileInfo.logger());
     ctf::src::PktProps props =
-        ctf::src::readPktProps(traceCls, std::move(medium), 0_bytes, fileInfo.logger());
+        ctf::src::readPktProps(traceCls, std::move(medium), 0_bits, fileInfo.logger());
 
     const ctf::src::DataStreamCls *sc = props.dataStreamCls;
     BT_ASSERT(sc);
@@ -156,7 +156,7 @@ static std::optional<ctf_fs_ds_index> build_index_from_idx_file(const ctf_fs_ds_
 
     ctf_fs_ds_index index;
     ctf_fs_ds_index_entry *prev_index_entry = nullptr;
-    auto totalPacketsSize = 0_bytes;
+    auto totalPacketsSize = 0_bits;
 
     try {
         for (size_t i = 0; i < file_entry_count; i++) {
@@ -248,7 +248,7 @@ build_index_from_stream_file(const ctf_fs_ds_file_info& fileInfo,
     BT_CPPLOGI_SPEC(fileInfo.logger(), "Indexing stream file {}", path);
 
     ctf_fs_ds_index index;
-    auto currentPacketOffset = 0_bytes;
+    auto currentPacketOffset = 0_bits;
 
     while (true) {
         if (currentPacketOffset > fileInfo.size()) {
@@ -330,7 +330,8 @@ Medium::_mFindIndexEntryForOffset(bt2c::BitDataLen offsetInStream) const
 {
     return std::lower_bound(_mIndex.entries.begin(), _mIndex.entries.end(), offsetInStream,
                             [](const auto& entry, const auto offsetInStreamLambda) {
-                                return (entry.offsetInStream + entry.packetSize - 1_bytes) <
+                                return (entry.offsetInStream + entry.packetSize -
+                                        bt2c::BitDataLen::fromBytesDbg(1_bytes)) <
                                        offsetInStreamLambda;
                             });
 }

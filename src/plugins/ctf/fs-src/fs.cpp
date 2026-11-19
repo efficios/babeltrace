@@ -340,12 +340,12 @@ static int add_ds_file_to_ds_file_group(struct ctf_fs_trace *ctf_fs_trace, const
     auto ds_file_info = std::make_unique<ctf_fs_ds_file_info>(path, logger);
     const auto& traceCls = *ctf_fs_trace->cls();
     ctf_fs_ds_index tempIndex;
-    ctf_fs_ds_index_entry tempIndexEntry {path, 0_bytes, ds_file_info->size()};
+    ctf_fs_ds_index_entry tempIndexEntry {path, 0_bits, ds_file_info->size()};
 
     tempIndex.entries.emplace_back(tempIndexEntry);
 
     const auto props =
-        readPktProps(traceCls, std::make_unique<fs::Medium>(tempIndex, logger), 0_bytes, logger);
+        readPktProps(traceCls, std::make_unique<fs::Medium>(tempIndex, logger), 0_bits, logger);
     const auto sc = props.dataStreamCls;
 
     BT_ASSERT(sc);

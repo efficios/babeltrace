@@ -1502,7 +1502,7 @@ private:
     {
         using namespace bt2c::literals::datalen;
 
-        while (_mRemainingLenToSkip != 0_bytes) {
+        while (_mRemainingLenToSkip != 0_bits) {
             /* Require at least one bit of data */
             if constexpr (IsContentDataV) {
                 this->_requireContentData(1_bits);
@@ -3253,7 +3253,7 @@ private:
         BT_ASSERT_DBG(!_mHeadOffsetInCurPkt.hasExtraBits());
 
         /* Require at least one byte of packet content */
-        this->_requireContentData(1_bytes);
+        this->_requireContentData(bt2c::BitDataLen::fromBytesDbg(1_bytes));
 
         const auto bufLen = this->_remainingBufLen();
 

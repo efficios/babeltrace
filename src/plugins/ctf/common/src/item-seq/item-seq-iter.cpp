@@ -977,7 +977,7 @@ void ItemSeqIter::_handleCommonReadRawDataNoNextState()
     BT_ASSERT_DBG(top.elemIndex < top.len);
 
     /* Require at least one byte of packet content */
-    this->_requireContentData(1_bytes);
+    this->_requireContentData(bt2c::BitDataLen::fromBytesDbg(1_bytes));
     BT_ASSERT_DBG(this->_remainingBufLen() >= 1_bytes);
 
     /* Set beginning and end pointers */

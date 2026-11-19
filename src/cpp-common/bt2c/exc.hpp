@@ -64,6 +64,23 @@ public:
     }
 };
 
+/*! @brief Value error. */
+class ValueError : public Error
+{
+public:
+    /*!
+    @brief
+        Builds a value error.
+
+    @param[in] reason
+        Reason of the error (what() returns it).
+    */
+    explicit ValueError(std::string reason = "Value error")
+        : Error {std::move(reason)}
+    {
+    }
+};
+
 /*! @brief Memory error. */
 class MemoryError : public std::bad_alloc
 {

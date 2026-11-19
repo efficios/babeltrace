@@ -103,7 +103,7 @@ lttng_live_stream_iterator_create_msg_iter(lttng_live_stream_iterator *liveStrea
     const ctf::src::TraceCls *ctfTc = liveStreamIter->trace->metadata->traceCls();
     BT_ASSERT(ctfTc);
     ctf::src::PktProps pktProps =
-        ctf::src::readPktProps(*ctfTc, std::move(tempMedium), 0_bytes, liveStreamIter->logger);
+        ctf::src::readPktProps(*ctfTc, std::move(tempMedium), 0_bits, liveStreamIter->logger);
 
     bt2::OptionalBorrowedObject<bt2::TraceClass> tc = ctfTc->libCls();
     BT_ASSERT(tc);
