@@ -20,16 +20,21 @@ using namespace bt2c::literals::datalen;
 TEST_CASE("bt2c::BitDataLen::fromBits() sets the expected number of bits")
 {
     CHECK(bt2c::BitDataLen::fromBits(10).bits() == 10);
+    CHECK(bt2c::BitDataLen::fromBits(0).bits() == 0);
+    CHECK(bt2c::BitDataLen::fromBits(~0ULL).bits() == ~0ULL);
 }
 
 TEST_CASE("bt2c::BitDataLen::fromBytes(unsigned long long) sets the expected number of bits")
 {
     CHECK(bt2c::BitDataLen::fromBytes(4).bits() == 32);
+    CHECK(bt2c::BitDataLen::fromBytes(0).bits() == 0);
+    CHECK(bt2c::BitDataLen::fromBytes((1ULL << 61) - 1).bits() == ~7ULL);
 }
 
 TEST_CASE(
     "bt2c::BitDataLen::fromBytes(unsigned long long) throws when the number of bits doesn't fit")
 {
+    CHECK_THROWS_AS(bt2c::BitDataLen::fromBytes(1ULL << 61), bt2c::OverflowError);
     CHECK_THROWS_WITH(bt2c::BitDataLen::fromBytes(1ULL << 61),
                       "`2305843009213693952 * 8` doesn't fit a 64-bit unsigned integer");
 }
@@ -54,6 +59,8 @@ TEST_CASE(
 TEST_CASE("bt2c::BitDataLen::fromBytesDbg(unsigned long long) sets the expected number of bits")
 {
     CHECK(bt2c::BitDataLen::fromBytesDbg(4).bits() == 32);
+    CHECK(bt2c::BitDataLen::fromBytesDbg(0).bits() == 0);
+    CHECK(bt2c::BitDataLen::fromBytesDbg((1ULL << 61) - 1).bits() == ~7ULL);
 }
 
 TEST_CASE(
@@ -68,14 +75,23 @@ TEST_CASE(
 TEST_CASE("bt2c::BitDataLen operations which may throw are only `noexcept` with the `Dbg` suffix")
 {
     constexpr auto len = bt2c::BitDataLen::fromBits(8);
+    auto mutLen = len;
 
     STATIC_REQUIRE_FALSE(noexcept(bt2c::BitDataLen::fromBytes(1)));
     STATIC_REQUIRE_FALSE(noexcept(len + len));
     STATIC_REQUIRE_FALSE(noexcept(len - len));
+    STATIC_REQUIRE_FALSE(noexcept(mutLen += len));
+    STATIC_REQUIRE_FALSE(noexcept(mutLen -= len));
     STATIC_REQUIRE(noexcept(bt2c::BitDataLen::fromBytesDbg(1)));
     STATIC_REQUIRE(noexcept(len.addDbg(len)));
     STATIC_REQUIRE(noexcept(len.subDbg(len)));
     STATIC_REQUIRE(noexcept(bt2c::BitDataLen::fromBits(1)));
+    STATIC_REQUIRE(noexcept(len.bits()));
+    STATIC_REQUIRE(noexcept(len.bytes()));
+    STATIC_REQUIRE(noexcept(*len));
+    STATIC_REQUIRE(noexcept(len.hasExtraBits()));
+    STATIC_REQUIRE(noexcept(len.extraBitCount()));
+    STATIC_REQUIRE(noexcept(len.isPowOfTwo()));
     STATIC_REQUIRE(noexcept(len < len));
 }
 
@@ -124,6 +140,14 @@ TEST_CASE("bt2c::BitDataLen is usable in constant expressions")
     STATIC_REQUIRE((2_KiBits + 8_bits - 2_bits).bits() == 2 * 1024 + 6);
     STATIC_REQUIRE((bt2c::BitDataLen::fromBytes(3) + bt2c::BitDataLen::fromBytes(3)).bits() == 48);
     STATIC_REQUIRE(bt2c::BitDataLen::fromBytesDbg(3).addDbg(5_bits).subDbg(1_bits).bits() == 28);
+    STATIC_REQUIRE((8_bits - 3_bits).bits() == 5);
+    STATIC_REQUIRE(*bt2c::BitDataLen::fromBits(7) == 7);
+    STATIC_REQUIRE(bt2c::BitDataLen::fromBits(23).bytes() == 2);
+    STATIC_REQUIRE(bt2c::BitDataLen::fromBits(23).hasExtraBits());
+    STATIC_REQUIRE(bt2c::BitDataLen::fromBits(23).extraBitCount() == 7);
+    STATIC_REQUIRE(bt2c::BitDataLen::fromBits(8).isPowOfTwo());
+    STATIC_REQUIRE(3_bits < 4_bits);
+    STATIC_REQUIRE(3_bits == 3_bits);
 }
 
 TEST_CASE("bt2c::BitDataLen::bytes() floors the number of bytes")
@@ -215,29 +239,35 @@ TEST_CASE("bt2c::BitDataLen::operator>=() works as expected")
 TEST_CASE("bt2c::BitDataLen::operator+=() adds bits")
 {
     auto len = bt2c::BitDataLen::fromBits(8);
+    auto& ret = (len += bt2c::BitDataLen::fromBits(4));
 
-    len += bt2c::BitDataLen::fromBits(4);
     CHECK(len == bt2c::BitDataLen::fromBits(12));
+    CHECK(&ret == &len);
 }
 
 TEST_CASE("bt2c::BitDataLen::operator-=() subtracts bits")
 {
     auto len = bt2c::BitDataLen::fromBits(8);
+    auto& ret = (len -= bt2c::BitDataLen::fromBits(4));
 
-    len -= bt2c::BitDataLen::fromBits(4);
     CHECK(len == bt2c::BitDataLen::fromBits(4));
+    CHECK(&ret == &len);
 }
 
 TEST_CASE("operator+() returns the sum of two `bt2c::BitDataLen` instances")
 {
-    CHECK(bt2c::BitDataLen::fromBits(8) + bt2c::BitDataLen::fromBits(4) ==
-          bt2c::BitDataLen::fromBits(12));
+    const auto len = bt2c::BitDataLen::fromBits(8);
+
+    CHECK(len + bt2c::BitDataLen::fromBits(4) == bt2c::BitDataLen::fromBits(12));
+    CHECK(len == bt2c::BitDataLen::fromBits(8));
 }
 
 TEST_CASE("operator-() returns the difference of two `bt2c::BitDataLen` instances")
 {
-    CHECK(bt2c::BitDataLen::fromBits(8) - bt2c::BitDataLen::fromBits(4) ==
-          bt2c::BitDataLen::fromBits(4));
+    const auto len = bt2c::BitDataLen::fromBits(8);
+
+    CHECK(len - bt2c::BitDataLen::fromBits(4) == bt2c::BitDataLen::fromBits(4));
+    CHECK(len == bt2c::BitDataLen::fromBits(8));
 }
 
 TEST_CASE("`_bits` user-defined literal creates the expected `bt2c::BitDataLen`")
@@ -671,6 +701,7 @@ TEST_CASE("{fmt} human-readable formatting of an exact `bt2c::BitDataLen`")
     CHECK(fmt::format("{:h}", bt2c::BitDataLen::fromBytes(44_MiBytes)) == "44MiB");
     CHECK(fmt::format("{:h}", bt2c::BitDataLen::fromBytes(133_GiBytes)) == "133GiB");
     CHECK(fmt::format("{:h}", bt2c::BitDataLen::fromBytes(1024_GiBytes)) == "1TiB");
+    CHECK(fmt::format("{:h}", bt2c::BitDataLen::fromBytes(1ULL << 60)) == "1EiB");
 }
 
 TEST_CASE("{fmt} human-readable formatting of an inexact `bt2c::BitDataLen`")
