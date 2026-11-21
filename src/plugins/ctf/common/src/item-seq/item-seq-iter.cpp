@@ -49,6 +49,22 @@ ItemSeqIter::_StackFrame::_StackFrame(const _State restoringStateParam, const Fc
 
 void ItemSeqIter::seekPkt(const bt2c::BitDataLen pktOffset)
 {
+    /*
+     * Make sure that `pktOffset` is at most `_maxEndOffsetInItemSeq`:
+     * the end offset check of _handleSetPktInfoItemState() relies on
+     * it.
+     *
+     * Not using CTF_SRC_ITEM_SEQ_ITER_CPPLOGE_APPEND_CAUSE_AND_THROW()
+     * because the current head offset is meaningless here.
+     */
+    if (*pktOffset > _maxEndOffsetInItemSeq) {
+        BT_CPPLOGE_APPEND_CAUSE_AND_THROW(
+            bt2c::Error,
+            "Packet offset is greater than the maximum supported offset "
+            "({} bits): pkt-offset-in-item-seq={:b}",
+            _maxEndOffsetInItemSeq, pktOffset);
+    }
+
     /* New packet offset within the whole item sequence */
     _mCurPktOffsetInItemSeq = pktOffset;
 
@@ -588,10 +604,13 @@ ItemSeqIter::_StateHandlingReaction ItemSeqIter::_handleSetPktInfoItemState()
          * from this point, this is what makes the `Dbg` operations
          * involving packet offsets and lengths, as well as aligning the
          * decoding head (see _alignHead()), safe.
+         *
+         * `_mCurPktOffsetInItemSeq` is at most `_maxEndOffsetInItemSeq`
+         * (see seekPkt() and _handleEndReadPktState()), so the
+         * subtraction can't overflow.
          */
         if (_mCurPktExpectedLens.total != this->_infBitDataLen() &&
-            (*_mCurPktOffsetInItemSeq > _maxEndOffsetInItemSeq ||
-             *_mCurPktExpectedLens.total > _maxEndOffsetInItemSeq - *_mCurPktOffsetInItemSeq)) {
+            *_mCurPktExpectedLens.total > _maxEndOffsetInItemSeq - *_mCurPktOffsetInItemSeq) {
             CTF_SRC_ITEM_SEQ_ITER_CPPLOGE_APPEND_CAUSE_AND_THROW(
                 "end offset of current packet is greater than the maximum supported offset "
                 "({} bits): pkt-offset-in-item-seq={:b}, expected-total-len={:b}",

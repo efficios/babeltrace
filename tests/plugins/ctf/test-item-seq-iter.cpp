@@ -9,11 +9,14 @@
 #include <string>
 #include <utility>
 
+#include "cpp-common/bt2/error.hpp"
 #include "cpp-common/bt2c/data-len.hpp"
+#include "cpp-common/bt2c/exc.hpp"
 #include "cpp-common/bt2c/logging.hpp"
 
 #include "catch2/catch_test_macros.hpp"
 #include "catch2/generators/catch_generators.hpp"
+#include "catch2/matchers/catch_matchers_string.hpp"
 #include "plugins/ctf/common/src/clk-cls-cfg.hpp"
 #include "plugins/ctf/common/src/item-seq/item-seq-iter.hpp"
 #include "plugins/ctf/common/src/item-seq/medium.hpp"
@@ -65,6 +68,32 @@ const std::string minimalMetadata = "\x1e"
                                     R"({"type": "data-stream-class"})";
 
 /*
+ * Requires that func() throws `bt2c::Error` and checks that the message
+ * of the innermost cause of the error of the current thread contains
+ * `expectedMsgSubstr`.
+ *
+ * Clears the error of the current thread.
+ */
+template <typename FuncT>
+void requireThrowsAndClearError(FuncT&& func, const std::string& expectedMsgSubstr)
+{
+    REQUIRE_THROWS_AS(func(), bt2c::Error);
+
+    const auto error = bt2::takeCurrentThreadError();
+
+    REQUIRE(error);
+    REQUIRE(error.length() > 0);
+    CHECK_THAT(std::string {error[0].message()},
+               Catch::Matchers::ContainsSubstring(expectedMsgSubstr));
+}
+
+/*
+ * Part of the error message when a packet offset is too large.
+ */
+const std::string pktOffsetTooLargeMsg =
+    "Packet offset is greater than the maximum supported offset";
+
+/*
  * Maximum supported packet offset (bits): 2^64 - `ctf::src::maxAlign`.
  */
 constexpr unsigned long long maxPktOffsetBits = 0ULL - ctf::src::maxAlign;
@@ -90,21 +119,25 @@ TEST_CASE_METHOD(ItemSeqIterFixture,
 }
 
 TEST_CASE_METHOD(ItemSeqIterFixture,
-                 "ctf::src::ItemSeqIter::seekPkt() accepts an offset which is too large")
+                 "ctf::src::ItemSeqIter::seekPkt() throws when the offset is too large")
 {
     const auto pktOffsetBits = GENERATE(maxPktOffsetBits + 8, ~7ULL);
 
-    /* No data at this offset: the iterator ends without an error */
-    CHECK_NOTHROW(_mIter.seekPkt(bt2c::BitDataLen::fromBits(pktOffsetBits)));
-    CHECK(!_mIter.next());
+    requireThrowsAndClearError(
+        [this, pktOffsetBits] {
+            _mIter.seekPkt(bt2c::BitDataLen::fromBits(pktOffsetBits));
+        },
+        pktOffsetTooLargeMsg);
 }
 
-TEST_CASE("`ctf::src::ItemSeqIter` constructor accepts a packet offset which is too large")
+TEST_CASE("`ctf::src::ItemSeqIter` constructor throws when the packet offset is too large")
 {
     const auto traceCls = parseMetadata(minimalMetadata);
-    ctf::src::ItemSeqIter iter {std::make_unique<NoDataMedium>(), *traceCls,
-                                bt2c::BitDataLen::fromBits(maxPktOffsetBits + 8), testLogger()};
 
-    /* No data at this offset: the iterator ends without an error */
-    CHECK(!iter.next());
+    requireThrowsAndClearError(
+        [&traceCls] {
+            ctf::src::ItemSeqIter {std::make_unique<NoDataMedium>(), *traceCls,
+                                   bt2c::BitDataLen::fromBits(maxPktOffsetBits + 8), testLogger()};
+        },
+        pktOffsetTooLargeMsg);
 }

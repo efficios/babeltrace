@@ -751,6 +751,9 @@ public:
      *
      * It's guaranteed that this constructor doesn't throw
      * `bt2c::TryAgain` or a medium error.
+     *
+     * Throws `bt2c::Error` if `pktOffset` is greater than the maximum
+     * supported offset.
      */
     explicit ItemSeqIter(Medium::UP medium, const TraceCls& traceCls, bt2c::BitDataLen pktOffset,
                          const bt2c::Logger& parentLogger);
@@ -768,6 +771,9 @@ public:
      *
      * It's guaranteed that this method doesn't throw `bt2c::TryAgain`
      * or a medium error.
+     *
+     * Throws `bt2c::Error` if `pktOffset` is greater than the maximum
+     * supported offset.
      */
     void seekPkt(bt2c::BitDataLen pktOffset);
 
