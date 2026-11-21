@@ -70,6 +70,7 @@ noinst_LTLIBRARIES = \
 	plugins/common/param-validation/libparam-validation.la \
 	plugins/ctf/common/metadata/libctf-ast.la \
 	plugins/ctf/common/metadata/libctf-parser.la \
+	plugins/ctf/common/src/libctf-src.la \
 	so-handle/libso-handle.la \
 	string-format/libstring-format.la
 
@@ -380,6 +381,52 @@ endif
 
 BUILT_SOURCES += \
 	plugins/ctf/common/src/metadata/tsdl/parser.hpp
+
+plugins_ctf_common_src_libctf_src_la_SOURCES = \
+	plugins/ctf/common/src/clk-cls-cfg.hpp \
+	plugins/ctf/common/src/item-seq/item.cpp \
+	plugins/ctf/common/src/item-seq/item.hpp \
+	plugins/ctf/common/src/item-seq/item-seq-iter.cpp \
+	plugins/ctf/common/src/item-seq/item-seq-iter.hpp \
+	plugins/ctf/common/src/item-seq/item-visitor.cpp \
+	plugins/ctf/common/src/item-seq/item-visitor.hpp \
+	plugins/ctf/common/src/item-seq/logging-item-visitor.cpp \
+	plugins/ctf/common/src/item-seq/logging-item-visitor.hpp \
+	plugins/ctf/common/src/item-seq/medium.cpp \
+	plugins/ctf/common/src/item-seq/medium.hpp \
+	plugins/ctf/common/src/metadata/ctf-ir.cpp \
+	plugins/ctf/common/src/metadata/ctf-ir.hpp \
+	plugins/ctf/common/src/metadata/json/ctf-2-fc-builder.cpp \
+	plugins/ctf/common/src/metadata/json/ctf-2-fc-builder.hpp \
+	plugins/ctf/common/src/metadata/json/ctf-2-metadata-stream-parser.cpp \
+	plugins/ctf/common/src/metadata/json/ctf-2-metadata-stream-parser.hpp \
+	plugins/ctf/common/src/metadata/json/fcs-with-role.cpp \
+	plugins/ctf/common/src/metadata/json/fcs-with-role.hpp \
+	plugins/ctf/common/src/metadata/json/key-fc-types.cpp \
+	plugins/ctf/common/src/metadata/json/key-fc-types.hpp \
+	plugins/ctf/common/src/metadata/json/normalize-field-locs.cpp \
+	plugins/ctf/common/src/metadata/json/normalize-field-locs.hpp \
+	plugins/ctf/common/src/metadata/json/resolve-fcs-with-int-sel.cpp \
+	plugins/ctf/common/src/metadata/json/resolve-fcs-with-int-sel.hpp \
+	plugins/ctf/common/src/metadata/json/utils.cpp \
+	plugins/ctf/common/src/metadata/json/utils.hpp \
+	plugins/ctf/common/src/metadata/json/val-req.cpp \
+	plugins/ctf/common/src/metadata/json/val-req.hpp \
+	plugins/ctf/common/src/metadata/json/validate-scope-fc-roles.cpp \
+	plugins/ctf/common/src/metadata/json/validate-scope-fc-roles.hpp \
+	plugins/ctf/common/src/metadata/metadata-stream-parser.cpp \
+	plugins/ctf/common/src/metadata/metadata-stream-parser.hpp \
+	plugins/ctf/common/src/metadata/metadata-stream-parser-utils.cpp \
+	plugins/ctf/common/src/metadata/metadata-stream-parser-utils.hpp \
+	plugins/ctf/common/src/metadata/tsdl/ctf-1-metadata-stream-parser.cpp \
+	plugins/ctf/common/src/metadata/tsdl/ctf-1-metadata-stream-parser.hpp \
+	plugins/ctf/common/src/metadata/tsdl/metadata-stream-decoder.cpp \
+	plugins/ctf/common/src/metadata/tsdl/metadata-stream-decoder.hpp \
+	plugins/ctf/common/src/msg-iter.cpp \
+	plugins/ctf/common/src/msg-iter.hpp \
+	plugins/ctf/common/src/null-cp-finder.hpp \
+	plugins/ctf/common/src/pkt-props.cpp \
+	plugins/ctf/common/src/pkt-props.hpp
 
 ALL_LOCAL =
 
@@ -780,51 +827,7 @@ plugin_ctf_sources = \
 	plugins/ctf/common/metadata/int-range.hpp \
 	plugins/ctf/common/metadata/int-range-set.hpp \
 	plugins/ctf/common/metadata/json-strings.hpp \
-	plugins/ctf/common/src/clk-cls-cfg.hpp \
 	plugins/ctf/common/lttng-index.hpp \
-	plugins/ctf/common/src/item-seq/item.cpp \
-	plugins/ctf/common/src/item-seq/item.hpp \
-	plugins/ctf/common/src/item-seq/item-seq-iter.cpp \
-	plugins/ctf/common/src/item-seq/item-seq-iter.hpp \
-	plugins/ctf/common/src/item-seq/item-visitor.cpp \
-	plugins/ctf/common/src/item-seq/item-visitor.hpp \
-	plugins/ctf/common/src/item-seq/logging-item-visitor.cpp \
-	plugins/ctf/common/src/item-seq/logging-item-visitor.hpp \
-	plugins/ctf/common/src/item-seq/medium.cpp \
-	plugins/ctf/common/src/item-seq/medium.hpp \
-	plugins/ctf/common/src/metadata/ctf-ir.cpp \
-	plugins/ctf/common/src/metadata/ctf-ir.hpp \
-	plugins/ctf/common/src/metadata/json/ctf-2-fc-builder.cpp \
-	plugins/ctf/common/src/metadata/json/ctf-2-fc-builder.hpp \
-	plugins/ctf/common/src/metadata/json/ctf-2-metadata-stream-parser.cpp \
-	plugins/ctf/common/src/metadata/json/ctf-2-metadata-stream-parser.hpp \
-	plugins/ctf/common/src/metadata/json/fcs-with-role.cpp \
-	plugins/ctf/common/src/metadata/json/fcs-with-role.hpp \
-	plugins/ctf/common/src/metadata/json/key-fc-types.cpp \
-	plugins/ctf/common/src/metadata/json/key-fc-types.hpp \
-	plugins/ctf/common/src/metadata/json/normalize-field-locs.cpp \
-	plugins/ctf/common/src/metadata/json/normalize-field-locs.hpp \
-	plugins/ctf/common/src/metadata/json/resolve-fcs-with-int-sel.cpp \
-	plugins/ctf/common/src/metadata/json/resolve-fcs-with-int-sel.hpp \
-	plugins/ctf/common/src/metadata/json/utils.cpp \
-	plugins/ctf/common/src/metadata/json/utils.hpp \
-	plugins/ctf/common/src/metadata/json/val-req.cpp \
-	plugins/ctf/common/src/metadata/json/val-req.hpp \
-	plugins/ctf/common/src/metadata/json/validate-scope-fc-roles.cpp \
-	plugins/ctf/common/src/metadata/json/validate-scope-fc-roles.hpp \
-	plugins/ctf/common/src/metadata/metadata-stream-parser.cpp \
-	plugins/ctf/common/src/metadata/metadata-stream-parser.hpp \
-	plugins/ctf/common/src/metadata/metadata-stream-parser-utils.cpp \
-	plugins/ctf/common/src/metadata/metadata-stream-parser-utils.hpp \
-	plugins/ctf/common/src/metadata/tsdl/ctf-1-metadata-stream-parser.cpp \
-	plugins/ctf/common/src/metadata/tsdl/ctf-1-metadata-stream-parser.hpp \
-	plugins/ctf/common/src/metadata/tsdl/metadata-stream-decoder.cpp \
-	plugins/ctf/common/src/metadata/tsdl/metadata-stream-decoder.hpp \
-	plugins/ctf/common/src/msg-iter.cpp \
-	plugins/ctf/common/src/msg-iter.hpp \
-	plugins/ctf/common/src/null-cp-finder.hpp \
-	plugins/ctf/common/src/pkt-props.cpp \
-	plugins/ctf/common/src/pkt-props.hpp \
 	plugins/ctf/fs-sink/fs-sink-ctf-meta.hpp \
 	plugins/ctf/fs-sink/fs-sink-stream.cpp \
 	plugins/ctf/fs-sink/fs-sink-stream.hpp \
@@ -866,6 +869,7 @@ plugins_ctf_babeltrace_plugin_ctf_la_LDFLAGS = \
 	-avoid-version -module $(LD_NOTEXT)
 
 plugins_ctf_babeltrace_plugin_ctf_la_LIBADD = \
+	plugins/ctf/common/src/libctf-src.la \
 	plugins/ctf/common/metadata/libctf-parser.la \
 	plugins/ctf/common/metadata/libctf-ast.la \
 	plugins/common/param-validation/libparam-validation.la \
@@ -960,6 +964,7 @@ plugins_ctf_libbabeltrace_plugin_ctf_builtin_la_SOURCES = $(plugin_ctf_sources)
 plugins_ctf_libbabeltrace_plugin_ctf_builtin_la_CPPFLAGS = \
 	$(AM_CPPFLAGS) -DBT_BUILT_IN_PLUGINS
 plugins_ctf_libbabeltrace_plugin_ctf_builtin_la_LIBADD = \
+	plugins/ctf/common/src/libctf-src.la \
 	plugins/ctf/common/metadata/libctf-parser.la \
 	plugins/ctf/common/metadata/libctf-ast.la
 
