@@ -1,0 +1,44 @@
+--- metadata
+/* CTF 1.8 */
+
+typealias integer { size = 8; align = 8; signed = false; } := uint8_t;
+typealias integer { size = 32; align = 8; signed = false; } := uint32_t;
+
+trace {
+    major = 1;
+    minor = 8;
+    byte_order = le;
+    packet.header := struct {
+        uint32_t magic;
+    };
+};
+
+stream {
+    packet.context := struct {
+        uint8_t content_size;
+    };
+};
+
+event {
+    name = "ev";
+    fields := struct {
+        integer { size = 3; align = 1; signed = false; } v;
+    };
+};
+
+--- channel0
+!le
+
+# packet header
+[     0xc1fc1fc1 : 32]  # `magic`
+
+# packet context: no `packet_size` field, so that the expected total
+# length is the expected content length
+[             43 : 8]   # `content_size`
+
+# event: the packet content ends after the 3 bits of `v`; the 5
+# remaining bits only complete the byte
+05                      # `v`
+
+--- @error
+At 40 bits: expected total length of current packet (43 bits) isn't a multiple of 8 bits.

@@ -203,6 +203,7 @@ EXTRA_DIST = \
 	plugins/src.ctf.fs/fail/data/ctf-1.8-not-enough-data-static-len-str.mctf \
 	plugins/src.ctf.fs/fail/data/ctf-1.8-pkt-content-len-gt-pkt-total-len.mctf \
 	plugins/src.ctf.fs/fail/data/ctf-1.8-pkt-content-len-lt-header-ctx-len.mctf \
+	plugins/src.ctf.fs/fail/data/ctf-1.8-pkt-content-len-not-multiple-of-8.mctf \
 	plugins/src.ctf.fs/fail/data/ctf-1.8-pkt-total-len-not-multiple-of-8.mctf \
 	plugins/src.ctf.fs/fail/data/ctf-1.8-pkt-total-len-overflow.mctf \
 	plugins/src.ctf.fs/fail/data/ctf-1.8-unknown-data-stream-cls-id.mctf \
@@ -221,6 +222,7 @@ EXTRA_DIST = \
 	plugins/src.ctf.fs/fail/data/ctf-2-not-enough-data-var-len-int.mctf \
 	plugins/src.ctf.fs/fail/data/ctf-2-pkt-content-len-gt-pkt-total-len.mctf \
 	plugins/src.ctf.fs/fail/data/ctf-2-pkt-content-len-lt-header-ctx-len.mctf \
+	plugins/src.ctf.fs/fail/data/ctf-2-pkt-content-len-not-multiple-of-8.mctf \
 	plugins/src.ctf.fs/fail/data/ctf-2-pkt-total-len-not-multiple-of-8.mctf \
 	plugins/src.ctf.fs/fail/data/ctf-2-unknown-data-stream-cls-id.mctf \
 	plugins/src.ctf.fs/fail/metadata/ctf-1.8-bitfield-array-declarator.mctf \
