@@ -1478,7 +1478,6 @@ lib_plugin_providers_dup_bt_plugin_provider_dup_la_LDFLAGS = $(TEST_PLUGIN_LDFLA
 lib_plugin_providers_dup_bt_plugin_provider_dup_la_LIBADD = $(TEST_PLUGIN_LIBADD)
 
 noinst_PROGRAMS += lib/plugin-providers/load-plugin-providers.bin
-lib_plugin_providers_load_plugin_providers_bin_SOURCES = lib/plugin-providers/load-plugin-providers.cpp
 lib_plugin_providers_load_plugin_providers_bin_LDADD = \
 	$(top_builddir)/src/lib/libbabeltrace2.la \
 	$(FMT_LDADD)
@@ -1561,7 +1560,6 @@ plugins_sink_ctf_fs_succeed_gen_trace_double_bin_LDADD = $(GEN_TRACE_LDADD)
 if ENABLE_DEBUG_INFO
 
 noinst_PROGRAMS += plugins/flt.lttng-utils.debug-info/dwarf-test.bin
-plugins_flt_lttng_utils_debug_info_dwarf_test_bin_SOURCES = plugins/flt.lttng-utils.debug-info/dwarf-test.cpp
 plugins_flt_lttng_utils_debug_info_dwarf_test_bin_CPPFLAGS = \
 	$(AM_CPPFLAGS) \
 	-I$(top_srcdir)/src/plugins
@@ -1574,7 +1572,6 @@ plugins_flt_lttng_utils_debug_info_dwarf_test_bin_LDADD = \
 	$(ELFUTILS_LIBS)
 
 noinst_PROGRAMS += plugins/flt.lttng-utils.debug-info/bin-info-test.bin
-plugins_flt_lttng_utils_debug_info_bin_info_test_bin_SOURCES = plugins/flt.lttng-utils.debug-info/bin-info-test.cpp
 plugins_flt_lttng_utils_debug_info_bin_info_test_bin_CPPFLAGS = \
 	$(AM_CPPFLAGS) \
 	-I$(top_srcdir)/src/plugins
