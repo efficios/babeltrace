@@ -1427,6 +1427,13 @@ noinst_PROGRAMS += plugins/sink.ctf.fs/succeed/gen-trace-double.bin
 plugins_sink_ctf_fs_succeed_gen_trace_double_bin_SOURCES = plugins/sink.ctf.fs/succeed/gen-trace-double.c
 plugins_sink_ctf_fs_succeed_gen_trace_double_bin_LDADD = $(GEN_TRACE_LDADD)
 
+noinst_PROGRAMS += plugins/ctf/test-item-seq-iter
+plugins_ctf_test_item_seq_iter_LDADD = \
+	$(top_builddir)/src/plugins/ctf/common/src/libctf-src.la \
+	$(top_builddir)/src/plugins/ctf/common/metadata/libctf-parser.la \
+	$(top_builddir)/src/plugins/ctf/common/metadata/libctf-ast.la \
+	$(CPP_COMMON_LIB_TEST_LDADD)
+
 if ENABLE_DEBUG_INFO
 
 noinst_PROGRAMS += plugins/flt.lttng-utils.debug-info/dwarf-test.bin
