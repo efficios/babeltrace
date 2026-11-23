@@ -1585,27 +1585,48 @@ private:
     }
 
     /*
+     * Throws that `len` bits of data are required at this point.
+     *
+     * Not inline to keep _requireData() small.
+     */
+    [[noreturn, gnu::noinline, gnu::cold]] void _throwDataRequired(const bt2c::DataLen len)
+    {
+        CTF_SRC_ITEM_SEQ_ITER_CPPLOGE_APPEND_CAUSE_AND_THROW(
+            "{} bits of data required at this point.", *len);
+    }
+
+    /*
+     * Throws that `len` bits of packet content are required at this
+     * point.
+     *
+     * Not inline to keep _requireContentData() small.
+     */
+    [[noreturn, gnu::noinline, gnu::cold]] void _throwPktContentRequired(const bt2c::DataLen len)
+    {
+        CTF_SRC_ITEM_SEQ_ITER_CPPLOGE_APPEND_CAUSE_AND_THROW(
+            "{} bits of packet content required at this point, "
+            "but only {} bits of packet content remain.",
+            *len, *this->_remainingPktContentLen());
+    }
+
+    /*
      * Requires `len` bits of data, throwing if not possible.
      */
-    void _requireData(const bt2c::DataLen len)
+    [[gnu::always_inline]] void _requireData(const bt2c::DataLen len)
     {
-        if (!this->_tryHaveData(len)) {
-            CTF_SRC_ITEM_SEQ_ITER_CPPLOGE_APPEND_CAUSE_AND_THROW(
-                "{} bits of data required at this point.", *len);
+        if (G_UNLIKELY(!this->_tryHaveData(len))) {
+            this->_throwDataRequired(len);
         }
     }
 
     /*
      * Requires `len` bits of content data, throwing if not possible.
      */
-    void _requireContentData(const bt2c::DataLen len)
+    [[gnu::always_inline]] void _requireContentData(const bt2c::DataLen len)
     {
-        if (len > this->_remainingPktContentLen()) {
+        if (G_UNLIKELY(len > this->_remainingPktContentLen())) {
             /* Going past the packet content */
-            CTF_SRC_ITEM_SEQ_ITER_CPPLOGE_APPEND_CAUSE_AND_THROW(
-                "{} bits of packet content required at this point, "
-                "but only {} bits of packet content remain.",
-                *len, *this->_remainingPktContentLen());
+            this->_throwPktContentRequired(len);
         }
 
         this->_requireData(len);
