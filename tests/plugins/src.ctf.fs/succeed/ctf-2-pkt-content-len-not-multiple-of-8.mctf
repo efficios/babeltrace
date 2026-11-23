@@ -1,0 +1,68 @@
+--- metadata
+[
+{
+  "type": "preamble",
+  "version": 2
+},
+{
+  "type": "trace-class"
+},
+{
+  "type": "data-stream-class",
+  "packet-context-field-class": {
+    "type": "structure",
+    "member-classes": [{
+      "name": "packet_size",
+      "field-class": {
+        "type": "fixed-length-unsigned-integer",
+        "length": 8,
+        "alignment": 8,
+        "byte-order": "little-endian",
+        "roles": ["packet-total-length"]
+      }
+    },{
+      "name": "content_size",
+      "field-class": {
+        "type": "fixed-length-unsigned-integer",
+        "length": 8,
+        "alignment": 8,
+        "byte-order": "little-endian",
+        "roles": ["packet-content-length"]
+      }
+    }]
+  }
+},
+{
+  "type": "event-record-class",
+  "name": "ev",
+  "payload-field-class": {
+    "type": "structure",
+    "member-classes": [{
+      "name": "v",
+      "field-class": {
+        "type": "fixed-length-unsigned-integer",
+        "length": 3,
+        "alignment": 1,
+        "byte-order": "little-endian"
+      }
+    }]
+  }
+}
+]
+
+--- channel0
+!le
+
+# Packet 1: the content ends 2 bits before the end of the packet
+[             24 : 8]   # `packet_size`
+[             22 : 8]   # `content_size`
+
+# Two events, `v` is 5 and then 2, followed by 2 padding bits
+d5
+
+# Packet 2: the content ends 5 bits before the end of the packet
+[             24 : 8]   # `packet_size`
+[             19 : 8]   # `content_size`
+
+# One event, `v` is 3, followed by 5 padding bits
+fb

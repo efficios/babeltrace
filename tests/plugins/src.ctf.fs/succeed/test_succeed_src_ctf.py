@@ -166,6 +166,20 @@ def test_clock_offset_goes_back_in_time():
     )
 
 
+# Test for packets of which the content length isn't a multiple of
+# 8 bits, but the total length is.
+@pytest.mark.parametrize(["ctf_version", "mip_version"], btu.CTF_MIP_PARAMS)
+def test_pkt_content_len_not_multiple_of_8(ctf_version, mip_version):
+    ctf_version_str = "1.8" if ctf_version == 1 else "2"
+
+    btu.convert_sink_text_details_test(
+        _EXPECT_DIR / f"ctf-{ctf_version_str}-pkt-content-len-not-multiple-of-8.mctf",
+        _EXPECT_DIR / "trace-pkt-content-len-not-multiple-of-8.expect",
+        details_params={"with-trace-name": False, "with-stream-name": False},
+        mip_version=mip_version,
+    )
+
+
 # Test the `force-clock-class-origin-unix-epoch` parameter with
 # two traces.
 @pytest.mark.parametrize(["ctf_version", "mip_version"], btu.CTF_MIP_PARAMS)

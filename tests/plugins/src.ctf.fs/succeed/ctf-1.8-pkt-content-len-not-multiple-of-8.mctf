@@ -1,0 +1,41 @@
+--- metadata
+/* CTF 1.8 */
+
+typealias integer { size = 8; align = 8; signed = false; } := uint8_t;
+
+trace {
+    major = 1;
+    minor = 8;
+    byte_order = le;
+};
+
+stream {
+    packet.context := struct {
+        uint8_t packet_size;
+        uint8_t content_size;
+    };
+};
+
+event {
+    name = "ev";
+    fields := struct {
+        integer { size = 3; align = 1; signed = false; } v;
+    };
+};
+
+--- channel0
+!le
+
+# Packet 1: the content ends 2 bits before the end of the packet
+[             24 : 8]   # `packet_size`
+[             22 : 8]   # `content_size`
+
+# Two events, `v` is 5 and then 2, followed by 2 padding bits
+d5
+
+# Packet 2: the content ends 5 bits before the end of the packet
+[             24 : 8]   # `packet_size`
+[             19 : 8]   # `content_size`
+
+# One event, `v` is 3, followed by 5 padding bits
+fb

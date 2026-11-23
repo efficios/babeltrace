@@ -753,6 +753,8 @@ EXTRA_DIST = \
 	plugins/src.ctf.fs/metadata-info-succeed1.expect \
 	plugins/src.ctf.fs/succeed/clock-offset-goes-back-in-time/chunk1.mctf \
 	plugins/src.ctf.fs/succeed/clock-offset-goes-back-in-time/chunk2.mctf \
+	plugins/src.ctf.fs/succeed/ctf-1.8-pkt-content-len-not-multiple-of-8.mctf \
+	plugins/src.ctf.fs/succeed/ctf-2-pkt-content-len-not-multiple-of-8.mctf \
 	plugins/src.ctf.fs/succeed/test_succeed_src_ctf.py \
 	plugins/src.ctf.fs/succeed/trace-2packets-barectf-event-before-packet-ctf1-mip0.expect \
 	plugins/src.ctf.fs/succeed/trace-2packets-barectf-event-before-packet-ctf1-mip1.expect \
@@ -774,6 +776,7 @@ EXTRA_DIST = \
 	plugins/src.ctf.fs/succeed/trace-lttng-tracefile-rotation-ctf2-mip1.expect \
 	plugins/src.ctf.fs/succeed/trace-meta-clk-cls-before-trace-cls.expect \
 	plugins/src.ctf.fs/succeed/trace-meta-ctx-sequence.expect \
+	plugins/src.ctf.fs/succeed/trace-pkt-content-len-not-multiple-of-8.expect \
 	plugins/src.ctf.fs/succeed/trace-session-rotation-ctf1-mip0.expect \
 	plugins/src.ctf.fs/succeed/trace-session-rotation-ctf1-mip1.expect \
 	plugins/src.ctf.fs/succeed/trace-session-rotation-ctf2-mip1.expect \
