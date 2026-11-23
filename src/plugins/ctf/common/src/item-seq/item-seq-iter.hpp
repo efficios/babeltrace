@@ -1747,696 +1747,539 @@ private:
     }
 
     /*
+     * How to prepare to read an instance of some field class.
+     */
+    struct _FieldPrep final
+    {
+        /* Kind of field */
+        enum class Kind
+        {
+            /* Scalar field: see _prepareToReadScalarField() */
+            Scalar,
+
+            /* Container field: see _prepareToReadContainerField() */
+            Container,
+        };
+
+        Kind kind;
+
+        /* State to set */
+        _State state;
+
+        /* State to restore afterwards (`Kind::Container` only) */
+        _State restoringState;
+    };
+
+    static constexpr _FieldPrep _scalarFieldPrep(const _State state) noexcept
+    {
+        return _FieldPrep {_FieldPrep::Kind::Scalar, state, _State {}};
+    }
+
+    static constexpr _FieldPrep _containerFieldPrep(const _State state,
+                                                    const _State restoringState) noexcept
+    {
+        return _FieldPrep {_FieldPrep::Kind::Container, state, restoringState};
+    }
+
+    /*
+     * Returns how to prepare to read an instance of a field class
+     * having the deep type `deepType`.
+     *
+     * _fieldPreps() calls this function for each deep type at compile
+     * time: _prepareToReadField() doesn't call it.
+     */
+    static constexpr _FieldPrep _fieldPrep(const FcDeepType deepType) noexcept
+    {
+        switch (deepType) {
+        case FcDeepType::FixedLenBitArrayBe:
+            return _scalarFieldPrep(_State::ReadFixedLenBitArrayFieldBe);
+        case FcDeepType::FixedLenBitArrayLe:
+            return _scalarFieldPrep(_State::ReadFixedLenBitArrayFieldLe);
+        case FcDeepType::FixedLenBitArrayBa8:
+            return _scalarFieldPrep(_State::ReadFixedLenBitArrayFieldBa8);
+        case FcDeepType::FixedLenBitArrayBa16Le:
+            return _scalarFieldPrep(_State::ReadFixedLenBitArrayFieldBa16Le);
+        case FcDeepType::FixedLenBitArrayBa16Be:
+            return _scalarFieldPrep(_State::ReadFixedLenBitArrayFieldBa16Be);
+        case FcDeepType::FixedLenBitArrayBa32Le:
+            return _scalarFieldPrep(_State::ReadFixedLenBitArrayFieldBa32Le);
+        case FcDeepType::FixedLenBitArrayBa32Be:
+            return _scalarFieldPrep(_State::ReadFixedLenBitArrayFieldBa32Be);
+        case FcDeepType::FixedLenBitArrayBa64Le:
+            return _scalarFieldPrep(_State::ReadFixedLenBitArrayFieldBa64Le);
+        case FcDeepType::FixedLenBitArrayBa64Be:
+            return _scalarFieldPrep(_State::ReadFixedLenBitArrayFieldBa64Be);
+        case FcDeepType::FixedLenBitMapBe:
+            return _scalarFieldPrep(_State::ReadFixedLenBitMapFieldBe);
+        case FcDeepType::FixedLenBitMapLe:
+            return _scalarFieldPrep(_State::ReadFixedLenBitMapFieldLe);
+        case FcDeepType::FixedLenBitMapBa8:
+            return _scalarFieldPrep(_State::ReadFixedLenBitMapFieldBa8);
+        case FcDeepType::FixedLenBitMapBa16Le:
+            return _scalarFieldPrep(_State::ReadFixedLenBitMapFieldBa16Le);
+        case FcDeepType::FixedLenBitMapBa16Be:
+            return _scalarFieldPrep(_State::ReadFixedLenBitMapFieldBa16Be);
+        case FcDeepType::FixedLenBitMapBa32Le:
+            return _scalarFieldPrep(_State::ReadFixedLenBitMapFieldBa32Le);
+        case FcDeepType::FixedLenBitMapBa32Be:
+            return _scalarFieldPrep(_State::ReadFixedLenBitMapFieldBa32Be);
+        case FcDeepType::FixedLenBitMapBa64Le:
+            return _scalarFieldPrep(_State::ReadFixedLenBitMapFieldBa64Le);
+        case FcDeepType::FixedLenBitMapBa64Be:
+            return _scalarFieldPrep(_State::ReadFixedLenBitMapFieldBa64Be);
+        case FcDeepType::FixedLenBoolBe:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBe);
+        case FcDeepType::FixedLenBoolLe:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldLe);
+        case FcDeepType::FixedLenBoolBa8:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa8);
+        case FcDeepType::FixedLenBoolBa16Le:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa16Le);
+        case FcDeepType::FixedLenBoolBa16Be:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa16Be);
+        case FcDeepType::FixedLenBoolBa32Le:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa32Le);
+        case FcDeepType::FixedLenBoolBa32Be:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa32Be);
+        case FcDeepType::FixedLenBoolBa64Le:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa64Le);
+        case FcDeepType::FixedLenBoolBa64Be:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa64Be);
+        case FcDeepType::FixedLenBoolBeSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBeSaveVal);
+        case FcDeepType::FixedLenBoolLeSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldLeSaveVal);
+        case FcDeepType::FixedLenBoolBa8SaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa8SaveVal);
+        case FcDeepType::FixedLenBoolBa16LeSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa16LeSaveVal);
+        case FcDeepType::FixedLenBoolBa16BeSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa16BeSaveVal);
+        case FcDeepType::FixedLenBoolBa32LeSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa32LeSaveVal);
+        case FcDeepType::FixedLenBoolBa32BeSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa32BeSaveVal);
+        case FcDeepType::FixedLenBoolBa64LeSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa64LeSaveVal);
+        case FcDeepType::FixedLenBoolBa64BeSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa64BeSaveVal);
+        case FcDeepType::FixedLenFloat32Be:
+            return _scalarFieldPrep(_State::ReadFixedLenFloatField32Be);
+        case FcDeepType::FixedLenFloat32Le:
+            return _scalarFieldPrep(_State::ReadFixedLenFloatField32Le);
+        case FcDeepType::FixedLenFloat64Be:
+            return _scalarFieldPrep(_State::ReadFixedLenFloatField64Be);
+        case FcDeepType::FixedLenFloat64Le:
+            return _scalarFieldPrep(_State::ReadFixedLenFloatField64Le);
+        case FcDeepType::FixedLenFloatBa32Le:
+            return _scalarFieldPrep(_State::ReadFixedLenFloatFieldBa32Le);
+        case FcDeepType::FixedLenFloatBa32Be:
+            return _scalarFieldPrep(_State::ReadFixedLenFloatFieldBa32Be);
+        case FcDeepType::FixedLenFloatBa64Le:
+            return _scalarFieldPrep(_State::ReadFixedLenFloatFieldBa64Le);
+        case FcDeepType::FixedLenFloatBa64Be:
+            return _scalarFieldPrep(_State::ReadFixedLenFloatFieldBa64Be);
+        case FcDeepType::FixedLenUIntBe:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBe);
+        case FcDeepType::FixedLenUIntLe:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldLe);
+        case FcDeepType::FixedLenUIntBa8:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa8);
+        case FcDeepType::FixedLenUIntBa16Le:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa16Le);
+        case FcDeepType::FixedLenUIntBa16Be:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa16Be);
+        case FcDeepType::FixedLenUIntBa32Le:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa32Le);
+        case FcDeepType::FixedLenUIntBa32Be:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa32Be);
+        case FcDeepType::FixedLenUIntBa64Le:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa64Le);
+        case FcDeepType::FixedLenUIntBa64Be:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa64Be);
+        case FcDeepType::FixedLenUIntBeWithRole:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBeWithRole);
+        case FcDeepType::FixedLenUIntLeWithRole:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldLeWithRole);
+        case FcDeepType::FixedLenUIntBa8WithRole:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa8WithRole);
+        case FcDeepType::FixedLenUIntBa16LeWithRole:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa16LeWithRole);
+        case FcDeepType::FixedLenUIntBa16BeWithRole:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa16BeWithRole);
+        case FcDeepType::FixedLenUIntBa32LeWithRole:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa32LeWithRole);
+        case FcDeepType::FixedLenUIntBa32BeWithRole:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa32BeWithRole);
+        case FcDeepType::FixedLenUIntBa64LeWithRole:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa64LeWithRole);
+        case FcDeepType::FixedLenUIntBa64BeWithRole:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa64BeWithRole);
+        case FcDeepType::FixedLenUIntBeSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBeSaveVal);
+        case FcDeepType::FixedLenUIntLeSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldLeSaveVal);
+        case FcDeepType::FixedLenUIntBa8SaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa8SaveVal);
+        case FcDeepType::FixedLenUIntBa16LeSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa16LeSaveVal);
+        case FcDeepType::FixedLenUIntBa16BeSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa16BeSaveVal);
+        case FcDeepType::FixedLenUIntBa32LeSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa32LeSaveVal);
+        case FcDeepType::FixedLenUIntBa32BeSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa32BeSaveVal);
+        case FcDeepType::FixedLenUIntBa64LeSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa64LeSaveVal);
+        case FcDeepType::FixedLenUIntBa64BeSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa64BeSaveVal);
+        case FcDeepType::FixedLenUIntBeWithRoleSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBeWithRoleSaveVal);
+        case FcDeepType::FixedLenUIntLeWithRoleSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldLeWithRoleSaveVal);
+        case FcDeepType::FixedLenUIntBa8WithRoleSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa8WithRoleSaveVal);
+        case FcDeepType::FixedLenUIntBa16LeWithRoleSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa16LeWithRoleSaveVal);
+        case FcDeepType::FixedLenUIntBa16BeWithRoleSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa16BeWithRoleSaveVal);
+        case FcDeepType::FixedLenUIntBa32LeWithRoleSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa32LeWithRoleSaveVal);
+        case FcDeepType::FixedLenUIntBa32BeWithRoleSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa32BeWithRoleSaveVal);
+        case FcDeepType::FixedLenUIntBa64LeWithRoleSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa64LeWithRoleSaveVal);
+        case FcDeepType::FixedLenUIntBa64BeWithRoleSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa64BeWithRoleSaveVal);
+        case FcDeepType::FixedLenSIntBe:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBe);
+        case FcDeepType::FixedLenSIntLe:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldLe);
+        case FcDeepType::FixedLenSIntBa8:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa8);
+        case FcDeepType::FixedLenSIntBa16Le:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa16Le);
+        case FcDeepType::FixedLenSIntBa16Be:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa16Be);
+        case FcDeepType::FixedLenSIntBa32Le:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa32Le);
+        case FcDeepType::FixedLenSIntBa32Be:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa32Be);
+        case FcDeepType::FixedLenSIntBa64Le:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa64Le);
+        case FcDeepType::FixedLenSIntBa64Be:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa64Be);
+        case FcDeepType::FixedLenSIntBeSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBeSaveVal);
+        case FcDeepType::FixedLenSIntLeSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldLeSaveVal);
+        case FcDeepType::FixedLenSIntBa8SaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa8SaveVal);
+        case FcDeepType::FixedLenSIntBa16LeSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa16LeSaveVal);
+        case FcDeepType::FixedLenSIntBa16BeSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa16BeSaveVal);
+        case FcDeepType::FixedLenSIntBa32LeSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa32LeSaveVal);
+        case FcDeepType::FixedLenSIntBa32BeSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa32BeSaveVal);
+        case FcDeepType::FixedLenSIntBa64LeSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa64LeSaveVal);
+        case FcDeepType::FixedLenSIntBa64BeSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa64BeSaveVal);
+        case FcDeepType::FixedLenBitArrayBeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenBitArrayFieldBeRev);
+        case FcDeepType::FixedLenBitArrayLeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenBitArrayFieldLeRev);
+        case FcDeepType::FixedLenBitArrayBa8Rev:
+            return _scalarFieldPrep(_State::ReadFixedLenBitArrayFieldBa8Rev);
+        case FcDeepType::FixedLenBitArrayBa16LeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenBitArrayFieldBa16LeRev);
+        case FcDeepType::FixedLenBitArrayBa16BeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenBitArrayFieldBa16BeRev);
+        case FcDeepType::FixedLenBitArrayBa32LeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenBitArrayFieldBa32LeRev);
+        case FcDeepType::FixedLenBitArrayBa32BeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenBitArrayFieldBa32BeRev);
+        case FcDeepType::FixedLenBitArrayBa64LeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenBitArrayFieldBa64LeRev);
+        case FcDeepType::FixedLenBitArrayBa64BeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenBitArrayFieldBa64BeRev);
+        case FcDeepType::FixedLenBitMapBeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenBitMapFieldBeRev);
+        case FcDeepType::FixedLenBitMapLeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenBitMapFieldLeRev);
+        case FcDeepType::FixedLenBitMapBa8Rev:
+            return _scalarFieldPrep(_State::ReadFixedLenBitMapFieldBa8Rev);
+        case FcDeepType::FixedLenBitMapBa16LeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenBitMapFieldBa16LeRev);
+        case FcDeepType::FixedLenBitMapBa16BeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenBitMapFieldBa16BeRev);
+        case FcDeepType::FixedLenBitMapBa32LeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenBitMapFieldBa32LeRev);
+        case FcDeepType::FixedLenBitMapBa32BeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenBitMapFieldBa32BeRev);
+        case FcDeepType::FixedLenBitMapBa64LeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenBitMapFieldBa64LeRev);
+        case FcDeepType::FixedLenBitMapBa64BeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenBitMapFieldBa64BeRev);
+        case FcDeepType::FixedLenBoolBeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBeRev);
+        case FcDeepType::FixedLenBoolLeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldLeRev);
+        case FcDeepType::FixedLenBoolBa8Rev:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa8Rev);
+        case FcDeepType::FixedLenBoolBa16LeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa16LeRev);
+        case FcDeepType::FixedLenBoolBa16BeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa16BeRev);
+        case FcDeepType::FixedLenBoolBa32LeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa32LeRev);
+        case FcDeepType::FixedLenBoolBa32BeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa32BeRev);
+        case FcDeepType::FixedLenBoolBa64LeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa64LeRev);
+        case FcDeepType::FixedLenBoolBa64BeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa64BeRev);
+        case FcDeepType::FixedLenBoolBeRevSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBeRevSaveVal);
+        case FcDeepType::FixedLenBoolLeRevSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldLeRevSaveVal);
+        case FcDeepType::FixedLenBoolBa8RevSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa8RevSaveVal);
+        case FcDeepType::FixedLenBoolBa16LeRevSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa16LeRevSaveVal);
+        case FcDeepType::FixedLenBoolBa16BeRevSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa16BeRevSaveVal);
+        case FcDeepType::FixedLenBoolBa32LeRevSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa32LeRevSaveVal);
+        case FcDeepType::FixedLenBoolBa32BeRevSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa32BeRevSaveVal);
+        case FcDeepType::FixedLenBoolBa64LeRevSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa64LeRevSaveVal);
+        case FcDeepType::FixedLenBoolBa64BeRevSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenBoolFieldBa64BeRevSaveVal);
+        case FcDeepType::FixedLenFloat32BeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenFloatField32BeRev);
+        case FcDeepType::FixedLenFloat32LeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenFloatField32LeRev);
+        case FcDeepType::FixedLenFloat64BeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenFloatField64BeRev);
+        case FcDeepType::FixedLenFloat64LeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenFloatField64LeRev);
+        case FcDeepType::FixedLenFloatBa32LeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenFloatFieldBa32LeRev);
+        case FcDeepType::FixedLenFloatBa32BeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenFloatFieldBa32BeRev);
+        case FcDeepType::FixedLenFloatBa64LeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenFloatFieldBa64LeRev);
+        case FcDeepType::FixedLenFloatBa64BeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenFloatFieldBa64BeRev);
+        case FcDeepType::FixedLenUIntBeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBeRev);
+        case FcDeepType::FixedLenUIntLeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldLeRev);
+        case FcDeepType::FixedLenUIntBa8Rev:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa8Rev);
+        case FcDeepType::FixedLenUIntBa16LeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa16LeRev);
+        case FcDeepType::FixedLenUIntBa16BeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa16BeRev);
+        case FcDeepType::FixedLenUIntBa32LeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa32LeRev);
+        case FcDeepType::FixedLenUIntBa32BeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa32BeRev);
+        case FcDeepType::FixedLenUIntBa64LeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa64LeRev);
+        case FcDeepType::FixedLenUIntBa64BeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa64BeRev);
+        case FcDeepType::FixedLenUIntBeRevWithRole:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBeRevWithRole);
+        case FcDeepType::FixedLenUIntLeRevWithRole:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldLeRevWithRole);
+        case FcDeepType::FixedLenUIntBa8RevWithRole:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa8RevWithRole);
+        case FcDeepType::FixedLenUIntBa16LeRevWithRole:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa16LeRevWithRole);
+        case FcDeepType::FixedLenUIntBa16BeRevWithRole:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa16BeRevWithRole);
+        case FcDeepType::FixedLenUIntBa32LeRevWithRole:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa32LeRevWithRole);
+        case FcDeepType::FixedLenUIntBa32BeRevWithRole:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa32BeRevWithRole);
+        case FcDeepType::FixedLenUIntBa64LeRevWithRole:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa64LeRevWithRole);
+        case FcDeepType::FixedLenUIntBa64BeRevWithRole:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa64BeRevWithRole);
+        case FcDeepType::FixedLenUIntBeRevSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBeRevSaveVal);
+        case FcDeepType::FixedLenUIntLeRevSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldLeRevSaveVal);
+        case FcDeepType::FixedLenUIntBa8RevSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa8RevSaveVal);
+        case FcDeepType::FixedLenUIntBa16LeRevSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa16LeRevSaveVal);
+        case FcDeepType::FixedLenUIntBa16BeRevSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa16BeRevSaveVal);
+        case FcDeepType::FixedLenUIntBa32LeRevSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa32LeRevSaveVal);
+        case FcDeepType::FixedLenUIntBa32BeRevSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa32BeRevSaveVal);
+        case FcDeepType::FixedLenUIntBa64LeRevSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa64LeRevSaveVal);
+        case FcDeepType::FixedLenUIntBa64BeRevSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa64BeRevSaveVal);
+        case FcDeepType::FixedLenUIntBeRevWithRoleSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBeRevWithRoleSaveVal);
+        case FcDeepType::FixedLenUIntLeRevWithRoleSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldLeRevWithRoleSaveVal);
+        case FcDeepType::FixedLenUIntBa8RevWithRoleSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa8RevWithRoleSaveVal);
+        case FcDeepType::FixedLenUIntBa16LeRevWithRoleSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa16LeRevWithRoleSaveVal);
+        case FcDeepType::FixedLenUIntBa16BeRevWithRoleSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa16BeRevWithRoleSaveVal);
+        case FcDeepType::FixedLenUIntBa32LeRevWithRoleSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa32LeRevWithRoleSaveVal);
+        case FcDeepType::FixedLenUIntBa32BeRevWithRoleSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa32BeRevWithRoleSaveVal);
+        case FcDeepType::FixedLenUIntBa64LeRevWithRoleSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa64LeRevWithRoleSaveVal);
+        case FcDeepType::FixedLenUIntBa64BeRevWithRoleSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenUIntFieldBa64BeRevWithRoleSaveVal);
+        case FcDeepType::FixedLenSIntBeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBeRev);
+        case FcDeepType::FixedLenSIntLeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldLeRev);
+        case FcDeepType::FixedLenSIntBa8Rev:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa8Rev);
+        case FcDeepType::FixedLenSIntBa16LeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa16LeRev);
+        case FcDeepType::FixedLenSIntBa16BeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa16BeRev);
+        case FcDeepType::FixedLenSIntBa32LeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa32LeRev);
+        case FcDeepType::FixedLenSIntBa32BeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa32BeRev);
+        case FcDeepType::FixedLenSIntBa64LeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa64LeRev);
+        case FcDeepType::FixedLenSIntBa64BeRev:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa64BeRev);
+        case FcDeepType::FixedLenSIntBeRevSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBeRevSaveVal);
+        case FcDeepType::FixedLenSIntLeRevSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldLeRevSaveVal);
+        case FcDeepType::FixedLenSIntBa8RevSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa8RevSaveVal);
+        case FcDeepType::FixedLenSIntBa16LeRevSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa16LeRevSaveVal);
+        case FcDeepType::FixedLenSIntBa16BeRevSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa16BeRevSaveVal);
+        case FcDeepType::FixedLenSIntBa32LeRevSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa32LeRevSaveVal);
+        case FcDeepType::FixedLenSIntBa32BeRevSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa32BeRevSaveVal);
+        case FcDeepType::FixedLenSIntBa64LeRevSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa64LeRevSaveVal);
+        case FcDeepType::FixedLenSIntBa64BeRevSaveVal:
+            return _scalarFieldPrep(_State::ReadFixedLenSIntFieldBa64BeRevSaveVal);
+        case FcDeepType::VarLenUInt:
+            return _scalarFieldPrep(_State::ReadVarLenUIntField);
+        case FcDeepType::VarLenUIntWithRole:
+            return _scalarFieldPrep(_State::ReadVarLenUIntFieldWithRole);
+        case FcDeepType::VarLenUIntSaveVal:
+            return _scalarFieldPrep(_State::ReadVarLenUIntFieldSaveVal);
+        case FcDeepType::VarLenUIntWithRoleSaveVal:
+            return _scalarFieldPrep(_State::ReadVarLenUIntFieldWithRoleSaveVal);
+        case FcDeepType::VarLenSInt:
+            return _scalarFieldPrep(_State::ReadVarLenSIntField);
+        case FcDeepType::VarLenSIntSaveVal:
+            return _scalarFieldPrep(_State::ReadVarLenSIntFieldSaveVal);
+        case FcDeepType::NullTerminatedStrUtf8:
+            return _containerFieldPrep(_State::BeginReadNullTerminatedStrFieldUtf8,
+                                       _State::EndReadNullTerminatedStrField);
+        case FcDeepType::NullTerminatedStrUtf16:
+            return _containerFieldPrep(_State::BeginReadNullTerminatedStrFieldUtf16,
+                                       _State::EndReadNullTerminatedStrField);
+        case FcDeepType::NullTerminatedStrUtf32:
+            return _containerFieldPrep(_State::BeginReadNullTerminatedStrFieldUtf32,
+                                       _State::EndReadNullTerminatedStrField);
+        case FcDeepType::StaticLenStr:
+            return _containerFieldPrep(_State::BeginReadStaticLenStrField,
+                                       _State::EndReadStaticLenStrField);
+        case FcDeepType::DynLenStr:
+            return _containerFieldPrep(_State::BeginReadDynLenStrField,
+                                       _State::EndReadDynLenStrField);
+        case FcDeepType::StaticLenBlob:
+            return _containerFieldPrep(_State::BeginReadStaticLenBlobField,
+                                       _State::EndReadStaticLenBlobField);
+        case FcDeepType::StaticLenBlobWithMetadataStreamUuidRole:
+            return _containerFieldPrep(_State::BeginReadStaticLenBlobFieldMetadataStreamUuid,
+                                       _State::EndReadStaticLenBlobField);
+        case FcDeepType::DynLenBlob:
+            return _containerFieldPrep(_State::BeginReadDynLenBlobField,
+                                       _State::EndReadDynLenBlobField);
+        case FcDeepType::Struct:
+            return _containerFieldPrep(_State::BeginReadStructField, _State::EndReadStructField);
+        case FcDeepType::StaticLenArray:
+            return _containerFieldPrep(_State::BeginReadStaticLenArrayField,
+                                       _State::EndReadStaticLenArrayField);
+        case FcDeepType::StaticLenArrayWithMetadataStreamUuidRole:
+            return _containerFieldPrep(_State::BeginReadStaticLenArrayFieldMetadataStreamUuid,
+                                       _State::EndReadStaticLenArrayField);
+        case FcDeepType::DynLenArray:
+            return _containerFieldPrep(_State::BeginReadDynLenArrayField,
+                                       _State::EndReadDynLenArrayField);
+        case FcDeepType::OptionalWithBoolSel:
+            return _containerFieldPrep(_State::BeginReadOptionalFieldWithBoolSel,
+                                       _State::EndReadOptionalFieldWithBoolSel);
+        case FcDeepType::OptionalWithUIntSel:
+            return _containerFieldPrep(_State::BeginReadOptionalFieldWithUIntSel,
+                                       _State::EndReadOptionalFieldWithUIntSel);
+        case FcDeepType::OptionalWithSIntSel:
+            return _containerFieldPrep(_State::BeginReadOptionalFieldWithSIntSel,
+                                       _State::EndReadOptionalFieldWithSIntSel);
+        case FcDeepType::VariantWithUIntSel:
+            return _containerFieldPrep(_State::BeginReadVariantFieldWithUIntSel,
+                                       _State::EndReadVariantFieldWithUIntSel);
+        case FcDeepType::VariantWithSIntSel:
+            return _containerFieldPrep(_State::BeginReadVariantFieldWithSIntSel,
+                                       _State::EndReadVariantFieldWithSIntSel);
+        }
+
+        bt_common_abort();
+    }
+
+    /*
+     * Builds and returns the table of field preparations: the index of
+     * an element is the numeric value of its deep type.
+     */
+    static constexpr std::array<_FieldPrep, wise_enum::size<FcDeepType>> _fieldPreps() noexcept
+    {
+        std::array<_FieldPrep, wise_enum::size<FcDeepType>> preps {};
+
+        for (const auto& enumerator : wise_enum::range<FcDeepType>) {
+            preps[static_cast<std::size_t>(enumerator.value)] = _fieldPrep(enumerator.value);
+        }
+
+        return preps;
+    }
+
+    /*
      * Sets the state, possibly updates the current scalar field class
      * (`_mCurScalarFc`), and possibly updates the stack to read an
      * instance of `fc`.
      */
     void _prepareToReadField(const Fc& fc)
     {
-        switch (fc.deepType()) {
-        case FcDeepType::FixedLenBitArrayBe:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitArrayFieldBe, fc);
-            break;
-        case FcDeepType::FixedLenBitArrayLe:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitArrayFieldLe, fc);
-            break;
-        case FcDeepType::FixedLenBitArrayBa8:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitArrayFieldBa8, fc);
-            break;
-        case FcDeepType::FixedLenBitArrayBa16Le:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitArrayFieldBa16Le, fc);
-            break;
-        case FcDeepType::FixedLenBitArrayBa16Be:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitArrayFieldBa16Be, fc);
-            break;
-        case FcDeepType::FixedLenBitArrayBa32Le:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitArrayFieldBa32Le, fc);
-            break;
-        case FcDeepType::FixedLenBitArrayBa32Be:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitArrayFieldBa32Be, fc);
-            break;
-        case FcDeepType::FixedLenBitArrayBa64Le:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitArrayFieldBa64Le, fc);
-            break;
-        case FcDeepType::FixedLenBitArrayBa64Be:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitArrayFieldBa64Be, fc);
-            break;
-        case FcDeepType::FixedLenBitMapBe:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitMapFieldBe, fc);
-            break;
-        case FcDeepType::FixedLenBitMapLe:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitMapFieldLe, fc);
-            break;
-        case FcDeepType::FixedLenBitMapBa8:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitMapFieldBa8, fc);
-            break;
-        case FcDeepType::FixedLenBitMapBa16Le:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitMapFieldBa16Le, fc);
-            break;
-        case FcDeepType::FixedLenBitMapBa16Be:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitMapFieldBa16Be, fc);
-            break;
-        case FcDeepType::FixedLenBitMapBa32Le:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitMapFieldBa32Le, fc);
-            break;
-        case FcDeepType::FixedLenBitMapBa32Be:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitMapFieldBa32Be, fc);
-            break;
-        case FcDeepType::FixedLenBitMapBa64Le:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitMapFieldBa64Le, fc);
-            break;
-        case FcDeepType::FixedLenBitMapBa64Be:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitMapFieldBa64Be, fc);
-            break;
-        case FcDeepType::FixedLenBoolBe:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBe, fc);
-            break;
-        case FcDeepType::FixedLenBoolLe:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldLe, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa8:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa8, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa16Le:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa16Le, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa16Be:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa16Be, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa32Le:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa32Le, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa32Be:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa32Be, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa64Le:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa64Le, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa64Be:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa64Be, fc);
-            break;
-        case FcDeepType::FixedLenBoolBeSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBeSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenBoolLeSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldLeSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa8SaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa8SaveVal, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa16LeSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa16LeSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa16BeSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa16BeSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa32LeSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa32LeSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa32BeSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa32BeSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa64LeSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa64LeSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa64BeSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa64BeSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenFloat32Be:
-            this->_prepareToReadScalarField(_State::ReadFixedLenFloatField32Be, fc);
-            break;
-        case FcDeepType::FixedLenFloat32Le:
-            this->_prepareToReadScalarField(_State::ReadFixedLenFloatField32Le, fc);
-            break;
-        case FcDeepType::FixedLenFloat64Be:
-            this->_prepareToReadScalarField(_State::ReadFixedLenFloatField64Be, fc);
-            break;
-        case FcDeepType::FixedLenFloat64Le:
-            this->_prepareToReadScalarField(_State::ReadFixedLenFloatField64Le, fc);
-            break;
-        case FcDeepType::FixedLenFloatBa32Le:
-            this->_prepareToReadScalarField(_State::ReadFixedLenFloatFieldBa32Le, fc);
-            break;
-        case FcDeepType::FixedLenFloatBa32Be:
-            this->_prepareToReadScalarField(_State::ReadFixedLenFloatFieldBa32Be, fc);
-            break;
-        case FcDeepType::FixedLenFloatBa64Le:
-            this->_prepareToReadScalarField(_State::ReadFixedLenFloatFieldBa64Le, fc);
-            break;
-        case FcDeepType::FixedLenFloatBa64Be:
-            this->_prepareToReadScalarField(_State::ReadFixedLenFloatFieldBa64Be, fc);
-            break;
-        case FcDeepType::FixedLenUIntBe:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBe, fc);
-            break;
-        case FcDeepType::FixedLenUIntLe:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldLe, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa8:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa8, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa16Le:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa16Le, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa16Be:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa16Be, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa32Le:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa32Le, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa32Be:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa32Be, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa64Le:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa64Le, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa64Be:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa64Be, fc);
-            break;
-        case FcDeepType::FixedLenUIntBeWithRole:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBeWithRole, fc);
-            break;
-        case FcDeepType::FixedLenUIntLeWithRole:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldLeWithRole, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa8WithRole:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa8WithRole, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa16LeWithRole:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa16LeWithRole, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa16BeWithRole:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa16BeWithRole, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa32LeWithRole:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa32LeWithRole, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa32BeWithRole:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa32BeWithRole, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa64LeWithRole:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa64LeWithRole, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa64BeWithRole:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa64BeWithRole, fc);
-            break;
-        case FcDeepType::FixedLenUIntBeSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBeSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntLeSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldLeSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa8SaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa8SaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa16LeSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa16LeSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa16BeSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa16BeSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa32LeSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa32LeSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa32BeSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa32BeSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa64LeSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa64LeSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa64BeSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa64BeSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntBeWithRoleSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBeWithRoleSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntLeWithRoleSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldLeWithRoleSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa8WithRoleSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa8WithRoleSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa16LeWithRoleSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa16LeWithRoleSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa16BeWithRoleSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa16BeWithRoleSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa32LeWithRoleSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa32LeWithRoleSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa32BeWithRoleSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa32BeWithRoleSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa64LeWithRoleSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa64LeWithRoleSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa64BeWithRoleSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa64BeWithRoleSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenSIntBe:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBe, fc);
-            break;
-        case FcDeepType::FixedLenSIntLe:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldLe, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa8:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa8, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa16Le:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa16Le, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa16Be:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa16Be, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa32Le:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa32Le, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa32Be:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa32Be, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa64Le:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa64Le, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa64Be:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa64Be, fc);
-            break;
-        case FcDeepType::FixedLenSIntBeSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBeSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenSIntLeSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldLeSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa8SaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa8SaveVal, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa16LeSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa16LeSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa16BeSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa16BeSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa32LeSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa32LeSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa32BeSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa32BeSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa64LeSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa64LeSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa64BeSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa64BeSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenBitArrayBeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitArrayFieldBeRev, fc);
-            break;
-        case FcDeepType::FixedLenBitArrayLeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitArrayFieldLeRev, fc);
-            break;
-        case FcDeepType::FixedLenBitArrayBa8Rev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitArrayFieldBa8Rev, fc);
-            break;
-        case FcDeepType::FixedLenBitArrayBa16LeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitArrayFieldBa16LeRev, fc);
-            break;
-        case FcDeepType::FixedLenBitArrayBa16BeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitArrayFieldBa16BeRev, fc);
-            break;
-        case FcDeepType::FixedLenBitArrayBa32LeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitArrayFieldBa32LeRev, fc);
-            break;
-        case FcDeepType::FixedLenBitArrayBa32BeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitArrayFieldBa32BeRev, fc);
-            break;
-        case FcDeepType::FixedLenBitArrayBa64LeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitArrayFieldBa64LeRev, fc);
-            break;
-        case FcDeepType::FixedLenBitArrayBa64BeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitArrayFieldBa64BeRev, fc);
-            break;
-        case FcDeepType::FixedLenBitMapBeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitMapFieldBeRev, fc);
-            break;
-        case FcDeepType::FixedLenBitMapLeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitMapFieldLeRev, fc);
-            break;
-        case FcDeepType::FixedLenBitMapBa8Rev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitMapFieldBa8Rev, fc);
-            break;
-        case FcDeepType::FixedLenBitMapBa16LeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitMapFieldBa16LeRev, fc);
-            break;
-        case FcDeepType::FixedLenBitMapBa16BeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitMapFieldBa16BeRev, fc);
-            break;
-        case FcDeepType::FixedLenBitMapBa32LeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitMapFieldBa32LeRev, fc);
-            break;
-        case FcDeepType::FixedLenBitMapBa32BeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitMapFieldBa32BeRev, fc);
-            break;
-        case FcDeepType::FixedLenBitMapBa64LeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitMapFieldBa64LeRev, fc);
-            break;
-        case FcDeepType::FixedLenBitMapBa64BeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBitMapFieldBa64BeRev, fc);
-            break;
-        case FcDeepType::FixedLenBoolBeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBeRev, fc);
-            break;
-        case FcDeepType::FixedLenBoolLeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldLeRev, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa8Rev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa8Rev, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa16LeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa16LeRev, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa16BeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa16BeRev, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa32LeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa32LeRev, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa32BeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa32BeRev, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa64LeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa64LeRev, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa64BeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa64BeRev, fc);
-            break;
-        case FcDeepType::FixedLenBoolBeRevSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBeRevSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenBoolLeRevSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldLeRevSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa8RevSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa8RevSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa16LeRevSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa16LeRevSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa16BeRevSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa16BeRevSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa32LeRevSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa32LeRevSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa32BeRevSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa32BeRevSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa64LeRevSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa64LeRevSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenBoolBa64BeRevSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenBoolFieldBa64BeRevSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenFloat32BeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenFloatField32BeRev, fc);
-            break;
-        case FcDeepType::FixedLenFloat32LeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenFloatField32LeRev, fc);
-            break;
-        case FcDeepType::FixedLenFloat64BeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenFloatField64BeRev, fc);
-            break;
-        case FcDeepType::FixedLenFloat64LeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenFloatField64LeRev, fc);
-            break;
-        case FcDeepType::FixedLenFloatBa32LeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenFloatFieldBa32LeRev, fc);
-            break;
-        case FcDeepType::FixedLenFloatBa32BeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenFloatFieldBa32BeRev, fc);
-            break;
-        case FcDeepType::FixedLenFloatBa64LeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenFloatFieldBa64LeRev, fc);
-            break;
-        case FcDeepType::FixedLenFloatBa64BeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenFloatFieldBa64BeRev, fc);
-            break;
-        case FcDeepType::FixedLenUIntBeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBeRev, fc);
-            break;
-        case FcDeepType::FixedLenUIntLeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldLeRev, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa8Rev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa8Rev, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa16LeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa16LeRev, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa16BeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa16BeRev, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa32LeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa32LeRev, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa32BeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa32BeRev, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa64LeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa64LeRev, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa64BeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa64BeRev, fc);
-            break;
-        case FcDeepType::FixedLenUIntBeRevWithRole:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBeRevWithRole, fc);
-            break;
-        case FcDeepType::FixedLenUIntLeRevWithRole:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldLeRevWithRole, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa8RevWithRole:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa8RevWithRole, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa16LeRevWithRole:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa16LeRevWithRole, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa16BeRevWithRole:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa16BeRevWithRole, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa32LeRevWithRole:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa32LeRevWithRole, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa32BeRevWithRole:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa32BeRevWithRole, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa64LeRevWithRole:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa64LeRevWithRole, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa64BeRevWithRole:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa64BeRevWithRole, fc);
-            break;
-        case FcDeepType::FixedLenUIntBeRevSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBeRevSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntLeRevSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldLeRevSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa8RevSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa8RevSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa16LeRevSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa16LeRevSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa16BeRevSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa16BeRevSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa32LeRevSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa32LeRevSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa32BeRevSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa32BeRevSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa64LeRevSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa64LeRevSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa64BeRevSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa64BeRevSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntBeRevWithRoleSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBeRevWithRoleSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntLeRevWithRoleSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldLeRevWithRoleSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa8RevWithRoleSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa8RevWithRoleSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenUIntBa16LeRevWithRoleSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa16LeRevWithRoleSaveVal,
-                                            fc);
-            break;
-        case FcDeepType::FixedLenUIntBa16BeRevWithRoleSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa16BeRevWithRoleSaveVal,
-                                            fc);
-            break;
-        case FcDeepType::FixedLenUIntBa32LeRevWithRoleSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa32LeRevWithRoleSaveVal,
-                                            fc);
-            break;
-        case FcDeepType::FixedLenUIntBa32BeRevWithRoleSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa32BeRevWithRoleSaveVal,
-                                            fc);
-            break;
-        case FcDeepType::FixedLenUIntBa64LeRevWithRoleSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa64LeRevWithRoleSaveVal,
-                                            fc);
-            break;
-        case FcDeepType::FixedLenUIntBa64BeRevWithRoleSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenUIntFieldBa64BeRevWithRoleSaveVal,
-                                            fc);
-            break;
-        case FcDeepType::FixedLenSIntBeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBeRev, fc);
-            break;
-        case FcDeepType::FixedLenSIntLeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldLeRev, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa8Rev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa8Rev, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa16LeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa16LeRev, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa16BeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa16BeRev, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa32LeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa32LeRev, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa32BeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa32BeRev, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa64LeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa64LeRev, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa64BeRev:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa64BeRev, fc);
-            break;
-        case FcDeepType::FixedLenSIntBeRevSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBeRevSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenSIntLeRevSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldLeRevSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa8RevSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa8RevSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa16LeRevSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa16LeRevSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa16BeRevSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa16BeRevSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa32LeRevSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa32LeRevSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa32BeRevSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa32BeRevSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa64LeRevSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa64LeRevSaveVal, fc);
-            break;
-        case FcDeepType::FixedLenSIntBa64BeRevSaveVal:
-            this->_prepareToReadScalarField(_State::ReadFixedLenSIntFieldBa64BeRevSaveVal, fc);
-            break;
-        case FcDeepType::VarLenUInt:
-            this->_prepareToReadScalarField(_State::ReadVarLenUIntField, fc);
-            break;
-        case FcDeepType::VarLenUIntWithRole:
-            this->_prepareToReadScalarField(_State::ReadVarLenUIntFieldWithRole, fc);
-            break;
-        case FcDeepType::VarLenUIntSaveVal:
-            this->_prepareToReadScalarField(_State::ReadVarLenUIntFieldSaveVal, fc);
-            break;
-        case FcDeepType::VarLenUIntWithRoleSaveVal:
-            this->_prepareToReadScalarField(_State::ReadVarLenUIntFieldWithRoleSaveVal, fc);
-            break;
-        case FcDeepType::VarLenSInt:
-            this->_prepareToReadScalarField(_State::ReadVarLenSIntField, fc);
-            break;
-        case FcDeepType::VarLenSIntSaveVal:
-            this->_prepareToReadScalarField(_State::ReadVarLenSIntFieldSaveVal, fc);
-            break;
-        case FcDeepType::NullTerminatedStrUtf8:
-            this->_prepareToReadContainerField(_State::BeginReadNullTerminatedStrFieldUtf8,
-                                               _State::EndReadNullTerminatedStrField, fc);
-            break;
-        case FcDeepType::NullTerminatedStrUtf16:
-            this->_prepareToReadContainerField(_State::BeginReadNullTerminatedStrFieldUtf16,
-                                               _State::EndReadNullTerminatedStrField, fc);
-            break;
-        case FcDeepType::NullTerminatedStrUtf32:
-            this->_prepareToReadContainerField(_State::BeginReadNullTerminatedStrFieldUtf32,
-                                               _State::EndReadNullTerminatedStrField, fc);
-            break;
-        case FcDeepType::StaticLenStr:
-            this->_prepareToReadContainerField(_State::BeginReadStaticLenStrField,
-                                               _State::EndReadStaticLenStrField, fc);
-            break;
-        case FcDeepType::DynLenStr:
-            this->_prepareToReadContainerField(_State::BeginReadDynLenStrField,
-                                               _State::EndReadDynLenStrField, fc);
-            break;
-        case FcDeepType::StaticLenBlob:
-            this->_prepareToReadContainerField(_State::BeginReadStaticLenBlobField,
-                                               _State::EndReadStaticLenBlobField, fc);
-            break;
-        case FcDeepType::StaticLenBlobWithMetadataStreamUuidRole:
-            this->_prepareToReadContainerField(
-                _State::BeginReadStaticLenBlobFieldMetadataStreamUuid,
-                _State::EndReadStaticLenBlobField, fc);
-            break;
-        case FcDeepType::DynLenBlob:
-            this->_prepareToReadContainerField(_State::BeginReadDynLenBlobField,
-                                               _State::EndReadDynLenBlobField, fc);
-            break;
-        case FcDeepType::Struct:
-            this->_prepareToReadStructField(fc.asStruct());
-            break;
-        case FcDeepType::StaticLenArray:
-            this->_prepareToReadContainerField(_State::BeginReadStaticLenArrayField,
-                                               _State::EndReadStaticLenArrayField, fc);
-            break;
-        case FcDeepType::StaticLenArrayWithMetadataStreamUuidRole:
-            this->_prepareToReadContainerField(
-                _State::BeginReadStaticLenArrayFieldMetadataStreamUuid,
-                _State::EndReadStaticLenArrayField, fc);
-            break;
-        case FcDeepType::DynLenArray:
-            this->_prepareToReadContainerField(_State::BeginReadDynLenArrayField,
-                                               _State::EndReadDynLenArrayField, fc);
-            break;
-        case FcDeepType::OptionalWithBoolSel:
-            this->_prepareToReadContainerField(_State::BeginReadOptionalFieldWithBoolSel,
-                                               _State::EndReadOptionalFieldWithBoolSel, fc);
-            break;
-        case FcDeepType::OptionalWithUIntSel:
-            this->_prepareToReadContainerField(_State::BeginReadOptionalFieldWithUIntSel,
-                                               _State::EndReadOptionalFieldWithUIntSel, fc);
-            break;
-        case FcDeepType::OptionalWithSIntSel:
-            this->_prepareToReadContainerField(_State::BeginReadOptionalFieldWithSIntSel,
-                                               _State::EndReadOptionalFieldWithSIntSel, fc);
-            break;
-        case FcDeepType::VariantWithUIntSel:
-            this->_prepareToReadContainerField(_State::BeginReadVariantFieldWithUIntSel,
-                                               _State::EndReadVariantFieldWithUIntSel, fc);
-            break;
-        case FcDeepType::VariantWithSIntSel:
-            this->_prepareToReadContainerField(_State::BeginReadVariantFieldWithSIntSel,
-                                               _State::EndReadVariantFieldWithSIntSel, fc);
-            break;
-        default:
-            bt_common_abort();
+        static constexpr auto preps = _fieldPreps();
+        const auto& prep = preps[static_cast<std::size_t>(fc.deepType())];
+
+        if (G_LIKELY(prep.kind == _FieldPrep::Kind::Scalar)) {
+            this->_prepareToReadScalarField(prep.state, fc);
+        } else {
+            BT_ASSERT_DBG(prep.kind == _FieldPrep::Kind::Container);
+            this->_prepareToReadContainerField(prep.state, prep.restoringState, fc);
         }
     }
 
