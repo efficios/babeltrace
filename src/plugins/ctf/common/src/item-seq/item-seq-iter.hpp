@@ -1409,8 +1409,12 @@ private:
      * Aligns the decoding head to `align` bits.
      *
      * This method may throw whatever _tryHaveData() may throw.
+     *
+     * This is the fast path which only checks whether or not the
+     * decoding head is already aligned: _alignHeadSlow() does the
+     * rest.
      */
-    void _alignHead(const unsigned long long align)
+    [[gnu::always_inline]] void _alignHead(const unsigned long long align)
     {
         /*
          * Compute new decoding head offset and how many bits we need to
@@ -1429,11 +1433,24 @@ private:
         const auto lenToSkip = newHeadOffset.subDbg(_mHeadOffsetInCurPkt);
 
         /* Already aligned? */
-        if (lenToSkip == bt2c::DataLen::fromBits(0)) {
+        if (G_LIKELY(lenToSkip == bt2c::DataLen::fromBits(0))) {
             /* Yes */
             return;
         }
 
+        this->_alignHeadSlow(newHeadOffset, lenToSkip);
+    }
+
+    /*
+     * Slow path of _alignHead(): skips `lenToSkip` bits of padding so
+     * that the decoding head offset becomes `newHeadOffset`.
+     *
+     * Not inline to keep the fast path of _alignHead(), which reading
+     * any field requires, small.
+     */
+    [[gnu::noinline]] void _alignHeadSlow(const bt2c::DataLen newHeadOffset,
+                                          const bt2c::DataLen lenToSkip)
+    {
         /* Do align */
         CTF_SRC_ITEM_SEQ_ITER_CPPLOGT(
             "Aligning decoding head: "
@@ -1466,7 +1483,7 @@ private:
      *
      * This method may throw whatever _tryHaveData() may throw.
      */
-    void _alignHead(const Fc& fc)
+    [[gnu::always_inline]] void _alignHead(const Fc& fc)
     {
         this->_alignHead(fc.align());
     }
