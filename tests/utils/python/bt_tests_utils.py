@@ -465,11 +465,7 @@ def _create_comp(
         comp_name,
         typing.cast(bt2._ComponentParams, comp_spec.params),
         comp_spec.obj,
-        (
-            bt2.LoggingLevel.NONE
-            if comp_spec.logging_level is None
-            else comp_spec.logging_level
-        ),
+        comp_spec.logging_level,
     )
     all_comps.append(comp)
     return comp, next_suffix

@@ -101,15 +101,9 @@ def _utils_filter_comp_cls(name):
 class _BaseComponentSpec:
     # Base for any component spec that can be passed to
     # TraceCollectionMessageIterator.
-    def __init__(
-        self, params, obj, logging_level: typing.Optional[bt2_logging.LoggingLevel]
-    ):
-        if logging_level is not None:
-            bt2_utils._check_type(logging_level, bt2_logging.LoggingLevel)
-
+    def __init__(self, params, obj):
         self._params = bt2_value.create_value(params)
         self._obj = obj
-        self._logging_level = logging_level
 
     @property
     def params(self) -> typing.Optional[bt2_value._Value]:
@@ -118,10 +112,6 @@ class _BaseComponentSpec:
     @property
     def obj(self) -> object:
         return self._obj
-
-    @property
-    def logging_level(self) -> typing.Optional[bt2_logging.LoggingLevel]:
-        return self._logging_level
 
 
 class ComponentSpec(_BaseComponentSpec):
@@ -141,7 +131,8 @@ class ComponentSpec(_BaseComponentSpec):
         if type(params) is str:
             params = {"inputs": [params]}
 
-        super().__init__(params, obj, logging_level)
+        bt2_utils._check_type(logging_level, bt2_logging.LoggingLevel)
+        super().__init__(params, obj)
 
         is_cc_object = isinstance(
             component_class,
@@ -163,6 +154,7 @@ class ComponentSpec(_BaseComponentSpec):
             )
 
         self._component_class = component_class
+        self._logging_level = logging_level
 
     @property
     def component_class(
@@ -174,6 +166,10 @@ class ComponentSpec(_BaseComponentSpec):
         typing.Type[bt2_component._UserFilterComponent],
     ]:
         return self._component_class
+
+    @property
+    def logging_level(self) -> bt2_logging.LoggingLevel:
+        return self._logging_level
 
     @classmethod
     def from_named_plugin_and_component_class(
@@ -226,12 +222,20 @@ class AutoSourceComponentSpec(_BaseComponentSpec):
         obj: object = _no_obj,
         logging_level: typing.Optional[bt2_logging.LoggingLevel] = None,
     ):
-        super().__init__(params, obj, logging_level)
+        if logging_level is not None:
+            bt2_utils._check_type(logging_level, bt2_logging.LoggingLevel)
+
+        super().__init__(params, obj)
         self._input = input
+        self._logging_level = logging_level
 
     @property
     def input(self) -> str:
         return self._input
+
+    @property
+    def logging_level(self) -> typing.Optional[bt2_logging.LoggingLevel]:
+        return self._logging_level
 
 
 # Find the source component class named `class_name` of the plugin named
