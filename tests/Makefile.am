@@ -97,6 +97,7 @@ EXTRA_DIST = \
 	plugins/flt.lttng-utils.debug-info/bins/x86-64-linux-gnu/debug-link/libhello-so.debug \
 	plugins/flt.lttng-utils.debug-info/bins/x86-64-linux-gnu/dwarf-full/libhello-so \
 	plugins/flt.lttng-utils.debug-info/bins/x86-64-linux-gnu/elf-only/libhello-so \
+	plugins/flt.lttng-utils.debug-info/conftest.py \
 	plugins/flt.lttng-utils.debug-info/test_bin_info.py \
 	plugins/flt.lttng-utils.debug-info/trace-debug-info-mip0.expect \
 	plugins/flt.lttng-utils.debug-info/trace-debug-info-mip1.expect \

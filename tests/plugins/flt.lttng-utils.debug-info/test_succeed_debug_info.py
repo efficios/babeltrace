@@ -11,11 +11,6 @@ import bt_tests_utils as btu
 pytestmark = pytest.mark.needs_lttng_utils_plugin
 
 
-@pytest.fixture(scope="module")
-def debug_info_comp_cls():
-    return btu.plugin_by_name("lttng-utils").filter_component_classes["debug-info"]
-
-
 def _run_convert_with_details(
     source_component_specs,
     mip_version,
