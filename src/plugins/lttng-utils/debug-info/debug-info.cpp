@@ -1429,7 +1429,7 @@ static bt_message *handle_discarded_events_message(struct debug_info_msg_iter *d
 
     prop_avail = bt_message_discarded_events_get_count(in_message, &discarded_events);
 
-    if (prop_avail == BT_PROPERTY_AVAILABILITY_NOT_AVAILABLE) {
+    if (prop_avail == BT_PROPERTY_AVAILABILITY_AVAILABLE) {
         bt_message_discarded_events_set_count(out_message, discarded_events);
     }
 
@@ -1481,7 +1481,7 @@ static bt_message *handle_discarded_packets_message(struct debug_info_msg_iter *
     }
 
     prop_avail = bt_message_discarded_packets_get_count(in_message, &discarded_packets);
-    if (prop_avail == BT_PROPERTY_AVAILABILITY_NOT_AVAILABLE) {
+    if (prop_avail == BT_PROPERTY_AVAILABILITY_AVAILABLE) {
         bt_message_discarded_packets_set_count(out_message, discarded_packets);
     }
 

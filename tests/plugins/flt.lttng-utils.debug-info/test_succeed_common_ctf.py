@@ -20,28 +20,6 @@ _COMMON_SKIPS = {
     # `flt.lttng-utils.debug-info` adds debug information to the events
     # of this trace: see `test_succeed_debug_info.py`.
     "debug-info",
-    # `flt.lttng-utils.debug-info` drops the count of discarded events
-    # and packets messages.
-    "disc-events-clk-count-1.mctf",
-    "disc-events-clk-count-many.mctf",
-    "disc-events-metar.mctf",
-    "disc-events-no-clk.mctf",
-    "disc-events-no-uid.mctf",
-    "disc-events-no-uuid.mctf",
-    "disc-events-rfc-3339-utc.mctf",
-    "disc-events-utc-date-time.mctf",
-    "disc-events-utc-time.mctf",
-    "disc-events-uuid.mctf",
-    "disc-pkts-clk-count-1.mctf",
-    "disc-pkts-clk-count-many.mctf",
-    "disc-pkts-no-clk.mctf",
-    "disc-pkts-no-uid.mctf",
-    "disc-pkts-no-uuid.mctf",
-    "disc-pkts-utc-date-time.mctf",
-    "disc-pkts-utc-time.mctf",
-    "disc-pkts-uuid.mctf",
-    "ev-disc-no-ts-begin-end",
-    "multi-domains",
     # `flt.lttng-utils.debug-info` gets the data of an empty BLOB field,
     # which breaks a precondition.
     "dyn-blob-field-empty.mctf",
