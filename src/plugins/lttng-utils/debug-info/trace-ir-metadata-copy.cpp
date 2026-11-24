@@ -439,7 +439,7 @@ copy_stream_class_content(struct trace_ir_maps *ir_maps, const bt_stream_class *
     for (ec_idx = 0; ec_idx < ec_number; ec_idx++) {
         bt_event_class *out_event_class;
         const bt_event_class *in_event_class =
-            bt_stream_class_borrow_event_class_by_id_const(in_stream_class, ec_idx);
+            bt_stream_class_borrow_event_class_by_index_const(in_stream_class, ec_idx);
         out_event_class = trace_ir_mapping_borrow_mapped_event_class(ir_maps, in_event_class);
         if (!out_event_class) {
             /*
