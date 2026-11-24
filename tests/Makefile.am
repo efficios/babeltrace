@@ -102,6 +102,7 @@ EXTRA_DIST = \
 	plugins/flt.lttng-utils.debug-info/trace-debug-info-mip0.expect \
 	plugins/flt.lttng-utils.debug-info/trace-debug-info-mip1.expect \
 	plugins/flt.lttng-utils.debug-info/test_dwarf.py \
+	plugins/flt.lttng-utils.debug-info/test_succeed_common_ctf.py \
 	plugins/flt.lttng-utils.debug-info/test_succeed_debug_info.py \
 	plugins/flt.utils.muxer/basic-timestamp-ordering.expect \
 	plugins/flt.utils.muxer/diff-event-class-id.expect \
