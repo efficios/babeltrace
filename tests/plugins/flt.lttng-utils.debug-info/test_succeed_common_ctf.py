@@ -24,6 +24,10 @@ _COMMON_SKIPS = {
     # which breaks a precondition.
     "dyn-blob-field-empty.mctf",
     "static-blob-field-empty.mctf",
+    # `flt.lttng-utils.debug-info` uses the index of an event class as
+    # its ID when copying a stream class.
+    "event-class-ids-sparse-ctf-1.mctf",
+    "event-class-ids-sparse-ctf-2.mctf",
 }
 
 

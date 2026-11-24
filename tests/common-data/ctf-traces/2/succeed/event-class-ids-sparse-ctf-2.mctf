@@ -1,0 +1,129 @@
+--- metadata
+[
+  {
+    "type": "preamble",
+    "version": 2
+  },
+  {
+    "type": "trace-class"
+  },
+  {
+    "type": "data-stream-class",
+    "event-record-header-field-class": {
+      "type": "structure",
+      "member-classes": [
+        {
+          "name": "id",
+          "field-class": {
+            "type": "fixed-length-unsigned-integer",
+            "length": 64,
+            "byte-order": "little-endian",
+            "roles": [
+              "event-record-class-id"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "type": "event-record-class",
+    "id": 0,
+    "name": "zero",
+    "payload-field-class": {
+      "type": "structure",
+      "member-classes": [
+        {
+          "name": "v",
+          "field-class": {
+            "type": "fixed-length-unsigned-integer",
+            "length": 8,
+            "byte-order": "little-endian"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "type": "event-record-class",
+    "id": 5,
+    "name": "five",
+    "payload-field-class": {
+      "type": "structure",
+      "member-classes": [
+        {
+          "name": "v",
+          "field-class": {
+            "type": "fixed-length-unsigned-integer",
+            "length": 8,
+            "byte-order": "little-endian"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "type": "event-record-class",
+    "id": 4294967296,
+    "name": "two-pow-32",
+    "payload-field-class": {
+      "type": "structure",
+      "member-classes": [
+        {
+          "name": "v",
+          "field-class": {
+            "type": "fixed-length-unsigned-integer",
+            "length": 8,
+            "byte-order": "little-endian"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "type": "event-record-class",
+    "id": 9223372036854775807,
+    "name": "int64-max",
+    "payload-field-class": {
+      "type": "structure",
+      "member-classes": [
+        {
+          "name": "v",
+          "field-class": {
+            "type": "fixed-length-unsigned-integer",
+            "length": 8,
+            "byte-order": "little-endian"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "type": "event-record-class",
+    "id": 18446744073709551615,
+    "name": "uint64-max",
+    "payload-field-class": {
+      "type": "structure",
+      "member-classes": [
+        {
+          "name": "v",
+          "field-class": {
+            "type": "fixed-length-unsigned-integer",
+            "length": 8,
+            "byte-order": "little-endian"
+          }
+        }
+      ]
+    }
+  }
+]
+
+--- stream
+!le
+
+[18446744073709551615 : 64] $1
+[                   0 : 64] $2
+[          4294967296 : 64] $3
+[                   5 : 64] $4
+[ 9223372036854775807 : 64] $5
+[18446744073709551615 : 64] $6

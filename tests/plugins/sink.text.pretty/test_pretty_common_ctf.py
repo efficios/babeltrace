@@ -125,6 +125,30 @@ def _materialize_common_mctf(ctf_version: int, mctf_name: str) -> pathlib.Path:
             ],
         ),
         _param(
+            "event-class-ids-sparse-ctf-1",
+            1,
+            [
+                "uint64-max: { v = 1 }",
+                "zero: { v = 2 }",
+                "two-pow-32: { v = 3 }",
+                "five: { v = 4 }",
+                "int64-max: { v = 5 }",
+                "uint64-max: { v = 6 }",
+            ],
+        ),
+        _param(
+            "event-class-ids-sparse-ctf-2",
+            2,
+            [
+                "uint64-max: { v = 1 }",
+                "zero: { v = 2 }",
+                "two-pow-32: { v = 3 }",
+                "five: { v = 4 }",
+                "int64-max: { v = 5 }",
+                "uint64-max: { v = 6 }",
+            ],
+        ),
+        _param(
             "event-info-emf-uri",
             1,
             [
