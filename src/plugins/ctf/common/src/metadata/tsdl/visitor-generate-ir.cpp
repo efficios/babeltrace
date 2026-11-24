@@ -2845,7 +2845,7 @@ static int visit_event_decl_entry(struct ctf_visitor_generate_ir *ctx, struct ct
 
             _SET(set, _EVENT_NAME_SET);
         } else if (strcmp(left, "id") == 0) {
-            int64_t id = -1;
+            uint64_t id;
 
             if (_IS_SET(set, _EVENT_ID_SET)) {
                 _BT_CPPLOGE_APPEND_CAUSE_DUP_ATTR(node, "id", "event class");
@@ -2853,9 +2853,9 @@ static int visit_event_decl_entry(struct ctf_visitor_generate_ir *ctx, struct ct
                 goto error;
             }
 
-            ret = get_unary_unsigned(ctx, &node->u.ctf_expression.right, (uint64_t *) &id);
+            ret = get_unary_unsigned(ctx, &node->u.ctf_expression.right, &id);
             /* Only read "id" if get_unary_unsigned() succeeded. */
-            if (ret || (!ret && id < 0)) {
+            if (ret) {
                 _BT_CPPLOGE_APPEND_CAUSE_NODE(
                     node, "Unexpected unary expression for event class's `id` attribute.");
                 ret = -EINVAL;
@@ -3374,7 +3374,7 @@ static int visit_stream_decl_entry(struct ctf_visitor_generate_ir *ctx, struct c
         }
 
         if (strcmp(left, "id") == 0) {
-            int64_t id;
+            uint64_t id;
 
             if (_IS_SET(set, _STREAM_ID_SET)) {
                 _BT_CPPLOGE_APPEND_CAUSE_DUP_ATTR(node, "id", "stream declaration");
@@ -3382,10 +3382,10 @@ static int visit_stream_decl_entry(struct ctf_visitor_generate_ir *ctx, struct c
                 goto error;
             }
 
-            ret = get_unary_unsigned(ctx, &node->u.ctf_expression.right, (uint64_t *) &id);
+            ret = get_unary_unsigned(ctx, &node->u.ctf_expression.right, &id);
 
             /* Only read "id" if get_unary_unsigned() succeeded. */
-            if (ret || (!ret && id < 0)) {
+            if (ret) {
                 _BT_CPPLOGE_APPEND_CAUSE_NODE(
                     node, "Unexpected unary expression for stream class's `id` attribute.");
                 ret = -EINVAL;
