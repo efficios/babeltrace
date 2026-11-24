@@ -431,12 +431,12 @@ enum debug_info_trace_ir_mapping_status copy_field_content(const bt_field *in_fi
             }
         }
 
-        const uint8_t *in_data = bt_field_blob_get_data_const(in_field);
-        uint8_t *out_data = bt_field_blob_get_data(out_field);
-
         BT_ASSERT_DBG(bt_field_blob_get_length(out_field) == in_length);
 
-        memcpy(out_data, in_data, in_length);
+        if (in_length > 0) {
+            memcpy(bt_field_blob_get_data(out_field), bt_field_blob_get_data_const(in_field),
+                   in_length);
+        }
     } else {
         bt_common_abort();
     }

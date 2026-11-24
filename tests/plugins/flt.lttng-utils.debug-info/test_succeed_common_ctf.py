@@ -13,17 +13,10 @@ pytestmark = pytest.mark.needs_lttng_utils_plugin
 
 # Names of the common traces which test_compare_common_ctf()
 # doesn't test.
-#
-# Not tested at all instead of expected failures because some of them
-# make the process abort.
 _COMMON_SKIPS = {
     # `flt.lttng-utils.debug-info` adds debug information to the events
     # of this trace: see `test_succeed_debug_info.py`.
     "debug-info",
-    # `flt.lttng-utils.debug-info` gets the data of an empty BLOB field,
-    # which breaks a precondition.
-    "dyn-blob-field-empty.mctf",
-    "static-blob-field-empty.mctf",
 }
 
 
