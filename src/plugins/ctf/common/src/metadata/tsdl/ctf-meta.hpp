@@ -1596,7 +1596,8 @@ static inline struct ctf_stream_class *ctf_stream_class_create(void)
     BT_ASSERT(sc);
     sc->event_classes = g_ptr_array_new_with_free_func((GDestroyNotify) ctf_event_class_destroy);
     BT_ASSERT(sc->event_classes);
-    sc->event_classes_by_id = g_hash_table_new(g_direct_hash, g_direct_equal);
+    /* Keys are pointers to the `id` member of event classes */
+    sc->event_classes_by_id = g_hash_table_new(g_int64_hash, g_int64_equal);
     BT_ASSERT(sc->event_classes_by_id);
     return sc;
 }
@@ -1625,15 +1626,14 @@ static inline void ctf_stream_class_append_event_class(struct ctf_stream_class *
                                                        struct ctf_event_class *ec)
 {
     g_ptr_array_add(sc->event_classes, ec);
-    g_hash_table_insert(sc->event_classes_by_id, GUINT_TO_POINTER((guint) ec->id), ec);
+    g_hash_table_insert(sc->event_classes_by_id, &ec->id, ec);
 }
 
 static inline struct ctf_event_class *
 ctf_stream_class_borrow_event_class_by_id(struct ctf_stream_class *sc, uint64_t type)
 {
     BT_ASSERT_DBG(sc);
-    return (struct ctf_event_class *) g_hash_table_lookup(sc->event_classes_by_id,
-                                                          GUINT_TO_POINTER((guint) type));
+    return (struct ctf_event_class *) g_hash_table_lookup(sc->event_classes_by_id, &type);
 }
 
 static inline void _ctf_trace_class_env_entry_init(struct ctf_trace_class_env_entry *entry)
