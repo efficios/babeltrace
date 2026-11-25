@@ -20,7 +20,25 @@ from bt2 import message_iterator as bt2_message_iterator
 from bt2 import integer_range_set as bt2_integer_range_set
 
 # The types a user can pass as `params` when creating a component.
-ComponentParams = typing.Optional[bt2_value._ConvertibleToValue]
+ComponentParams = typing.Optional[bt2_value._ConvertibleToMapValue]
+
+
+# Creates a map value object from the component parameters `params`.
+#
+# Returns `None` if `params` is `None`.
+#
+# Raises `TypeError` if `params` doesn't convert to a map value object.
+def _create_params_value(
+    params: ComponentParams,
+) -> typing.Optional[bt2_value.MapValue]:
+    value = bt2_value.create_value(params)
+
+    if value is not None and not isinstance(value, bt2_value.MapValue):
+        raise TypeError(
+            f"'{params.__class__.__name__}' is not a mapping or a map value object"
+        )
+
+    return value
 
 
 class IncompleteUserClass(bt2_object._NoPublicInit, Exception):

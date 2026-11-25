@@ -58,7 +58,7 @@ class ComponentDescriptor:
             raise ValueError("cannot pass a Python object to a non-Python component")
 
         self._comp_cls = component_class
-        self._params = bt2_value.create_value(params)
+        self._params = bt2_component._create_params_value(params)
         self._obj = obj
 
     @property
@@ -66,7 +66,7 @@ class ComponentDescriptor:
         return self._comp_cls
 
     @property
-    def params(self) -> typing.Optional[bt2_value.Value]:
+    def params(self) -> typing.Optional[bt2_value.MapValue]:
         return self._params
 
     @property

@@ -102,12 +102,12 @@ def _utils_filter_comp_cls(name):
 class _BaseComponentSpec:
     # Base for any component spec that can be passed to
     # TraceCollectionMessageIterator.
-    def __init__(self, params, obj):
-        self._params = bt2_value.create_value(params)
+    def __init__(self, params: bt2_component.ComponentParams, obj):
+        self._params = bt2_component._create_params_value(params)
         self._obj = obj
 
     @property
-    def params(self) -> typing.Optional[bt2_value.Value]:
+    def params(self) -> typing.Optional[bt2_value.MapValue]:
         return self._params
 
     @property
@@ -125,11 +125,11 @@ class ComponentSpec(_BaseComponentSpec):
             typing.Type[bt2_component.UserSourceComponent],
             typing.Type[bt2_component.UserFilterComponent],
         ],
-        params: bt2_component.ComponentParams = None,
+        params: typing.Union[str, bt2_component.ComponentParams] = None,
         obj=None,
         logging_level: bt2_logging.LoggingLevel = bt2_logging.LoggingLevel.NONE,
     ):
-        if type(params) is str:
+        if isinstance(params, str):
             params = {"inputs": [params]}
 
         bt2_utils._check_type(logging_level, bt2_logging.LoggingLevel)
@@ -177,7 +177,7 @@ class ComponentSpec(_BaseComponentSpec):
         cls,
         plugin_name: str,
         component_class_name: str,
-        params: bt2_component.ComponentParams = None,
+        params: typing.Union[str, bt2_component.ComponentParams] = None,
         obj: object = None,
         logging_level: bt2_logging.LoggingLevel = bt2_logging.LoggingLevel.NONE,
         plugin_set: typing.Optional[bt2_plugin.PluginSet] = None,
