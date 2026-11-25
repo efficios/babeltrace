@@ -4,7 +4,6 @@
 
 import enum
 import typing
-from collections import abc
 
 from bt2 import object as bt2_object
 from bt2 import native_bt
@@ -162,7 +161,7 @@ _ACTOR_TYPE_TO_CLS = {
 }
 
 
-class Error(bt2_object._NoPublicInit, Exception, abc.Sequence):
+class Error(bt2_object._NoPublicInit, Exception, typing.Sequence[ErrorCause]):
     """
     Babeltrace API call error.
 
@@ -195,7 +194,7 @@ class Error(bt2_object._NoPublicInit, Exception, abc.Sequence):
         #
         # If the cause list was empty, this would evaluate to False (which we
         # wouldn't want), because of the __bool__ implementation of
-        # abc.Sequence.  If there's at least one cause, we are sure that
+        # typing.Sequence.  If there's at least one cause, we are sure that
         # __bool__ will always return True and avoid any problem here.
         assert cause_count > 0
 

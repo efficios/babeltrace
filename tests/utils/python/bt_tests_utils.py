@@ -29,7 +29,6 @@ from typing import (
     Union,
     Iterable,
     Optional,
-    Sequence,
     Generator,
     NamedTuple,
 )
@@ -1204,8 +1203,7 @@ def raises_bt2_error_with_causes(
     with pytest.raises(bt2.Error) as exc_info:
         yield exc_info
 
-    causes = typing.cast(Sequence[bt2.ErrorCause], exc_info.value)
-    msgs = [cause.message for cause in causes]
+    msgs = [cause.message for cause in exc_info.value]
     searched_msgs = msgs[:1] if first_only else msgs
 
     for expected_msg in expected_msgs:
