@@ -67,22 +67,12 @@ namespace {
 /*
  * Logs a fatal error stating that this build of Babeltrace 2 has no
  * `name` support, and aborts.
- *
- * This is deliberately not marked `[[noreturn]]`: doing so would make
- * its callers below provably non-returning too, moving the
- * `-Wmissing-noreturn` warning to each of them instead of keeping a
- * single place to silence it.
  */
-BT_DIAG_PUSH
-BT_DIAG_IGNORE_MISSING_NORETURN
-
-void noSupport(const Logger& logger, const std::string_view name)
+[[noreturn]] void noSupport(const Logger& logger, const std::string_view name)
 {
     BT_CPPLOGF_SPEC(logger, "This build of Babeltrace 2 has no {} support.", name);
     bt_common_abort();
 }
-
-BT_DIAG_POP
 
 } /* namespace */
 
@@ -204,10 +194,15 @@ void zstdInflate(const ConstByteSpan src, std::vector<std::uint8_t>& dst, const 
 
 #else /* BABELTRACE_HAVE_ZSTD */
 
+BT_DIAG_PUSH
+BT_DIAG_IGNORE_MISSING_NORETURN
+
 void zstdInflate(ConstByteSpan, std::vector<std::uint8_t>&, const Logger& logger)
 {
     noSupport(logger, "Zstandard");
 }
+
+BT_DIAG_POP
 
 #endif /* BABELTRACE_HAVE_ZSTD */
 
@@ -313,10 +308,15 @@ void zlibInflate(const ConstByteSpan src, std::vector<std::uint8_t>& dst, const 
 
 #else /* BABELTRACE_HAVE_ZLIB */
 
+BT_DIAG_PUSH
+BT_DIAG_IGNORE_MISSING_NORETURN
+
 void zlibInflate(ConstByteSpan, std::vector<std::uint8_t>&, const Logger& logger)
 {
     noSupport(logger, "zlib");
 }
+
+BT_DIAG_POP
 
 #endif /* BABELTRACE_HAVE_ZLIB */
 
