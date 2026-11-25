@@ -408,7 +408,7 @@ def params_from_part(params: str) -> Dict[str, Any]:
     params = params.strip()
 
     if params.startswith("{"):
-        return typing.cast(Dict[str, Any], json.loads(params))
+        return json.loads(params)
 
     result: Dict[str, Any] = {}
 
@@ -1133,13 +1133,10 @@ def tcmi_events(
 ) -> List[bt2.EventConst]:
     _logger.info("btu.tcmi_events():")
 
-    msgs = typing.cast(
-        Iterable[bt2.MessageConst],
-        bt2.TraceCollectionMessageIterator(
-            _materialize_mctf_src_comp_specs(src_component_specs),
-            flt_component_specs,
-            plugin_set=plugin_set(),
-        ),
+    msgs = bt2.TraceCollectionMessageIterator(
+        _materialize_mctf_src_comp_specs(src_component_specs),
+        flt_component_specs,
+        plugin_set=plugin_set(),
     )
 
     return [m.event for m in msgs if isinstance(m, bt2.EventMessageConst)]
