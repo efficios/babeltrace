@@ -164,7 +164,7 @@ private:
     bt2c::Logger _mLogger;
 
     /* Target length of each memory-mapped window */
-    bt2c::BitDataLen _mWindowLen;
+    bt2c::ByteDataLen _mWindowLen;
 
     /*
      * Path (weak, owned by a `ctf_fs_ds_file_info`) of the file which

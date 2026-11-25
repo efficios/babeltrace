@@ -319,7 +319,7 @@ namespace ctf::src::fs {
 Medium::Medium(const ctf_fs_ds_index& index, const bt2c::Logger& parentLogger)
     : _mIndex(index),
       _mLogger {parentLogger, "PLUGIN/SRC.CTF.FS/DS-MEDIUM"},
-      _mWindowLen {bt2c::BitDataLen::fromBytes(
+      _mWindowLen {bt2c::ByteDataLen::fromBytes(
           bt_mmap_get_offset_align_size(static_cast<int>(_mLogger.level())) * 2048)}
 {
     BT_ASSERT(!_mIndex.entries.empty());
@@ -415,7 +415,8 @@ ctf::src::Buf Medium::buf(const bt2c::BitDataLen requestedOffsetInStream,
      * expected and fine, as the caller only reads what it needs and
      * asks again for the rest.
      */
-    const auto maxBufEndInFile = requestedOffsetInFile + _mMemMap->windowLen();
+    const auto maxBufEndInFile =
+        requestedOffsetInFile + bt2c::BitDataLen::fromBytesDbg(_mMemMap->windowLen());
     auto endIndexEntryIt = indexEntryIt;
 
     while (true) {
@@ -439,7 +440,7 @@ ctf::src::Buf Medium::buf(const bt2c::BitDataLen requestedOffsetInStream,
      */
     const auto bufLen =
         std::min({maxBufEndInFile, endIndexEntryIt->offsetInFile + endIndexEntryIt->packetSize,
-                  _mMemMap->fileLen()}) -
+                  bt2c::BitDataLen::fromBytesDbg(_mMemMap->fileLen())}) -
         requestedOffsetInFile;
 
     if (bufLen < minSize) {
@@ -450,7 +451,11 @@ ctf::src::Buf Medium::buf(const bt2c::BitDataLen requestedOffsetInStream,
             indexEntry.path, requestedOffsetInFile, bufLen, minSize);
     }
 
-    const ctf::src::Buf buf {_mMemMap->data(requestedOffsetInFile, bufLen).data(), bufLen};
+    const ctf::src::Buf buf {_mMemMap
+                                 ->data(bt2c::ByteDataLen::fromBitsDbg(requestedOffsetInFile),
+                                        bt2c::ByteDataLen::fromBitsDbg(bufLen))
+                                 .data(),
+                             bufLen};
 
     BT_CPPLOGD("CtfFsMedium::buf returns: buf-addr={}, buf-size={}", fmt::ptr(buf.addr()),
                buf.size());

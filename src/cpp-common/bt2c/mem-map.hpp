@@ -29,7 +29,7 @@ namespace internal {
  */
 struct MunmapDeleter final
 {
-    BitDataLen len = BitDataLen::fromBits(0);
+    ByteDataLen len = ByteDataLen::fromBytes(0);
 
     void operator()(void *addr) const noexcept;
 };
@@ -137,10 +137,9 @@ public:
     @pre
         - \bt_p{fd} is a valid, open file descriptor.
         - <code>*windowLen</code> is greater than zero.
-        - \bt_p{windowLen} is a whole number of bytes (no extra bits).
     */
-    explicit MemMap(int fd, std::string_view path, const Logger& parentLogger, BitDataLen windowLen,
-                    AccessPattern accessPattern = AccessPattern::Normal);
+    explicit MemMap(int fd, std::string_view path, const Logger& parentLogger,
+                    ByteDataLen windowLen, AccessPattern accessPattern = AccessPattern::Normal);
 
     /*!
     @brief
@@ -160,7 +159,7 @@ public:
         See the other constructor.
     */
     explicit MemMap(std::FILE& file, std::string_view path, const Logger& parentLogger,
-                    BitDataLen windowLen, AccessPattern accessPattern = AccessPattern::Normal);
+                    ByteDataLen windowLen, AccessPattern accessPattern = AccessPattern::Normal);
 
     MemMap(const MemMap&) = delete;
     MemMap(MemMap&&) = default;
@@ -195,14 +194,12 @@ public:
         a cause to the error of the current thread.
 
     @pre
-        - \bt_p{offset} is a whole number of bytes (no extra bits).
-        - \bt_p{len} is a whole number of bytes (no extra bits).
         - \bt_p{len} is greater than zero.
         - \bt_p{len} is less than or equal to what windowLen() returns.
         - (\bt_p{offset}&nbsp;+&nbsp;\bt_p{len}) is less than or equal
           to what fileLen() returns.
     */
-    ConstByteSpan data(BitDataLen offset, BitDataLen len);
+    ConstByteSpan data(ByteDataLen offset, ByteDataLen len);
 
     /*!
     @brief
@@ -228,7 +225,7 @@ public:
     @returns
         Length of the file.
     */
-    BitDataLen fileLen() const noexcept
+    ByteDataLen fileLen() const noexcept
     {
         return _mFileLen;
     }
@@ -241,7 +238,7 @@ public:
     @returns
         Effective window length.
     */
-    BitDataLen windowLen() const noexcept
+    ByteDataLen windowLen() const noexcept
     {
         return _mWindowLen;
     }
@@ -251,7 +248,7 @@ private:
      * Unmaps the current window (if any) and maps a new one which
      * contains the range [`offset`, `offset` + `len`[.
      */
-    void _remap(BitDataLen offset, BitDataLen len);
+    void _remap(ByteDataLen offset, ByteDataLen len);
 
     /*
      * Applies the access pattern hint to the current mapping.
@@ -263,16 +260,16 @@ private:
     /* Borrowed file descriptor (not owned) */
     int _mFd;
 
-    BitDataLen _mFileLen = BitDataLen::fromBits(0);
-    BitDataLen _mWindowLen = BitDataLen::fromBits(0);
+    ByteDataLen _mFileLen = ByteDataLen::fromBytes(0);
+    ByteDataLen _mWindowLen = ByteDataLen::fromBytes(0);
     AccessPattern _mAccessPattern;
 
     /* Current mapping (its `mapping` is empty when none) */
     struct
     {
         internal::MmapUP mapping;
-        BitDataLen offset = BitDataLen::fromBits(0);
-        BitDataLen len = BitDataLen::fromBits(0);
+        ByteDataLen offset = ByteDataLen::fromBytes(0);
+        ByteDataLen len = ByteDataLen::fromBytes(0);
     } _mCurMmap;
 };
 

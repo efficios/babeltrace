@@ -30,13 +30,12 @@ void internal::MunmapDeleter::operator()(void * const addr) const noexcept
 }
 
 MemMap::MemMap(const int fd, const std::string_view path, const Logger& parentLogger,
-               const BitDataLen windowLen, const AccessPattern accessPattern)
+               const ByteDataLen windowLen, const AccessPattern accessPattern)
     : _mLogger {parentLogger, "CPP-COMMON/MEM-MAP"},
       _mFd {fd},
       _mAccessPattern {accessPattern}
 {
     BT_ASSERT(*windowLen > 0);
-    BT_ASSERT(!windowLen.hasExtraBits());
     _mLogger.setCtxField("path", path);
     _mLogger.setCtxField("fd", _mFd);
 
@@ -47,14 +46,14 @@ MemMap::MemMap(const int fd, const std::string_view path, const Logger& parentLo
             BT_CPPLOGE_ERRNO_APPEND_CAUSE_AND_THROW_SPEC(_mLogger, Error, "Cannot stat file", "");
         }
 
-        _mFileLen = BitDataLen::fromBytes(static_cast<unsigned long long>(st.st_size));
+        _mFileLen = ByteDataLen::fromBytes(static_cast<unsigned long long>(st.st_size));
     }
 
     /*
      * Round the requested window up to a multiple of the minimal memory
      * map block.
      */
-    _mWindowLen = BitDataLen::fromBytes(bt2c::align(
+    _mWindowLen = ByteDataLen::fromBytes(bt2c::align(
         windowLen.bytes(), bt_mmap_get_offset_align_size(static_cast<int>(_mLogger.level()))));
 
     BT_CPPLOGD_SPEC(_mLogger, "Created memory map: file-len={:h}, window-len={:h}", _mFileLen,
@@ -62,16 +61,14 @@ MemMap::MemMap(const int fd, const std::string_view path, const Logger& parentLo
 }
 
 MemMap::MemMap(std::FILE& file, const std::string_view path, const Logger& parentLogger,
-               const BitDataLen windowLen, const AccessPattern accessPattern)
+               const ByteDataLen windowLen, const AccessPattern accessPattern)
     : MemMap {fileno(&file), path, parentLogger, windowLen, accessPattern}
 {
 }
 
-ConstByteSpan MemMap::data(const BitDataLen offset, const BitDataLen len)
+ConstByteSpan MemMap::data(const ByteDataLen offset, const ByteDataLen len)
 {
     BT_ASSERT_DBG(*len > 0);
-    BT_ASSERT_DBG(!offset.hasExtraBits());
-    BT_ASSERT_DBG(!len.hasExtraBits());
     BT_ASSERT_DBG(len <= _mWindowLen);
     BT_ASSERT_DBG(offset <= _mFileLen);
     BT_ASSERT_DBG(len <= _mFileLen.subDbg(offset));
@@ -93,13 +90,13 @@ ConstByteSpan MemMap::data(const BitDataLen offset, const BitDataLen len)
                     static_cast<std::size_t>(len.bytes()));
 }
 
-void MemMap::_remap(const BitDataLen offset, const BitDataLen len)
+void MemMap::_remap(const ByteDataLen offset, const ByteDataLen len)
 {
     /* Unmap the current window first */
     _mCurMmap.mapping.reset();
 
     /* bt_mmap() requires a block-aligned offset: floor to the block */
-    _mCurMmap.offset = offset.subDbg(BitDataLen::fromBytesDbg(
+    _mCurMmap.offset = offset.subDbg(ByteDataLen::fromBytes(
         offset.bytes() % bt_mmap_get_offset_align_size(static_cast<int>(_mLogger.level()))));
 
     /*
