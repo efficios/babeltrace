@@ -106,8 +106,9 @@ component)::
 
 Discover traces
 ~~~~~~~~~~~~~~~
-Pass one or more file paths, directory paths, or other strings when you
-build a :class:`bt2.TraceCollectionMessageIterator` object to let it
+Pass one or more file paths, directory paths (strings or
+:class:`pathlib.Path` objects), or other strings when you build a
+:class:`bt2.TraceCollectionMessageIterator` object to let it
 automatically determine which source components to create for you.
 
 If you pass a directory path, the message iterator traverses the

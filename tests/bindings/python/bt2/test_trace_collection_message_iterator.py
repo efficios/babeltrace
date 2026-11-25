@@ -345,6 +345,17 @@ def test_no_intersection_end(three_events_intersect_trace_dir):
 def test_auto_src_comp_spec(three_events_intersect_trace_dir):
     msgs = list(
         bt2.TraceCollectionMessageIterator(
+            [bt2.AutoSourceComponentSpec(three_events_intersect_trace_dir)]
+        )
+    )
+
+    assert len(msgs) == 28
+    assert _event_msg_count(msgs) == 8
+
+
+def test_auto_src_comp_spec_str(three_events_intersect_trace_dir):
+    msgs = list(
+        bt2.TraceCollectionMessageIterator(
             [bt2.AutoSourceComponentSpec(str(three_events_intersect_trace_dir))]
         )
     )
@@ -353,9 +364,26 @@ def test_auto_src_comp_spec(three_events_intersect_trace_dir):
     assert _event_msg_count(msgs) == 8
 
 
-def test_auto_src_comp_spec_list_of_strings(
-    three_events_intersect_trace_dir,
-):
+def test_auto_src_comp_spec_input_path(three_events_intersect_trace_dir):
+    spec = bt2.AutoSourceComponentSpec(three_events_intersect_trace_dir)
+    assert spec.input == str(three_events_intersect_trace_dir)
+
+
+def test_auto_src_comp_spec_list_of_paths(three_events_intersect_trace_dir):
+    msgs = list(bt2.TraceCollectionMessageIterator([three_events_intersect_trace_dir]))
+
+    assert len(msgs) == 28
+    assert _event_msg_count(msgs) == 8
+
+
+def test_auto_src_comp_spec_path(three_events_intersect_trace_dir):
+    msgs = list(bt2.TraceCollectionMessageIterator(three_events_intersect_trace_dir))
+
+    assert len(msgs) == 28
+    assert _event_msg_count(msgs) == 8
+
+
+def test_auto_src_comp_spec_list_of_strings(three_events_intersect_trace_dir):
     msgs = list(
         bt2.TraceCollectionMessageIterator([str(three_events_intersect_trace_dir)])
     )
@@ -389,8 +417,8 @@ def test_mixed_inputs(
     msgs = list(
         bt2.TraceCollectionMessageIterator(
             [
-                str(three_events_intersect_trace_dir),
-                bt2.AutoSourceComponentSpec(str(sequence_trace_dir)),
+                three_events_intersect_trace_dir,
+                bt2.AutoSourceComponentSpec(sequence_trace_dir),
                 bt2.ComponentSpec.from_named_plugin_and_component_class(
                     "ctf", "fs", str(nointersect_trace_dir)
                 ),
@@ -408,7 +436,7 @@ def test_auto_src_comp_non_existent(sequence_trace_dir):
         match="Some auto source component specs did not produce any component",
     ):
         bt2.TraceCollectionMessageIterator(
-            [str(sequence_trace_dir), "/this/path/better/not/exist"]
+            [sequence_trace_dir, "/this/path/better/not/exist"]
         )
 
 
@@ -446,7 +474,7 @@ def test_ascd_grouping(ascd_grouping_env, ascd_grouping_dir):
         for x in bt2.TraceCollectionMessageIterator(
             [
                 bt2.AutoSourceComponentSpec("ABCDE"),
-                bt2.AutoSourceComponentSpec(str(ascd_grouping_dir)),
+                bt2.AutoSourceComponentSpec(ascd_grouping_dir),
             ]
         )
         if type(x) is bt2._StreamBeginningMessageConst
@@ -594,7 +622,7 @@ def _assert_reported(capsys, expected):
 def _two_comps_from_one_spec(dir_ab, params, obj=None, logging_level=None):
     specs = [
         bt2.AutoSourceComponentSpec(
-            str(dir_ab), params=params, obj=obj, logging_level=logging_level
+            dir_ab, params=params, obj=obj, logging_level=logging_level
         )
     ]
     bt2.TraceCollectionMessageIterator(specs)
@@ -664,13 +692,13 @@ def _two_comps_from_two_specs(
 ):
     specs = [
         bt2.AutoSourceComponentSpec(
-            str(dir_a),
+            dir_a,
             params=params_a,
             obj=obj_a,
             logging_level=logging_level_a,
         ),
         bt2.AutoSourceComponentSpec(
-            str(dir_b),
+            dir_b,
             params=params_b,
             obj=obj_b,
             logging_level=logging_level_b,
@@ -760,13 +788,13 @@ def _one_comp_from_one_spec_one_comp_from_both_1(
 ):
     specs = [
         bt2.AutoSourceComponentSpec(
-            str(dir_a),
+            dir_a,
             params=params_a,
             obj=obj_a,
             logging_level=logging_level_a,
         ),
         bt2.AutoSourceComponentSpec(
-            str(dir_ab),
+            dir_ab,
             params=params_ab,
             obj=obj_ab,
             logging_level=logging_level_ab,
@@ -859,13 +887,13 @@ def _one_comp_from_one_spec_one_comp_from_both_2(
 ):
     specs = [
         bt2.AutoSourceComponentSpec(
-            str(dir_ab),
+            dir_ab,
             params=params_ab,
             obj=obj_ab,
             logging_level=logging_level_ab,
         ),
         bt2.AutoSourceComponentSpec(
-            str(dir_a),
+            dir_a,
             params=params_a,
             obj=obj_a,
             logging_level=logging_level_a,
@@ -956,12 +984,8 @@ def test_ascd_obj_override_with_none(ascd_params_log_level_env, dir_a, dir_ab, c
     # receives `None` while `TestSourceB` receives `obj_ab`.
     obj_ab = object()
     specs = [
-        bt2.AutoSourceComponentSpec(
-            str(dir_ab), params={"what": "python-obj"}, obj=obj_ab
-        ),
-        bt2.AutoSourceComponentSpec(
-            str(dir_a), params={"what": "python-obj"}, obj=None
-        ),
+        bt2.AutoSourceComponentSpec(dir_ab, params={"what": "python-obj"}, obj=obj_ab),
+        bt2.AutoSourceComponentSpec(dir_a, params={"what": "python-obj"}, obj=None),
     ]
     bt2.TraceCollectionMessageIterator(specs)
 
@@ -982,10 +1006,8 @@ def test_ascd_obj_no_override_with_no_obj(
     # receive `obj_ab`.
     obj_ab = object()
     specs = [
-        bt2.AutoSourceComponentSpec(
-            str(dir_ab), params={"what": "python-obj"}, obj=obj_ab
-        ),
-        bt2.AutoSourceComponentSpec(str(dir_a), params={"what": "python-obj"}),
+        bt2.AutoSourceComponentSpec(dir_ab, params={"what": "python-obj"}, obj=obj_ab),
+        bt2.AutoSourceComponentSpec(dir_a, params={"what": "python-obj"}),
     ]
     bt2.TraceCollectionMessageIterator(specs)
 
@@ -1034,5 +1056,5 @@ def test_ascd_metadata_syntax_error(metadata_syntax_error_trace_dir):
         first_only=True,
     ):
         bt2.TraceCollectionMessageIterator(
-            [bt2.AutoSourceComponentSpec(str(metadata_syntax_error_trace_dir))]
+            [bt2.AutoSourceComponentSpec(metadata_syntax_error_trace_dir)]
         )

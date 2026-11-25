@@ -5,6 +5,7 @@
 import os
 import typing
 import numbers
+import pathlib
 import weakref
 import datetime
 import threading
@@ -217,13 +218,16 @@ class AutoSourceComponentSpec(_BaseComponentSpec):
 
     def __init__(
         self,
-        input: str,
+        input: typing.Union[str, pathlib.Path],
         params: bt2_component._ComponentParams = None,
         obj: object = _no_obj,
         logging_level: typing.Optional[bt2_logging.LoggingLevel] = None,
     ):
         if logging_level is not None:
             bt2_utils._check_type(logging_level, bt2_logging.LoggingLevel)
+
+        if isinstance(input, pathlib.Path):
+            input = str(input)
 
         super().__init__(params, obj)
         self._input = input
@@ -240,7 +244,7 @@ class AutoSourceComponentSpec(_BaseComponentSpec):
 
 # Source component spec which TraceCollectionMessageIterator accepts.
 _ConvertibleToSourceComponentSpec = typing.Union[
-    ComponentSpec, AutoSourceComponentSpec, str
+    ComponentSpec, AutoSourceComponentSpec, str, pathlib.Path
 ]
 
 
@@ -403,13 +407,14 @@ class TraceCollectionMessageIterator(bt2_message_iterator._MessageIterator):
 
         # If a single item is provided, convert to a list.
         if isinstance(
-            source_component_specs, (ComponentSpec, AutoSourceComponentSpec, str)
+            source_component_specs,
+            (ComponentSpec, AutoSourceComponentSpec, str, pathlib.Path),
         ):
             source_component_specs = [source_component_specs]
 
-        # Convert any string to an AutoSourceComponentSpec.
+        # Convert any string or path to an AutoSourceComponentSpec.
         def str_to_auto(item):
-            if type(item) is str:
+            if isinstance(item, (str, pathlib.Path)):
                 item = AutoSourceComponentSpec(item)
 
             return item
