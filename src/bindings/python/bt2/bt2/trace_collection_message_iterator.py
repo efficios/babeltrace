@@ -238,6 +238,12 @@ class AutoSourceComponentSpec(_BaseComponentSpec):
         return self._logging_level
 
 
+# Source component spec which TraceCollectionMessageIterator accepts.
+_ConvertibleToSourceComponentSpec = typing.Union[
+    ComponentSpec, AutoSourceComponentSpec, str
+]
+
+
 # Find the source component class named `class_name` of the plugin named
 # `plugin_name` in `plugin_set`, or `None` if not found.
 def _src_comp_cls_from_plugin_set(plugin_set, plugin_name, class_name):
@@ -377,8 +383,13 @@ class _TraceCollectionMessageIteratorProxySink(bt2_component._UserSinkComponent)
 class TraceCollectionMessageIterator(bt2_message_iterator._MessageIterator):
     def __init__(
         self,
-        source_component_specs: typing.Iterable[ComponentSpec],
-        filter_component_specs: typing.Optional[typing.Iterable[ComponentSpec]] = None,
+        source_component_specs: typing.Union[
+            _ConvertibleToSourceComponentSpec,
+            typing.Iterable[_ConvertibleToSourceComponentSpec],
+        ],
+        filter_component_specs: typing.Union[
+            None, ComponentSpec, typing.Iterable[ComponentSpec]
+        ] = None,
         stream_intersection_mode: bool = False,
         begin: typing.Union[None, numbers.Real, datetime.datetime] = None,
         end: typing.Union[None, numbers.Real, datetime.datetime] = None,
@@ -391,10 +402,8 @@ class TraceCollectionMessageIterator(bt2_message_iterator._MessageIterator):
         self._msg_list = [None]
 
         # If a single item is provided, convert to a list.
-        if type(source_component_specs) in (
-            ComponentSpec,
-            AutoSourceComponentSpec,
-            str,
+        if isinstance(
+            source_component_specs, (ComponentSpec, AutoSourceComponentSpec, str)
         ):
             source_component_specs = [source_component_specs]
 
@@ -407,7 +416,7 @@ class TraceCollectionMessageIterator(bt2_message_iterator._MessageIterator):
 
         source_component_specs = [str_to_auto(s) for s in source_component_specs]
 
-        if type(filter_component_specs) is ComponentSpec:
+        if isinstance(filter_component_specs, ComponentSpec):
             filter_component_specs = [filter_component_specs]
         elif filter_component_specs is None:
             filter_component_specs = []
