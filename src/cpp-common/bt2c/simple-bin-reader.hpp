@@ -148,17 +148,15 @@ public:
         Initial reading position, from the beginning of \bt_p{data}.
 
     @pre
-        - \bt_p{initPos} is a whole number of bytes (no extra bits).
         - \bt_p{initPos} is less than or equal to the length of
           \bt_p{data}.
     */
     explicit SimpleBinReader(const ConstByteSpan data, const Logger& logger,
-                             const BitDataLen initPos = BitDataLen::fromBits(0))
+                             const ByteDataLen initPos = ByteDataLen::fromBytes(0))
         : _mData {data},
           _mPos {initPos},
           _mLogger {&logger}
     {
-        BT_ASSERT_DBG(!initPos.hasExtraBits());
         BT_ASSERT_DBG(initPos.bytes() <= _mData.size());
     }
 
@@ -170,7 +168,7 @@ public:
         Current reading position, from the beginning of what data()
         returns.
     */
-    BitDataLen pos() const noexcept
+    ByteDataLen pos() const noexcept
     {
         return _mPos;
     }
@@ -183,13 +181,11 @@ public:
         New reading position, from the beginning of what data() returns.
 
     @pre
-        - \bt_p{pos} is a whole number of bytes (no extra bits).
         - \bt_p{pos} is less than or equal to the length of what data()
           returns.
     */
-    void seek(const BitDataLen pos) noexcept
+    void seek(const ByteDataLen pos) noexcept
     {
-        BT_ASSERT_DBG(!pos.hasExtraBits());
         BT_ASSERT_DBG(pos.bytes() <= _mData.size());
         _mPos = pos;
     }
@@ -203,13 +199,11 @@ public:
         position.
 
     @pre
-        - \bt_p{len} is a whole number of bytes (no extra bits).
         - (pos()&nbsp;+&nbsp;\bt_p{len}) is less than or equal to the
           length of what data() returns.
     */
-    void skip(const BitDataLen len) noexcept
+    void skip(const ByteDataLen len) noexcept
     {
-        BT_ASSERT_DBG(!len.hasExtraBits());
         this->seek(_mPos.addDbg(len));
     }
 
@@ -252,9 +246,9 @@ public:
 
     @sa hasRemainingBytes()
     */
-    BitDataLen remainingLen() const noexcept
+    ByteDataLen remainingLen() const noexcept
     {
-        return BitDataLen::fromBytesDbg(_mData.size()).subDbg(_mPos);
+        return ByteDataLen::fromBytes(_mData.size()).subDbg(_mPos);
     }
 
     /*!
@@ -272,7 +266,7 @@ public:
         \c true if what remainingLen() returns is greater than or equal
         to \bt_p{len}.
     */
-    bool hasRemainingBytes(const BitDataLen len) const noexcept
+    bool hasRemainingBytes(const ByteDataLen len) const noexcept
     {
         return len <= this->remainingLen();
     }
@@ -294,17 +288,15 @@ public:
         @endparblock
 
     @pre
-        - \bt_p{len} is a whole number of bytes (no extra bits).
         - <code>hasRemainingBytes(len)</code> returns \c true.
 
     @sa readBytes()
     */
-    ConstByteSpan peekBytes(const BitDataLen len) const noexcept
+    ConstByteSpan peekBytes(const ByteDataLen len) const noexcept
     {
-        BT_ASSERT_DBG(!len.hasExtraBits());
         BT_ASSERT_DBG(this->hasRemainingBytes(len));
 
-        if (len.bits() == 0) {
+        if (len.bytes() == 0) {
             return {};
         }
 
@@ -332,7 +324,7 @@ public:
 
     @sa peekBytes()
     */
-    ConstByteSpan readBytes(const BitDataLen len) noexcept
+    ConstByteSpan readBytes(const ByteDataLen len) noexcept
     {
         const auto view = this->peekBytes(len);
 
@@ -356,9 +348,6 @@ public:
         remains valid for as long as that data does.
         @endparblock
 
-    @pre
-        \bt_p{len} is a whole number of bytes (no extra bits).
-
     @throws Error
         The remaining data of this reader is less than \bt_p{len}, having
         logged an error and appended a cause to the error of the current
@@ -367,7 +356,7 @@ public:
     @sa peekBytes()
     @sa tryReadBytes()
     */
-    ConstByteSpan tryPeekBytes(const BitDataLen len) const
+    ConstByteSpan tryPeekBytes(const ByteDataLen len) const
     {
         this->_validateRemainingBytes(len);
         return this->peekBytes(len);
@@ -389,9 +378,6 @@ public:
         remains valid for as long as that data does.
         @endparblock
 
-    @pre
-        \bt_p{len} is a whole number of bytes (no extra bits).
-
     @throws Error
         The remaining data of this reader is less than \bt_p{len}, having
         logged an error and appended a cause to the error of the current
@@ -400,7 +386,7 @@ public:
     @sa readBytes()
     @sa tryPeekBytes()
     */
-    ConstByteSpan tryReadBytes(const BitDataLen len)
+    ConstByteSpan tryReadBytes(const ByteDataLen len)
     {
         this->_validateRemainingBytes(len);
         return this->readBytes(len);
@@ -416,7 +402,7 @@ public:
         Decoded integer at the current reading position.
 
     @pre
-        <code>hasRemainingBytes(bt2c::BitDataLen::fromBytes(sizeof(IntT)))</code>
+        <code>hasRemainingBytes(bt2c::ByteDataLen::fromBytes(sizeof(IntT)))</code>
         returns \c true.
 
     @sa readInt()
@@ -425,7 +411,7 @@ public:
     IntT peekInt() const noexcept
     {
         return readFixedLenInt<IntT, EndiannessV>(
-            this->peekBytes(BitDataLen::fromBytesDbg(sizeof(IntT))).data());
+            this->peekBytes(ByteDataLen::fromBytes(sizeof(IntT))).data());
     }
 
     /*!
@@ -438,7 +424,7 @@ public:
         Decoded integer at the current reading position.
 
     @pre
-        <code>hasRemainingBytes(bt2c::BitDataLen::fromBytes(sizeof(IntT)))</code>
+        <code>hasRemainingBytes(bt2c::ByteDataLen::fromBytes(sizeof(IntT)))</code>
         returns \c true.
 
     @sa peekInt()
@@ -447,7 +433,7 @@ public:
     IntT readInt() noexcept
     {
         return readFixedLenInt<IntT, EndiannessV>(
-            this->readBytes(BitDataLen::fromBytesDbg(sizeof(IntT))).data());
+            this->readBytes(ByteDataLen::fromBytes(sizeof(IntT))).data());
     }
 
     /*!
@@ -469,7 +455,7 @@ public:
     template <typename IntT>
     IntT tryPeekInt() const
     {
-        this->_validateRemainingBytes(BitDataLen::fromBytesDbg(sizeof(IntT)));
+        this->_validateRemainingBytes(ByteDataLen::fromBytes(sizeof(IntT)));
         return this->peekInt<IntT>();
     }
 
@@ -492,7 +478,7 @@ public:
     template <typename IntT>
     IntT tryReadInt()
     {
-        this->_validateRemainingBytes(BitDataLen::fromBytesDbg(sizeof(IntT)));
+        this->_validateRemainingBytes(ByteDataLen::fromBytes(sizeof(IntT)));
         return this->readInt<IntT>();
     }
 
@@ -531,7 +517,7 @@ public:
                                                    "null-terminated string: "
                                                    "offset={}, len={}",
                                                    _mPos,
-                                                   bt2c::BitDataLen::fromBytesDbg(_mData.size()));
+                                                   bt2c::ByteDataLen::fromBytes(_mData.size()));
         }
 
         return std::string_view {reinterpret_cast<const char *>(begin),
@@ -564,7 +550,7 @@ public:
     {
         const auto str = this->tryPeekNullTerminatedStr();
 
-        _mPos = _mPos.addDbg(BitDataLen::fromBytesDbg(str.size() + 1));
+        _mPos = _mPos.addDbg(ByteDataLen::fromBytes(str.size() + 1));
         return str;
     }
 
@@ -965,7 +951,7 @@ private:
      * `len`, appending a cause to the error of the current thread and
      * throwing `Error` otherwise.
      */
-    void _validateRemainingBytes(const BitDataLen len) const
+    void _validateRemainingBytes(const ByteDataLen len) const
     {
         if (!this->hasRemainingBytes(len)) {
             BT_CPPLOGE_APPEND_CAUSE_AND_THROW_SPEC(
@@ -979,7 +965,7 @@ private:
     ConstByteSpan _mData;
 
     /* Current reading position within `_mData` */
-    BitDataLen _mPos;
+    ByteDataLen _mPos;
 
     /* Borrowed logger */
     const Logger *_mLogger;

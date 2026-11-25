@@ -81,14 +81,14 @@ TEMPLATE_TEST_CASE("`bt2c::SimpleBinReader` initial reading position is zero by 
 {
     const TestType reader {theData, theLogger};
 
-    CHECK(reader.pos().bits() == 0);
+    CHECK(reader.pos().bytes() == 0);
     CHECK(reader.remainingLen().bytes() == theData.size());
 }
 
 TEMPLATE_TEST_CASE("`bt2c::SimpleBinReader` honours its initial reading position", "", LeReader,
                    BeReader)
 {
-    const TestType reader {theData, theLogger, bt2c::BitDataLen::fromBytes(3_bytes)};
+    const TestType reader {theData, theLogger, 3_bytes};
 
     CHECK(reader.pos().bytes() == 3);
     CHECK(reader.remainingLen().bytes() == 5);
@@ -98,12 +98,12 @@ TEMPLATE_TEST_CASE(
     "`bt2c::SimpleBinReader` accepts an initial reading position at the end of its data", "",
     LeReader, BeReader)
 {
-    const TestType reader {theData, theLogger, bt2c::BitDataLen::fromBytes(8_bytes)};
+    const TestType reader {theData, theLogger, 8_bytes};
 
     CHECK(reader.pos().bytes() == 8);
-    CHECK(reader.remainingLen().bits() == 0);
-    CHECK(reader.hasRemainingBytes(0_bits));
-    CHECK_FALSE(reader.hasRemainingBytes(bt2c::BitDataLen::fromBytes(1_bytes)));
+    CHECK(reader.remainingLen().bytes() == 0);
+    CHECK(reader.hasRemainingBytes(0_bytes));
+    CHECK_FALSE(reader.hasRemainingBytes(1_bytes));
 }
 
 TEMPLATE_TEST_CASE("`bt2c::SimpleBinReader` with empty data", "", LeReader, BeReader)
@@ -111,11 +111,11 @@ TEMPLATE_TEST_CASE("`bt2c::SimpleBinReader` with empty data", "", LeReader, BeRe
     const TestType reader {bt2c::ConstByteSpan {}, theLogger};
 
     CHECK(reader.data().empty());
-    CHECK(reader.pos().bits() == 0);
-    CHECK(reader.remainingLen().bits() == 0);
-    CHECK(reader.hasRemainingBytes(0_bits));
-    CHECK_FALSE(reader.hasRemainingBytes(bt2c::BitDataLen::fromBytes(1_bytes)));
-    CHECK(reader.peekBytes(0_bits).empty());
+    CHECK(reader.pos().bytes() == 0);
+    CHECK(reader.remainingLen().bytes() == 0);
+    CHECK(reader.hasRemainingBytes(0_bytes));
+    CHECK_FALSE(reader.hasRemainingBytes(1_bytes));
+    CHECK(reader.peekBytes(0_bytes).empty());
 }
 
 TEST_CASE("bt2c::SimpleBinReader::endianness() returns the endianness of the reader")
@@ -138,7 +138,7 @@ TEMPLATE_TEST_CASE("bt2c::SimpleBinReader::data() returns the data passed at con
     CHECK(reader.data().size() == theData.size());
 
     /* The reading position doesn't affect what data() returns */
-    TestType otherReader {theData, theLogger, bt2c::BitDataLen::fromBytes(5_bytes)};
+    TestType otherReader {theData, theLogger, 5_bytes};
 
     otherReader.readU8();
     CHECK(otherReader.data().data() == theData.data());
@@ -150,22 +150,22 @@ TEMPLATE_TEST_CASE("bt2c::SimpleBinReader::seek() moves the reading position", "
 {
     TestType reader {theData, theLogger};
 
-    reader.seek(bt2c::BitDataLen::fromBytes(6_bytes));
+    reader.seek(6_bytes);
     CHECK(reader.pos().bytes() == 6);
     CHECK(reader.remainingLen().bytes() == 2);
 
     /* Seeking backwards works too */
-    reader.seek(bt2c::BitDataLen::fromBytes(2_bytes));
+    reader.seek(2_bytes);
     CHECK(reader.pos().bytes() == 2);
     CHECK(reader.remainingLen().bytes() == 6);
 
     /* Seeking to the end of the data works */
-    reader.seek(bt2c::BitDataLen::fromBytes(8_bytes));
+    reader.seek(8_bytes);
     CHECK(reader.pos().bytes() == 8);
-    CHECK(reader.remainingLen().bits() == 0);
+    CHECK(reader.remainingLen().bytes() == 0);
 
     /* Seeking to the current position changes nothing */
-    reader.seek(bt2c::BitDataLen::fromBytes(8_bytes));
+    reader.seek(8_bytes);
     CHECK(reader.pos().bytes() == 8);
 }
 
@@ -173,79 +173,79 @@ TEMPLATE_TEST_CASE("bt2c::SimpleBinReader::skip() advances", "", LeReader, BeRea
 {
     TestType reader {theData, theLogger};
 
-    reader.skip(bt2c::BitDataLen::fromBytes(3_bytes));
+    reader.skip(3_bytes);
     CHECK(reader.pos().bytes() == 3);
 
-    reader.skip(bt2c::BitDataLen::fromBytes(5_bytes));
+    reader.skip(5_bytes);
     CHECK(reader.pos().bytes() == 8);
-    CHECK(reader.remainingLen().bits() == 0);
+    CHECK(reader.remainingLen().bytes() == 0);
 }
 
 TEMPLATE_TEST_CASE("bt2c::SimpleBinReader::skip() with a zero length changes nothing", "", LeReader,
                    BeReader)
 {
-    TestType reader {theData, theLogger, bt2c::BitDataLen::fromBytes(4_bytes)};
+    TestType reader {theData, theLogger, 4_bytes};
 
-    reader.skip(0_bits);
+    reader.skip(0_bytes);
     CHECK(reader.pos().bytes() == 4);
 }
 
 TEMPLATE_TEST_CASE("bt2c::SimpleBinReader::hasRemainingBytes() returns the expected value", "",
                    LeReader, BeReader)
 {
-    const TestType reader {theData, theLogger, bt2c::BitDataLen::fromBytes(5_bytes)};
+    const TestType reader {theData, theLogger, 5_bytes};
 
-    CHECK(reader.hasRemainingBytes(0_bits));
-    CHECK(reader.hasRemainingBytes(bt2c::BitDataLen::fromBytes(1_bytes)));
-    CHECK(reader.hasRemainingBytes(bt2c::BitDataLen::fromBytes(3_bytes)));
-    CHECK_FALSE(reader.hasRemainingBytes(bt2c::BitDataLen::fromBytes(4_bytes)));
-    CHECK_FALSE(reader.hasRemainingBytes(bt2c::BitDataLen::fromBytes(100_bytes)));
+    CHECK(reader.hasRemainingBytes(0_bytes));
+    CHECK(reader.hasRemainingBytes(1_bytes));
+    CHECK(reader.hasRemainingBytes(3_bytes));
+    CHECK_FALSE(reader.hasRemainingBytes(4_bytes));
+    CHECK_FALSE(reader.hasRemainingBytes(100_bytes));
 }
 
 TEMPLATE_TEST_CASE("bt2c::SimpleBinReader::peekBytes() doesn't advance", "", LeReader, BeReader)
 {
-    const TestType reader {theData, theLogger, bt2c::BitDataLen::fromBytes(2_bytes)};
+    const TestType reader {theData, theLogger, 2_bytes};
 
-    checkBytes(reader.peekBytes(bt2c::BitDataLen::fromBytes(3_bytes)), {0x56, 0x78, 0x9a});
-    checkBytes(reader.peekBytes(bt2c::BitDataLen::fromBytes(3_bytes)), {0x56, 0x78, 0x9a});
+    checkBytes(reader.peekBytes(3_bytes), {0x56, 0x78, 0x9a});
+    checkBytes(reader.peekBytes(3_bytes), {0x56, 0x78, 0x9a});
     CHECK(reader.pos().bytes() == 2);
 }
 
 TEMPLATE_TEST_CASE("bt2c::SimpleBinReader::peekBytes() with a zero length returns an empty view",
                    "", LeReader, BeReader)
 {
-    const TestType reader {theData, theLogger, bt2c::BitDataLen::fromBytes(8_bytes)};
+    const TestType reader {theData, theLogger, 8_bytes};
 
-    CHECK(reader.peekBytes(0_bits).empty());
+    CHECK(reader.peekBytes(0_bytes).empty());
 }
 
 TEMPLATE_TEST_CASE("bt2c::SimpleBinReader::peekBytes() returns a view into the data of the reader",
                    "", LeReader, BeReader)
 {
-    const TestType reader {theData, theLogger, bt2c::BitDataLen::fromBytes(3_bytes)};
+    const TestType reader {theData, theLogger, 3_bytes};
 
-    CHECK(reader.peekBytes(bt2c::BitDataLen::fromBytes(2_bytes)).data() == theData.data() + 3);
+    CHECK(reader.peekBytes(2_bytes).data() == theData.data() + 3);
 }
 
 TEMPLATE_TEST_CASE("bt2c::SimpleBinReader::readBytes() advances", "", LeReader, BeReader)
 {
     TestType reader {theData, theLogger};
 
-    checkBytes(reader.readBytes(bt2c::BitDataLen::fromBytes(2_bytes)), {0x12, 0x34});
+    checkBytes(reader.readBytes(2_bytes), {0x12, 0x34});
     CHECK(reader.pos().bytes() == 2);
-    checkBytes(reader.readBytes(bt2c::BitDataLen::fromBytes(3_bytes)), {0x56, 0x78, 0x9a});
+    checkBytes(reader.readBytes(3_bytes), {0x56, 0x78, 0x9a});
     CHECK(reader.pos().bytes() == 5);
-    checkBytes(reader.readBytes(bt2c::BitDataLen::fromBytes(3_bytes)), {0xbc, 0xde, 0xf0});
+    checkBytes(reader.readBytes(3_bytes), {0xbc, 0xde, 0xf0});
     CHECK(reader.pos().bytes() == 8);
-    CHECK(reader.remainingLen().bits() == 0);
+    CHECK(reader.remainingLen().bytes() == 0);
 }
 
 TEMPLATE_TEST_CASE("bt2c::SimpleBinReader::readBytes() with a zero length changes nothing", "",
                    LeReader, BeReader)
 {
-    TestType reader {theData, theLogger, bt2c::BitDataLen::fromBytes(6_bytes)};
+    TestType reader {theData, theLogger, 6_bytes};
 
-    CHECK(reader.readBytes(0_bits).empty());
+    CHECK(reader.readBytes(0_bytes).empty());
     CHECK(reader.pos().bytes() == 6);
 }
 
@@ -253,13 +253,13 @@ TEMPLATE_TEST_CASE("bt2c::SimpleBinReader::readBytes() with the whole data", "",
 {
     TestType reader {theData, theLogger};
 
-    checkBytes(reader.readBytes(bt2c::BitDataLen::fromBytes(8_bytes)), theData);
+    checkBytes(reader.readBytes(8_bytes), theData);
     CHECK(reader.pos().bytes() == 8);
 }
 
 TEMPLATE_TEST_CASE("bt2c::SimpleBinReader::peekU8() doesn't advance", "", LeReader, BeReader)
 {
-    const TestType reader {theData, theLogger, bt2c::BitDataLen::fromBytes(4_bytes)};
+    const TestType reader {theData, theLogger, 4_bytes};
 
     CHECK(+reader.peekU8() == 0x9a);
     CHECK(+reader.peekU8() == 0x9a);
@@ -268,7 +268,7 @@ TEMPLATE_TEST_CASE("bt2c::SimpleBinReader::peekU8() doesn't advance", "", LeRead
 
 TEMPLATE_TEST_CASE("bt2c::SimpleBinReader::readU8() advances", "", LeReader, BeReader)
 {
-    TestType reader {theData, theLogger, bt2c::BitDataLen::fromBytes(6_bytes)};
+    TestType reader {theData, theLogger, 6_bytes};
 
     CHECK(+reader.readU8() == 0xde);
     CHECK(reader.pos().bytes() == 7);
@@ -279,7 +279,7 @@ TEMPLATE_TEST_CASE("bt2c::SimpleBinReader::readU8() advances", "", LeReader, BeR
 TEST_CASE("bt2c::SimpleBinReader instances over the same data have independent reading positions")
 {
     LeReader readerA {theData, theLogger};
-    LeReader readerB {theData, theLogger, bt2c::BitDataLen::fromBytes(4_bytes)};
+    LeReader readerB {theData, theLogger, 4_bytes};
 
     CHECK(+readerA.readU8() == 0x12);
     CHECK(+readerB.readU8() == 0x9a);
@@ -296,7 +296,7 @@ TEST_CASE("bt2c::SimpleBinReader::peekInt() decodes unsigned little-endian integ
     CHECK(reader.peekInt<std::uint16_t>() == 0x3412);
     CHECK(reader.peekInt<std::uint32_t>() == 0x78563412);
     CHECK(reader.peekInt<std::uint64_t>() == 0xf0debc9a78563412ULL);
-    CHECK(reader.pos().bits() == 0);
+    CHECK(reader.pos().bytes() == 0);
 }
 
 TEST_CASE("bt2c::SimpleBinReader::peekInt() decodes unsigned big-endian integers")
@@ -307,12 +307,12 @@ TEST_CASE("bt2c::SimpleBinReader::peekInt() decodes unsigned big-endian integers
     CHECK(reader.peekInt<std::uint16_t>() == 0x1234);
     CHECK(reader.peekInt<std::uint32_t>() == 0x12345678);
     CHECK(reader.peekInt<std::uint64_t>() == 0x123456789abcdef0ULL);
-    CHECK(reader.pos().bits() == 0);
+    CHECK(reader.pos().bytes() == 0);
 }
 
 TEST_CASE("bt2c::SimpleBinReader::peekInt() decodes signed little-endian integers")
 {
-    const LeReader reader {theData, theLogger, bt2c::BitDataLen::fromBytes(4_bytes)};
+    const LeReader reader {theData, theLogger, 4_bytes};
 
     CHECK(+reader.peekInt<std::int8_t>() == +static_cast<std::int8_t>(0x9a));
     CHECK(reader.peekInt<std::int16_t>() == static_cast<std::int16_t>(0xbc9a));
@@ -321,7 +321,7 @@ TEST_CASE("bt2c::SimpleBinReader::peekInt() decodes signed little-endian integer
 
 TEST_CASE("bt2c::SimpleBinReader::peekInt() decodes signed big-endian integers")
 {
-    const BeReader reader {theData, theLogger, bt2c::BitDataLen::fromBytes(4_bytes)};
+    const BeReader reader {theData, theLogger, 4_bytes};
 
     CHECK(+reader.peekInt<std::int8_t>() == +static_cast<std::int8_t>(0x9a));
     CHECK(reader.peekInt<std::int16_t>() == static_cast<std::int16_t>(0x9abc));
@@ -350,7 +350,7 @@ TEST_CASE("bt2c::SimpleBinReader::readInt() advances")
     CHECK(reader.pos().bytes() == 7);
     CHECK(+reader.readInt<std::uint8_t>() == 0xf0);
     CHECK(reader.pos().bytes() == 8);
-    CHECK(reader.remainingLen().bits() == 0);
+    CHECK(reader.remainingLen().bytes() == 0);
 }
 
 TEST_CASE("bt2c::SimpleBinReader::readInt() reads consecutive big-endian integers")
@@ -364,44 +364,43 @@ TEST_CASE("bt2c::SimpleBinReader::readInt() reads consecutive big-endian integer
 
 TEST_CASE("bt2c::SimpleBinReader::readInt() decodes the last integer of the data")
 {
-    LeReader reader {theData, theLogger, bt2c::BitDataLen::fromBytes(6_bytes)};
+    LeReader reader {theData, theLogger, 6_bytes};
 
-    REQUIRE(reader.hasRemainingBytes(bt2c::BitDataLen::fromBytes(sizeof(std::uint16_t))));
+    REQUIRE(reader.hasRemainingBytes(bt2c::ByteDataLen::fromBytes(sizeof(std::uint16_t))));
     CHECK(reader.readInt<std::uint16_t>() == 0xf0de);
-    CHECK(reader.remainingLen().bits() == 0);
+    CHECK(reader.remainingLen().bytes() == 0);
 }
 
 TEMPLATE_TEST_CASE("bt2c::SimpleBinReader::tryPeekBytes() doesn't advance", "", LeReader, BeReader)
 {
-    const TestType reader {theData, theLogger, bt2c::BitDataLen::fromBytes(5_bytes)};
+    const TestType reader {theData, theLogger, 5_bytes};
 
-    checkBytes(reader.tryPeekBytes(bt2c::BitDataLen::fromBytes(3_bytes)), {0xbc, 0xde, 0xf0});
-    checkBytes(reader.tryPeekBytes(bt2c::BitDataLen::fromBytes(3_bytes)), {0xbc, 0xde, 0xf0});
+    checkBytes(reader.tryPeekBytes(3_bytes), {0xbc, 0xde, 0xf0});
+    checkBytes(reader.tryPeekBytes(3_bytes), {0xbc, 0xde, 0xf0});
     CHECK(reader.pos().bytes() == 5);
-    CHECK(reader.tryPeekBytes(0_bits).empty());
+    CHECK(reader.tryPeekBytes(0_bytes).empty());
 }
 
 TEMPLATE_TEST_CASE("bt2c::SimpleBinReader::tryReadBytes() advances", "", LeReader, BeReader)
 {
     TestType reader {theData, theLogger};
 
-    checkBytes(reader.tryReadBytes(bt2c::BitDataLen::fromBytes(3_bytes)), {0x12, 0x34, 0x56});
+    checkBytes(reader.tryReadBytes(3_bytes), {0x12, 0x34, 0x56});
     CHECK(reader.pos().bytes() == 3);
-    checkBytes(reader.tryReadBytes(bt2c::BitDataLen::fromBytes(5_bytes)),
-               {0x78, 0x9a, 0xbc, 0xde, 0xf0});
+    checkBytes(reader.tryReadBytes(5_bytes), {0x78, 0x9a, 0xbc, 0xde, 0xf0});
     CHECK(reader.pos().bytes() == 8);
-    CHECK(reader.tryReadBytes(0_bits).empty());
+    CHECK(reader.tryReadBytes(0_bytes).empty());
     CHECK(reader.pos().bytes() == 8);
 }
 
 TEMPLATE_TEST_CASE("bt2c::SimpleBinReader::tryPeekBytes() throws without enough remaining data", "",
                    LeReader, BeReader)
 {
-    const TestType reader {theData, theLogger, bt2c::BitDataLen::fromBytes(6_bytes)};
+    const TestType reader {theData, theLogger, 6_bytes};
 
     checkThrowsAndClearError(
         [&reader] {
-            reader.tryPeekBytes(bt2c::BitDataLen::fromBytes(3_bytes));
+            reader.tryPeekBytes(3_bytes);
         },
         "Not enough remaining data");
 }
@@ -410,11 +409,11 @@ TEMPLATE_TEST_CASE("bt2c::SimpleBinReader::tryReadBytes() throws without enough 
                    "leaving the reading position unchanged",
                    "", LeReader, BeReader)
 {
-    TestType reader {theData, theLogger, bt2c::BitDataLen::fromBytes(6_bytes)};
+    TestType reader {theData, theLogger, 6_bytes};
 
     checkThrowsAndClearError(
         [&reader] {
-            reader.tryReadBytes(bt2c::BitDataLen::fromBytes(3_bytes));
+            reader.tryReadBytes(3_bytes);
         },
         "Not enough remaining data");
 
@@ -425,10 +424,10 @@ TEST_CASE("bt2c::SimpleBinReader::tryReadBytes() throws with empty data")
 {
     LeReader reader {bt2c::ConstByteSpan {}, theLogger};
 
-    CHECK(reader.tryReadBytes(0_bits).empty());
+    CHECK(reader.tryReadBytes(0_bytes).empty());
     checkThrowsAndClearError(
         [&reader] {
-            reader.tryReadBytes(bt2c::BitDataLen::fromBytes(1_bytes));
+            reader.tryReadBytes(1_bytes);
         },
         "Not enough remaining data");
 }
@@ -436,7 +435,7 @@ TEST_CASE("bt2c::SimpleBinReader::tryReadBytes() throws with empty data")
 TEMPLATE_TEST_CASE("bt2c::SimpleBinReader::tryPeekU8() and tryReadU8() at the end of the data", "",
                    LeReader, BeReader)
 {
-    TestType reader {theData, theLogger, bt2c::BitDataLen::fromBytes(7_bytes)};
+    TestType reader {theData, theLogger, 7_bytes};
 
     CHECK(+reader.tryPeekU8() == 0xf0);
     CHECK(reader.pos().bytes() == 7);
@@ -465,14 +464,14 @@ TEST_CASE("bt2c::SimpleBinReader::tryPeekInt() and tryReadInt() decode like peek
     BeReader beReader {theData, theLogger};
 
     CHECK(leReader.tryPeekInt<std::uint32_t>() == 0x78563412);
-    CHECK(leReader.pos().bits() == 0);
+    CHECK(leReader.pos().bytes() == 0);
     CHECK(leReader.tryReadInt<std::uint32_t>() == 0x78563412);
     CHECK(leReader.pos().bytes() == 4);
     CHECK(leReader.tryReadInt<std::int32_t>() == static_cast<std::int32_t>(0xf0debc9aUL));
     CHECK(leReader.pos().bytes() == 8);
 
     CHECK(beReader.tryPeekInt<std::uint64_t>() == 0x123456789abcdef0ULL);
-    CHECK(beReader.pos().bits() == 0);
+    CHECK(beReader.pos().bytes() == 0);
     CHECK(beReader.tryReadInt<std::uint16_t>() == 0x1234);
     CHECK(beReader.pos().bytes() == 2);
 }
@@ -481,7 +480,7 @@ TEMPLATE_TEST_CASE("bt2c::SimpleBinReader::tryPeekInt() and tryReadInt() throw w
                    "remaining data, leaving the reading position unchanged",
                    "", LeReader, BeReader)
 {
-    TestType reader {theData, theLogger, bt2c::BitDataLen::fromBytes(5_bytes)};
+    TestType reader {theData, theLogger, 5_bytes};
 
     checkThrowsAndClearError(
         [&reader] {
@@ -521,7 +520,7 @@ void checkIntHelpers(IntT (ReaderT::* const readFunc)() noexcept,
                      IntT (ReaderT::* const tryPeekFunc)() const)
 {
     for (auto offset = 0U; offset + sizeof(IntT) <= theData.size(); ++offset) {
-        const auto initPos = bt2c::BitDataLen::fromBytes(offset);
+        const auto initPos = bt2c::ByteDataLen::fromBytes(offset);
         const auto expected = ReaderT {theData, theLogger, initPos}.template peekInt<IntT>();
         const ReaderT constReader {theData, theLogger, initPos};
 
@@ -540,7 +539,7 @@ void checkIntHelpers(IntT (ReaderT::* const readFunc)() noexcept,
 
     /* Not enough remaining data for the `try*()` helpers */
     ReaderT reader {theData, theLogger,
-                    bt2c::BitDataLen::fromBytes(theData.size() - sizeof(IntT) + 1)};
+                    bt2c::ByteDataLen::fromBytes(theData.size() - sizeof(IntT) + 1)};
     const auto pos = reader.pos();
 
     checkThrowsAndClearError(
@@ -591,10 +590,10 @@ TEST_CASE("`bt2c::SimpleBinReader` fixed-width integer helpers decode the expect
     CHECK(leReader.readU16() == 0x7856);
     CHECK(leReader.readS16() == static_cast<std::int16_t>(0xbc9a));
     CHECK(leReader.readS16() < 0);
-    leReader.seek(0_bits);
+    leReader.seek(0_bytes);
     CHECK(leReader.readU32() == 0x78563412);
     CHECK(leReader.readS32() == static_cast<std::int32_t>(0xf0debc9aUL));
-    leReader.seek(0_bits);
+    leReader.seek(0_bytes);
     CHECK(leReader.peekU64() == 0xf0debc9a78563412ULL);
     CHECK(leReader.peekS64() < 0);
 
@@ -604,9 +603,9 @@ TEST_CASE("`bt2c::SimpleBinReader` fixed-width integer helpers decode the expect
     CHECK(beReader.tryPeekS32() == static_cast<std::int32_t>(0x9abcdef0UL));
     CHECK(+beReader.tryReadS8() == +static_cast<std::int8_t>(0x9a));
     CHECK(+beReader.tryPeekU8() == 0xbc);
-    beReader.seek(0_bits);
+    beReader.seek(0_bytes);
     CHECK(beReader.tryReadU64() == 0x123456789abcdef0ULL);
-    CHECK(beReader.remainingLen().bits() == 0);
+    CHECK(beReader.remainingLen().bytes() == 0);
 }
 
 TEMPLATE_TEST_CASE("bt2c::SimpleBinReader::tryPeekNullTerminatedStr() doesn't advance", "",
@@ -616,7 +615,7 @@ TEMPLATE_TEST_CASE("bt2c::SimpleBinReader::tryPeekNullTerminatedStr() doesn't ad
 
     CHECK(reader.tryPeekNullTerminatedStr() == "meow");
     CHECK(reader.tryPeekNullTerminatedStr() == "meow");
-    CHECK(reader.pos().bits() == 0);
+    CHECK(reader.pos().bytes() == 0);
 }
 
 TEMPLATE_TEST_CASE("bt2c::SimpleBinReader::tryReadNullTerminatedStr() advances", "", LeReader,
@@ -640,14 +639,14 @@ TEMPLATE_TEST_CASE("bt2c::SimpleBinReader::tryReadNullTerminatedStr() reads cons
     /* Last string is empty and its null character is the last byte */
     CHECK(reader.tryReadNullTerminatedStr() == "");
     CHECK(reader.pos().bytes() == 11);
-    CHECK(reader.remainingLen().bits() == 0);
+    CHECK(reader.remainingLen().bytes() == 0);
 }
 
 TEMPLATE_TEST_CASE(
     "bt2c::SimpleBinReader::tryReadNullTerminatedStr() reads from the middle of a string", "",
     LeReader, BeReader)
 {
-    TestType reader {theStrData, theLogger, bt2c::BitDataLen::fromBytes(2_bytes)};
+    TestType reader {theStrData, theLogger, 2_bytes};
 
     CHECK(reader.tryReadNullTerminatedStr() == "ow");
     CHECK(reader.pos().bytes() == 5);
@@ -657,7 +656,7 @@ TEMPLATE_TEST_CASE(
     "bt2c::SimpleBinReader::tryPeekNullTerminatedStr() returns a view into the data of the reader",
     "", LeReader, BeReader)
 {
-    const TestType reader {theStrData, theLogger, bt2c::BitDataLen::fromBytes(5_bytes)};
+    const TestType reader {theStrData, theLogger, 5_bytes};
     const auto str = reader.tryPeekNullTerminatedStr();
 
     CHECK(str.data() == reinterpret_cast<const char *>(theStrData.data()) + 5);
@@ -682,7 +681,7 @@ TEST_CASE("bt2c::SimpleBinReader::tryReadNullTerminatedStr() throws without any 
           "leaving the reading position unchanged")
 {
     const std::vector<std::uint8_t> data {'m', 'e', 'o', 'w'};
-    LeReader reader {data, theLogger, bt2c::BitDataLen::fromBytes(1_bytes)};
+    LeReader reader {data, theLogger, 1_bytes};
 
     checkThrowsAndClearError(
         [&reader] {
@@ -695,7 +694,7 @@ TEST_CASE("bt2c::SimpleBinReader::tryReadNullTerminatedStr() throws without any 
 
 TEST_CASE("bt2c::SimpleBinReader::tryReadNullTerminatedStr() throws at the end of the data")
 {
-    LeReader reader {theStrData, theLogger, bt2c::BitDataLen::fromBytes(11_bytes)};
+    LeReader reader {theStrData, theLogger, 11_bytes};
 
     checkThrowsAndClearError(
         [&reader] {
@@ -720,7 +719,7 @@ TEST_CASE(
     "the reading position")
 {
     const std::vector<std::uint8_t> data {0, 'm', 'e', 'o', 'w'};
-    LeReader reader {data, theLogger, bt2c::BitDataLen::fromBytes(1_bytes)};
+    LeReader reader {data, theLogger, 1_bytes};
 
     checkThrowsAndClearError(
         [&reader] {
@@ -745,21 +744,21 @@ TEST_CASE("bt2c::SimpleBinReader reads a sequence of mixed data items")
     CHECK(reader.readInt<std::uint32_t>() == 0xdeadbeef);
     CHECK(reader.tryReadNullTerminatedStr() == "meow");
     CHECK(reader.readInt<std::int16_t>() == 0x1234);
-    checkBytes(reader.readBytes(bt2c::BitDataLen::fromBytes(2_bytes)), {0xff, 0xff});
+    checkBytes(reader.readBytes(2_bytes), {0xff, 0xff});
     CHECK(reader.pos().bytes() == data.size());
-    CHECK(reader.remainingLen().bits() == 0);
+    CHECK(reader.remainingLen().bytes() == 0);
 
     /* Read again from the start */
-    reader.seek(0_bits);
+    reader.seek(0_bytes);
     CHECK(+reader.readU8() == 0x2a);
     CHECK(reader.peekInt<std::uint32_t>() == 0xdeadbeef);
 
     /* Read again from the start with the `try*()` methods and helpers */
-    reader.seek(0_bits);
+    reader.seek(0_bytes);
     CHECK(+reader.tryReadU8() == 0x2a);
     CHECK(reader.tryReadU32() == 0xdeadbeef);
     CHECK(reader.tryReadNullTerminatedStr() == "meow");
     CHECK(reader.tryReadS16() == 0x1234);
-    checkBytes(reader.tryReadBytes(bt2c::BitDataLen::fromBytes(2_bytes)), {0xff, 0xff});
-    CHECK(reader.remainingLen().bits() == 0);
+    checkBytes(reader.tryReadBytes(2_bytes), {0xff, 0xff});
+    CHECK(reader.remainingLen().bytes() == 0);
 }
