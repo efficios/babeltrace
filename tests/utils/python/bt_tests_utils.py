@@ -494,7 +494,9 @@ class SinkComponentSpec:
         logging_level: Optional[bt2.LoggingLevel] = None,
     ):
         self._component_class = component_class
-        self._params = bt2.create_value(params)
+        params_value = bt2.create_value(params)
+        assert params_value is None or isinstance(params_value, bt2.MapValue)
+        self._params = params_value
         self._obj = obj
         self._logging_level = (
             logging_level if logging_level is not None else bt2.LoggingLevel.NONE
@@ -510,7 +512,7 @@ class SinkComponentSpec:
         return self._component_class
 
     @property
-    def params(self) -> Optional[bt2.Value]:
+    def params(self) -> Optional[bt2.MapValue]:
         return self._params
 
     @property
@@ -590,7 +592,7 @@ def _create_comp(
     comp = graph.add_component(
         comp_cls,
         comp_name,
-        typing.cast(bt2.ComponentParams, comp_spec.params),
+        comp_spec.params,
         comp_spec.obj,
         comp_spec.logging_level,
     )
@@ -702,7 +704,7 @@ def _materialize_mctf_src_comp_spec(
         if _is_mctf_path(spec.input):
             return bt2.AutoSourceComponentSpec(
                 str(_mctf_trace_dir(spec.input)),
-                typing.cast(Optional[bt2.MapValueConst], spec.params),
+                spec.params,
                 spec.obj,
                 spec.logging_level,
             )
@@ -838,7 +840,7 @@ def convert(
             descriptors.append(
                 bt2.ComponentDescriptor(
                     comp_spec.component_class,
-                    typing.cast(bt2.ComponentParams, comp_spec.params),
+                    comp_spec.params,
                 )
             )
 
