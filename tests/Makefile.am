@@ -237,6 +237,7 @@ EXTRA_DIST = \
 	plugins/src.ctf.fs/fail/metadata/ctf-1.8-bitfield-id-declarator.mctf \
 	plugins/src.ctf.fs/fail/metadata/ctf-1.8-bitfield-paren-declarator.mctf \
 	plugins/src.ctf.fs/fail/metadata/ctf-1.8-bitfield-unnamed.mctf \
+	plugins/src.ctf.fs/fail/metadata/ctf-1.8-clk-freq-too-large.mctf \
 	plugins/src.ctf.fs/fail/metadata/ctf-1.8-clk-offset-overflow.mctf \
 	plugins/src.ctf.fs/fail/metadata/ctf-1.8-float-align-too-large.mctf \
 	plugins/src.ctf.fs/fail/metadata/ctf-1.8-int-align-too-large.mctf \
@@ -244,6 +245,7 @@ EXTRA_DIST = \
 	plugins/src.ctf.fs/fail/metadata/ctf-1.8-struct-align-too-large.mctf \
 	plugins/src.ctf.fs/fail/metadata/ctf-2-align-not-uint.mctf \
 	plugins/src.ctf.fs/fail/metadata/ctf-2-align-too-large.mctf \
+	plugins/src.ctf.fs/fail/metadata/ctf-2-clk-freq-too-large.mctf \
 	plugins/src.ctf.fs/fail/metadata/ctf-2-min-align-too-large.mctf \
 	plugins/src.ctf.fs/fail/metadata/ctf-2-no-data-stream-cls.mctf \
 	plugins/src.ctf.fs/fail/metadata/ctf-2-no-trace-cls-no-data-stream-cls.mctf \

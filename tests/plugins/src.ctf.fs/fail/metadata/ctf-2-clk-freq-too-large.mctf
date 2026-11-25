@@ -1,0 +1,19 @@
+--- metadata
+[
+{
+  "type": "preamble",
+  "version": 2
+},
+{
+  "type": "clock-class",
+  "id": "clk",
+  "frequency": 18446744073709551615
+},
+{
+  "type": "data-stream-class",
+  "default-clock-class-id": "clk"
+}
+]
+
+--- @error
+Integer 18446744073709551615 is too large: expecting at most 18446744073709551614.

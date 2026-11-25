@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
+#include <limits>
 #include <string>
 #include <unordered_set>
 
@@ -2247,7 +2248,10 @@ public:
             nsPropReqEntry(parentLogger),
             namePropReqEntry(false, parentLogger),
             uidPropReqEntry(false, parentLogger),
-            {jsonstr::freq, {bt2c::JsonUIntValInRangeReq::shared(1, std::nullopt, parentLogger), true}},
+            {jsonstr::freq, {
+                bt2c::JsonUIntValInRangeReq::shared(1, std::numeric_limits<std::uint64_t>::max() - 1, parentLogger),
+                true
+            }},
             {jsonstr::descr, {bt2c::JsonValHasTypeReq::shared(bt2c::ValType::Str, parentLogger)}},
             {jsonstr::origin, {ClkClsOriginValReq::shared(parentLogger)}},
             {jsonstr::offsetFromOrigin, {ClkOffsetValReq::shared(parentLogger)}},

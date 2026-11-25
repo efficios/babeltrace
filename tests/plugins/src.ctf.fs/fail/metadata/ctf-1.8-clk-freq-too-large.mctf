@@ -1,0 +1,16 @@
+--- metadata
+/* CTF 1.8 */
+
+trace {
+    major = 1;
+    minor = 8;
+    byte_order = le;
+};
+
+clock {
+    name = clk;
+    freq = 18446744073709551615;
+};
+
+--- @error
+Invalid clock class frequency: freq=18446744073709551615
