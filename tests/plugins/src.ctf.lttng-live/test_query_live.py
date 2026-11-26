@@ -30,8 +30,8 @@ def test_list_sessions_bad_reply(
     bad_v215_session_list_reply_case,
 ):
     server = start_lttng_live_server(
-        str(test_data_dir / "base.json"),
-        trace_path_prefix=str(ctf_traces_dir),
+        test_data_dir / "base.json",
+        trace_path_prefix=ctf_traces_dir,
         max_minor_version=15,
         **bad_v215_session_list_reply_case.server_options,
     )

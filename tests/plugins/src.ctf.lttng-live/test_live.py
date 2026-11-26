@@ -127,8 +127,8 @@ def test_list_sessions(
     expected_sessions,
 ):
     server = start_lttng_live_server(
-        str(test_data_dir / session_config),
-        trace_path_prefix=str(ctf_traces_dir),
+        test_data_dir / session_config,
+        trace_path_prefix=ctf_traces_dir,
         max_minor_version=max_minor_version,
     )
     results = bt2.QueryExecutor(
@@ -285,8 +285,8 @@ def test_attach(
     max_query_data_response_size,
 ):
     server = start_lttng_live_server(
-        str(test_data_dir / session_config),
-        trace_path_prefix=str(ctf_traces_dir),
+        test_data_dir / session_config,
+        trace_path_prefix=ctf_traces_dir,
         max_minor_version=max_minor_version,
         max_query_data_response_size=max_query_data_response_size,
     )
@@ -336,8 +336,8 @@ def test_compare_to_ctf_fs(
         expected = output_path.read_text(encoding="utf-8")
 
     server = start_lttng_live_server(
-        str(test_data_dir / session_config),
-        trace_path_prefix=str(ctf_traces_dir),
+        test_data_dir / session_config,
+        trace_path_prefix=ctf_traces_dir,
         max_minor_version=4,
     )
     _convert_attach(
@@ -361,12 +361,10 @@ def test_stored_values(
     # `<cache>/<N>/stored-values/`, therefore the parent directory is a
     # valid prefix containing just one session.
     server = start_lttng_live_server(
-        str(test_data_dir / "stored-values.json"),
-        trace_path_prefix=str(
-            btu.materialize_mctf(
-                ctf_traces_dir / "1/live/stored-values.mctf"
-            ).path.parent
-        ),
+        test_data_dir / "stored-values.json",
+        trace_path_prefix=btu.materialize_mctf(
+            ctf_traces_dir / "1/live/stored-values.mctf"
+        ).path.parent,
         max_minor_version=4,
     )
     _convert_attach(
@@ -400,8 +398,8 @@ def test_new_stream_during_inactivity(
     )
 
     server = start_lttng_live_server(
-        str(test_data_dir / "new-streams.json"),
-        trace_path_prefix=str(tmp_path / "new-streams"),
+        test_data_dir / "new-streams.json",
+        trace_path_prefix=tmp_path / "new-streams",
         max_minor_version=4,
     )
     _convert_attach(
@@ -422,8 +420,8 @@ def test_invalid_metadata(
     start_lttng_live_server,
 ):
     server = start_lttng_live_server(
-        str(test_data_dir / "invalid-metadata.json"),
-        trace_path_prefix=str(ctf_traces_dir),
+        test_data_dir / "invalid-metadata.json",
+        trace_path_prefix=ctf_traces_dir,
         max_minor_version=4,
     )
     _convert_attach_expect_error(
@@ -450,8 +448,8 @@ def test_attach_bad_session_list_reply(
     bad_v215_session_list_reply_case,
 ):
     server = start_lttng_live_server(
-        str(test_data_dir / "base.json"),
-        trace_path_prefix=str(ctf_traces_dir),
+        test_data_dir / "base.json",
+        trace_path_prefix=ctf_traces_dir,
         max_minor_version=15,
         **bad_v215_session_list_reply_case.server_options,
     )
@@ -474,8 +472,8 @@ def test_data_packet_len_too_large(
     start_lttng_live_server,
 ):
     server = start_lttng_live_server(
-        str(test_data_dir / "base.json"),
-        trace_path_prefix=str(ctf_traces_dir),
+        test_data_dir / "base.json",
+        trace_path_prefix=ctf_traces_dir,
         extra_data_response_len=64,
         max_minor_version=4,
     )

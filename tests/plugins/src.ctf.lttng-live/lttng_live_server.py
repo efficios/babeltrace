@@ -13,6 +13,7 @@ import socket
 import struct
 import logging
 import os.path
+import pathlib
 import argparse
 import tempfile
 import multiprocessing
@@ -2058,8 +2059,8 @@ class LttngLiveServer:
     @classmethod
     def from_config_file(
         cls,
-        sessions_filename: str,
-        trace_path_prefix: Optional[str] = None,
+        sessions_filename: pathlib.Path,
+        trace_path_prefix: Optional[pathlib.Path] = None,
         max_query_data_response_size: Optional[int] = None,
         extra_data_response_len: Optional[int] = None,
         override_hostname_len: Optional[int] = None,
@@ -2114,8 +2115,8 @@ def _write_port_to_file(port: int, port_filename: str):
 
 
 def _lttng_live_server_process_target(
-    sessions_filename: str,
-    trace_path_prefix: Optional[str],
+    sessions_filename: pathlib.Path,
+    trace_path_prefix: Optional[pathlib.Path],
     max_query_data_response_size: Optional[int],
     extra_data_response_len: Optional[int],
     override_hostname_len: Optional[int],
@@ -2157,8 +2158,8 @@ def _lttng_live_server_process_target(
 class LttngLiveServerProcess:
     def __init__(
         self,
-        sessions_filename: str,
-        trace_path_prefix: Optional[str] = None,
+        sessions_filename: pathlib.Path,
+        trace_path_prefix: Optional[pathlib.Path] = None,
         max_query_data_response_size: Optional[int] = None,
         extra_data_response_len: Optional[int] = None,
         override_hostname_len: Optional[int] = None,
@@ -2259,8 +2260,8 @@ class LttngLiveServerProcess:
     @classmethod
     def from_config_file(
         cls,
-        sessions_filename: str,
-        trace_path_prefix: Optional[str] = None,
+        sessions_filename: pathlib.Path,
+        trace_path_prefix: Optional[pathlib.Path] = None,
         max_query_data_response_size: Optional[int] = None,
         extra_data_response_len: Optional[int] = None,
         override_hostname_len: Optional[int] = None,
@@ -2281,7 +2282,7 @@ class LttngLiveServerProcess:
 
 
 def _session_descriptors_from_path(
-    sessions_filename: str, trace_path_prefix: Optional[str]
+    sessions_filename: pathlib.Path, trace_path_prefix: Optional[pathlib.Path]
 ):
     # File format is:
     #
@@ -2338,18 +2339,18 @@ def _session_descriptors_from_path(
                 if "beacons" in trace_json
                 else None
             )
-            path = trace_json.at("path", tjson.StrVal).val
+            path = pathlib.Path(trace_json.at("path", tjson.StrVal).val)
             creation_timestamp: int = (
                 trace_json.at("creation-timestamp", tjson.IntVal).val
                 if "creation-timestamp" in trace_json
                 else 0
             )
 
-            if not os.path.isabs(path) and trace_path_prefix:
-                path = os.path.join(trace_path_prefix, path)
+            if not path.is_absolute() and trace_path_prefix is not None:
+                path = trace_path_prefix / path
 
             traces.append(
-                LttngTrace(path, metadata_sections, beacons, creation_timestamp)
+                LttngTrace(str(path), metadata_sections, beacons, creation_timestamp)
             )
 
         assert len(traces) > 0
@@ -2433,7 +2434,7 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--trace-path-prefix",
-        type=str,
+        type=pathlib.Path,
         help="Prefix to prepend to the trace paths of session configurations.",
     )
     parser.add_argument(
@@ -2444,7 +2445,7 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "sessions_filename",
-        type=str,
+        type=pathlib.Path,
         help="Path to a session configuration file.",
         metavar="sessions-filename",
     )
