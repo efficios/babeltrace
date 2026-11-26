@@ -387,13 +387,13 @@ def test_new_stream_during_inactivity(
     # Session name must appear in trace paths, hence the `new-streams`
     # subdirectory.
     mctf.generate(
-        str(ctf_traces_dir / "1/live/new-streams/first-trace.mctf"),
-        str(tmp_path / "new-streams/first-trace"),
+        ctf_traces_dir / "1/live/new-streams/first-trace.mctf",
+        tmp_path / "new-streams/first-trace",
         False,
     )
     mctf.generate(
-        str(ctf_traces_dir / "1/live/new-streams/second-trace.mctf"),
-        str(tmp_path / "new-streams/second-trace"),
+        ctf_traces_dir / "1/live/new-streams/second-trace.mctf",
+        tmp_path / "new-streams/second-trace",
         False,
     )
 

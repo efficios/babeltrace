@@ -7,6 +7,7 @@
 import os
 import sys
 import typing
+import pathlib
 import argparse
 from typing import Any, Dict, List, Union
 
@@ -43,14 +44,14 @@ class Error(RuntimeError):
 
 
 def _write_file(
-    name: str, base_dir: str, content: Union[str, bytearray], verbose: bool
+    name: str, base_dir: pathlib.Path, content: Union[str, bytearray], verbose: bool
 ):
-    path = os.path.join(base_dir, name)
+    path = base_dir / name
 
     if verbose:
         print(f"Writing `{os.path.normpath(path)}`.")
 
-    os.makedirs(os.path.normpath(os.path.dirname(path)), exist_ok=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
 
     if isinstance(content, str):
         with open(path, "w", encoding="utf-8") as f:
@@ -109,7 +110,7 @@ def _reformat_metadata(content: str):
 
 def _generate_from_part(
     part: moultipart.Part,
-    base_dir: str,
+    base_dir: pathlib.Path,
     verbose: bool,
     normand_vars: normand.VariablesT,
     normand_labels: normand.LabelsT,
@@ -129,7 +130,7 @@ def _generate_from_part(
 
 
 def generate(
-    input_path: str, base_dir: str, verbose: bool
+    input_path: pathlib.Path, base_dir: pathlib.Path, verbose: bool
 ) -> Dict[str, moultipart.Part]:
     with open(input_path, encoding="utf-8") as input_file:
         variables: normand.VariablesT = {}
@@ -152,10 +153,16 @@ def generate(
 def _parse_cli_args():
     argparser = argparse.ArgumentParser()
     argparser.add_argument(
-        "input_path", metavar="PATH", type=str, help="moultipart input file name"
+        "input_path",
+        metavar="PATH",
+        type=pathlib.Path,
+        help="moultipart input file name",
     )
     argparser.add_argument(
-        "--base-dir", type=str, help="base directory of generated files", default=""
+        "--base-dir",
+        type=pathlib.Path,
+        help="base directory of generated files",
+        default=pathlib.Path(),
     )
     argparser.add_argument(
         "--verbose", "-v", action="store_true", help="increase verbosity"
@@ -165,8 +172,8 @@ def _parse_cli_args():
 
 def _run_cli(args: Any):
     generate(
-        typing.cast(str, args.input_path),
-        typing.cast(str, args.base_dir),
+        typing.cast(pathlib.Path, args.input_path),
+        typing.cast(pathlib.Path, args.base_dir),
         typing.cast(bool, args.verbose),
     )
 

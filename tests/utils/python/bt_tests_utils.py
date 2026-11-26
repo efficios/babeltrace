@@ -993,7 +993,7 @@ def materialize_mctf(path: Union[str, pathlib.Path]) -> MaterializedMctf:
 
     out_dir = _effective_mctf_cache_dir() / f"{next(_mctf_counter):08d}" / abs_path.stem
     _logger.info(f"Materializing `.mctf` file `{abs_path}` to `{out_dir}`")
-    non_ctf_parts = mctf.generate(str(abs_path), str(out_dir), False)
+    non_ctf_parts = mctf.generate(abs_path, out_dir, False)
     _mctf_cache[abs_path] = MaterializedMctf(path=out_dir, non_ctf_parts=non_ctf_parts)
     return _mctf_cache[abs_path]
 
