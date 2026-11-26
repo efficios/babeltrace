@@ -15,11 +15,6 @@ def test_init_invalid_cls_type():
         bt2.ComponentDescriptor(int)
 
 
-def test_init_invalid_params_type():
-    with pytest.raises(TypeError):
-        bt2.ComponentDescriptor(_DummySink, object())
-
-
 def test_init_invalid_obj_non_python_comp_cls(dmesg_comp_cls):
     with pytest.raises(ValueError):
         bt2.ComponentDescriptor(dmesg_comp_cls, obj=57)

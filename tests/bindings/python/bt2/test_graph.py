@@ -129,52 +129,6 @@ def test_add_comp_invalid_logging_level_type():
         bt2.Graph().add_component(MySink, "salut", logging_level="yo")
 
 
-def test_add_comp_invalid_params_type():
-    class MySink(bt2.UserSinkComponent):
-        def _user_consume(self):
-            pass
-
-    with pytest.raises(TypeError):
-        bt2.Graph().add_component(MySink, "salut", params=12)
-
-
-def test_add_comp_params_dict():
-    class MySink(bt2.UserSinkComponent):
-        def __init__(self_comp, config, params, obj):
-            nonlocal called
-
-            called = True
-
-            # Check equality and not identity because `add_component()`
-            # method converts the Python `dict` to a `bt2.MapValue`.
-            assert test_params == params
-
-        def _user_consume(self):
-            pass
-
-    test_params = {"plage": 12312}
-    called = False
-    bt2.Graph().add_component(MySink, "salut", params=test_params)
-    assert called
-
-
-def test_add_comp_params_mapvalue():
-    class MySink(bt2.UserSinkComponent):
-        def __init__(self_comp, config, params, obj):
-            nonlocal called
-
-            called = True
-            assert test_params == params
-
-        def _user_consume(self):
-            pass
-
-    test_params = bt2.MapValue({"beachclub": "121"})
-    called = False
-    bt2.Graph().add_component(MySink, "salut", params=test_params)
-    assert called
-
-
 def test_add_comp_logging_level():
     class MySink(bt2.UserSinkComponent):
         def _user_consume(self):

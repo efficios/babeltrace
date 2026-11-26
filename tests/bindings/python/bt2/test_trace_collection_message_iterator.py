@@ -51,30 +51,6 @@ def test_comp_spec_create_sink_from_object(pretty_comp_cls):
         bt2.ComponentSpec(pretty_comp_cls)
 
 
-def test_comp_spec_create_from_object_with_params(dmesg_comp_cls):
-    assert bt2.ComponentSpec(dmesg_comp_cls, {"salut": 23}).params["salut"] == 23
-
-
-def test_comp_spec_create_from_name_with_params():
-    spec = bt2.ComponentSpec.from_named_plugin_and_component_class(
-        "text", "dmesg", {"salut": 23}
-    )
-
-    assert spec.params["salut"] == 23
-
-
-def test_comp_spec_create_from_object_with_path_params(dmesg_comp_cls):
-    assert bt2.ComponentSpec(dmesg_comp_cls, "a path").params["inputs"] == ["a path"]
-
-
-def test_comp_spec_create_from_name_with_path_params():
-    spec = bt2.ComponentSpec.from_named_plugin_and_component_class(
-        "text", "dmesg", "a path"
-    )
-
-    assert spec.params["inputs"] == ["a path"]
-
-
 def test_comp_spec_create_wrong_comp_cls_type():
     with pytest.raises(
         TypeError, match="'int' is not a source or filter component class"
@@ -97,22 +73,6 @@ def test_comp_spec_create_from_name_non_existent_plugin():
 def test_comp_spec_create_from_name_wrong_comp_cls_name_type():
     with pytest.raises(TypeError, match="'int' is not a 'str' object"):
         bt2.ComponentSpec.from_named_plugin_and_component_class("utils", 190)
-
-
-def test_comp_spec_create_wrong_params_type(dmesg_comp_cls):
-    with pytest.raises(
-        TypeError, match="cannot create value object from 'datetime' object"
-    ):
-        bt2.ComponentSpec(dmesg_comp_cls, params=datetime.datetime.now())
-
-
-def test_comp_spec_create_from_name_wrong_params_type():
-    with pytest.raises(
-        TypeError, match="cannot create value object from 'datetime' object"
-    ):
-        bt2.ComponentSpec.from_named_plugin_and_component_class(
-            "text", "dmesg", datetime.datetime.now()
-        )
 
 
 def test_comp_spec_create_wrong_log_level_type(dmesg_comp_cls):

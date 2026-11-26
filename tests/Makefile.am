@@ -10,6 +10,7 @@ EXTRA_DIST = \
 	bindings/python/bt2/test_component.py \
 	bindings/python/bt2/test_component_class.py \
 	bindings/python/bt2/test_component_descriptor.py \
+	bindings/python/bt2/test_component_params.py \
 	bindings/python/bt2/test_connection.py \
 	bindings/python/bt2/test_error.py \
 	bindings/python/bt2/test_event.py \
