@@ -31,6 +31,7 @@ from typing import (
     Optional,
     Generator,
     NamedTuple,
+    overload,
 )
 
 import bt2
@@ -571,6 +572,26 @@ def _get_unique_comp_name(
     return name, next_suffix
 
 
+@overload
+def _create_comp(
+    graph: bt2.Graph,
+    comp_spec: bt2.ComponentSpec,
+    all_comps: List[_AnyCompT],
+    next_suffix: int,
+) -> Tuple[
+    Union[bt2.GenericSourceComponentConst, bt2.GenericFilterComponentConst], int
+]: ...
+
+
+@overload
+def _create_comp(
+    graph: bt2.Graph,
+    comp_spec: SinkComponentSpec,
+    all_comps: List[_AnyCompT],
+    next_suffix: int,
+) -> Tuple[bt2.GenericSinkComponentConst, int]: ...
+
+
 # Creates a component from a component spec.
 #
 # `all_comps` is a list of all components created so far.
@@ -867,7 +888,7 @@ def convert(
     # Create filter components (chained)
     for comp_spec in flt_component_specs:
         flt_comp, next_suffix = _create_comp(graph, comp_spec, all_comps, next_suffix)
-        flt_comp = typing.cast(bt2.GenericFilterComponentConst, flt_comp)
+        assert isinstance(flt_comp, bt2.GenericFilterComponentConst)
         out_port = list(flt_comp.output_ports.values())[0]
         in_port = list(flt_comp.input_ports.values())[0]
         _connect_ports(graph, last_out_port, last_out_comp, in_port, flt_comp)
@@ -875,16 +896,15 @@ def convert(
         last_out_comp = flt_comp
 
     # Create source components
-    src_comps: List[_AnyCompT] = []
+    src_comps: List[bt2.GenericSourceComponentConst] = []
 
     for comp_spec in all_src_component_specs:
         src_comp, next_suffix = _create_comp(graph, comp_spec, all_comps, next_suffix)
+        assert isinstance(src_comp, bt2.GenericSourceComponentConst)
         src_comps.append(src_comp)
 
     # Connect source output ports to muxer input ports
     for src_comp in src_comps:
-        src_comp = typing.cast(bt2.GenericSourceComponentConst, src_comp)
-
         for out_port in src_comp.output_ports.values():
             muxer_in_port = _get_free_muxer_input_port(muxer_comp)
             assert muxer_in_port is not None
@@ -894,7 +914,6 @@ def convert(
     sink_comp, next_suffix = _create_comp(
         graph, sink_component_spec, all_comps, next_suffix
     )
-    sink_comp = typing.cast(bt2.GenericSinkComponentConst, sink_comp)
     sink_in_port = list(sink_comp.input_ports.values())[0]
     _connect_ports(graph, last_out_port, last_out_comp, sink_in_port, sink_comp)
 
