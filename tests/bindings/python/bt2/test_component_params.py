@@ -65,7 +65,15 @@ class _ParamsUser:
 
 
 @pytest.fixture(
-    params=["comp-descr", "comp-spec", "comp-spec-name", "auto-comp-spec", "graph"]
+    params=[
+        "comp-descr",
+        "comp-spec",
+        "comp-spec-name",
+        "comp-spec-src-name",
+        "comp-spec-flt-name",
+        "auto-comp-spec",
+        "graph",
+    ]
 )
 def params_user(
     request: pytest.FixtureRequest, dmesg_comp_cls: bt2.SourceComponentClassConst
@@ -83,6 +91,24 @@ def params_user(
             lambda params: (
                 bt2.ComponentSpec.from_named_plugin_and_component_class(
                     "text", "dmesg", params
+                ).params
+            ),
+            None,
+        )
+    elif request.param == "comp-spec-src-name":
+        return _ParamsUser(
+            lambda params: (
+                bt2.ComponentSpec.from_named_plugin_and_source_component_class(
+                    "text", "dmesg", params
+                ).params
+            ),
+            None,
+        )
+    elif request.param == "comp-spec-flt-name":
+        return _ParamsUser(
+            lambda params: (
+                bt2.ComponentSpec.from_named_plugin_and_filter_component_class(
+                    "utils", "muxer", params
                 ).params
             ),
             None,
@@ -194,6 +220,14 @@ def _flt_comp_spec_param(create_comp_spec: _CreateFltCompSpec, id: str):
             ),
             "name",
         ),
+        _src_comp_spec_param(
+            lambda comp_cls: (
+                bt2.ComponentSpec.from_named_plugin_and_source_component_class(
+                    "text", "dmesg", "a path"
+                )
+            ),
+            "src-name",
+        ),
     ],
 )
 def test_src_comp_spec_str(
@@ -225,6 +259,16 @@ def test_src_comp_spec_str(
                 "utils", "muxer", "a path"
             ),
             "name",
+        ),
+        _flt_comp_spec_param(
+            lambda comp_cls: (
+                bt2.ComponentSpec.from_named_plugin_and_filter_component_class(
+                    "utils",
+                    "muxer",
+                    "a path",  # pyright: ignore[reportArgumentType]
+                )
+            ),
+            "flt-name",
         ),
     ],
 )

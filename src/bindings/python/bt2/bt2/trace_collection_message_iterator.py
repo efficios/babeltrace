@@ -99,6 +99,28 @@ def _utils_filter_comp_cls(name):
     return plugin.filter_component_classes[name]
 
 
+# Returns the plugin named `plugin_name` within `plugin_set`, or within
+# the plugins which _find_plugins() finds if `plugin_set` is `None`.
+#
+# Raises `ValueError` if there's no such plugin.
+def _find_named_plugin(
+    plugin_name: str, plugin_set: typing.Optional[bt2_plugin.PluginSet]
+) -> bt2_plugin.Plugin:
+    bt2_utils._check_str(plugin_name)
+
+    if plugin_set is None:
+        plugin_set = _find_plugins()
+    else:
+        bt2_utils._check_type(plugin_set, bt2_plugin.PluginSet)
+
+    if plugin_set is not None:
+        for plugin in plugin_set:
+            if plugin.name == plugin_name:
+                return plugin
+
+    raise ValueError(f"no such plugin: {plugin_name}")
+
+
 class _BaseComponentSpec:
     # Base for any component spec that can be passed to
     # TraceCollectionMessageIterator.
@@ -220,23 +242,7 @@ class ComponentSpec(_BaseComponentSpec):
         logging_level: bt2_logging.LoggingLevel = bt2_logging.LoggingLevel.NONE,
         plugin_set: typing.Optional[bt2_plugin.PluginSet] = None,
     ):
-        bt2_utils._check_str(plugin_name)
-
-        if plugin_set is None:
-            plugin_set = _find_plugins()
-        else:
-            bt2_utils._check_type(plugin_set, bt2_plugin.PluginSet)
-
-        plugin = None
-
-        if plugin_set is not None:
-            for candidate in plugin_set:
-                if candidate.name == plugin_name:
-                    plugin = candidate
-                    break
-
-        if plugin is None:
-            raise ValueError(f"no such plugin: {plugin_name}")
+        plugin = _find_named_plugin(plugin_name, plugin_set)
 
         if component_class_name in plugin.source_component_classes:
             comp_class = plugin.source_component_classes[component_class_name]
@@ -248,6 +254,58 @@ class ComponentSpec(_BaseComponentSpec):
             )
 
         return cls(comp_class, params, obj, logging_level)
+
+    # Like from_named_plugin_and_component_class(), but only considers
+    # the source component classes of the plugin.
+    @classmethod
+    def from_named_plugin_and_source_component_class(
+        cls,
+        plugin_name: str,
+        component_class_name: str,
+        params: typing.Union[str, bt2_component.ComponentParams] = None,
+        obj: object = None,
+        logging_level: bt2_logging.LoggingLevel = bt2_logging.LoggingLevel.NONE,
+        plugin_set: typing.Optional[bt2_plugin.PluginSet] = None,
+    ) -> "ComponentSpec":
+        plugin = _find_named_plugin(plugin_name, plugin_set)
+
+        if component_class_name not in plugin.source_component_classes:
+            raise KeyError(
+                f"source component class `{component_class_name}` not found in plugin `{plugin_name}`"
+            )
+
+        return cls(
+            plugin.source_component_classes[component_class_name],
+            params,
+            obj,
+            logging_level,
+        )
+
+    # Like from_named_plugin_and_component_class(), but only considers
+    # the filter component classes of the plugin.
+    @classmethod
+    def from_named_plugin_and_filter_component_class(
+        cls,
+        plugin_name: str,
+        component_class_name: str,
+        params: bt2_component.ComponentParams = None,
+        obj: object = None,
+        logging_level: bt2_logging.LoggingLevel = bt2_logging.LoggingLevel.NONE,
+        plugin_set: typing.Optional[bt2_plugin.PluginSet] = None,
+    ) -> "ComponentSpec":
+        plugin = _find_named_plugin(plugin_name, plugin_set)
+
+        if component_class_name not in plugin.filter_component_classes:
+            raise KeyError(
+                f"filter component class `{component_class_name}` not found in plugin `{plugin_name}`"
+            )
+
+        return cls(
+            plugin.filter_component_classes[component_class_name],
+            params,
+            obj,
+            logging_level,
+        )
 
 
 class AutoSourceComponentSpec(_BaseComponentSpec):

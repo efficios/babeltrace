@@ -43,6 +43,48 @@ def test_comp_spec_create_sink_from_name():
         bt2.ComponentSpec.from_named_plugin_and_component_class("text", "pretty")
 
 
+def test_comp_spec_create_src_from_name_src_only():
+    spec = bt2.ComponentSpec.from_named_plugin_and_source_component_class(
+        "text", "dmesg"
+    )
+    assert spec.component_class.name == "dmesg"
+
+
+def test_comp_spec_create_src_from_name_src_only_not_src():
+    with pytest.raises(
+        KeyError, match="source component class `muxer` not found in plugin `utils`"
+    ):
+        bt2.ComponentSpec.from_named_plugin_and_source_component_class("utils", "muxer")
+
+
+def test_comp_spec_create_src_from_name_src_only_no_plugin():
+    with pytest.raises(ValueError, match="no such plugin: this_plugin_does_not_exist"):
+        bt2.ComponentSpec.from_named_plugin_and_source_component_class(
+            "this_plugin_does_not_exist", "dmesg"
+        )
+
+
+def test_comp_spec_create_flt_from_name_flt_only():
+    spec = bt2.ComponentSpec.from_named_plugin_and_filter_component_class(
+        "utils", "muxer"
+    )
+    assert spec.component_class.name == "muxer"
+
+
+def test_comp_spec_create_flt_from_name_flt_only_not_flt():
+    with pytest.raises(
+        KeyError, match="filter component class `dmesg` not found in plugin `text`"
+    ):
+        bt2.ComponentSpec.from_named_plugin_and_filter_component_class("text", "dmesg")
+
+
+def test_comp_spec_create_flt_from_name_flt_only_no_plugin():
+    with pytest.raises(ValueError, match="no such plugin: this_plugin_does_not_exist"):
+        bt2.ComponentSpec.from_named_plugin_and_filter_component_class(
+            "this_plugin_does_not_exist", "muxer"
+        )
+
+
 def test_comp_spec_create_sink_from_object(pretty_comp_cls):
     with pytest.raises(
         TypeError,
