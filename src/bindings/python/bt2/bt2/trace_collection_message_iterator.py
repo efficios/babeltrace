@@ -117,6 +117,32 @@ class _BaseComponentSpec:
 
 class ComponentSpec(_BaseComponentSpec):
     # A component spec with a specific component class.
+    #
+    # Only a source component spec accepts a string as its parameters.
+    @typing.overload
+    def __init__(
+        self,
+        component_class: typing.Union[
+            bt2_component.SourceComponentClassConst,
+            typing.Type[bt2_component.UserSourceComponent],
+        ],
+        params: typing.Union[str, bt2_component.ComponentParams] = None,
+        obj: object = None,
+        logging_level: bt2_logging.LoggingLevel = bt2_logging.LoggingLevel.NONE,
+    ) -> None: ...
+
+    @typing.overload
+    def __init__(
+        self,
+        component_class: typing.Union[
+            bt2_component.FilterComponentClassConst,
+            typing.Type[bt2_component.UserFilterComponent],
+        ],
+        params: bt2_component.ComponentParams = None,
+        obj: object = None,
+        logging_level: bt2_logging.LoggingLevel = bt2_logging.LoggingLevel.NONE,
+    ) -> None: ...
+
     def __init__(
         self,
         component_class: typing.Union[
@@ -126,14 +152,10 @@ class ComponentSpec(_BaseComponentSpec):
             typing.Type[bt2_component.UserFilterComponent],
         ],
         params: typing.Union[str, bt2_component.ComponentParams] = None,
-        obj=None,
+        obj: object = None,
         logging_level: bt2_logging.LoggingLevel = bt2_logging.LoggingLevel.NONE,
     ):
-        if isinstance(params, str):
-            params = {"inputs": [params]}
-
         bt2_utils._check_type(logging_level, bt2_logging.LoggingLevel)
-        super().__init__(params, obj)
 
         is_cc_object = isinstance(
             component_class,
@@ -154,6 +176,22 @@ class ComponentSpec(_BaseComponentSpec):
                 f"'{component_class.__class__.__name__}' is not a source or filter component class"
             )
 
+        if isinstance(params, str):
+            is_src_cc = isinstance(
+                component_class, bt2_component.SourceComponentClassConst
+            ) or (
+                is_user_cc_type
+                and issubclass(component_class, bt2_component.UserSourceComponent)
+            )
+
+            if not is_src_cc:
+                raise TypeError(
+                    "a string `params` is only valid with a source component class"
+                )
+
+            params = {"inputs": [params]}
+
+        super().__init__(params, obj)
         self._component_class = component_class
         self._logging_level = logging_level
 
