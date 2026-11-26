@@ -9,7 +9,6 @@ from bt2 import mip as bt2_mip
 from bt2 import port as bt2_port
 from bt2 import error as bt2_error
 from bt2 import utils as bt2_utils
-from bt2 import value as bt2_value
 from bt2 import object as bt2_object
 from bt2 import logging as bt2_logging
 from bt2 import component as bt2_component
@@ -142,10 +141,7 @@ class Graph(bt2_object._SharedObject):
         ):
             raise ValueError("cannot pass a Python object to a non-Python component")
 
-        if params is not None and not isinstance(params, (dict, bt2_value.MapValue)):
-            raise TypeError("'params' parameter is not a 'dict' or a 'bt2.MapValue'.")
-
-        params = bt2_value.create_value(params)
+        params = bt2_component._create_params_value(params)
         comp_ptr = add_fn(
             self._ptr,
             cc_ptr,
