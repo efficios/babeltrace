@@ -179,16 +179,23 @@ def test_getitem_index_error():
 def test_exc_chaining():
     exc = _run_failing_graph(_SrcWithFailingIter, _SinkWithExceptionChaining)
     assert len(exc) == 5
-    assert isinstance(exc[0], bt2.MessageIteratorErrorCause)
-    assert exc[0].component_class_name == "_SrcWithFailingIter"
-    assert "ValueError: User message iterator is failing" in exc[0].message
+
+    cause = exc[0]
+    assert isinstance(cause, bt2.MessageIteratorErrorCause)
+    assert cause.component_class_name == "_SrcWithFailingIter"
+    assert "ValueError: User message iterator is failing" in cause.message
     assert isinstance(exc[1], bt2.ErrorCause)
-    assert isinstance(exc[2], bt2.ComponentErrorCause)
-    assert exc[2].component_class_name == "_SinkWithExceptionChaining"
-    assert "bt2.Error" in exc[2].message
-    assert isinstance(exc[3], bt2.ComponentErrorCause)
-    assert exc[3].component_class_name == "_SinkWithExceptionChaining"
-    assert "ValueError: oops" in exc[3].message
+
+    cause = exc[2]
+    assert isinstance(cause, bt2.ComponentErrorCause)
+    assert cause.component_class_name == "_SinkWithExceptionChaining"
+    assert "bt2.Error" in cause.message
+
+    cause = exc[3]
+    assert isinstance(cause, bt2.ComponentErrorCause)
+    assert cause.component_class_name == "_SinkWithExceptionChaining"
+    assert "ValueError: oops" in cause.message
+
     assert isinstance(exc[4], bt2.ErrorCause)
 
 
@@ -204,16 +211,23 @@ def test_exc_chaining():
 def test_exc_chaining_error_caused_by_other_exc():
     exc = _run_failing_graph(_SrcWithFailingIter, _SinkWithErrorCausedByOtherExc)
     assert len(exc) == 5
-    assert isinstance(exc[0], bt2.MessageIteratorErrorCause)
-    assert exc[0].component_class_name == "_SrcWithFailingIter"
-    assert "ValueError: User message iterator is failing" in exc[0].message
+
+    cause = exc[0]
+    assert isinstance(cause, bt2.MessageIteratorErrorCause)
+    assert cause.component_class_name == "_SrcWithFailingIter"
+    assert "ValueError: User message iterator is failing" in cause.message
     assert isinstance(exc[1], bt2.ErrorCause)
-    assert isinstance(exc[2], bt2.ComponentErrorCause)
-    assert exc[2].component_class_name == "_SinkWithErrorCausedByOtherExc"
-    assert "ValueError: extra context" in exc[2].message
-    assert isinstance(exc[3], bt2.ComponentErrorCause)
-    assert exc[3].component_class_name == "_SinkWithErrorCausedByOtherExc"
-    assert "bt2.Error" in exc[3].message
+
+    cause = exc[2]
+    assert isinstance(cause, bt2.ComponentErrorCause)
+    assert cause.component_class_name == "_SinkWithErrorCausedByOtherExc"
+    assert "ValueError: extra context" in cause.message
+
+    cause = exc[3]
+    assert isinstance(cause, bt2.ComponentErrorCause)
+    assert cause.component_class_name == "_SinkWithErrorCausedByOtherExc"
+    assert "bt2.Error" in cause.message
+
     assert isinstance(exc[4], bt2.ErrorCause)
 
 
@@ -222,9 +236,10 @@ def test_exc_chaining_error_caused_by_other_exc():
 def test_exc_chaining_self_caused_exc():
     exc = _run_failing_graph(_SrcWithFailingIter, _SinkWithSelfCausedExc)
     assert len(exc) == 2
-    assert isinstance(exc[0], bt2.ComponentErrorCause)
-    assert exc[0].component_class_name == "_SinkWithSelfCausedExc"
-    assert "ValueError: caused by itself" in exc[0].message
+    cause = exc[0]
+    assert isinstance(cause, bt2.ComponentErrorCause)
+    assert cause.component_class_name == "_SinkWithSelfCausedExc"
+    assert "ValueError: caused by itself" in cause.message
     assert isinstance(exc[1], bt2.ErrorCause)
 
 
@@ -237,10 +252,13 @@ def test_raise_error_again():
     assert len(errors) == 1
     exc = _run_failing_graph(_SrcWithFailingIter, _SinkRaisingError, errors[0])
     assert len(exc) == 2
-    assert isinstance(exc[0], bt2.ComponentErrorCause)
-    assert exc[0].component_class_name == "_SinkRaisingError"
-    assert "bt2.error.Error" in exc[0].message
-    assert "User message iterator is failing" in exc[0].message
+
+    cause = exc[0]
+    assert isinstance(cause, bt2.ComponentErrorCause)
+    assert cause.component_class_name == "_SinkRaisingError"
+    assert "bt2.error.Error" in cause.message
+    assert "User message iterator is failing" in cause.message
+
     assert isinstance(exc[1], bt2.ErrorCause)
 
 
