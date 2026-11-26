@@ -80,6 +80,7 @@ STATIC_BINDINGS_DEPS =					\
 	bt2/message.py					\
 	bt2/message_iterator.py				\
 	bt2/mip.py					\
+	bt2/native_bt.pyi				\
 	bt2/object.py					\
 	bt2/packet.py					\
 	bt2/plugin.py					\
