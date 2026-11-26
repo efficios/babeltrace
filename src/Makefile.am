@@ -350,7 +350,8 @@ plugins_ctf_common_metadata_libctf_parser_la_CXXFLAGS = \
 	-Wno-unused-function \
 	-Wno-null-dereference \
 	-Wno-missing-field-initializers \
-	-Wno-unused-parameter
+	-Wno-unused-parameter \
+	-Wno-redundant-decls
 
 plugins_ctf_common_metadata_libctf_ast_la_SOURCES = \
 	plugins/ctf/common/src/metadata/tsdl/visitor-generate-ir.cpp \
