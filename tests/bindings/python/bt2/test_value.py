@@ -14,19 +14,6 @@ import pytest
 import bt_tests_utils as btu
 
 
-# Returns a const value object wrapping `raw_val`.
-def _create_const_val(raw_val):
-    class MySink(bt2.UserSinkComponent):
-        def _user_consume(self):
-            pass
-
-        @classmethod
-        def _user_query(cls, priv_query_exec, obj, params, method_obj):
-            return {"my_value": raw_val}
-
-    return bt2.QueryExecutor(MySink, "obj", None).query()["my_value"]
-
-
 class TestCreate:
     def test_none(self):
         assert bt2.create_value(None) is None
@@ -72,7 +59,7 @@ class TestCreate:
         orig = expected_type(raw_val)
 
         if make_const:
-            orig = _create_const_val(orig)
+            orig = btu.create_const_value(orig)
 
         val = bt2.create_value(orig)
         assert val is not None
@@ -121,7 +108,7 @@ class TestCreate:
         )
 
         if make_const:
-            orig = _create_const_val(orig)
+            orig = btu.create_const_value(orig)
 
         copy = bt2.create_value(orig)
         assert copy == orig
@@ -688,7 +675,7 @@ class TestStr(_TestCopy):
 
     @btu.class_fixture
     def const_val(cls):
-        return _create_const_val(cls._RAW_VAL)
+        return btu.create_const_value(cls._RAW_VAL)
 
     def test_create_def(self):
         assert bt2.StringValue() == ""
@@ -806,7 +793,7 @@ class TestArray(_TestCopy):
 
     @btu.class_fixture
     def const_val(cls):
-        return _create_const_val(copy.deepcopy(cls._RAW_VAL))
+        return btu.create_const_value(copy.deepcopy(cls._RAW_VAL))
 
     def test_create_def(self):
         assert len(bt2.ArrayValue()) == 0
@@ -839,7 +826,7 @@ class TestArray(_TestCopy):
         assert val != 23
 
     def test_const_eq(self):
-        assert _create_const_val([1, 2, 3]) == [1, 2, 3]
+        assert btu.create_const_value([1, 2, 3]) == [1, 2, 3]
 
     def test_eq_diff_len(self):
         assert bt2.create_value([1, 2, 3]) != bt2.create_value([1, 2])
@@ -986,7 +973,7 @@ class TestMap(_TestCopy):
 
     @btu.class_fixture
     def const_val(cls):
-        return _create_const_val(copy.deepcopy(cls._RAW_VAL))
+        return btu.create_const_value(copy.deepcopy(cls._RAW_VAL))
 
     def test_create_def(self):
         assert len(bt2.MapValue()) == 0
@@ -1018,7 +1005,7 @@ class TestMap(_TestCopy):
         return {"a": 1, "b": 2, "c": 3}
 
     def test_const_eq(self, short_dict):
-        assert _create_const_val(short_dict) == short_dict
+        assert btu.create_const_value(short_dict) == short_dict
 
     def test_eq_int(self, val):
         assert val != 23
@@ -1027,7 +1014,9 @@ class TestMap(_TestCopy):
         assert bt2.create_value(short_dict) != bt2.create_value({"a": 1, "b": 2})
 
     def test_const_eq_diff_len(self, short_dict):
-        assert _create_const_val(short_dict) != _create_const_val({"a": 1, "b": 2})
+        assert btu.create_const_value(short_dict) != btu.create_const_value(
+            {"a": 1, "b": 2}
+        )
 
     def test_eq_diff_content_same_len(self, short_dict):
         assert bt2.create_value(short_dict) != bt2.create_value(
@@ -1035,7 +1024,7 @@ class TestMap(_TestCopy):
         )
 
     def test_const_eq_diff_content_same_len(self, short_dict):
-        assert _create_const_val(short_dict) != _create_const_val(
+        assert btu.create_const_value(short_dict) != btu.create_const_value(
             {"a": 4, "b": 2, "c": 3}
         )
 
@@ -1045,7 +1034,7 @@ class TestMap(_TestCopy):
         )
 
     def test_const_eq_same_content_diff_keys(self, short_dict):
-        assert _create_const_val(short_dict) != _create_const_val(
+        assert btu.create_const_value(short_dict) != btu.create_const_value(
             {"a": 1, "k": 2, "c": 3}
         )
 
@@ -1060,10 +1049,10 @@ class TestMap(_TestCopy):
         assert a1 == some_dict
 
     def test_const_eq_same_content_same_len(self, some_dict):
-        assert _create_const_val(some_dict) == _create_const_val(
+        assert btu.create_const_value(some_dict) == btu.create_const_value(
             copy.deepcopy(some_dict)
         )
-        assert _create_const_val(some_dict) == some_dict
+        assert btu.create_const_value(some_dict) == some_dict
 
     def test_setitem_int(self, val):
         val["pos-int"] = 19

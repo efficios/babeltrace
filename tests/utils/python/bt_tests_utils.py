@@ -273,6 +273,31 @@ def plugin_by_name(name: str) -> bt2.Plugin:
     return plugin
 
 
+# Returns a const value object wrapping `raw_val`, a raw value or a
+# value object.
+#
+# The returned object is what a query method returns, as seen by the
+# querier.
+def create_const_value(raw_val: Any) -> Optional[bt2.ValueConst]:
+    class MySink(bt2.UserSinkComponent):
+        def _user_consume(self):
+            pass
+
+        @classmethod
+        def _user_query(
+            cls,
+            priv_query_exec: bt2.PrivateQueryExecutor,
+            obj: str,
+            params: Optional[bt2.MapValueConst],
+            method_obj: object,
+        ):
+            return {"my_value": raw_val}
+
+    res = bt2.QueryExecutor(MySink, "obj", None).query()
+    assert isinstance(res, bt2.MapValueConst)
+    return res["my_value"]
+
+
 # Logs a command to be run.
 def _log_run_cmd(
     env: Dict[str, str],
