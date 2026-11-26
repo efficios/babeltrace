@@ -9,7 +9,7 @@
 
 import types
 import datetime
-from typing import List, Callable
+from typing import List, Union, Callable
 
 import bt2
 import pytest
@@ -187,11 +187,14 @@ class _DummyFlt(
     pass
 
 
+# Source or filter component spec.
+_SourceOrFilterCompSpec = Union[bt2.SourceComponentSpec, bt2.FilterComponentSpec]
+
 # Creates a component spec from a source component class fixture.
-_CreateSrcCompSpec = Callable[[bt2.SourceComponentClassConst], bt2.ComponentSpec]
+_CreateSrcCompSpec = Callable[[bt2.SourceComponentClassConst], _SourceOrFilterCompSpec]
 
 # Creates a component spec from a filter component class fixture.
-_CreateFltCompSpec = Callable[[bt2.FilterComponentClassConst], bt2.ComponentSpec]
+_CreateFltCompSpec = Callable[[bt2.FilterComponentClassConst], _SourceOrFilterCompSpec]
 
 
 def _src_comp_spec_param(create_comp_spec: _CreateSrcCompSpec, id: str):

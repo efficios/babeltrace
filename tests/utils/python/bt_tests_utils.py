@@ -515,6 +515,12 @@ class SinkComponentSpec:
         return self._logging_level
 
 
+# Any component spec.
+_AnyComponentSpec = Union[
+    bt2.SourceComponentSpec, bt2.FilterComponentSpec, SinkComponentSpec
+]
+
+
 # Returns a string representation of a component class spec for logging.
 def _fmt_comp_cls_spec(comp_cls: _AnyCompClsT) -> str:
     # Determine the component type prefix
@@ -536,7 +542,7 @@ def _fmt_comp_cls_spec(comp_cls: _AnyCompClsT) -> str:
 
 
 # Returns a string representation of a component spec for logging.
-def _log_comp_spec(comp_spec: Union[bt2.ComponentSpec, SinkComponentSpec], indent: int):
+def _log_comp_spec(comp_spec: _AnyComponentSpec, indent: int):
     ind = " " * indent
     _logger.info("%s`%s`:", ind, _fmt_comp_cls_spec(comp_spec.component_class))
     _logger.info("%s  Params: %r", ind, comp_spec.params)
@@ -565,12 +571,19 @@ def _get_unique_comp_name(
 @overload
 def _create_comp(
     graph: bt2.Graph,
-    comp_spec: bt2.ComponentSpec,
+    comp_spec: bt2.SourceComponentSpec,
     all_comps: List[_AnyCompT],
     next_suffix: int,
-) -> Tuple[
-    Union[bt2.GenericSourceComponentConst, bt2.GenericFilterComponentConst], int
-]: ...
+) -> Tuple[bt2.GenericSourceComponentConst, int]: ...
+
+
+@overload
+def _create_comp(
+    graph: bt2.Graph,
+    comp_spec: bt2.FilterComponentSpec,
+    all_comps: List[_AnyCompT],
+    next_suffix: int,
+) -> Tuple[bt2.GenericFilterComponentConst, int]: ...
 
 
 @overload
@@ -591,7 +604,7 @@ def _create_comp(
 # Returns the created component and the updated next suffix.
 def _create_comp(
     graph: bt2.Graph,
-    comp_spec: Union[bt2.ComponentSpec, SinkComponentSpec],
+    comp_spec: _AnyComponentSpec,
     all_comps: List[_AnyCompT],
     next_suffix: int,
 ) -> Tuple[_AnyCompT, int]:
@@ -653,7 +666,9 @@ def _mctf_trace_dir(mctf_path: Union[str, pathlib.Path]) -> pathlib.Path:
 # (see materialize_mctf()).
 #
 # Returns `spec` itself if no such element exists.
-def _materialize_mctf_comp_spec_inputs(spec: bt2.ComponentSpec) -> bt2.ComponentSpec:
+def _materialize_mctf_comp_spec_inputs(
+    spec: bt2.SourceComponentSpec,
+) -> bt2.SourceComponentSpec:
     params = spec.params
 
     if not isinstance(params, bt2.MapValueConst):
@@ -706,8 +721,10 @@ def _materialize_mctf_comp_spec_inputs(spec: bt2.ComponentSpec) -> bt2.Component
 #
 # Returns `spec` itself if it doesn't refer to any `.mctf` file.
 def _materialize_mctf_src_comp_spec(
-    spec: Union[str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.ComponentSpec],
-) -> Union[str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.ComponentSpec]:
+    spec: Union[
+        str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.SourceComponentSpec
+    ],
+) -> Union[str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.SourceComponentSpec]:
     if isinstance(spec, (str, pathlib.Path)):
         if _is_mctf_path(spec):
             return _mctf_trace_dir(spec)
@@ -734,12 +751,16 @@ def _materialize_mctf_src_comp_specs(
         str,
         pathlib.Path,
         bt2.AutoSourceComponentSpec,
-        bt2.ComponentSpec,
+        bt2.SourceComponentSpec,
         Iterable[
-            Union[str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.ComponentSpec]
+            Union[
+                str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.SourceComponentSpec
+            ]
         ],
     ],
-) -> List[Union[str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.ComponentSpec]]:
+) -> List[
+    Union[str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.SourceComponentSpec]
+]:
     if isinstance(
         src_component_specs,
         (str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.ComponentSpec),
@@ -770,14 +791,16 @@ def convert(
         str,
         pathlib.Path,
         bt2.AutoSourceComponentSpec,
-        bt2.ComponentSpec,
+        bt2.SourceComponentSpec,
         Iterable[
-            Union[str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.ComponentSpec]
+            Union[
+                str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.SourceComponentSpec
+            ]
         ],
     ],
     sink_component_spec: SinkComponentSpec,
     flt_component_specs: Optional[
-        Union[bt2.ComponentSpec, Iterable[bt2.ComponentSpec]]
+        Union[bt2.FilterComponentSpec, Iterable[bt2.FilterComponentSpec]]
     ] = None,
     mip_version: Optional[int] = None,
 ) -> None:
@@ -878,7 +901,6 @@ def convert(
     # Create filter components (chained)
     for comp_spec in flt_component_specs:
         flt_comp, next_suffix = _create_comp(graph, comp_spec, all_comps, next_suffix)
-        assert isinstance(flt_comp, bt2.GenericFilterComponentConst)
         out_port = list(flt_comp.output_ports.values())[0]
         in_port = list(flt_comp.input_ports.values())[0]
         _connect_ports(graph, last_out_port, last_out_comp, in_port, flt_comp)
@@ -890,7 +912,6 @@ def convert(
 
     for comp_spec in all_src_component_specs:
         src_comp, next_suffix = _create_comp(graph, comp_spec, all_comps, next_suffix)
-        assert isinstance(src_comp, bt2.GenericSourceComponentConst)
         src_comps.append(src_comp)
 
     # Connect source output ports to muxer input ports
@@ -993,13 +1014,15 @@ def convert_sink_text_details(
         str,
         pathlib.Path,
         bt2.AutoSourceComponentSpec,
-        bt2.ComponentSpec,
+        bt2.SourceComponentSpec,
         Iterable[
-            Union[str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.ComponentSpec]
+            Union[
+                str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.SourceComponentSpec
+            ]
         ],
     ],
     flt_component_specs: Optional[
-        Union[bt2.ComponentSpec, Iterable[bt2.ComponentSpec]]
+        Union[bt2.FilterComponentSpec, Iterable[bt2.FilterComponentSpec]]
     ] = None,
     details_params: Optional["DetailsParams"] = None,
     mip_version: Optional[int] = None,
@@ -1053,14 +1076,16 @@ def convert_sink_text_details_test(
         str,
         pathlib.Path,
         bt2.AutoSourceComponentSpec,
-        bt2.ComponentSpec,
+        bt2.SourceComponentSpec,
         Iterable[
-            Union[str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.ComponentSpec]
+            Union[
+                str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.SourceComponentSpec
+            ]
         ],
     ],
     expect: Union[pathlib.Path, str],
     flt_component_specs: Optional[
-        Union[bt2.ComponentSpec, Iterable[bt2.ComponentSpec]]
+        Union[bt2.FilterComponentSpec, Iterable[bt2.FilterComponentSpec]]
     ] = None,
     details_params: Optional["DetailsParams"] = None,
     mip_version: Optional[int] = None,
@@ -1158,13 +1183,15 @@ def tcmi_events(
         str,
         pathlib.Path,
         bt2.AutoSourceComponentSpec,
-        bt2.ComponentSpec,
+        bt2.SourceComponentSpec,
         Iterable[
-            Union[str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.ComponentSpec]
+            Union[
+                str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.SourceComponentSpec
+            ]
         ],
     ],
     flt_component_specs: Union[
-        None, bt2.ComponentSpec, Iterable[bt2.ComponentSpec]
+        None, bt2.FilterComponentSpec, Iterable[bt2.FilterComponentSpec]
     ] = None,
 ) -> List[bt2.EventConst]:
     _logger.info("btu.tcmi_events():")

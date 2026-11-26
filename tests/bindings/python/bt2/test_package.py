@@ -2,6 +2,7 @@
 # Copyright (C) 2019-2026 EfficiOS Inc.
 
 import enum
+import typing
 import inspect
 
 import bt2
@@ -107,6 +108,7 @@ import pytest
         "FieldPathScope",
         "FilterComponentClassConst",
         "FilterComponentConst",
+        "FilterComponentSpec",
         "find_plugin",
         "find_plugins",
         "find_plugins_in_path",
@@ -224,6 +226,7 @@ import pytest
         "source_component_specs_from_auto_source_component_specs",
         "SourceComponentClassConst",
         "SourceComponentConst",
+        "SourceComponentSpec",
         "StaticArrayField",
         "StaticArrayFieldClass",
         "StaticArrayFieldClassConst",
@@ -648,6 +651,17 @@ _INSTANTIABLE_CLASS_NAMES = {
 
 def _is_class_to_check(name: str) -> bool:
     obj = getattr(bt2, name)
+    origin = getattr(obj, "__origin__", None)
+
+    # A union type alias isn't a class to check (as of Python 3.14,
+    # `typing.Union` is a class).
+    if origin is typing.Union:
+        return False
+
+    # With Python 3.6, a parameterized generic class (for example,
+    # `bt2.SourceComponentSpec`) is a subclass of its generic class:
+    # check the latter instead.
+    obj = origin or obj
 
     # Compare classes rather than names to also skip the former names
     # of the skipped classes.

@@ -137,17 +137,34 @@ class _BaseComponentSpec:
         return self._obj
 
 
-class ComponentSpec(_BaseComponentSpec):
+# Source or filter component class.
+_AnySourceOrFilterComponentClass = typing.Union[
+    bt2_component.AnySourceComponentClass, bt2_component.AnyFilterComponentClass
+]
+
+# Component class of a `ComponentSpec`.
+_ComponentSpecClassT = typing.TypeVar(
+    "_ComponentSpecClassT",
+    bound=_AnySourceOrFilterComponentClass,
+    covariant=True,
+)
+
+# Source component class of a `ComponentSpec` (for the
+# `ComponentSpec.__init__()` overload which accepts a string as
+# the parameters).
+_SourceComponentSpecClassT = typing.TypeVar(
+    "_SourceComponentSpecClassT", bound=bt2_component.AnySourceComponentClass
+)
+
+
+class ComponentSpec(_BaseComponentSpec, typing.Generic[_ComponentSpecClassT]):
     # A component spec with a specific component class.
     #
     # Only a source component spec accepts a string as its parameters.
     @typing.overload
     def __init__(
-        self,
-        component_class: typing.Union[
-            bt2_component.SourceComponentClassConst,
-            typing.Type[bt2_component.UserSourceComponent],
-        ],
+        self: "ComponentSpec[_SourceComponentSpecClassT]",
+        component_class: _SourceComponentSpecClassT,
         params: typing.Union[str, bt2_component.ComponentParams] = None,
         obj: object = None,
         logging_level: bt2_logging.LoggingLevel = bt2_logging.LoggingLevel.NONE,
@@ -156,10 +173,7 @@ class ComponentSpec(_BaseComponentSpec):
     @typing.overload
     def __init__(
         self,
-        component_class: typing.Union[
-            bt2_component.FilterComponentClassConst,
-            typing.Type[bt2_component.UserFilterComponent],
-        ],
+        component_class: _ComponentSpecClassT,
         params: bt2_component.ComponentParams = None,
         obj: object = None,
         logging_level: bt2_logging.LoggingLevel = bt2_logging.LoggingLevel.NONE,
@@ -167,12 +181,7 @@ class ComponentSpec(_BaseComponentSpec):
 
     def __init__(
         self,
-        component_class: typing.Union[
-            bt2_component.SourceComponentClassConst,
-            bt2_component.FilterComponentClassConst,
-            typing.Type[bt2_component.UserSourceComponent],
-            typing.Type[bt2_component.UserFilterComponent],
-        ],
+        component_class: _ComponentSpecClassT,
         params: typing.Union[str, bt2_component.ComponentParams] = None,
         obj: object = None,
         logging_level: bt2_logging.LoggingLevel = bt2_logging.LoggingLevel.NONE,
@@ -218,14 +227,7 @@ class ComponentSpec(_BaseComponentSpec):
         self._logging_level = logging_level
 
     @property
-    def component_class(
-        self,
-    ) -> typing.Union[
-        bt2_component.SourceComponentClassConst,
-        bt2_component.FilterComponentClassConst,
-        typing.Type[bt2_component.UserSourceComponent],
-        typing.Type[bt2_component.UserFilterComponent],
-    ]:
+    def component_class(self) -> _ComponentSpecClassT:
         return self._component_class
 
     @property
@@ -241,7 +243,10 @@ class ComponentSpec(_BaseComponentSpec):
         obj: object = None,
         logging_level: bt2_logging.LoggingLevel = bt2_logging.LoggingLevel.NONE,
         plugin_set: typing.Optional[bt2_plugin.PluginSet] = None,
-    ):
+    ) -> typing.Union[
+        "ComponentSpec[bt2_component.SourceComponentClassConst]",
+        "ComponentSpec[bt2_component.FilterComponentClassConst]",
+    ]:
         plugin = _find_named_plugin(plugin_name, plugin_set)
 
         if component_class_name in plugin.source_component_classes:
@@ -266,7 +271,7 @@ class ComponentSpec(_BaseComponentSpec):
         obj: object = None,
         logging_level: bt2_logging.LoggingLevel = bt2_logging.LoggingLevel.NONE,
         plugin_set: typing.Optional[bt2_plugin.PluginSet] = None,
-    ) -> "ComponentSpec":
+    ) -> "ComponentSpec[bt2_component.SourceComponentClassConst]":
         plugin = _find_named_plugin(plugin_name, plugin_set)
 
         if component_class_name not in plugin.source_component_classes:
@@ -292,7 +297,7 @@ class ComponentSpec(_BaseComponentSpec):
         obj: object = None,
         logging_level: bt2_logging.LoggingLevel = bt2_logging.LoggingLevel.NONE,
         plugin_set: typing.Optional[bt2_plugin.PluginSet] = None,
-    ) -> "ComponentSpec":
+    ) -> "ComponentSpec[bt2_component.FilterComponentClassConst]":
         plugin = _find_named_plugin(plugin_name, plugin_set)
 
         if component_class_name not in plugin.filter_component_classes:
@@ -338,9 +343,15 @@ class AutoSourceComponentSpec(_BaseComponentSpec):
         return self._logging_level
 
 
+# Component spec with a source component class.
+SourceComponentSpec = ComponentSpec[bt2_component.AnySourceComponentClass]
+
+# Component spec with a filter component class.
+FilterComponentSpec = ComponentSpec[bt2_component.AnyFilterComponentClass]
+
 # Source component spec which TraceCollectionMessageIterator accepts.
 _ConvertibleToSourceComponentSpec = typing.Union[
-    ComponentSpec, AutoSourceComponentSpec, str, pathlib.Path
+    SourceComponentSpec, AutoSourceComponentSpec, str, pathlib.Path
 ]
 
 
@@ -367,7 +378,7 @@ def _src_comp_cls_from_plugin_set(plugin_set, plugin_name, class_name):
 def source_component_specs_from_auto_source_component_specs(
     auto_source_comp_specs: typing.Sequence["AutoSourceComponentSpec"],
     plugin_set: typing.Optional[bt2_plugin.PluginSet] = None,
-) -> typing.List["ComponentSpec"]:
+) -> typing.List[ComponentSpec[bt2_component.SourceComponentClassConst]]:
     for spec in auto_source_comp_specs:
         bt2_utils._check_type(spec, AutoSourceComponentSpec)
 
@@ -388,7 +399,7 @@ def source_component_specs_from_auto_source_component_specs(
     else:
         bt2_utils._check_type(plugin_set, bt2_plugin.PluginSet)
 
-    comp_specs = []
+    comp_specs: typing.List[ComponentSpec[bt2_component.SourceComponentClassConst]] = []
     used_input_indices = set()
 
     for (
@@ -488,7 +499,7 @@ class TraceCollectionMessageIterator(bt2_message_iterator._MessageIterator):
             typing.Iterable[_ConvertibleToSourceComponentSpec],
         ],
         filter_component_specs: typing.Union[
-            None, ComponentSpec, typing.Iterable[ComponentSpec]
+            None, FilterComponentSpec, typing.Iterable[FilterComponentSpec]
         ] = None,
         stream_intersection_mode: bool = False,
         begin: typing.Union[None, numbers.Real, datetime.datetime] = None,

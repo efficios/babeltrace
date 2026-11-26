@@ -344,6 +344,8 @@ from bt2.integer_range_set import (
 from bt2.component_descriptor import ComponentDescriptor
 from bt2.trace_collection_message_iterator import (
     ComponentSpec,
+    FilterComponentSpec,
+    SourceComponentSpec,
     AutoSourceComponentSpec,
     TraceCollectionMessageIterator,
     source_component_specs_from_auto_source_component_specs,

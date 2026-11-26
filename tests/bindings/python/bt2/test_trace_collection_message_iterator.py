@@ -138,7 +138,7 @@ def test_create_wrong_stream_intersection_mode_type():
     with pytest.raises(TypeError):
         bt2.TraceCollectionMessageIterator(
             [
-                bt2.ComponentSpec.from_named_plugin_and_component_class(
+                bt2.ComponentSpec.from_named_plugin_and_source_component_class(
                     "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
                 )
             ],
@@ -150,7 +150,7 @@ def test_create_wrong_begin_type():
     with pytest.raises(TypeError):
         bt2.TraceCollectionMessageIterator(
             [
-                bt2.ComponentSpec.from_named_plugin_and_component_class(
+                bt2.ComponentSpec.from_named_plugin_and_source_component_class(
                     "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
                 )
             ],
@@ -162,7 +162,7 @@ def test_create_wrong_end_type():
     with pytest.raises(TypeError):
         bt2.TraceCollectionMessageIterator(
             [
-                bt2.ComponentSpec.from_named_plugin_and_component_class(
+                bt2.ComponentSpec.from_named_plugin_and_source_component_class(
                     "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
                 )
             ],
@@ -173,7 +173,7 @@ def test_create_wrong_end_type():
 def test_create_begin_s():
     bt2.TraceCollectionMessageIterator(
         [
-            bt2.ComponentSpec.from_named_plugin_and_component_class(
+            bt2.ComponentSpec.from_named_plugin_and_source_component_class(
                 "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
             )
         ],
@@ -184,7 +184,7 @@ def test_create_begin_s():
 def test_create_end_s():
     bt2.TraceCollectionMessageIterator(
         [
-            bt2.ComponentSpec.from_named_plugin_and_component_class(
+            bt2.ComponentSpec.from_named_plugin_and_source_component_class(
                 "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
             )
         ],
@@ -195,7 +195,7 @@ def test_create_end_s():
 def test_create_begin_datetime():
     bt2.TraceCollectionMessageIterator(
         [
-            bt2.ComponentSpec.from_named_plugin_and_component_class(
+            bt2.ComponentSpec.from_named_plugin_and_source_component_class(
                 "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
             )
         ],
@@ -206,7 +206,7 @@ def test_create_begin_datetime():
 def test_create_end_datetime():
     bt2.TraceCollectionMessageIterator(
         [
-            bt2.ComponentSpec.from_named_plugin_and_component_class(
+            bt2.ComponentSpec.from_named_plugin_and_source_component_class(
                 "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
             )
         ],
@@ -222,7 +222,7 @@ def test_no_intersection():
     msgs = list(
         bt2.TraceCollectionMessageIterator(
             [
-                bt2.ComponentSpec.from_named_plugin_and_component_class(
+                bt2.ComponentSpec.from_named_plugin_and_source_component_class(
                     "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
                 )
             ]
@@ -236,7 +236,7 @@ def test_no_intersection():
 def test_specs_not_list():
     msgs = list(
         bt2.TraceCollectionMessageIterator(
-            bt2.ComponentSpec.from_named_plugin_and_component_class(
+            bt2.ComponentSpec.from_named_plugin_and_source_component_class(
                 "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
             )
         )
@@ -248,10 +248,10 @@ def test_specs_not_list():
 
 def test_custom_flt():
     msg_iter = bt2.TraceCollectionMessageIterator(
-        bt2.ComponentSpec.from_named_plugin_and_component_class(
+        bt2.ComponentSpec.from_named_plugin_and_source_component_class(
             "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
         ),
-        bt2.ComponentSpec.from_named_plugin_and_component_class(
+        bt2.ComponentSpec.from_named_plugin_and_filter_component_class(
             "utils", "trimmer", {"end": "13515309.000000075"}
         ),
     )
@@ -263,7 +263,7 @@ def test_intersection():
     msgs = list(
         bt2.TraceCollectionMessageIterator(
             [
-                bt2.ComponentSpec.from_named_plugin_and_component_class(
+                bt2.ComponentSpec.from_named_plugin_and_source_component_class(
                     "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
                 )
             ],
@@ -280,7 +280,7 @@ def test_intersection_params():
         x
         for x in bt2.TraceCollectionMessageIterator(
             [
-                bt2.ComponentSpec.from_named_plugin_and_component_class(
+                bt2.ComponentSpec.from_named_plugin_and_source_component_class(
                     "ctf",
                     "fs",
                     {
@@ -301,7 +301,7 @@ def test_intersection_params():
 
 
 def test_no_intersection_two_traces():
-    spec = bt2.ComponentSpec.from_named_plugin_and_component_class(
+    spec = bt2.ComponentSpec.from_named_plugin_and_source_component_class(
         "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
     )
 
@@ -314,7 +314,7 @@ def test_no_intersection_begin():
     count = _event_msg_count(
         bt2.TraceCollectionMessageIterator(
             [
-                bt2.ComponentSpec.from_named_plugin_and_component_class(
+                bt2.ComponentSpec.from_named_plugin_and_source_component_class(
                     "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
                 )
             ],
@@ -329,7 +329,7 @@ def test_no_intersection_end():
     count = _event_msg_count(
         bt2.TraceCollectionMessageIterator(
             [
-                bt2.ComponentSpec.from_named_plugin_and_component_class(
+                bt2.ComponentSpec.from_named_plugin_and_source_component_class(
                     "ctf", "fs", str(_THREE_EVENTS_INTERSECT_TRACE_DIR)
                 )
             ],
@@ -409,7 +409,7 @@ def test_mixed_inputs():
             [
                 _THREE_EVENTS_INTERSECT_TRACE_DIR,
                 bt2.AutoSourceComponentSpec(_SEQUENCE_TRACE_DIR),
-                bt2.ComponentSpec.from_named_plugin_and_component_class(
+                bt2.ComponentSpec.from_named_plugin_and_source_component_class(
                     "ctf", "fs", str(_NOINTERSECT_TRACE_DIR)
                 ),
             ]
