@@ -2,6 +2,11 @@
 # SPDX-FileCopyrightText: 2025 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
+import typing
+import pathlib
+
 import pytest
 import bt_tests_utils as btu
 import bt_tests_cli_utils as btu_cli
@@ -22,7 +27,7 @@ _EMPTY_TRACES = {
 # Timestamps are in the first column (for example, `[123:456]`).
 #
 # Returns `True` if there are duplicate timestamps.
-def _has_duplicate_timestamps(output_lines):
+def _has_duplicate_timestamps(output_lines: typing.List[str]):
     if not output_lines:
         return False
 
@@ -31,7 +36,7 @@ def _has_duplicate_timestamps(output_lines):
         return False
 
     # Extract timestamps (first column)
-    timestamps = []
+    timestamps: typing.List[str] = []
 
     for line in output_lines:
         parts = line.split()
@@ -68,7 +73,11 @@ def _has_duplicate_timestamps(output_lines):
         if (ctf_version, trace_path.name) not in _EMPTY_TRACES
     ],
 )
-def test_trace_copy(ctf_version, trace_path, tmp_path):
+def test_trace_copy(
+    ctf_version: int,
+    trace_path: pathlib.Path,
+    tmp_path: pathlib.Path,
+):
     # Read original trace with `--no-delta`
     orig_result = btu_cli.run_cli(
         ["--no-delta", str(trace_path)],
