@@ -40,6 +40,48 @@ def _create_field(tc, fc):
     )
 
 
+# Returns the location, within the packet context, of the `ctrl` member
+# of the structure field which _create_ctrl_struct_field() and
+# _create_const_ctrl_struct_field() create (MIP ≥ 1 only).
+def _ctrl_loc(tc):
+    assert tc.graph_mip_version >= 1
+    return tc.create_field_location(
+        bt2.FieldLocationScope.PACKET_CONTEXT, ["field", "ctrl"]
+    )
+
+
+# Creates a structure field class having the members:
+#
+# `ctrl`:
+#     Field class `ctrl_fc` (selector or length field class).
+#
+# `target`:
+#     Field class which `create_target_fc(tc, ctrl_fc)` returns (with
+#     MIP ≥ 1, the location of `ctrl` is `_ctrl_loc(tc)`).
+def _create_ctrl_struct_fc(tc, ctrl_fc, create_target_fc):
+    return tc.create_structure_field_class(
+        members=(("ctrl", ctrl_fc), ("target", create_target_fc(tc, ctrl_fc)))
+    )
+
+
+# Creates and returns a structure field as described by
+# _create_ctrl_struct_fc().
+def _create_ctrl_struct_field(tc, ctrl_fc, create_target_fc):
+    return _create_field(tc, _create_ctrl_struct_fc(tc, ctrl_fc, create_target_fc))
+
+
+# Creates and returns a const structure field as described by
+# _create_ctrl_struct_fc(), calling `value_setter(field)` to set its
+# value.
+def _create_const_ctrl_struct_field(tc, ctrl_fc, create_target_fc, value_setter):
+    return utils.create_const_field(
+        tc,
+        _create_ctrl_struct_fc(tc, ctrl_fc, create_target_fc),
+        value_setter,
+        field_name="field",
+    )
+
+
 class TestBitArray:
     _RAW_VAL = 15497
 
@@ -1581,6 +1623,119 @@ class TestOpt(_TestOptBase):
             f.value = self._RAW_VAL
 
         return utils.create_const_field(def_tc, self._create_fc(def_tc), value_setter)
+
+
+# Subclass must define:
+#
+# _create_sel_fc(tc) static method:
+#     Creates and returns a selector field class.
+#
+# _create_opt_fc(tc, sel_fc) static method:
+#     Creates and returns an option field class with a string content
+#     field class and the selector field class `sel_fc` (MIP 0) or
+#     selector field location `_ctrl_loc(tc)` (MIP ≥ 1).
+#
+# `_SEL_VAL` class attribute:
+#     A value of the selector field which selects the option content.
+#
+# `_FIELD_TYPE` and `_CONST_FIELD_TYPE` class attributes:
+#     The expected (const) option field type.
+class _TestOptWithSel(_TestOptBase):
+    _SEL_VAL: typing.Union[bool, int]
+
+    def _create_target_field(self, tc):
+        f = _create_ctrl_struct_field(tc, self._create_sel_fc(tc), self._create_opt_fc)
+        f["ctrl"] = self._SEL_VAL
+        return f["target"]
+
+    @pytest.fixture
+    def field(self, def_tc):
+        return self._create_target_field(def_tc)
+
+    @pytest.fixture
+    def other_field(self, def_tc):
+        return self._create_target_field(def_tc)
+
+    @pytest.fixture
+    def const_field(self, def_tc):
+        def value_setter(f):
+            f["ctrl"] = self._SEL_VAL
+            f["target"].value = self._RAW_VAL
+
+        return _create_const_ctrl_struct_field(
+            def_tc, self._create_sel_fc(def_tc), self._create_opt_fc, value_setter
+        )["target"]
+
+
+class TestOptWithBoolSel(_TestOptWithSel):
+    _SEL_VAL = True
+    _FIELD_TYPE = bt2.OptionFieldWithBoolSelectorField
+    _CONST_FIELD_TYPE = bt2.OptionFieldWithBoolSelectorFieldConst
+
+    @staticmethod
+    def _create_sel_fc(tc):
+        return tc.create_bool_field_class()
+
+    @staticmethod
+    def _create_opt_fc(tc, sel_fc):
+        content_fc = tc.create_string_field_class()
+
+        if tc.graph_mip_version == 0:
+            return tc.create_option_field_class_with_bool_selector_field(
+                content_fc, sel_fc
+            )
+
+        return tc.create_option_field_class_with_bool_selector_field(
+            content_fc, selector_field_location=_ctrl_loc(tc)
+        )
+
+
+class TestOptWithUIntSel(_TestOptWithSel):
+    _SEL_VAL = 2
+    _FIELD_TYPE = bt2.OptionFieldWithUnsignedIntegerSelectorField
+    _CONST_FIELD_TYPE = bt2.OptionFieldWithUnsignedIntegerSelectorFieldConst
+
+    @staticmethod
+    def _create_sel_fc(tc):
+        return tc.create_unsigned_integer_field_class(8)
+
+    @staticmethod
+    def _create_opt_fc(tc, sel_fc):
+        content_fc = tc.create_string_field_class()
+        ranges = bt2.UnsignedIntegerRangeSet([(1, 3)])
+
+        if tc.graph_mip_version == 0:
+            return tc.create_option_field_class_with_integer_selector_field(
+                content_fc, sel_fc, ranges
+            )
+
+        return tc.create_option_field_class_with_unsigned_integer_selector_field(
+            content_fc, _ctrl_loc(tc), ranges
+        )
+
+
+class TestOptWithSIntSel(_TestOptWithSel):
+    _SEL_VAL = -2
+    _FIELD_TYPE = bt2.OptionFieldWithSignedIntegerSelectorField
+    _CONST_FIELD_TYPE = bt2.OptionFieldWithSignedIntegerSelectorFieldConst
+
+    @staticmethod
+    def _create_sel_fc(tc):
+        return tc.create_signed_integer_field_class(8)
+
+    @staticmethod
+    def _create_opt_fc(tc, sel_fc):
+        content_fc = tc.create_string_field_class()
+        ranges = bt2.SignedIntegerRangeSet([(-3, -1)])
+
+        if tc.graph_mip_version == 0:
+            return tc.create_option_field_class_with_integer_selector_field(
+                content_fc, sel_fc, ranges
+            )
+
+        return tc.create_option_field_class_with_signed_integer_selector_field(
+            content_fc, _ctrl_loc(tc), ranges
+        )
 
 
 # Uses MIP 0-only field class creation methods.

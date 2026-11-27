@@ -278,7 +278,8 @@ class TestOutputPortMessageIterator(typing.Iterator[bt2.MessageConst]):
         return msg
 
 
-# Creates a const field of the given field class `fc`.
+# Creates a const field of the given field class `fc`, the `field_name`
+# member of the packet context.
 #
 # The field is part of a dummy stream, itself part of a dummy trace
 # created from the trace class `tc`.
@@ -290,6 +291,7 @@ def create_const_field(
     tc: bt2.TraceClass,
     fc: bt2.BoolFieldClass,
     field_value_setter_func: typing.Callable[[bt2.BoolField], None],
+    field_name: str = ...,
 ) -> bt2.BoolFieldConst: ...
 
 
@@ -298,6 +300,7 @@ def create_const_field(
     tc: bt2.TraceClass,
     fc: bt2.BitArrayFieldClass,
     field_value_setter_func: typing.Callable[[bt2.BitArrayField], None],
+    field_name: str = ...,
 ) -> bt2.BitArrayFieldConst: ...
 
 
@@ -306,6 +309,7 @@ def create_const_field(
     tc: bt2.TraceClass,
     fc: bt2.UnsignedEnumerationFieldClass,
     field_value_setter_func: typing.Callable[[bt2.UnsignedEnumerationField], None],
+    field_name: str = ...,
 ) -> bt2.UnsignedEnumerationFieldConst: ...
 
 
@@ -314,6 +318,7 @@ def create_const_field(
     tc: bt2.TraceClass,
     fc: bt2.SignedEnumerationFieldClass,
     field_value_setter_func: typing.Callable[[bt2.SignedEnumerationField], None],
+    field_name: str = ...,
 ) -> bt2.SignedEnumerationFieldConst: ...
 
 
@@ -322,6 +327,7 @@ def create_const_field(
     tc: bt2.TraceClass,
     fc: bt2.EnumerationFieldClass,
     field_value_setter_func: typing.Callable[[bt2.EnumerationField], None],
+    field_name: str = ...,
 ) -> bt2.EnumerationFieldConst: ...
 
 
@@ -330,6 +336,7 @@ def create_const_field(
     tc: bt2.TraceClass,
     fc: bt2.UnsignedIntegerFieldClass,
     field_value_setter_func: typing.Callable[[bt2.UnsignedIntegerField], None],
+    field_name: str = ...,
 ) -> bt2.UnsignedIntegerFieldConst: ...
 
 
@@ -338,6 +345,7 @@ def create_const_field(
     tc: bt2.TraceClass,
     fc: bt2.SignedIntegerFieldClass,
     field_value_setter_func: typing.Callable[[bt2.SignedIntegerField], None],
+    field_name: str = ...,
 ) -> bt2.SignedIntegerFieldConst: ...
 
 
@@ -346,6 +354,7 @@ def create_const_field(
     tc: bt2.TraceClass,
     fc: bt2.IntegerFieldClass,
     field_value_setter_func: typing.Callable[[bt2.IntegerField], None],
+    field_name: str = ...,
 ) -> bt2.IntegerFieldConst: ...
 
 
@@ -354,6 +363,7 @@ def create_const_field(
     tc: bt2.TraceClass,
     fc: bt2.SinglePrecisionRealFieldClass,
     field_value_setter_func: typing.Callable[[bt2.SinglePrecisionRealField], None],
+    field_name: str = ...,
 ) -> bt2.SinglePrecisionRealFieldConst: ...
 
 
@@ -362,6 +372,7 @@ def create_const_field(
     tc: bt2.TraceClass,
     fc: bt2.DoublePrecisionRealFieldClass,
     field_value_setter_func: typing.Callable[[bt2.DoublePrecisionRealField], None],
+    field_name: str = ...,
 ) -> bt2.DoublePrecisionRealFieldConst: ...
 
 
@@ -370,6 +381,7 @@ def create_const_field(
     tc: bt2.TraceClass,
     fc: bt2.RealFieldClass,
     field_value_setter_func: typing.Callable[[bt2.RealField], None],
+    field_name: str = ...,
 ) -> bt2.RealFieldConst: ...
 
 
@@ -378,6 +390,7 @@ def create_const_field(
     tc: bt2.TraceClass,
     fc: bt2.StringFieldClass,
     field_value_setter_func: typing.Callable[[bt2.StringField], None],
+    field_name: str = ...,
 ) -> bt2.StringFieldConst: ...
 
 
@@ -386,6 +399,7 @@ def create_const_field(
     tc: bt2.TraceClass,
     fc: bt2.StructureFieldClass,
     field_value_setter_func: typing.Callable[[bt2.StructureField], None],
+    field_name: str = ...,
 ) -> bt2.StructureFieldConst: ...
 
 
@@ -396,6 +410,7 @@ def create_const_field(
     field_value_setter_func: typing.Callable[
         [bt2.OptionFieldWithBoolSelectorField], None
     ],
+    field_name: str = ...,
 ) -> bt2.OptionFieldWithBoolSelectorFieldConst: ...
 
 
@@ -406,6 +421,7 @@ def create_const_field(
     field_value_setter_func: typing.Callable[
         [bt2.OptionFieldWithUnsignedIntegerSelectorField], None
     ],
+    field_name: str = ...,
 ) -> bt2.OptionFieldWithUnsignedIntegerSelectorFieldConst: ...
 
 
@@ -416,6 +432,7 @@ def create_const_field(
     field_value_setter_func: typing.Callable[
         [bt2.OptionFieldWithSignedIntegerSelectorField], None
     ],
+    field_name: str = ...,
 ) -> bt2.OptionFieldWithSignedIntegerSelectorFieldConst: ...
 
 
@@ -424,6 +441,7 @@ def create_const_field(
     tc: bt2.TraceClass,
     fc: bt2.OptionFieldClassWithIntegerSelectorField,
     field_value_setter_func: typing.Callable[[bt2.OptionField], None],
+    field_name: str = ...,
 ) -> bt2.OptionFieldConst: ...
 
 
@@ -432,6 +450,7 @@ def create_const_field(
     tc: bt2.TraceClass,
     fc: bt2.OptionFieldClassWithSelectorField,
     field_value_setter_func: typing.Callable[[bt2.OptionField], None],
+    field_name: str = ...,
 ) -> bt2.OptionFieldConst: ...
 
 
@@ -440,6 +459,7 @@ def create_const_field(
     tc: bt2.TraceClass,
     fc: bt2.OptionFieldClass,
     field_value_setter_func: typing.Callable[[bt2.OptionField], None],
+    field_name: str = ...,
 ) -> bt2.OptionFieldConst: ...
 
 
@@ -448,6 +468,7 @@ def create_const_field(
     tc: bt2.TraceClass,
     fc: bt2.VariantFieldClassWithoutSelectorField,
     field_value_setter_func: typing.Callable[[bt2.VariantField], None],
+    field_name: str = ...,
 ) -> bt2.VariantFieldConst: ...
 
 
@@ -458,6 +479,7 @@ def create_const_field(
     field_value_setter_func: typing.Callable[
         [bt2.VariantFieldWithUnsignedIntegerSelectorField], None
     ],
+    field_name: str = ...,
 ) -> bt2.VariantFieldWithUnsignedIntegerSelectorFieldConst: ...
 
 
@@ -468,6 +490,7 @@ def create_const_field(
     field_value_setter_func: typing.Callable[
         [bt2.VariantFieldWithSignedIntegerSelectorField], None
     ],
+    field_name: str = ...,
 ) -> bt2.VariantFieldWithSignedIntegerSelectorFieldConst: ...
 
 
@@ -476,6 +499,7 @@ def create_const_field(
     tc: bt2.TraceClass,
     fc: bt2.VariantFieldClassWithIntegerSelectorField,
     field_value_setter_func: typing.Callable[[bt2.VariantField], None],
+    field_name: str = ...,
 ) -> bt2.VariantFieldConst: ...
 
 
@@ -484,6 +508,7 @@ def create_const_field(
     tc: bt2.TraceClass,
     fc: bt2.VariantFieldClass,
     field_value_setter_func: typing.Callable[[bt2.VariantField], None],
+    field_name: str = ...,
 ) -> bt2.VariantFieldConst: ...
 
 
@@ -492,6 +517,7 @@ def create_const_field(
     tc: bt2.TraceClass,
     fc: bt2.StaticArrayFieldClass,
     field_value_setter_func: typing.Callable[[bt2.StaticArrayField], None],
+    field_name: str = ...,
 ) -> bt2.StaticArrayFieldConst: ...
 
 
@@ -502,6 +528,7 @@ def create_const_field(
     field_value_setter_func: typing.Callable[
         [bt2.DynamicArrayFieldWithLengthField], None
     ],
+    field_name: str = ...,
 ) -> bt2.DynamicArrayFieldWithLengthFieldConst: ...
 
 
@@ -510,6 +537,7 @@ def create_const_field(
     tc: bt2.TraceClass,
     fc: bt2.DynamicArrayFieldClass,
     field_value_setter_func: typing.Callable[[bt2.DynamicArrayField], None],
+    field_name: str = ...,
 ) -> bt2.DynamicArrayFieldConst: ...
 
 
@@ -518,6 +546,7 @@ def create_const_field(
     tc: bt2.TraceClass,
     fc: bt2.ArrayFieldClass,
     field_value_setter_func: typing.Callable[[bt2.ArrayField], None],
+    field_name: str = ...,
 ) -> bt2.ArrayFieldConst: ...
 
 
@@ -526,6 +555,7 @@ def create_const_field(
     tc: bt2.TraceClass,
     fc: bt2.StaticBlobFieldClass,
     field_value_setter_func: typing.Callable[[bt2.StaticBlobField], None],
+    field_name: str = ...,
 ) -> bt2.StaticBlobFieldConst: ...
 
 
@@ -536,6 +566,7 @@ def create_const_field(
     field_value_setter_func: typing.Callable[
         [bt2.DynamicBlobFieldWithLengthField], None
     ],
+    field_name: str = ...,
 ) -> bt2.DynamicBlobFieldWithLengthFieldConst: ...
 
 
@@ -544,6 +575,7 @@ def create_const_field(
     tc: bt2.TraceClass,
     fc: bt2.DynamicBlobFieldClass,
     field_value_setter_func: typing.Callable[[bt2.DynamicBlobField], None],
+    field_name: str = ...,
 ) -> bt2.DynamicBlobFieldConst: ...
 
 
@@ -552,6 +584,7 @@ def create_const_field(
     tc: bt2.TraceClass,
     fc: bt2.BlobFieldClass,
     field_value_setter_func: typing.Callable[[bt2.BlobField], None],
+    field_name: str = ...,
 ) -> bt2.BlobFieldConst: ...
 
 
@@ -560,6 +593,7 @@ def create_const_field(
     tc: bt2.TraceClass,
     fc: bt2.FieldClass,
     field_value_setter_func: typing.Callable[[bt2.Field], None],
+    field_name: str = ...,
 ) -> bt2.FieldConst: ...
 
 
@@ -567,6 +601,7 @@ def create_const_field(
     tc: bt2.TraceClass,
     fc: bt2.FieldClass,
     field_value_setter_func: typing.Callable[[typing.Any], None],
+    field_name: str = "const field",
 ) -> bt2.FieldConst:
     class MyIter(bt2.UserMessageIterator):
         def __init__(
@@ -606,7 +641,6 @@ def create_const_field(
         ):
             self._add_output_port("out", params)
 
-    field_name = "const field"
     graph = bt2.Graph(tc.graph_mip_version)
     msg_iter = TestOutputPortMessageIterator(
         graph, graph.add_component(MySrc, "my_source", None).output_ports["out"]
@@ -635,6 +669,9 @@ def create_const_field(
 # field and sets its value. This is necessary because the field must
 # have a value before being part of a message.
 #
+# `field_name` is the name of the packet context member which contains
+# the field.
+#
 # The overloads give the specific const field class type from the type
 # of `fc`.
 @typing.overload
@@ -642,6 +679,7 @@ def create_const_fc(
     tc: bt2.TraceClass,
     fc: bt2.BoolFieldClass,
     field_value_setter_func: typing.Callable[[bt2.BoolField], None],
+    field_name: str = ...,
 ) -> bt2.BoolFieldClassConst: ...
 
 
@@ -650,6 +688,7 @@ def create_const_fc(
     tc: bt2.TraceClass,
     fc: bt2.BitArrayFieldClass,
     field_value_setter_func: typing.Callable[[bt2.BitArrayField], None],
+    field_name: str = ...,
 ) -> bt2.BitArrayFieldClassConst: ...
 
 
@@ -658,6 +697,7 @@ def create_const_fc(
     tc: bt2.TraceClass,
     fc: bt2.UnsignedEnumerationFieldClass,
     field_value_setter_func: typing.Callable[[bt2.UnsignedEnumerationField], None],
+    field_name: str = ...,
 ) -> bt2.UnsignedEnumerationFieldClassConst: ...
 
 
@@ -666,6 +706,7 @@ def create_const_fc(
     tc: bt2.TraceClass,
     fc: bt2.SignedEnumerationFieldClass,
     field_value_setter_func: typing.Callable[[bt2.SignedEnumerationField], None],
+    field_name: str = ...,
 ) -> bt2.SignedEnumerationFieldClassConst: ...
 
 
@@ -674,6 +715,7 @@ def create_const_fc(
     tc: bt2.TraceClass,
     fc: bt2.EnumerationFieldClass,
     field_value_setter_func: typing.Callable[[bt2.EnumerationField], None],
+    field_name: str = ...,
 ) -> bt2.EnumerationFieldClassConst: ...
 
 
@@ -682,6 +724,7 @@ def create_const_fc(
     tc: bt2.TraceClass,
     fc: bt2.UnsignedIntegerFieldClass,
     field_value_setter_func: typing.Callable[[bt2.UnsignedIntegerField], None],
+    field_name: str = ...,
 ) -> bt2.UnsignedIntegerFieldClassConst: ...
 
 
@@ -690,6 +733,7 @@ def create_const_fc(
     tc: bt2.TraceClass,
     fc: bt2.SignedIntegerFieldClass,
     field_value_setter_func: typing.Callable[[bt2.SignedIntegerField], None],
+    field_name: str = ...,
 ) -> bt2.SignedIntegerFieldClassConst: ...
 
 
@@ -698,6 +742,7 @@ def create_const_fc(
     tc: bt2.TraceClass,
     fc: bt2.IntegerFieldClass,
     field_value_setter_func: typing.Callable[[bt2.IntegerField], None],
+    field_name: str = ...,
 ) -> bt2.IntegerFieldClassConst: ...
 
 
@@ -706,6 +751,7 @@ def create_const_fc(
     tc: bt2.TraceClass,
     fc: bt2.SinglePrecisionRealFieldClass,
     field_value_setter_func: typing.Callable[[bt2.SinglePrecisionRealField], None],
+    field_name: str = ...,
 ) -> bt2.SinglePrecisionRealFieldClassConst: ...
 
 
@@ -714,6 +760,7 @@ def create_const_fc(
     tc: bt2.TraceClass,
     fc: bt2.DoublePrecisionRealFieldClass,
     field_value_setter_func: typing.Callable[[bt2.DoublePrecisionRealField], None],
+    field_name: str = ...,
 ) -> bt2.DoublePrecisionRealFieldClassConst: ...
 
 
@@ -722,6 +769,7 @@ def create_const_fc(
     tc: bt2.TraceClass,
     fc: bt2.RealFieldClass,
     field_value_setter_func: typing.Callable[[bt2.RealField], None],
+    field_name: str = ...,
 ) -> bt2.RealFieldClassConst: ...
 
 
@@ -730,6 +778,7 @@ def create_const_fc(
     tc: bt2.TraceClass,
     fc: bt2.StringFieldClass,
     field_value_setter_func: typing.Callable[[bt2.StringField], None],
+    field_name: str = ...,
 ) -> bt2.StringFieldClassConst: ...
 
 
@@ -738,6 +787,7 @@ def create_const_fc(
     tc: bt2.TraceClass,
     fc: bt2.StructureFieldClass,
     field_value_setter_func: typing.Callable[[bt2.StructureField], None],
+    field_name: str = ...,
 ) -> bt2.StructureFieldClassConst: ...
 
 
@@ -748,6 +798,7 @@ def create_const_fc(
     field_value_setter_func: typing.Callable[
         [bt2.OptionFieldWithBoolSelectorField], None
     ],
+    field_name: str = ...,
 ) -> bt2.OptionFieldClassWithBoolSelectorFieldConst: ...
 
 
@@ -758,6 +809,7 @@ def create_const_fc(
     field_value_setter_func: typing.Callable[
         [bt2.OptionFieldWithUnsignedIntegerSelectorField], None
     ],
+    field_name: str = ...,
 ) -> bt2.OptionFieldClassWithUnsignedIntegerSelectorFieldConst: ...
 
 
@@ -768,6 +820,7 @@ def create_const_fc(
     field_value_setter_func: typing.Callable[
         [bt2.OptionFieldWithSignedIntegerSelectorField], None
     ],
+    field_name: str = ...,
 ) -> bt2.OptionFieldClassWithSignedIntegerSelectorFieldConst: ...
 
 
@@ -776,6 +829,7 @@ def create_const_fc(
     tc: bt2.TraceClass,
     fc: bt2.OptionFieldClassWithIntegerSelectorField,
     field_value_setter_func: typing.Callable[[bt2.OptionField], None],
+    field_name: str = ...,
 ) -> bt2.OptionFieldClassWithIntegerSelectorFieldConst: ...
 
 
@@ -784,6 +838,7 @@ def create_const_fc(
     tc: bt2.TraceClass,
     fc: bt2.OptionFieldClassWithSelectorField,
     field_value_setter_func: typing.Callable[[bt2.OptionField], None],
+    field_name: str = ...,
 ) -> bt2.OptionFieldClassWithSelectorFieldConst: ...
 
 
@@ -792,6 +847,7 @@ def create_const_fc(
     tc: bt2.TraceClass,
     fc: bt2.OptionFieldClass,
     field_value_setter_func: typing.Callable[[bt2.OptionField], None],
+    field_name: str = ...,
 ) -> bt2.OptionFieldClassConst: ...
 
 
@@ -800,6 +856,7 @@ def create_const_fc(
     tc: bt2.TraceClass,
     fc: bt2.VariantFieldClassWithoutSelectorField,
     field_value_setter_func: typing.Callable[[bt2.VariantField], None],
+    field_name: str = ...,
 ) -> bt2.VariantFieldClassWithoutSelectorFieldConst: ...
 
 
@@ -810,6 +867,7 @@ def create_const_fc(
     field_value_setter_func: typing.Callable[
         [bt2.VariantFieldWithUnsignedIntegerSelectorField], None
     ],
+    field_name: str = ...,
 ) -> bt2.VariantFieldClassWithUnsignedIntegerSelectorFieldConst: ...
 
 
@@ -820,6 +878,7 @@ def create_const_fc(
     field_value_setter_func: typing.Callable[
         [bt2.VariantFieldWithSignedIntegerSelectorField], None
     ],
+    field_name: str = ...,
 ) -> bt2.VariantFieldClassWithSignedIntegerSelectorFieldConst: ...
 
 
@@ -828,6 +887,7 @@ def create_const_fc(
     tc: bt2.TraceClass,
     fc: bt2.VariantFieldClassWithIntegerSelectorField,
     field_value_setter_func: typing.Callable[[bt2.VariantField], None],
+    field_name: str = ...,
 ) -> bt2.VariantFieldClassWithIntegerSelectorFieldConst: ...
 
 
@@ -836,6 +896,7 @@ def create_const_fc(
     tc: bt2.TraceClass,
     fc: bt2.VariantFieldClass,
     field_value_setter_func: typing.Callable[[bt2.VariantField], None],
+    field_name: str = ...,
 ) -> bt2.VariantFieldClassConst: ...
 
 
@@ -844,6 +905,7 @@ def create_const_fc(
     tc: bt2.TraceClass,
     fc: bt2.StaticArrayFieldClass,
     field_value_setter_func: typing.Callable[[bt2.StaticArrayField], None],
+    field_name: str = ...,
 ) -> bt2.StaticArrayFieldClassConst: ...
 
 
@@ -854,6 +916,7 @@ def create_const_fc(
     field_value_setter_func: typing.Callable[
         [bt2.DynamicArrayFieldWithLengthField], None
     ],
+    field_name: str = ...,
 ) -> bt2.DynamicArrayFieldClassWithLengthFieldConst: ...
 
 
@@ -862,6 +925,7 @@ def create_const_fc(
     tc: bt2.TraceClass,
     fc: bt2.DynamicArrayFieldClass,
     field_value_setter_func: typing.Callable[[bt2.DynamicArrayField], None],
+    field_name: str = ...,
 ) -> bt2.DynamicArrayFieldClassConst: ...
 
 
@@ -870,6 +934,7 @@ def create_const_fc(
     tc: bt2.TraceClass,
     fc: bt2.ArrayFieldClass,
     field_value_setter_func: typing.Callable[[bt2.ArrayField], None],
+    field_name: str = ...,
 ) -> bt2.ArrayFieldClassConst: ...
 
 
@@ -878,6 +943,7 @@ def create_const_fc(
     tc: bt2.TraceClass,
     fc: bt2.StaticBlobFieldClass,
     field_value_setter_func: typing.Callable[[bt2.StaticBlobField], None],
+    field_name: str = ...,
 ) -> bt2.StaticBlobFieldClassConst: ...
 
 
@@ -888,6 +954,7 @@ def create_const_fc(
     field_value_setter_func: typing.Callable[
         [bt2.DynamicBlobFieldWithLengthField], None
     ],
+    field_name: str = ...,
 ) -> bt2.DynamicBlobFieldClassWithLengthFieldConst: ...
 
 
@@ -896,6 +963,7 @@ def create_const_fc(
     tc: bt2.TraceClass,
     fc: bt2.DynamicBlobFieldClass,
     field_value_setter_func: typing.Callable[[bt2.DynamicBlobField], None],
+    field_name: str = ...,
 ) -> bt2.DynamicBlobFieldClassConst: ...
 
 
@@ -904,6 +972,7 @@ def create_const_fc(
     tc: bt2.TraceClass,
     fc: bt2.BlobFieldClass,
     field_value_setter_func: typing.Callable[[bt2.BlobField], None],
+    field_name: str = ...,
 ) -> bt2.BlobFieldClassConst: ...
 
 
@@ -912,6 +981,7 @@ def create_const_fc(
     tc: bt2.TraceClass,
     fc: bt2.FieldClass,
     field_value_setter_func: typing.Callable[[bt2.Field], None],
+    field_name: str = ...,
 ) -> bt2.FieldClassConst: ...
 
 
@@ -919,6 +989,7 @@ def create_const_fc(
     tc: bt2.TraceClass,
     fc: bt2.FieldClass,
     field_value_setter_func: typing.Callable[[typing.Any], None],
+    field_name: str = "const field",
 ) -> bt2.FieldClassConst:
     class MyIter(bt2.UserMessageIterator):
         def __init__(
@@ -958,7 +1029,6 @@ def create_const_fc(
         ):
             self._add_output_port("out", params)
 
-    field_name = "const field"
     graph = bt2.Graph(tc.graph_mip_version)
     msg_iter = TestOutputPortMessageIterator(
         graph, graph.add_component(MySrc, "my_source", None).output_ports["out"]
@@ -1065,4 +1135,16 @@ def raises_mip_unavail(
         match=re.escape(
             f"{what} is only available with MIP version {cond} (currently {obj.graph_mip_version})"
         ),
+    )
+
+
+# Returns a context manager which expects its block to raise
+# `ValueError` because it uses `what` with the unsupported MIP version
+# of `obj`.
+def raises_mip_unsupported(
+    what: str, obj: _MipObj
+) -> typing.ContextManager[pytest.ExceptionInfo[ValueError]]:
+    return pytest.raises(
+        ValueError,
+        match=re.escape(f"{what} is not supported with MIP {obj.graph_mip_version}"),
     )

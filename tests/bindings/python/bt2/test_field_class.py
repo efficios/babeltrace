@@ -931,6 +931,16 @@ class TestDynArrayWithLenField(_TestDynArray):
             )
 
 
+# Returns the location, within the packet context, of the `selecteux`
+# member (selector field) of the structure field classes which the tests
+# create (MIP ≥ 1 only).
+def _sel_loc(tc):
+    assert tc.graph_mip_version >= 1
+    return tc.create_field_location(
+        bt2.FieldLocationScope.PACKET_CONTEXT, ["field", "selecteux"]
+    )
+
+
 # Subclass must satisfy the requirements of `_TestBase` and define:
 #
 # deprecated_create_fc_func() fixture:
@@ -971,9 +981,7 @@ class _TestOpt(_TestBase):
 # Provides:
 #
 # • const_fc() fixture.
-#
-# Uses MIP 0-only field class creation methods.
-@pytest.mark.mip_versions(0)
+# • Selector field location/path tests.
 class _TestOptWithSel(_TestOpt):
     @pytest.fixture
     def const_fc(self, def_tc, fc, sel_fc):
@@ -987,7 +995,29 @@ class _TestOptWithSel(_TestOpt):
                 members=(("selecteux", sel_fc), ("opt", fc))
             ),
             value_setter,
+            field_name="field",
         )["opt"].field_class
+
+    @pytest.mark.mip_versions(min=1)
+    def test_sel_field_loc(self, fc):
+        loc = fc.selector_field_location
+        assert type(loc) is bt2.FieldLocationConst
+        assert loc.root_scope == bt2.FieldLocationScope.PACKET_CONTEXT
+        assert list(loc) == ["field", "selecteux"]
+
+    @pytest.mark.mip_versions(min=1)
+    def test_const_sel_field_loc(self, const_fc):
+        assert list(const_fc.selector_field_location) == ["field", "selecteux"]
+
+    @pytest.mark.mip_versions(0)
+    def test_sel_field_loc_mip0(self, fc):
+        with utils.raises_mip_unavail("Selector field location", "≥ 1", fc):
+            fc.selector_field_location
+
+    @pytest.mark.mip_versions(min=1)
+    def test_sel_field_path_mip_ge1(self, fc):
+        with utils.raises_mip_unavail("Selector field path", "0", fc):
+            fc.selector_field_path
 
 
 class TestOptWithoutSel(_TestOpt):
@@ -1025,18 +1055,36 @@ class TestOptWithBoolSel(_TestOptWithSel):
     def sel_fc(self, def_tc):
         return def_tc.create_bool_field_class()
 
-    @pytest.fixture
-    def create_fc_func(self, def_tc, content_fc, sel_fc):
+    # Returns a function which creates the field class under test with
+    # `create_method`, passing the MIP-specific selector argument.
+    def _create_fc_func(self, create_method, def_tc, mip_version, content_fc, sel_fc):
+        if mip_version == 0:
+            return functools.partial(create_method, content_fc, sel_fc)
+
         return functools.partial(
+            create_method,
+            content_fc,
+            selector_field_location=_sel_loc(def_tc),
+        )
+
+    @pytest.fixture
+    def create_fc_func(self, def_tc, mip_version, content_fc, sel_fc):
+        return self._create_fc_func(
             def_tc.create_option_field_class_with_bool_selector_field,
+            def_tc,
+            mip_version,
             content_fc,
             sel_fc,
         )
 
     @pytest.fixture
-    def deprecated_create_fc_func(self, def_tc, content_fc, sel_fc):
-        return functools.partial(
-            def_tc.create_option_with_bool_selector_field_class, content_fc, sel_fc
+    def deprecated_create_fc_func(self, def_tc, mip_version, content_fc, sel_fc):
+        return self._create_fc_func(
+            def_tc.create_option_with_bool_selector_field_class,
+            def_tc,
+            mip_version,
+            content_fc,
+            sel_fc,
         )
 
     def test_create_def(self, fc, content_fc):
@@ -1048,9 +1096,35 @@ class TestOptWithBoolSel(_TestOptWithSel):
         with pytest.raises(TypeError):
             create_fc_func(selector_is_reversed=23)
 
+    @pytest.mark.mip_versions(0)
     def test_create_invalid_selector_type(self, def_tc, content_fc):
         with pytest.raises(TypeError):
             def_tc.create_option_field_class_with_bool_selector_field(content_fc, 17)
+
+    @pytest.mark.mip_versions(min=1)
+    def test_create_invalid_selector_loc_type(self, def_tc, content_fc):
+        with pytest.raises(
+            TypeError, match=r"'int' is not a 'bt2\.FieldLocationConst' object"
+        ):
+            def_tc.create_option_field_class_with_bool_selector_field(
+                content_fc, selector_field_location=17
+            )
+
+    @pytest.mark.mip_versions(0)
+    def test_create_selector_loc_mip0(self, def_tc, content_fc, sel_fc):
+        with utils.raises_mip_unsupported("selector field location", def_tc):
+            def_tc.create_option_field_class_with_bool_selector_field(
+                content_fc, sel_fc, selector_field_location=object()
+            )
+
+    @pytest.mark.mip_versions(min=1)
+    def test_create_selector_fc_mip_ge1(self, def_tc, content_fc, sel_fc):
+        with utils.raises_mip_unsupported("selector field class", def_tc):
+            def_tc.create_option_field_class_with_bool_selector_field(
+                content_fc,
+                sel_fc,
+                selector_field_location=_sel_loc(def_tc),
+            )
 
     def test_attr_selector_is_reversed(self, create_fc_func):
         assert create_fc_func(selector_is_reversed=True).selector_is_reversed
@@ -1068,6 +1142,7 @@ class TestOptWithBoolSel(_TestOptWithSel):
                 )
             ),
             value_setter,
+            field_name="field",
         )["opt"].field_class.selector_is_reversed
 
     @pytest.fixture
@@ -1100,9 +1175,11 @@ class TestOptWithBoolSel(_TestOptWithSel):
 
         return fc
 
+    @pytest.mark.mip_versions(0)
     def test_field_path_len(self, fc_for_field_path_test):
         assert len(fc_for_field_path_test.selector_field_path) == 3
 
+    @pytest.mark.mip_versions(0)
     def test_field_path_iter(self, fc_for_field_path_test):
         path_items = list(fc_for_field_path_test.selector_field_path)
         assert len(path_items) == 3
@@ -1112,6 +1189,7 @@ class TestOptWithBoolSel(_TestOptWithSel):
         assert isinstance(path_items[2], bt2.IndexFieldPathItem)
         assert path_items[2].index == 2
 
+    @pytest.mark.mip_versions(0)
     def test_field_path_root_scope(self, fc_for_field_path_test):
         assert (
             fc_for_field_path_test.selector_field_path.root_scope
@@ -1128,6 +1206,10 @@ class TestOptWithBoolSel(_TestOptWithSel):
 # `_CONST_RANGES_TYPE` class attribute:
 #     Expected type of the `ranges` property.
 #
+# mip1_create_func() fixture:
+#     Returns the MIP 1 creation method of the trace class
+#     (`create_option_field_class_with_{un,}signed_integer_selector_field`).
+#
 # Provides:
 #
 # • create_fc_func(), create_fc_with_ranges_func(), and
@@ -1137,11 +1219,23 @@ class TestOptWithBoolSel(_TestOptWithSel):
 class _TestOptWithIntSel(_TestOptWithSel):
     _CONST_RANGES_TYPE: type
 
+    # The deprecated creation method only supports MIP 0.
+    @pytest.mark.mip_versions(0)
+    def test_create_deprecation_warning_location(self, deprecated_create_fc_func):
+        super().test_create_deprecation_warning_location(deprecated_create_fc_func)
+
     @pytest.fixture
-    def create_fc_with_ranges_func(self, def_tc, content_fc, sel_fc):
+    def create_fc_with_ranges_func(
+        self, def_tc, mip_version, content_fc, sel_fc, mip1_create_func
+    ):
         def func(ranges, *args, **kwargs):
-            return def_tc.create_option_field_class_with_integer_selector_field(
-                content_fc, sel_fc, ranges, *args, **kwargs
+            if mip_version == 0:
+                return def_tc.create_option_field_class_with_integer_selector_field(
+                    content_fc, sel_fc, ranges, *args, **kwargs
+                )
+
+            return mip1_create_func(
+                content_fc, _sel_loc(def_tc), ranges, *args, **kwargs
             )
 
         return func
@@ -1172,10 +1266,36 @@ class _TestOptWithIntSel(_TestOptWithSel):
         with pytest.raises(ValueError, match="integer range set is empty"):
             create_fc_with_ranges_func(type(ranges)())
 
+    @pytest.mark.mip_versions(0)
     def test_create_invalid_sel_type(self, def_tc, content_fc, ranges):
         with pytest.raises(TypeError):
             def_tc.create_option_field_class_with_integer_selector_field(
                 content_fc, 17, ranges
+            )
+
+    @pytest.mark.mip_versions(min=1)
+    def test_create_invalid_sel_loc_type(self, mip1_create_func, content_fc, ranges):
+        with pytest.raises(
+            TypeError, match=r"'int' is not a 'bt2\.FieldLocationConst' object"
+        ):
+            mip1_create_func(content_fc, 17, ranges)
+
+    @pytest.mark.mip_versions(0)
+    def test_create_mip1_func_mip0(self, def_tc, mip1_create_func, content_fc, ranges):
+        with utils.raises_mip_unavail(
+            f"`TraceClass.{mip1_create_func.__name__}()`", "≥ 1", def_tc
+        ):
+            mip1_create_func(content_fc, object(), ranges)
+
+    @pytest.mark.mip_versions(min=1)
+    def test_create_mip0_func_mip_ge1(self, def_tc, content_fc, sel_fc, ranges):
+        with utils.raises_mip_unavail(
+            "`TraceClass.create_option_field_class_with_integer_selector_field()`",
+            "0",
+            def_tc,
+        ):
+            def_tc.create_option_field_class_with_integer_selector_field(
+                content_fc, sel_fc, ranges
             )
 
     def test_attr_ranges(self, fc, ranges):
@@ -1195,6 +1315,10 @@ class TestOptWithUIntSel(_TestOptWithIntSel):
         return def_tc.create_unsigned_integer_field_class()
 
     @pytest.fixture
+    def mip1_create_func(self, def_tc):
+        return def_tc.create_option_field_class_with_unsigned_integer_selector_field
+
+    @pytest.fixture
     def ranges(self):
         return bt2.UnsignedIntegerRangeSet([(1, 3), (18, 44)])
 
@@ -1205,6 +1329,10 @@ class TestOptWithSIntSel(_TestOptWithIntSel):
     @pytest.fixture
     def sel_fc(self, def_tc):
         return def_tc.create_signed_integer_field_class()
+
+    @pytest.fixture
+    def mip1_create_func(self, def_tc):
+        return def_tc.create_option_field_class_with_signed_integer_selector_field
 
     @pytest.fixture
     def ranges(self):
