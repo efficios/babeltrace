@@ -6,15 +6,16 @@ import utils
 import pytest
 
 
+# Trace class and clock class.
 @pytest.fixture
-def tc_and_cc():
+def tc_and_cc(mip_version):
     def f(self_comp):
         return (
             self_comp._create_trace_class(assigns_automatic_stream_class_id=True),
             self_comp._create_clock_class(),
         )
 
-    return utils.run_in_component_init(0, f)
+    return utils.run_in_component_init(mip_version, f)
 
 
 @pytest.fixture
@@ -32,7 +33,7 @@ def trace(tc):
     return tc()
 
 
-def test_create_def(tc):
+def test_create_def(tc, mip_version):
     sc = tc.create_stream_class()
     assert type(sc) is bt2.StreamClass
     assert sc.name is None
@@ -49,6 +50,64 @@ def test_create_def(tc):
     assert sc.supports_discarded_packets is False
     assert sc.discarded_packets_have_default_clock_snapshots is False
     assert len(sc.user_attributes) == 0
+
+    if mip_version >= 1:
+        assert sc.namespace is None
+        assert sc.uid is None
+
+
+@pytest.mark.mip_versions(min=1)
+def test_create_namespace(tc):
+    assert tc.create_stream_class(namespace="ze-ns").namespace == "ze-ns"
+
+
+@pytest.mark.mip_versions(min=1)
+def test_create_uid(tc):
+    assert tc.create_stream_class(uid="ze-uid").uid == "ze-uid"
+
+
+@pytest.mark.mip_versions(min=1)
+def test_const_namespace_uid(tc):
+    sc = utils.create_const_stream(
+        tc, sc_kwargs={"namespace": "ze-ns", "uid": "ze-uid"}
+    ).cls
+    assert type(sc) is bt2.StreamClassConst
+    assert sc.namespace == "ze-ns"
+    assert sc.uid == "ze-uid"
+
+
+@pytest.mark.mip_versions(min=1)
+def test_create_invalid_namespace(tc):
+    with pytest.raises(TypeError, match="'int' is not a 'str' object"):
+        tc.create_stream_class(namespace=17)
+
+    assert len(tc) == 0
+
+
+@pytest.mark.mip_versions(min=1)
+def test_create_invalid_uid(tc):
+    with pytest.raises(TypeError, match="'int' is not a 'str' object"):
+        tc.create_stream_class(uid=17)
+
+    assert len(tc) == 0
+
+
+@pytest.mark.mip_versions(0)
+def test_namespace_uid_mip0(tc):
+    with utils.raises_mip_unavail("Stream class namespace", "≥ 1", tc):
+        tc.create_stream_class(namespace="ze-ns")
+
+    with utils.raises_mip_unavail("Stream class UID", "≥ 1", tc):
+        tc.create_stream_class(uid="ze-uid")
+
+    assert len(tc) == 0
+    sc = tc.create_stream_class()
+
+    with utils.raises_mip_unavail("Stream class namespace", "≥ 1", tc):
+        sc.namespace
+
+    with utils.raises_mip_unavail("Stream class UID", "≥ 1", tc):
+        sc.uid
 
 
 def test_create_name(tc):
