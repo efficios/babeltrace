@@ -248,6 +248,9 @@ class StreamClass(bt2_user_attrs._WithUserAttrs, StreamClassConst):
             emf_uri,
             specific_context_field_class,
             payload_field_class,
+            self,
+            namespace,
+            uid,
         )
 
         if self.assigns_automatic_event_class_id:
@@ -377,10 +380,23 @@ class StreamClass(bt2_user_attrs._WithUserAttrs, StreamClassConst):
         discarded_events_have_default_clock_snapshots,
         supports_discarded_packets,
         discarded_packets_have_default_clock_snapshots,
+        trace_class,
+        namespace,
+        uid,
     ):
+        # Namespace
+        if namespace is not None:
+            bt2_utils._check_mip_ge(trace_class, "Stream class namespace", 1)
+            bt2_utils._check_str(namespace)
+
         # Name
         if name is not None:
             bt2_utils._check_str(name)
+
+        # UID
+        if uid is not None:
+            bt2_utils._check_mip_ge(trace_class, "Stream class UID", 1)
+            bt2_utils._check_str(uid)
 
         # User attributes
         if user_attributes is not None:

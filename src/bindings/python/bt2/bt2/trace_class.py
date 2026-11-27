@@ -232,6 +232,9 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
             discarded_events_have_default_clock_snapshots,
             supports_discarded_packets,
             discarded_packets_have_default_clock_snapshots,
+            self,
+            namespace,
+            uid,
         )
 
         if self.assigns_automatic_stream_class_id:

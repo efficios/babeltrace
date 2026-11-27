@@ -159,6 +159,7 @@ class EventClass(bt2_user_attrs._WithUserAttrs, EventClassConst):
         return self._stream_class
 
     def _set_namespace(self, namespace: str):
+        bt2_utils._check_mip_ge(self, "Event class namespace", 1)
         bt2_utils._check_str(namespace)
         bt2_utils._handle_func_status(
             native_bt.event_class_set_namespace(self._ptr, namespace),
@@ -214,9 +215,20 @@ class EventClass(bt2_user_attrs._WithUserAttrs, EventClassConst):
         emf_uri,
         specific_context_field_class,
         payload_field_class,
+        stream_class,
+        namespace,
+        uid,
     ):
+        if namespace is not None:
+            bt2_utils._check_mip_ge(stream_class, "Event class namespace", 1)
+            bt2_utils._check_str(namespace)
+
         if name is not None:
             bt2_utils._check_str(name)
+
+        if uid is not None:
+            bt2_utils._check_mip_ge(stream_class, "Event class UID", 1)
+            bt2_utils._check_str(uid)
 
         if user_attributes is not None:
             value = bt2_value.create_value(user_attributes)
