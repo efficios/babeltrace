@@ -92,10 +92,8 @@ class BoolFieldClass(BoolFieldClassConst, FieldClass):
 class BitArrayFieldClassFlagConst(bt2_object._NoPublicInit):
     def _init(self, ptr):
         self._label = native_bt.field_class_bit_array_flag_get_label(ptr)
-        self._ranges = (
-            bt2_integer_range_set.UnsignedIntegerRangeSet._create_from_ptr_and_get_ref(
-                native_bt.field_class_bit_array_flag_borrow_index_ranges_const(ptr)
-            )
+        self._ranges = bt2_integer_range_set.UnsignedIntegerRangeSetConst._create_from_ptr_and_get_ref(
+            native_bt.field_class_bit_array_flag_borrow_index_ranges_const(ptr)
         )
 
     @property
