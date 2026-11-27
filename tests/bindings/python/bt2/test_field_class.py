@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # Copyright (C) 2019-2026 EfficiOS Inc.
 
+import re
 import functools
 
 import bt2
@@ -93,6 +94,118 @@ class TestBitArray(_TestBase):
 
     def test_len_prop(self, fc):
         assert fc.length == 17
+
+
+# Bit array field class flags only exist with MIP ≥ 1.
+@pytest.mark.mip_versions(min=1)
+class TestBitArrayFlags:
+    @pytest.fixture
+    def flags_fc(self, def_tc):
+        return def_tc.create_bit_array_field_class(
+            17,
+            flags=(
+                ("a", bt2.UnsignedIntegerRangeSet([(0, 2), (8, 9)])),
+                ("b", bt2.UnsignedIntegerRangeSet([(3, 3)])),
+            ),
+        )
+
+    def test_flags(self, flags_fc):
+        assert len(flags_fc) == 2
+        assert list(flags_fc) == ["a", "b"]
+        assert flags_fc["a"].label == "a"
+        assert flags_fc["a"].ranges == bt2.UnsignedIntegerRangeSet([(0, 2), (8, 9)])
+        assert type(flags_fc["a"].ranges) is bt2.UnsignedIntegerRangeSetConst
+        assert flags_fc["b"].ranges == bt2.UnsignedIntegerRangeSet([(3, 3)])
+
+    def test_flags_getitem_invalid_key(self, flags_fc):
+        with pytest.raises(KeyError, match="'c'"):
+            flags_fc["c"]
+
+    def test_add_flag(self, flags_fc):
+        flags_fc.add_flag("c", bt2.UnsignedIntegerRangeSet([(16, 16)]))
+        assert list(flags_fc) == ["a", "b", "c"]
+        assert flags_fc["c"].ranges == bt2.UnsignedIntegerRangeSet([(16, 16)])
+
+    def test_iadd_flags(self, flags_fc):
+        flags_fc += [
+            ("c", bt2.UnsignedIntegerRangeSet([(4, 4)])),
+            ("d", bt2.UnsignedIntegerRangeSet([(5, 6)])),
+        ]
+        assert list(flags_fc) == ["a", "b", "c", "d"]
+
+    def test_add_flag_dup_label(self, flags_fc):
+        with pytest.raises(ValueError, match="Duplicate flag label 'a'"):
+            flags_fc.add_flag("a", bt2.UnsignedIntegerRangeSet([(4, 4)]))
+
+    def test_add_flag_range_too_large(self, flags_fc):
+        with pytest.raises(
+            ValueError,
+            match=re.escape(
+                "Index range's bound (17) is too large for bit array length (17)"
+            ),
+        ):
+            flags_fc.add_flag("c", bt2.UnsignedIntegerRangeSet([(4, 17)]))
+
+    def test_add_flag_invalid_label_type(self, flags_fc):
+        with pytest.raises(TypeError, match="'int' is not a 'str' object"):
+            flags_fc.add_flag(23, bt2.UnsignedIntegerRangeSet([(4, 4)]))
+
+    def test_add_flag_invalid_ranges_type(self, flags_fc):
+        with pytest.raises(
+            TypeError,
+            match=re.escape(
+                "'SignedIntegerRangeSet' is not a 'bt2.UnsignedIntegerRangeSetConst' object"
+            ),
+        ):
+            flags_fc.add_flag("c", bt2.SignedIntegerRangeSet([(4, 4)]))
+
+    def test_active_flags_for_value_as_integer(self, flags_fc):
+        def labels(value):
+            return [
+                flag.label for flag in flags_fc.active_flags_for_value_as_integer(value)
+            ]
+
+        assert labels(0) == []
+        assert labels(0b10) == ["a"]
+        assert labels(0b1000) == ["b"]
+        assert labels(0b1000000001) == ["a"]
+        assert labels(0b1001) == ["a", "b"]
+        assert labels(0b10000) == []
+
+    def test_const_flags(self, def_tc, flags_fc):
+        def value_setter(field):
+            field.value_as_integer = 0
+
+        const_fc = utils.create_const_fc(def_tc, flags_fc, value_setter)
+        assert list(const_fc) == ["a", "b"]
+        assert type(const_fc["a"]) is bt2.BitArrayFieldClassFlagConst
+        assert [
+            flag.label for flag in const_fc.active_flags_for_value_as_integer(0b1000)
+        ] == ["b"]
+
+    @pytest.mark.mip_versions(0)
+    def test_flags_mip0(self, def_tc):
+        with utils.raises_mip_unavail("Bit array field class flags", "≥ 1", def_tc):
+            def_tc.create_bit_array_field_class(
+                17, flags=[("a", bt2.UnsignedIntegerRangeSet([(0, 2)]))]
+            )
+
+        fc = def_tc.create_bit_array_field_class(17)
+
+        with utils.raises_mip_unavail("Bit array field class flags", "≥ 1", fc):
+            len(fc)
+
+        with utils.raises_mip_unavail("Bit array field class flags", "≥ 1", fc):
+            fc["a"]
+
+        with utils.raises_mip_unavail("Bit array field class flags", "≥ 1", fc):
+            list(fc)
+
+        with utils.raises_mip_unavail("Bit array field class flags", "≥ 1", fc):
+            fc.add_flag("a", bt2.UnsignedIntegerRangeSet([(0, 2)]))
+
+        with utils.raises_mip_unavail("Bit array field class flags", "≥ 1", fc):
+            fc.active_flags_for_value_as_integer(0)
 
 
 # Subclass must satisfy the requirements of `_TestBase`.

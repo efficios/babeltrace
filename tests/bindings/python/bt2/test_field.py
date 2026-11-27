@@ -85,6 +85,41 @@ class TestBitArray:
     def test_repr(self, field):
         assert repr(field) == repr(self._RAW_VAL)
 
+    @staticmethod
+    def _create_flags_fc(tc):
+        return tc.create_bit_array_field_class(
+            24,
+            flags=(
+                ("a", bt2.UnsignedIntegerRangeSet([(0, 1), (8, 8)])),
+                ("b", bt2.UnsignedIntegerRangeSet([(4, 4)])),
+            ),
+        )
+
+    @pytest.mark.mip_versions(min=1)
+    @pytest.mark.parametrize(
+        ["value", "labels"],
+        [(0, []), (0b10, ["a"]), (0b10000, ["b"]), (0b100010001, ["a", "b"])],
+    )
+    def test_active_flag_labels(self, def_tc, value, labels):
+        field = _create_field(def_tc, self._create_flags_fc(def_tc))
+        field.value_as_integer = value
+        assert field.active_flag_labels == labels
+
+    @pytest.mark.mip_versions(min=1)
+    def test_const_active_flag_labels(self, def_tc):
+        def value_setter(field):
+            field.value_as_integer = 0b10010
+
+        const_field = utils.create_const_field(
+            def_tc, self._create_flags_fc(def_tc), value_setter
+        )
+        assert const_field.active_flag_labels == ["a", "b"]
+
+    @pytest.mark.mip_versions(0)
+    def test_active_flag_labels_mip0(self, field):
+        with utils.raises_mip_unavail("Bit array field class flags", "≥ 1", field):
+            field.active_flag_labels
+
 
 # Base class for numeric field test cases.
 #

@@ -5,9 +5,11 @@
 
 # pyright: strict, reportMissingTypeStubs=false, reportPrivateUsage=false
 
+import re
 import typing
 
 import bt2
+import pytest
 
 _RetT = typing.TypeVar("_RetT")
 _MsgT = typing.TypeVar("_MsgT", bound=bt2.MessageConst)
@@ -1045,3 +1047,22 @@ def run_in_message_iterator_next(
     # comment about that in run_in_component_init().
     assert len(results) == 1
     return results.pop()
+
+
+# Object which has a MIP version (`graph_mip_version` property).
+_MipObj = typing.Union[bt2.TraceClassConst, bt2.FieldClassConst, bt2.FieldConst]
+
+
+# Returns a context manager which expects its block to raise
+# `ValueError` because it uses the feature `what`, which needs the MIP
+# version `cond` (for example, "0" or "≥ 1"), with the MIP version of
+# `obj`.
+def raises_mip_unavail(
+    what: str, cond: str, obj: _MipObj
+) -> typing.ContextManager[pytest.ExceptionInfo[ValueError]]:
+    return pytest.raises(
+        ValueError,
+        match=re.escape(
+            f"{what} is only available with MIP version {cond} (currently {obj.graph_mip_version})"
+        ),
+    )
