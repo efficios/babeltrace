@@ -1197,7 +1197,7 @@ class DynamicBlobField(DynamicBlobFieldConst, BlobField):
         bt2_utils._check_uint64(length)
         native_bt.field_blob_dynamic_set_length(self._ptr, length)
 
-    length = property(fget=BlobFieldConst.length, fset=_set_length)
+    length = property(fget=BlobFieldConst._get_length, fset=_set_length)
 
 
 class DynamicBlobFieldWithLengthFieldConst(DynamicBlobFieldConst):
