@@ -1818,8 +1818,6 @@ class TestOptWithSIntSel(_TestOptWithSel):
         )
 
 
-# Uses MIP 0-only field class creation methods.
-@pytest.mark.mip_versions(0)
 class TestVar:
     _RAW_VAL = 1334
 
@@ -1828,7 +1826,11 @@ class TestVar:
     # at one location within a trace class).
     @staticmethod
     def _create_fc(tc):
-        return tc.create_variant_field_class(
+        return (
+            tc.create_variant_field_class
+            if tc.graph_mip_version == 0
+            else tc.create_variant_field_class_without_selector_field
+        )(
             options=(
                 ("corner", tc.create_signed_integer_field_class(32)),
                 ("zoom", tc.create_string_field_class()),
@@ -1940,3 +1942,144 @@ class TestVar:
         other.selected_option_index = 2
         other.value = 14.4245
         assert str(field) == str(other)
+
+
+# Subclass must define:
+#
+# _create_sel_fc(tc) static method:
+#     Creates and returns a selector field class.
+#
+# _create_mip1_var_fc(tc, sel_loc, options) static method:
+#     Creates and returns a variant field class with the selector field
+#     location `sel_loc` and the options `options` (MIP ≥ 1).
+#
+# _ranges(index) static method:
+#     Returns the ranges of the option at index `index` (0 to 2).
+#
+# `_FIELD_TYPE` and `_CONST_FIELD_TYPE` class attributes:
+#     The expected (const) variant field type.
+class _TestVarWithIntSel:
+    _FIELD_TYPE: type
+    _CONST_FIELD_TYPE: type
+
+    def _create_var_fc(self, tc, sel_fc):
+        options = (
+            ("corner", tc.create_signed_integer_field_class(32), self._ranges(0)),
+            ("zoom", tc.create_string_field_class(), self._ranges(1)),
+            (
+                "mellotron",
+                tc.create_double_precision_real_field_class(),
+                self._ranges(2),
+            ),
+        )
+
+        if tc.graph_mip_version == 0:
+            return tc.create_variant_field_class(selector_fc=sel_fc, options=options)
+
+        return self._create_mip1_var_fc(tc, _ctrl_loc(tc), options)
+
+    def _create_struct_field(self, tc):
+        return _create_ctrl_struct_field(
+            tc, self._create_sel_fc(tc), self._create_var_fc
+        )
+
+    @pytest.fixture
+    def field(self, def_tc):
+        return self._create_struct_field(def_tc)["target"]
+
+    @pytest.fixture
+    def const_field(self, def_tc):
+        def value_setter(f):
+            f["ctrl"] = list(self._ranges(1))[0].lower
+            f["target"].selected_option_index = 1
+            f["target"].value = "allo"
+
+        return _create_const_ctrl_struct_field(
+            def_tc, self._create_sel_fc(def_tc), self._create_var_fc, value_setter
+        )["target"]
+
+    def test_type(self, field):
+        assert type(field) is self._FIELD_TYPE
+
+    def test_const_type(self, const_field):
+        assert type(const_field) is self._CONST_FIELD_TYPE
+
+    def test_len(self, field):
+        assert len(field) == 3
+
+    def test_selected_opt(self, field):
+        field.selected_option_index = 2
+        field.value = -17.34
+        assert field.selected_option_index == 2
+        assert field.selected_option == -17.34
+        assert type(field.selected_option) is bt2.DoublePrecisionRealField
+        field.selected_option_index = 0
+        field.value = 1921
+        assert field.selected_option == 1921
+        assert type(field.selected_option) is bt2.SignedIntegerField
+
+    def test_selected_opt_index_out_of_range(self, field):
+        with pytest.raises(
+            IndexError, match="Variant field object index is out of range"
+        ):
+            field.selected_option_index = 3
+
+    def test_const_selected_opt(self, const_field):
+        with pytest.raises(AttributeError):
+            const_field.selected_option_index = 0
+
+        assert const_field.selected_option_index == 1
+        assert const_field.selected_option == "allo"
+        assert type(const_field.selected_option) is bt2.StringFieldConst
+
+    def test_eq(self, def_tc, field):
+        other = self._create_struct_field(def_tc)["target"]
+        other.selected_option_index = 0
+        other.value = 1774
+        field.selected_option_index = 0
+        field.value = 1774
+        assert field == other
+
+    def test_const_eq(self, def_tc, const_field):
+        other = self._create_struct_field(def_tc)["target"]
+        other.selected_option_index = 1
+        other.value = "allo"
+        assert const_field == other
+
+
+class TestVarWithUIntSel(_TestVarWithIntSel):
+    _FIELD_TYPE = bt2.VariantFieldWithUnsignedIntegerSelectorField
+    _CONST_FIELD_TYPE = bt2.VariantFieldWithUnsignedIntegerSelectorFieldConst
+
+    @staticmethod
+    def _create_sel_fc(tc):
+        return tc.create_unsigned_integer_field_class(8)
+
+    @staticmethod
+    def _create_mip1_var_fc(tc, sel_loc, options):
+        return tc.create_variant_field_class_with_unsigned_integer_selector_field(
+            sel_loc, options=options
+        )
+
+    @staticmethod
+    def _ranges(index):
+        return bt2.UnsignedIntegerRangeSet([(index * 10, index * 10 + 5)])
+
+
+class TestVarWithSIntSel(_TestVarWithIntSel):
+    _FIELD_TYPE = bt2.VariantFieldWithSignedIntegerSelectorField
+    _CONST_FIELD_TYPE = bt2.VariantFieldWithSignedIntegerSelectorFieldConst
+
+    @staticmethod
+    def _create_sel_fc(tc):
+        return tc.create_signed_integer_field_class(8)
+
+    @staticmethod
+    def _create_mip1_var_fc(tc, sel_loc, options):
+        return tc.create_variant_field_class_with_signed_integer_selector_field(
+            sel_loc, options=options
+        )
+
+    @staticmethod
+    def _ranges(index):
+        return bt2.SignedIntegerRangeSet([(index * 10 - 15, index * 10 - 10)])

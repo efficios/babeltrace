@@ -1399,6 +1399,15 @@ class TestOptWithSIntSel(_TestOptWithIntSel):
         return bt2.SignedIntegerRangeSet([(-10, -4), (18, 44)])
 
 
+# Returns the key of the option named `name` at index `index` of the
+# variant field class `fc`.
+#
+# With MIP 0, the keys of a variant field class are option names; with
+# MIP ≥ 1, they're option indexes.
+def _var_opt_key(fc: bt2.VariantFieldClassConst, name: str, index: int):
+    return name if fc.graph_mip_version == 0 else index
+
+
 # Subclass must satisfy the requirements of `_TestBase` and define:
 #
 # append_opt() fixture:
@@ -1413,18 +1422,22 @@ class TestOptWithSIntSel(_TestOptWithIntSel):
 # Provides:
 #
 # • Common tests.
-#
-# Uses MIP 0-only field class creation methods.
-@pytest.mark.mip_versions(0)
 class _TestVar(_TestBase):
-    def test_getitem_invalid_key_type(self, fc):
-        with pytest.raises(TypeError, match="'int' is not a 'str' object"):
-            fc[0]
+    def test_getitem_invalid_key_type(self, mip_version, fc):
+        with pytest.raises(
+            TypeError,
+            match=(
+                "'int' is not a 'str' object"
+                if mip_version == 0
+                else "'str' is not an 'int' object"
+            ),
+        ):
+            fc[0 if mip_version == 0 else "zero"]
 
     def test_getitem_invalid_key(self, def_tc, fc, append_opt):
         append_opt(fc, "a", def_tc.create_string_field_class())
 
-        for key in ("no way", ""):
+        for key in (_var_opt_key(fc, "no way", 1), _var_opt_key(fc, "", -1)):
             with pytest.raises(KeyError, match=re.escape(repr(key))):
                 fc[key]
 
@@ -1438,6 +1451,19 @@ class _TestVar(_TestBase):
     def test_append_opt_invalid_name(self, def_tc, fc, append_opt):
         with pytest.raises(TypeError, match="'int' is not a 'str' object"):
             append_opt(fc, 23, def_tc.create_string_field_class())
+
+    @pytest.mark.mip_versions(0)
+    def test_append_opt_no_name_mip0(self, def_tc, fc, append_opt):
+        with pytest.raises(TypeError, match="'NoneType' is not a 'str' object"):
+            append_opt(fc, None, def_tc.create_string_field_class())
+
+    @pytest.mark.mip_versions(min=1)
+    def test_append_opt_no_name(self, def_tc, fc, append_opt):
+        append_opt(fc, "a", def_tc.create_string_field_class())
+        append_opt(fc, None, def_tc.create_string_field_class(), 1)
+        assert fc[0].name == "a"
+        assert fc[1].name is None
+        assert fc.option_at_index(1).name is None
 
     def test_append_opt_invalid_fc(self, fc, append_opt):
         with pytest.raises(
@@ -1467,14 +1493,14 @@ class _TestVar(_TestBase):
         append_opt(fc, "a", def_tc.create_signed_integer_field_class(32), 0)
         append_opt(fc, "b", b_fc, 1)
         append_opt(fc, "c", def_tc.create_single_precision_real_field_class(), 2)
-        opt = fc["b"]
+        opt = fc[_var_opt_key(fc, "b", 1)]
         assert opt.field_class.addr == b_fc.addr
         assert opt.name == "b"
 
     def test_contains(self, def_tc, fc, append_opt):
-        assert "a" not in fc
+        assert _var_opt_key(fc, "a", 0) not in fc
         append_opt(fc, "a", def_tc.create_string_field_class())
-        assert "a" in fc
+        assert _var_opt_key(fc, "a", 0) in fc
 
     def test_iter(self, def_tc, fc, append_opt):
         opts = (
@@ -1486,12 +1512,13 @@ class _TestVar(_TestBase):
         for index, (name, opt_fc) in enumerate(opts):
             append_opt(fc, name, opt_fc, index)
 
-        assert list(fc) == [name for name, _ in opts]
+        assert list(fc) == [
+            _var_opt_key(fc, name, i) for i, (name, _) in enumerate(opts)
+        ]
 
-        for (name, opt), test_opt in zip(fc.items(), opts):
-            assert name == test_opt[0]
-            assert opt.name == test_opt[0]
-            assert opt.field_class.addr == test_opt[1].addr
+        for (_, opt), (name, opt_fc) in zip(fc.items(), opts):
+            assert opt.name == name
+            assert opt.field_class.addr == opt_fc.addr
             assert len(opt.user_attributes) == 0
 
     def test_at_index(self, def_tc, fc, append_opt):
@@ -1569,8 +1596,11 @@ class _TestVar(_TestBase):
 
 class TestVarWithoutSel(_TestVar):
     @pytest.fixture
-    def create_fc_func(self, def_tc):
-        return def_tc.create_variant_field_class
+    def create_fc_func(self, mip_version, def_tc):
+        if mip_version == 0:
+            return def_tc.create_variant_field_class
+
+        return def_tc.create_variant_field_class_without_selector_field
 
     @pytest.fixture
     def append_opt(self):
@@ -1591,12 +1621,12 @@ class TestVarWithoutSel(_TestVar):
     def test_append_opt(self, def_tc, fc):
         int_fc = def_tc.create_signed_integer_field_class(32)
         fc.append_option("int32", int_fc)
-        assert fc["int32"].field_class.addr == int_fc.addr
+        assert fc[_var_opt_key(fc, "int32", 0)].field_class.addr == int_fc.addr
 
     def test_append_opt_kwargs(self, def_tc, fc):
         int_fc = def_tc.create_signed_integer_field_class(32)
         fc.append_option(name="int32", field_class=int_fc)
-        assert fc["int32"].field_class.addr == int_fc.addr
+        assert fc[_var_opt_key(fc, "int32", 0)].field_class.addr == int_fc.addr
 
     def test_iadd(self, def_tc, fc):
         a_fc = def_tc.create_single_precision_real_field_class()
@@ -1611,16 +1641,19 @@ class TestVarWithoutSel(_TestVar):
             ("d_enum", d_fc),
             ("e_struct", e_fc),
         ]
-        assert fc["a_float"].field_class.addr == a_fc.addr
-        assert fc["a_float"].name == "a_float"
-        assert fc["b_int"].field_class.addr == b_fc.addr
-        assert fc["b_int"].name == "b_int"
-        assert fc["c_string"].field_class.addr == c_fc.addr
-        assert fc["c_string"].name == "c_string"
-        assert fc["d_enum"].field_class.addr == d_fc.addr
-        assert fc["d_enum"].name == "d_enum"
-        assert fc["e_struct"].field_class.addr == e_fc.addr
-        assert fc["e_struct"].name == "e_struct"
+
+        for index, (name, opt_fc) in enumerate(
+            (
+                ("a_float", a_fc),
+                ("b_int", b_fc),
+                ("c_string", c_fc),
+                ("d_enum", d_fc),
+                ("e_struct", e_fc),
+            )
+        ):
+            opt = fc[_var_opt_key(fc, name, index)]
+            assert opt.field_class.addr == opt_fc.addr
+            assert opt.name == name
 
     def test_const_iadd(self, def_tc, const_fc):
         a_fc = def_tc.create_single_precision_real_field_class()
@@ -1628,11 +1661,29 @@ class TestVarWithoutSel(_TestVar):
         with pytest.raises(TypeError):
             const_fc += a_fc
 
+    @pytest.mark.mip_versions(0)
+    def test_create_mip1_func_mip0(self, def_tc):
+        with utils.raises_mip_unavail(
+            "Variant without selector field location", "≥ 1", def_tc
+        ):
+            def_tc.create_variant_field_class_without_selector_field()
+
+    @pytest.mark.mip_versions(min=1)
+    def test_create_mip0_func_mip_ge1(self, def_tc):
+        with utils.raises_mip_unavail(
+            "`TraceClass.create_variant_field_class()`", "0", def_tc
+        ):
+            def_tc.create_variant_field_class()
+
 
 # Subclass must provide:
 #
 # sel_fc() fixture:
 #     Returns the selector field class.
+#
+# mip1_create_func() fixture:
+#     Returns the MIP 1 creation method of the trace class
+#     (`create_variant_field_class_with_{un,}signed_integer_selector_field`).
 #
 # ranges_1() fixture:
 # ranges_2() fixture:
@@ -1652,11 +1703,16 @@ class TestVarWithoutSel(_TestVar):
 #
 # • Append/__iadd__() tests with ranges.
 #
-# • Selector field path tests.
+# • Selector field path and location tests.
 class _TestVarWithIntSel(_TestVar):
     @pytest.fixture
-    def create_fc_func(self, def_tc, sel_fc):
-        return functools.partial(def_tc.create_variant_field_class, selector_fc=sel_fc)
+    def create_fc_func(self, mip_version, def_tc, sel_fc, mip1_create_func):
+        if mip_version == 0:
+            return functools.partial(
+                def_tc.create_variant_field_class, selector_fc=sel_fc
+            )
+
+        return functools.partial(mip1_create_func, _sel_loc(def_tc))
 
     @pytest.fixture
     def append_opt(self, ranges_1, ranges_2, ranges_3):
@@ -1678,14 +1734,14 @@ class _TestVarWithIntSel(_TestVar):
             members=(("selecteux", sel_fc),)
         )
         struct_fc.append_member("variant", fc)
-        return utils.create_const_fc(def_tc, struct_fc, value_setter)[
-            "variant"
-        ].field_class
+        return utils.create_const_fc(
+            def_tc, struct_fc, value_setter, field_name="field"
+        )["variant"].field_class
 
     def test_append_opt(self, def_tc, fc, ranges_1):
         str_fc = def_tc.create_string_field_class()
         fc.append_option("str", str_fc, ranges_1)
-        opt = fc["str"]
+        opt = fc[_var_opt_key(fc, "str", 0)]
         assert opt.field_class.addr == str_fc.addr
         assert opt.name == "str"
         assert opt.ranges.addr == ranges_1.addr
@@ -1699,7 +1755,7 @@ class _TestVarWithIntSel(_TestVar):
     def test_append_opt_kwargs(self, def_tc, fc, ranges_1):
         int_fc = def_tc.create_signed_integer_field_class(32)
         fc.append_option(name="int32", field_class=int_fc, ranges=ranges_1)
-        opt = fc["int32"]
+        opt = fc[_var_opt_key(fc, "int32", 0)]
         assert opt.field_class.addr == int_fc.addr
         assert opt.name == "int32"
         assert opt.ranges.addr == ranges_1.addr
@@ -1732,15 +1788,18 @@ class _TestVarWithIntSel(_TestVar):
             ("c_string", c_fc, ranges_2),
             ("d_enum", d_fc, ranges_3),
         ]
-        assert fc["a_float"].field_class.addr == a_fc.addr
-        assert fc["a_float"].name == "a_float"
-        assert fc["a_float"].ranges == ranges_1
-        assert fc["c_string"].field_class.addr == c_fc.addr
-        assert fc["c_string"].name == "c_string"
-        assert fc["c_string"].ranges == ranges_2
-        assert fc["d_enum"].field_class.addr == d_fc.addr
-        assert fc["d_enum"].name == "d_enum"
-        assert fc["d_enum"].ranges == ranges_3
+
+        for index, (name, opt_fc, ranges) in enumerate(
+            (
+                ("a_float", a_fc, ranges_1),
+                ("c_string", c_fc, ranges_2),
+                ("d_enum", d_fc, ranges_3),
+            )
+        ):
+            opt = fc[_var_opt_key(fc, name, index)]
+            assert opt.field_class.addr == opt_fc.addr
+            assert opt.name == name
+            assert opt.ranges == ranges
 
     def test_const_iadd(self, def_tc, const_fc, ranges_1):
         a_fc = def_tc.create_single_precision_real_field_class()
@@ -1759,10 +1818,74 @@ class _TestVarWithIntSel(_TestVar):
         )
         assert fc.option_at_index(1).ranges.addr == ranges_2.addr
         assert fc.option_with_name("b").ranges.addr == ranges_2.addr
-        assert fc["b"].ranges.addr == ranges_2.addr
+        assert fc[_var_opt_key(fc, "b", 1)].ranges.addr == ranges_2.addr
 
         for (_, opt), ranges in zip(fc.items(), (ranges_1, ranges_2, ranges_3)):
             assert opt.ranges.addr == ranges.addr
+
+    @pytest.mark.mip_versions(min=1)
+    def test_sel_field_loc(self, fc):
+        loc = fc.selector_field_location
+        assert type(loc) is bt2.FieldLocationConst
+        assert loc.root_scope == bt2.FieldLocationScope.PACKET_CONTEXT
+        assert list(loc) == ["field", "selecteux"]
+
+    @pytest.mark.mip_versions(min=1)
+    def test_const_sel_field_loc(self, const_fc):
+        assert list(const_fc.selector_field_location) == ["field", "selecteux"]
+
+    @pytest.mark.mip_versions(0)
+    def test_sel_field_loc_mip0(self, fc):
+        with utils.raises_mip_unavail("Selector field location", "≥ 1", fc):
+            fc.selector_field_location
+
+    @pytest.mark.mip_versions(min=1)
+    def test_sel_field_path_mip_ge1(self, fc):
+        with utils.raises_mip_unavail("Selector field path", "0", fc):
+            fc.selector_field_path
+
+    @pytest.mark.mip_versions(min=1)
+    def test_create_invalid_sel_loc_type(self, mip1_create_func):
+        with pytest.raises(
+            TypeError, match=r"'int' is not a 'bt2\.FieldLocationConst' object"
+        ):
+            mip1_create_func(17)
+
+    @pytest.mark.mip_versions(0)
+    def test_create_mip1_func_mip0(self, def_tc, mip1_create_func):
+        with utils.raises_mip_unavail(
+            "Variant with selector field location", "≥ 1", def_tc
+        ):
+            mip1_create_func(object())
+
+    @pytest.mark.mip_versions(min=1)
+    def test_create_mip0_func_mip_ge1(self, def_tc, sel_fc):
+        with utils.raises_mip_unavail(
+            "`TraceClass.create_variant_field_class()`", "0", def_tc
+        ):
+            def_tc.create_variant_field_class(selector_fc=sel_fc)
+
+    @pytest.mark.mip_versions(min=1)
+    def test_create_with_options(self, def_tc, mip1_create_func, ranges_1, ranges_2):
+        a_fc = def_tc.create_string_field_class()
+        fc = mip1_create_func(
+            _sel_loc(def_tc),
+            options=(
+                ("a", a_fc, ranges_1),
+                (
+                    None,
+                    def_tc.create_signed_integer_field_class(32),
+                    ranges_2,
+                    {"salut": 23},
+                ),
+            ),
+        )
+        assert len(fc) == 2
+        assert fc[0].name == "a"
+        assert fc[0].field_class.addr == a_fc.addr
+        assert fc[1].name is None
+        assert fc[1].ranges.addr == ranges_2.addr
+        assert fc[1].user_attributes == {"salut": 23}
 
     @pytest.fixture
     def fc_for_field_path_test(self, def_tc, fc, sel_fc, ranges_1, ranges_2, ranges_3):
@@ -1797,9 +1920,11 @@ class _TestVarWithIntSel(_TestVar):
 
         return fc
 
+    @pytest.mark.mip_versions(0)
     def test_sel_field_path_len(self, fc_for_field_path_test):
         assert len(fc_for_field_path_test.selector_field_path) == 3
 
+    @pytest.mark.mip_versions(0)
     def test_sel_field_path_iter(self, fc_for_field_path_test):
         path_items = list(fc_for_field_path_test.selector_field_path)
         assert len(path_items) == 3
@@ -1809,6 +1934,7 @@ class _TestVarWithIntSel(_TestVar):
         assert isinstance(path_items[2], bt2.IndexFieldPathItem)
         assert path_items[2].index == 0
 
+    @pytest.mark.mip_versions(0)
     def test_sel_field_path_root_scope(self, fc_for_field_path_test):
         assert (
             fc_for_field_path_test.selector_field_path.root_scope
@@ -1820,6 +1946,10 @@ class TestVarWithUIntSel(_TestVarWithIntSel):
     @pytest.fixture
     def sel_fc(self, def_tc):
         return def_tc.create_unsigned_integer_field_class()
+
+    @pytest.fixture
+    def mip1_create_func(self, def_tc):
+        return def_tc.create_variant_field_class_with_unsigned_integer_selector_field
 
     @pytest.fixture
     def ranges_1(self):
@@ -1842,6 +1972,10 @@ class TestVarWithSIntSel(_TestVarWithIntSel):
     @pytest.fixture
     def sel_fc(self, def_tc):
         return def_tc.create_signed_integer_field_class()
+
+    @pytest.fixture
+    def mip1_create_func(self, def_tc):
+        return def_tc.create_variant_field_class_with_signed_integer_selector_field
 
     @pytest.fixture
     def ranges_1(self):
