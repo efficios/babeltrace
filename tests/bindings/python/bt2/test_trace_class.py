@@ -6,38 +6,34 @@ import utils
 import pytest
 
 
-def _run_in_component_init(f):
-    return utils.run_in_component_init(0, f)
-
-
-def _assert_raises_in_component_init(expected_exc_type, user_code):
+def _assert_raises_in_component_init(mip_version, expected_exc_type, user_code):
     def f(self_comp):
         try:
             user_code(self_comp)
         except Exception as exc:
             return type(exc)
 
-    exc_type = _run_in_component_init(f)
+    exc_type = utils.run_in_component_init(mip_version, f)
     assert exc_type is not None
     assert exc_type == expected_exc_type
 
 
-def test_create_def():
+def test_create_def(mip_version):
     def f(self_comp):
         return self_comp._create_trace_class()
 
-    tc = _run_in_component_init(f)
+    tc = utils.run_in_component_init(mip_version, f)
     assert len(tc) == 0
     assert type(tc) is bt2.TraceClass
     assert tc.assigns_automatic_stream_class_id
     assert len(tc.user_attributes) == 0
 
 
-def test_create_user_attrs():
+def test_create_user_attrs(mip_version):
     def f(self_comp):
         return self_comp._create_trace_class(user_attributes={"salut": 23})
 
-    tc = _run_in_component_init(f)
+    tc = utils.run_in_component_init(mip_version, f)
     assert tc.user_attributes == {"salut": 23}
     assert type(tc.user_attributes) is bt2.MapValue
 
@@ -48,34 +44,34 @@ def test_const_user_attrs(const_stream_beginning_msg):
     assert type(tc.user_attributes) is bt2.MapValueConst
 
 
-def test_create_invalid_user_attrs():
+def test_create_invalid_user_attrs(mip_version):
     def f(self_comp):
         return self_comp._create_trace_class(user_attributes=object())
 
-    _assert_raises_in_component_init(TypeError, f)
+    _assert_raises_in_component_init(mip_version, TypeError, f)
 
 
-def test_create_invalid_user_attrs_value_type():
+def test_create_invalid_user_attrs_value_type(mip_version):
     def f(self_comp):
         return self_comp._create_trace_class(user_attributes=23)
 
-    _assert_raises_in_component_init(TypeError, f)
+    _assert_raises_in_component_init(mip_version, TypeError, f)
 
 
-def test_create_invalid_automatic_sc_id_type():
+def test_create_invalid_automatic_sc_id_type(mip_version):
     def f(self_comp):
         return self_comp._create_trace_class(
             assigns_automatic_stream_class_id="perchaude"
         )
 
-    _assert_raises_in_component_init(TypeError, f)
+    _assert_raises_in_component_init(mip_version, TypeError, f)
 
 
-def test_automatic_stream_class_id():
+def test_automatic_stream_class_id(mip_version):
     def f(self_comp):
         return self_comp._create_trace_class(assigns_automatic_stream_class_id=True)
 
-    tc = _run_in_component_init(f)
+    tc = utils.run_in_component_init(mip_version, f)
     assert tc.assigns_automatic_stream_class_id
 
     # This should not throw
@@ -86,31 +82,31 @@ def test_automatic_stream_class_id():
     assert sc1.id != sc2.id
 
 
-def test_automatic_stream_class_id_raises():
+def test_automatic_stream_class_id_raises(mip_version):
     def f(self_comp):
         return self_comp._create_trace_class(assigns_automatic_stream_class_id=True)
 
-    tc = _run_in_component_init(f)
+    tc = utils.run_in_component_init(mip_version, f)
     assert tc.assigns_automatic_stream_class_id
 
     with pytest.raises(ValueError):
         tc.create_stream_class(23)
 
 
-def test_no_assigns_automatic_sc_id():
+def test_no_assigns_automatic_sc_id(mip_version):
     def f(self_comp):
         return self_comp._create_trace_class(assigns_automatic_stream_class_id=False)
 
-    tc = _run_in_component_init(f)
+    tc = utils.run_in_component_init(mip_version, f)
     assert not tc.assigns_automatic_stream_class_id
     assert tc.create_stream_class(id=28).id == 28
 
 
-def test_no_assigns_automatic_sc_id_raises():
+def test_no_assigns_automatic_sc_id_raises(mip_version):
     def f(self_comp):
         return self_comp._create_trace_class(assigns_automatic_stream_class_id=False)
 
-    tc = _run_in_component_init(f)
+    tc = utils.run_in_component_init(mip_version, f)
     assert not tc.assigns_automatic_stream_class_id
 
     # In this mode, it is required to pass an explicit ID
@@ -119,11 +115,11 @@ def test_no_assigns_automatic_sc_id_raises():
 
 
 @pytest.fixture
-def tc_with_some_scs():
+def tc_with_some_scs(mip_version):
     def f(self_comp):
         return self_comp._create_trace_class(assigns_automatic_stream_class_id=False)
 
-    tc = _run_in_component_init(f)
+    tc = utils.run_in_component_init(mip_version, f)
 
     return (
         tc,
@@ -183,7 +179,7 @@ def test_const_iter(const_stream_beginning_msg):
     assert type(const_sc) is bt2.StreamClassConst
 
 
-def test_destruction_listener():
+def test_destruction_listener(mip_version):
     def on_tc_destruction(tc):
         nonlocal num_destruct_calls
 
@@ -193,7 +189,7 @@ def test_destruction_listener():
     num_destruct_calls = 0
 
     # Add destruction listeners
-    tc = utils.def_tc()
+    tc = utils.create_tc(mip_version)
     handle_1 = tc.add_destruction_listener(on_tc_destruction)
     assert type(handle_1) is bt2.ListenerHandle
     handle_2 = tc.add_destruction_listener(on_tc_destruction)
@@ -212,12 +208,12 @@ def test_remove_destruction_listener_wrong_type(def_tc):
         def_tc.remove_destruction_listener(123)
 
 
-def test_remove_destruction_listener_wrong_obj():
+def test_remove_destruction_listener_wrong_obj(mip_version):
     def on_tc_destruction(trace_class):
         pass
 
-    tc_1 = utils.def_tc()
-    tc_2 = utils.def_tc()
+    tc_1 = utils.create_tc(mip_version)
+    tc_2 = utils.create_tc(mip_version)
     handle_1 = tc_1.add_destruction_listener(on_tc_destruction)
 
     with pytest.raises(
@@ -246,3 +242,7 @@ def test_raise_in_destruction_listener(def_tc):
 
     def_tc.add_destruction_listener(on_tc_destruction)
     del def_tc
+
+
+def test_graph_mip_version(def_tc, mip_version):
+    assert def_tc.graph_mip_version == mip_version
