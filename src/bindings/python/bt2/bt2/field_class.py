@@ -1051,7 +1051,9 @@ class VariantFieldClassWithoutSelectorField(
         )
 
         if user_attributes is not None:
-            self[name]._set_user_attributes(user_attributes_value)
+            self.option_at_index(len(self) - 1)._set_user_attributes(
+                user_attributes_value
+            )
 
     def __iadd__(
         self,
@@ -1201,7 +1203,9 @@ class VariantFieldClassWithIntegerSelectorField(
         )
 
         if user_attributes is not None:
-            self[name]._set_user_attributes(user_attributes_value)
+            self.option_at_index(len(self) - 1)._set_user_attributes(
+                user_attributes_value
+            )
 
     def _iadd(
         self,
