@@ -1043,6 +1043,53 @@ def create_const_fc(
     return pkt_context_field[field_name].cls
 
 
+# Creates a trace of the trace class `tc` with `trace_kwargs`, and a
+# stream class of `tc` with `sc_kwargs`, makes a stream beginning
+# message for a stream of this trace and class go through a graph, and
+# returns the (const) stream of this message.
+def create_const_stream(
+    tc: bt2.TraceClass,
+    trace_kwargs: typing.Optional[typing.Dict[str, typing.Any]] = None,
+    sc_kwargs: typing.Optional[typing.Dict[str, typing.Any]] = None,
+) -> bt2.StreamConst:
+    class MyIter(bt2.UserMessageIterator):
+        def __init__(
+            self,
+            config: bt2.MessageIteratorConfiguration,
+            self_port_output: bt2.UserComponentOutputPort,
+        ):
+            self._msgs = self._gen_msgs(
+                tc(**(trace_kwargs or {})).create_stream(
+                    tc.create_stream_class(**(sc_kwargs or {}))
+                )
+            )
+
+        def _gen_msgs(self, stream: bt2.Stream):
+            yield self._create_stream_beginning_message(stream)
+
+        def __next__(self):
+            return next(self._msgs)
+
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=MyIter):
+        def __init__(
+            self,
+            config: bt2.UserSourceComponentConfiguration,
+            params: bt2.ComponentParams,
+            obj: object,
+        ):
+            self._add_output_port("out", params)
+
+    graph = bt2.Graph(tc.graph_mip_version)
+    msg_iter = TestOutputPortMessageIterator(
+        graph, graph.add_component(MySrc, "my_source").output_ports["out"]
+    )
+    msg = next(msg_iter)
+    assert isinstance(msg, bt2.StreamBeginningMessageConst)
+    stream = msg.stream
+    assert type(stream) is bt2.StreamConst
+    return stream
+
+
 # Runs `msg_iter_next_func` in
 # bt2.UserMessageIterator.__next__() context.
 #

@@ -8,12 +8,16 @@ import utils
 import pytest
 
 
-# Temporary: checks the MIP 0-only `uuid` property.
-@pytest.mark.mip_versions(0)
-def test_create_def(def_tc):
+def test_create_def(def_tc, mip_version):
     trace = def_tc()
     assert trace.name is None
-    assert trace.uuid is None
+
+    if mip_version == 0:
+        assert trace.uuid is None
+    else:
+        assert trace.namespace is None
+        assert trace.uid is None
+
     assert len(trace.environment) == 0
     assert len(trace.user_attributes) == 0
 
@@ -65,6 +69,78 @@ def test_attr_name(def_tc):
 def test_attr_uuid(def_tc):
     trace = def_tc(uuid=uuid.UUID("da7d6b6f-3108-4706-89bd-ab554732611b"))
     assert trace.uuid == uuid.UUID("da7d6b6f-3108-4706-89bd-ab554732611b")
+
+
+@pytest.mark.mip_versions(0)
+def test_const_attr_uuid(def_tc):
+    trace_uuid = uuid.UUID("da7d6b6f-3108-4706-89bd-ab554732611b")
+    trace = utils.create_const_stream(def_tc, trace_kwargs={"uuid": trace_uuid}).trace
+    assert type(trace) is bt2.TraceConst
+    assert trace.uuid == trace_uuid
+
+
+@pytest.mark.mip_versions(0)
+def test_create_invalid_uuid(def_tc):
+    with pytest.raises(TypeError, match=r"'str' is not a 'uuid\.UUID' object"):
+        def_tc(uuid="da7d6b6f-3108-4706-89bd-ab554732611b")
+
+
+@pytest.mark.mip_versions(min=1)
+def test_uuid_mip_ge1(def_tc):
+    with utils.raises_mip_unavail("Trace UUID", "0", def_tc):
+        def_tc(uuid=uuid.UUID("da7d6b6f-3108-4706-89bd-ab554732611b"))
+
+    with utils.raises_mip_unavail("Trace UUID", "0", def_tc):
+        def_tc().uuid
+
+
+@pytest.mark.mip_versions(min=1)
+def test_attr_namespace(def_tc):
+    assert def_tc(namespace="ze-ns").namespace == "ze-ns"
+
+
+@pytest.mark.mip_versions(min=1)
+def test_attr_uid(def_tc):
+    assert def_tc(uid="ze-uid").uid == "ze-uid"
+
+
+@pytest.mark.mip_versions(min=1)
+def test_const_attr_namespace_uid(def_tc):
+    trace = utils.create_const_stream(
+        def_tc, trace_kwargs={"namespace": "ze-ns", "uid": "ze-uid"}
+    ).trace
+    assert type(trace) is bt2.TraceConst
+    assert trace.namespace == "ze-ns"
+    assert trace.uid == "ze-uid"
+
+
+@pytest.mark.mip_versions(min=1)
+def test_create_invalid_namespace(def_tc):
+    with pytest.raises(TypeError, match="'int' is not a 'str' object"):
+        def_tc(namespace=17)
+
+
+@pytest.mark.mip_versions(min=1)
+def test_create_invalid_uid(def_tc):
+    with pytest.raises(TypeError, match="'int' is not a 'str' object"):
+        def_tc(uid=17)
+
+
+@pytest.mark.mip_versions(0)
+def test_namespace_uid_mip0(def_tc):
+    with utils.raises_mip_unavail("Trace namespace", "≥ 1", def_tc):
+        def_tc(namespace="ze-ns")
+
+    with utils.raises_mip_unavail("Trace UID", "≥ 1", def_tc):
+        def_tc(uid="ze-uid")
+
+    trace = def_tc()
+
+    with utils.raises_mip_unavail("Trace namespace", "≥ 1", def_tc):
+        trace.namespace
+
+    with utils.raises_mip_unavail("Trace UID", "≥ 1", def_tc):
+        trace.uid
 
 
 def test_env_get(def_tc):
