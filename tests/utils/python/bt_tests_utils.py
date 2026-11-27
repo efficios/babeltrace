@@ -909,6 +909,30 @@ def assert_output_matches(output: str, expect: Union[pathlib.Path, str]) -> None
     assert output == expected
 
 
+if typing.TYPE_CHECKING:
+    # `typing.TypedDict` requires Python 3.8, which only static type
+    # checkers may assume.
+
+    # Initialization parameters of a `sink.text.details` component,
+    # except `color` and `path`.
+    DetailsParams = typing.TypedDict(
+        "DetailsParams",
+        {
+            "compact": bool,
+            "with-data": bool,
+            "with-metadata": bool,
+            "with-stream-class-name": bool,
+            "with-stream-class-namespace": bool,
+            "with-stream-name": bool,
+            "with-time": bool,
+            "with-trace-name": bool,
+            "with-uid": bool,
+            "with-uuid": bool,
+        },
+        total=False,
+    )
+
+
 # Runs a graph with `sink.text.details` using convert() and compares
 # the output to the expectation `expect` (a string or the path of an
 # expectation file to open).
@@ -943,7 +967,7 @@ def convert_sink_text_details_test(
     flt_component_specs: Optional[
         Union[bt2.ComponentSpec, Iterable[bt2.ComponentSpec]]
     ] = None,
-    details_params: Optional[Dict[str, Any]] = None,
+    details_params: Optional["DetailsParams"] = None,
     mip_version: Optional[int] = None,
 ) -> None:
     if details_params is None:
@@ -963,7 +987,7 @@ def convert_sink_text_details_test(
         temp_path = pathlib.Path(temp_dir) / "output.txt"
 
         # Add the path to the details params
-        full_params = dict(details_params)
+        full_params: Dict[str, Any] = {**details_params}
         full_params["path"] = str(temp_path)
         full_params["color"] = "never"
 

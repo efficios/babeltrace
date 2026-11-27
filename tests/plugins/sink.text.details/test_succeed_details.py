@@ -62,14 +62,10 @@ def _find_expect_file(expect_dir, test_name, ctf_version, mip_version):
 def test_details_succeed(
     test_name,
     trace_name,
-    details_params,
+    details_params: "btu.DetailsParams",
     ctf_version,
     mip_version,
 ):
-    # Always disable stream name (contains absolute paths from `src.ctf.fs`)
-    params = {"with-stream-name": False}
-    params.update(details_params)
-
     btu.convert_sink_text_details_test(
         bt2.AutoSourceComponentSpec(
             btu.CTF_TRACES_DIR / str(ctf_version) / "succeed" / trace_name,
@@ -81,7 +77,9 @@ def test_details_succeed(
             ctf_version,
             mip_version,
         ),
-        details_params=params,
+        # Always disable stream name (contains absolute paths from
+        # `src.ctf.fs`)
+        details_params={"with-stream-name": False, **details_params},
         mip_version=mip_version,
     )
 
