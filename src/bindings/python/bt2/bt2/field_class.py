@@ -943,6 +943,10 @@ class VariantFieldClassConst(
             return opt
         else:
             key = bt2_utils._check_int(key)
+
+            if key < 0 or key >= len(self):
+                raise KeyError(key)
+
             return self._option_at_index(key)
 
     def __getitem__(self, key: typing.Union[str, int]) -> VariantFieldClassOptionConst:
