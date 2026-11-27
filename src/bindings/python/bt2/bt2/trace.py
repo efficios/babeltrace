@@ -246,7 +246,7 @@ class Trace(bt2_user_attrs._WithUserAttrs, TraceConst):
         native_bt.trace_set_user_attributes(obj_ptr, value_ptr)
 
     def _set_uuid(self, uuid):
-        bt2_utils._check_mip_eq(self, "Trace UID", 0)
+        bt2_utils._check_mip_eq(self, "Trace UUID", 0)
         bt2_utils._check_type(uuid, uuidp.UUID)
         native_bt.trace_set_uuid(self._ptr, uuid.bytes)
 
