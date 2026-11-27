@@ -788,6 +788,16 @@ class TestStaticArray(_TestBase):
         assert type(const_fc.element_field_class) is bt2.SignedIntegerFieldClassConst
 
 
+# Returns the location, within the packet context, of the `len` member
+# (length field) of the structure field classes which the tests create
+# (MIP ≥ 1 only).
+def _len_loc(tc):
+    assert tc.graph_mip_version >= 1
+    return tc.create_field_location(
+        bt2.FieldLocationScope.PACKET_CONTEXT, ["field", "len"]
+    )
+
+
 # Subclass must satisfy the requirements of `_TestBase`.
 class _TestDynArray(_TestBase):
     @pytest.fixture
@@ -828,8 +838,6 @@ class TestDynArray(_TestDynArray):
             def_tc.create_dynamic_array_field_class(object())
 
 
-# Uses MIP 0-only field class creation methods.
-@pytest.mark.mip_versions(0)
 class TestDynArrayWithLenField(_TestDynArray):
     @pytest.fixture
     def len_fc(self, def_tc):
@@ -837,12 +845,21 @@ class TestDynArrayWithLenField(_TestDynArray):
 
     # Returns a callable which creates a dynamic array field class with
     # a length field, passing `*args` and `**kwargs` after the length
-    # field class.
+    # field class argument (`None` with MIP ≥ 1).
     @pytest.fixture
-    def create_fc_func(self, def_tc, elem_fc, len_fc):
+    def create_fc_func(self, mip_version, def_tc, elem_fc, len_fc):
         def func(*args, **kwargs):
+            if mip_version == 0:
+                return def_tc.create_dynamic_array_field_class(
+                    elem_fc, len_fc, *args, **kwargs
+                )
+
             return def_tc.create_dynamic_array_field_class(
-                elem_fc, len_fc, *args, **kwargs
+                elem_fc,
+                None,
+                *args,
+                length_field_location=_len_loc(def_tc),
+                **kwargs,
             )
 
         return func
@@ -859,12 +876,37 @@ class TestDynArrayWithLenField(_TestDynArray):
                 members=(("len", len_fc), ("dyn_array", fc))
             ),
             value_setter,
+            field_name="field",
         )["dyn_array"].field_class
 
     def test_create_def(self, fc, elem_fc):
         assert fc.element_field_class.addr == elem_fc.addr
-        assert fc.length_field_path is None
         assert len(fc.user_attributes) == 0
+
+    @pytest.mark.mip_versions(0)
+    def test_len_field_path(self, fc):
+        assert fc.length_field_path is None
+
+    @pytest.mark.mip_versions(min=1)
+    def test_len_field_loc(self, fc):
+        loc = fc.length_field_location
+        assert type(loc) is bt2.FieldLocationConst
+        assert loc.root_scope == bt2.FieldLocationScope.PACKET_CONTEXT
+        assert list(loc) == ["field", "len"]
+
+    @pytest.mark.mip_versions(min=1)
+    def test_const_len_field_loc(self, const_fc):
+        assert list(const_fc.length_field_location) == ["field", "len"]
+
+    @pytest.mark.mip_versions(0)
+    def test_len_field_loc_mip0(self, fc):
+        with utils.raises_mip_unavail("Length field location", "≥ 1", fc):
+            fc.length_field_location
+
+    @pytest.mark.mip_versions(min=1)
+    def test_len_field_path_mip_ge1(self, fc):
+        with utils.raises_mip_unavail("Length field path", "0", fc):
+            fc.length_field_path
 
     @pytest.fixture
     def fc_for_field_path_test(self, def_tc, elem_fc, len_fc):
@@ -895,9 +937,11 @@ class TestDynArrayWithLenField(_TestDynArray):
 
         return fc
 
+    @pytest.mark.mip_versions(0)
     def test_field_path_len(self, fc_for_field_path_test):
         assert len(fc_for_field_path_test.length_field_path) == 3
 
+    @pytest.mark.mip_versions(0)
     def test_field_path_iter(self, fc_for_field_path_test):
         path_items = list(fc_for_field_path_test.length_field_path)
         assert len(path_items) == 3
@@ -907,16 +951,43 @@ class TestDynArrayWithLenField(_TestDynArray):
         assert isinstance(path_items[2], bt2.IndexFieldPathItem)
         assert path_items[2].index == 2
 
+    @pytest.mark.mip_versions(0)
     def test_field_path_root_scope(self, fc_for_field_path_test):
         assert (
             fc_for_field_path_test.length_field_path.root_scope
             == bt2.FieldPathScope.PACKET_CONTEXT
         )
 
+    @pytest.mark.mip_versions(0)
     def test_create_invalid_len_type(self, def_tc):
         with pytest.raises(TypeError):
             def_tc.create_dynamic_array_field_class(
                 def_tc.create_string_field_class(), 17
+            )
+
+    @pytest.mark.mip_versions(min=1)
+    def test_create_invalid_len_loc_type(self, def_tc):
+        with pytest.raises(
+            TypeError, match=r"'int' is not a 'bt2\.FieldLocationConst' object"
+        ):
+            def_tc.create_dynamic_array_field_class(
+                def_tc.create_string_field_class(), length_field_location=17
+            )
+
+    @pytest.mark.mip_versions(0)
+    def test_create_len_loc_mip0(self, def_tc, len_fc):
+        with utils.raises_mip_unsupported("length field location", def_tc):
+            def_tc.create_dynamic_array_field_class(
+                def_tc.create_string_field_class(),
+                len_fc,
+                length_field_location=object(),
+            )
+
+    @pytest.mark.mip_versions(min=1)
+    def test_create_len_fc_mip_ge1(self, def_tc, len_fc):
+        with utils.raises_mip_unsupported("length field class", def_tc):
+            def_tc.create_dynamic_array_field_class(
+                def_tc.create_string_field_class(), len_fc
             )
 
 

@@ -1217,6 +1217,86 @@ class TestDynArray(_TestArrayField):
             field.length = "cheval"
 
 
+class TestDynArrayWithLenField:
+    @staticmethod
+    def _create_dyn_array_fc(tc, len_fc):
+        elem_fc = tc.create_signed_integer_field_class(32)
+
+        if tc.graph_mip_version == 0:
+            return tc.create_dynamic_array_field_class(elem_fc, len_fc)
+
+        return tc.create_dynamic_array_field_class(
+            elem_fc, length_field_location=_ctrl_loc(tc)
+        )
+
+    def _create_struct_field(self, tc):
+        return _create_ctrl_struct_field(
+            tc, tc.create_unsigned_integer_field_class(8), self._create_dyn_array_fc
+        )
+
+    @pytest.fixture
+    def raw_val(self):
+        return [45, 1847, 1948754]
+
+    @pytest.fixture
+    def field(self, def_tc, raw_val):
+        struct_field = self._create_struct_field(def_tc)
+        struct_field["ctrl"] = len(raw_val)
+        struct_field["target"] = raw_val
+        return struct_field["target"]
+
+    @pytest.fixture
+    def const_field(self, def_tc, raw_val):
+        def value_setter(f):
+            f["ctrl"] = len(raw_val)
+            f["target"] = raw_val
+
+        return _create_const_ctrl_struct_field(
+            def_tc,
+            def_tc.create_unsigned_integer_field_class(8),
+            self._create_dyn_array_fc,
+            value_setter,
+        )["target"]
+
+    def test_type(self, field):
+        assert type(field) is bt2.DynamicArrayFieldWithLengthField
+
+    def test_const_type(self, const_field):
+        assert type(const_field) is bt2.DynamicArrayFieldWithLengthFieldConst
+
+    def test_val(self, field, raw_val):
+        assert len(field) == len(raw_val)
+        assert list(field) == raw_val
+
+    def test_const_val(self, const_field, raw_val):
+        assert len(const_field) == len(raw_val)
+        assert list(const_field) == raw_val
+
+    def test_set_length(self, field):
+        field.length = 4
+        field[3] = 23
+        assert len(field) == 4
+        assert field[3] == 23
+
+    def test_val_resize(self, field):
+        field.value = [1, 2, 3, 4]
+        assert list(field) == [1, 2, 3, 4]
+
+    def test_const_set_length(self, const_field):
+        with pytest.raises(AttributeError):
+            const_field.length = 4
+
+    def test_eq(self, def_tc, field, raw_val):
+        other = self._create_struct_field(def_tc)
+        other["ctrl"] = len(raw_val)
+        other["target"] = raw_val
+        assert field == other["target"]
+        assert field == raw_val
+
+    def test_const_eq(self, const_field, raw_val):
+        assert const_field == raw_val
+
+
 class TestStruct:
     # Static method instead of fixture because some tests need to create
     # multiple independent field classes (a field class may only be used
