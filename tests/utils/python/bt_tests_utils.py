@@ -933,27 +933,20 @@ if typing.TYPE_CHECKING:
     )
 
 
-# Runs a graph with `sink.text.details` using convert() and compares
-# the output to the expectation `expect` (a string or the path of an
-# expectation file to open).
+# Runs a graph with `sink.text.details` using convert() and returns the
+# output of this component, stripped of leading/trailing whitespace.
 #
 # `src_component_specs` and `flt_component_specs` are like
 # their convert() equivalent.
 #
-# `expect` is like its assert_output_matches() equivalent.
-#
 # The `sink.text.details` component receives its `color` initialization
-# parameter set to `never`, therefore the expectation string must not
-# contain terminal color codes.
+# parameter set to `never`.
 #
 # `details_params` is an optional dictionary of initialization
 # parameters to pass to the `sink.text.details` component.
 #
 # `mip_version` is like its convert() equivalent.
-#
-# This function asserts that the output matches the expectation with
-# assert_output_matches().
-def convert_sink_text_details_test(
+def convert_sink_text_details(
     src_component_specs: Union[
         str,
         pathlib.Path,
@@ -963,13 +956,12 @@ def convert_sink_text_details_test(
             Union[str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.ComponentSpec]
         ],
     ],
-    expect: Union[pathlib.Path, str],
     flt_component_specs: Optional[
         Union[bt2.ComponentSpec, Iterable[bt2.ComponentSpec]]
     ] = None,
     details_params: Optional["DetailsParams"] = None,
     mip_version: Optional[int] = None,
-) -> None:
+) -> str:
     if details_params is None:
         details_params = {}
 
@@ -1004,8 +996,48 @@ def convert_sink_text_details_test(
             mip_version=mip_version,
         )
 
-        # Compare the output to the expectation
-        assert_output_matches(temp_path.read_text(encoding="utf-8"), expect)
+        # Read the output
+        return temp_path.read_text(encoding="utf-8").strip()
+
+
+# Runs a graph with `sink.text.details` using
+# convert_sink_text_details() and compares the output to the expectation
+# `expect`.
+#
+# `src_component_specs`, `flt_component_specs`, `details_params`, and
+# `mip_version` are like their convert_sink_text_details() equivalent.
+#
+# `expect` is like its assert_output_matches() equivalent.
+#
+# The `sink.text.details` component receives its `color` initialization
+# parameter set to `never`, therefore the expectation string must not
+# contain terminal color codes.
+#
+# This function asserts that the output matches the expectation with
+# assert_output_matches().
+def convert_sink_text_details_test(
+    src_component_specs: Union[
+        str,
+        pathlib.Path,
+        bt2.AutoSourceComponentSpec,
+        bt2.ComponentSpec,
+        Iterable[
+            Union[str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.ComponentSpec]
+        ],
+    ],
+    expect: Union[pathlib.Path, str],
+    flt_component_specs: Optional[
+        Union[bt2.ComponentSpec, Iterable[bt2.ComponentSpec]]
+    ] = None,
+    details_params: Optional["DetailsParams"] = None,
+    mip_version: Optional[int] = None,
+) -> None:
+    assert_output_matches(
+        convert_sink_text_details(
+            src_component_specs, flt_component_specs, details_params, mip_version
+        ),
+        expect,
+    )
 
 
 # Result of materialize_mctf().
