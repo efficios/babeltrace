@@ -2146,3 +2146,54 @@ class TestDynBlobWithLenField(_TestBlob):
             TypeError, match=r"'int' is not a 'bt2\.FieldLocationConst' object"
         ):
             def_tc.create_dynamic_blob_field_class(17)
+
+
+# Field locations only exist with MIP ≥ 1.
+@pytest.mark.mip_versions(min=1)
+class TestFieldLocation:
+    def test_create(self, def_tc):
+        loc = def_tc.create_field_location(
+            bt2.FieldLocationScope.EVENT_PAYLOAD, ["a", "b", "c"]
+        )
+        assert type(loc) is bt2.FieldLocationConst
+        assert loc.root_scope == bt2.FieldLocationScope.EVENT_PAYLOAD
+        assert len(loc) == 3
+        assert list(loc) == ["a", "b", "c"]
+        assert loc[1] == "b"
+
+    @pytest.mark.parametrize("scope", list(bt2.FieldLocationScope))
+    def test_root_scope(self, def_tc, scope):
+        assert def_tc.create_field_location(scope, ["a"]).root_scope == scope
+
+    def test_getitem_out_of_range(self, def_tc):
+        loc = def_tc.create_field_location(bt2.FieldLocationScope.EVENT_PAYLOAD, ["a"])
+
+        with pytest.raises(
+            IndexError, match="field location object index is out of range"
+        ):
+            loc[1]
+
+    def test_create_invalid_scope_type(self, def_tc):
+        with pytest.raises(
+            TypeError, match=r"'int' is not a 'bt2\.FieldLocationScope' object"
+        ):
+            def_tc.create_field_location(23, ["a"])
+
+    def test_create_invalid_items_type(self, def_tc):
+        with pytest.raises(TypeError, match="'tuple' is not a 'list' object"):
+            def_tc.create_field_location(bt2.FieldLocationScope.EVENT_PAYLOAD, ("a",))
+
+    def test_create_invalid_item_type(self, def_tc):
+        with pytest.raises(TypeError, match="'int' is not a 'str' object"):
+            def_tc.create_field_location(
+                bt2.FieldLocationScope.EVENT_PAYLOAD, ["a", 23]
+            )
+
+    def test_create_empty_items(self, def_tc):
+        with pytest.raises(ValueError, match="`items` must not be empty"):
+            def_tc.create_field_location(bt2.FieldLocationScope.EVENT_PAYLOAD, [])
+
+    @pytest.mark.mip_versions(0)
+    def test_create_mip0(self, def_tc):
+        with utils.raises_mip_unavail("Field location", "≥ 1", def_tc):
+            def_tc.create_field_location(bt2.FieldLocationScope.EVENT_PAYLOAD, ["a"])
