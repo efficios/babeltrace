@@ -11,17 +11,16 @@ def sc(def_tc):
     return def_tc.create_stream_class(assigns_automatic_event_class_id=True)
 
 
-@pytest.fixture
-def const_ec(def_tc, sc):
-    fc1 = def_tc.create_structure_field_class()
-    fc2 = def_tc.create_structure_field_class()
-    ec = sc.create_event_class(
-        payload_field_class=fc1, specific_context_field_class=fc2
-    )
+# Creates an event class of the stream class `sc` with `ec_kwargs`,
+# makes an event message of this event class go through a graph, and
+# returns the (const) class of the event of this message.
+def _create_const_ec(sc, **ec_kwargs):
+    tc = sc.trace_class
+    ec = sc.create_event_class(**ec_kwargs)
 
     class MyIter(bt2.UserMessageIterator):
         def __init__(self, config, self_port_output):
-            self._msgs = self._gen_msgs(ec, def_tc().create_stream(sc))
+            self._msgs = self._gen_msgs(ec, tc().create_stream(sc))
 
         def _gen_msgs(self, ec, stream):
             yield self._create_stream_beginning_message(stream)
@@ -34,16 +33,27 @@ def const_ec(def_tc, sc):
         def __init__(self, config, params, obj):
             self._add_output_port("out", params)
 
-    graph = bt2.Graph(def_tc.graph_mip_version)
+    graph = bt2.Graph(tc.graph_mip_version)
     src_comp = graph.add_component(MySrc, "my_source", None)
     msg_iter = utils.TestOutputPortMessageIterator(graph, src_comp.output_ports["out"])
 
     # Ignore first message (stream beginning)
     next(msg_iter)
-    return next(msg_iter).event.cls
+    ec = next(msg_iter).event.cls
+    assert type(ec) is bt2.EventClassConst
+    return ec
 
 
-def test_create_def(sc):
+@pytest.fixture
+def const_ec(def_tc, sc):
+    return _create_const_ec(
+        sc,
+        payload_field_class=def_tc.create_structure_field_class(),
+        specific_context_field_class=def_tc.create_structure_field_class(),
+    )
+
+
+def test_create_def(sc, mip_version):
     ec = sc.create_event_class()
     assert type(ec) is bt2.EventClass
     assert ec.name is None
@@ -53,6 +63,61 @@ def test_create_def(sc):
     assert ec.emf_uri is None
     assert ec.log_level is None
     assert len(ec.user_attributes) == 0
+
+    if mip_version >= 1:
+        assert ec.namespace is None
+        assert ec.uid is None
+
+
+@pytest.mark.mip_versions(min=1)
+def test_create_namespace(sc):
+    assert sc.create_event_class(namespace="ze-ns").namespace == "ze-ns"
+
+
+@pytest.mark.mip_versions(min=1)
+def test_create_uid(sc):
+    assert sc.create_event_class(uid="ze-uid").uid == "ze-uid"
+
+
+@pytest.mark.mip_versions(min=1)
+def test_const_namespace_uid(sc):
+    ec = _create_const_ec(sc, namespace="ze-ns", uid="ze-uid")
+    assert ec.namespace == "ze-ns"
+    assert ec.uid == "ze-uid"
+
+
+@pytest.mark.mip_versions(min=1)
+def test_create_invalid_namespace(sc):
+    with pytest.raises(TypeError, match="'int' is not a 'str' object"):
+        sc.create_event_class(namespace=17)
+
+    assert len(sc) == 0
+
+
+@pytest.mark.mip_versions(min=1)
+def test_create_invalid_uid(sc):
+    with pytest.raises(TypeError, match="'int' is not a 'str' object"):
+        sc.create_event_class(uid=17)
+
+    assert len(sc) == 0
+
+
+@pytest.mark.mip_versions(0)
+def test_namespace_uid_mip0(def_tc, sc):
+    with utils.raises_mip_unavail("Event class namespace", "≥ 1", def_tc):
+        sc.create_event_class(namespace="ze-ns")
+
+    with utils.raises_mip_unavail("Event class UID", "≥ 1", def_tc):
+        sc.create_event_class(uid="ze-uid")
+
+    assert len(sc) == 0
+    ec = sc.create_event_class()
+
+    with utils.raises_mip_unavail("Event class namespace", "≥ 1", def_tc):
+        ec.namespace
+
+    with utils.raises_mip_unavail("Event class UID", "≥ 1", def_tc):
+        ec.uid
 
 
 def test_create_invalid_id(def_tc):
