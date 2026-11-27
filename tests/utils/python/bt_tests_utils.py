@@ -1064,10 +1064,6 @@ _mctf_cache_dir: Optional[pathlib.Path] = None
 # Materialized `.mctf` files, keyed by absolute `.mctf` file path.
 _mctf_cache: Dict[pathlib.Path, MaterializedMctf] = {}
 
-# Counter to create a unique subdirectory of `_mctf_cache_dir` per
-# materialized `.mctf` file.
-_mctf_counter = itertools.count()
-
 
 # Sets the base directory in which materialize_mctf() materializes
 # `.mctf` files to `path`, clearing the cache.
@@ -1096,10 +1092,13 @@ def _effective_mctf_cache_dir() -> pathlib.Path:
 # Materializes the `.mctf` file `path` into a CTF trace directory and
 # returns a `MaterializedMctf` named tuple.
 #
-# The materialized trace directory is `BASE/N/STEM`, where `BASE` is
-# the base directory (see set_mctf_cache_dir()), `N` is unique to
-# `path`, and `STEM` is the stem of `path`, therefore the parent
-# directory of the trace directory contains only this trace.
+# The materialized trace directory is `BASE/UNIQUE/STEM`, where `BASE`
+# is the base directory (see set_mctf_cache_dir()), `UNIQUE` is a new
+# directory with a randomized name which is guaranteed to be unique, and
+# `STEM` is the stem of `path`, therefore the parent directory of the
+# trace directory contains only this trace.
+#
+# Multiple processes may safely share a base directory.
 #
 # Materializes a given `.mctf` file only once per base directory.
 def materialize_mctf(path: Union[str, pathlib.Path]) -> MaterializedMctf:
@@ -1114,7 +1113,9 @@ def materialize_mctf(path: Union[str, pathlib.Path]) -> MaterializedMctf:
     if abs_path in _mctf_cache:
         return _mctf_cache[abs_path]
 
-    out_dir = _effective_mctf_cache_dir() / f"{next(_mctf_counter):08d}" / abs_path.stem
+    out_dir = (
+        pathlib.Path(tempfile.mkdtemp(dir=_effective_mctf_cache_dir())) / abs_path.stem
+    )
     _logger.info(f"Materializing `.mctf` file `{abs_path}` to `{out_dir}`")
     non_ctf_parts = mctf.generate(abs_path, out_dir, False)
     _mctf_cache[abs_path] = MaterializedMctf(path=out_dir, non_ctf_parts=non_ctf_parts)
