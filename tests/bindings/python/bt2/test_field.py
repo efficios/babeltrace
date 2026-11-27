@@ -2083,3 +2083,177 @@ class TestVarWithSIntSel(_TestVarWithIntSel):
     @staticmethod
     def _ranges(index):
         return bt2.SignedIntegerRangeSet([(index * 10 - 15, index * 10 - 10)])
+
+
+# Subclass must define:
+#
+# _create_blob_field(tc, data) method:
+#     Creates and returns a BLOB field containing `data`.
+#
+# _create_const_blob_field(tc, data) method:
+#     Creates and returns a const BLOB field containing `data`.
+#
+# `_FIELD_TYPE` and `_CONST_FIELD_TYPE` class attributes:
+#     The expected (const) BLOB field type.
+#
+# BLOB fields only exist with MIP ≥ 1.
+@pytest.mark.mip_versions(min=1)
+class _TestBlob:
+    _FIELD_TYPE: type
+    _CONST_FIELD_TYPE: type
+    _RAW_VAL = b"salut"
+
+    @pytest.fixture
+    def field(self, def_tc):
+        return self._create_blob_field(def_tc, self._RAW_VAL)
+
+    @pytest.fixture
+    def const_field(self, def_tc):
+        return self._create_const_blob_field(def_tc, self._RAW_VAL)
+
+    def test_type(self, field):
+        assert type(field) is self._FIELD_TYPE
+
+    def test_const_type(self, const_field):
+        assert type(const_field) is self._CONST_FIELD_TYPE
+
+    def test_data(self, field):
+        assert type(field.data) is memoryview
+        assert field.data.tobytes() == self._RAW_VAL
+
+    def test_const_data(self, const_field):
+        assert const_field.data.tobytes() == self._RAW_VAL
+        assert const_field.data.readonly
+
+    @pytest.mark.parametrize("conv", [bytes, bytearray, memoryview])
+    def test_set_data(self, field, conv):
+        field.data = conv(b"merci")
+        assert field.data.tobytes() == b"merci"
+
+    def test_set_data_through_view(self, field):
+        field.data[0] = ord("S")
+        assert field.data.tobytes() == b"Salut"
+
+    def test_set_data_wrong_len(self, field):
+        with pytest.raises(
+            ValueError,
+            match="memoryview assignment: lvalue and rvalue have different structures",
+        ):
+            field.data = b"bonjour"
+
+    def test_const_set_data(self, const_field):
+        with pytest.raises(
+            AttributeError,
+            match=rf"can't set attribute|property 'data' of '{self._CONST_FIELD_TYPE.__name__}' object has no setter",
+        ):
+            const_field.data = b"merci"
+
+    def test_len(self, field):
+        assert len(field) == len(self._RAW_VAL)
+        assert field.length == len(self._RAW_VAL)
+
+    def test_const_len(self, const_field):
+        assert len(const_field) == len(self._RAW_VAL)
+        assert const_field.length == len(self._RAW_VAL)
+
+    def test_str(self, field):
+        assert str(field) == str(self._RAW_VAL)
+
+
+class TestStaticBlob(_TestBlob):
+    _FIELD_TYPE = bt2.StaticBlobField
+    _CONST_FIELD_TYPE = bt2.StaticBlobFieldConst
+
+    def _create_blob_field(self, tc, data):
+        f = _create_field(tc, tc.create_static_blob_field_class(len(data)))
+        f.data = data
+        return f
+
+    def _create_const_blob_field(self, tc, data):
+        def value_setter(f):
+            f.data = data
+
+        return utils.create_const_field(
+            tc, tc.create_static_blob_field_class(len(data)), value_setter
+        )
+
+    def test_set_length(self, field):
+        with pytest.raises(
+            AttributeError,
+            match=rf"can't set attribute|property 'length' of '{self._FIELD_TYPE.__name__}' object has no setter",
+        ):
+            field.length = 2
+
+
+# Subclass must satisfy the requirements of `_TestBlob`.
+#
+# Provides:
+#
+# • Length setting tests.
+class _TestDynBlob(_TestBlob):
+    def test_set_length(self, field):
+        field.length = 2
+        assert len(field) == 2
+        assert field.data.tobytes() == b"sa"
+
+    def test_set_invalid_length(self, field):
+        with pytest.raises(TypeError, match="'str' is not an 'int' object"):
+            field.length = "cheval"
+
+    def test_const_set_length(self, const_field):
+        with pytest.raises(
+            AttributeError,
+            match=rf"can't set attribute|property 'length' of '{self._CONST_FIELD_TYPE.__name__}' object has no setter",
+        ):
+            const_field.length = 2
+
+
+class TestDynBlob(_TestDynBlob):
+    _FIELD_TYPE = bt2.DynamicBlobField
+    _CONST_FIELD_TYPE = bt2.DynamicBlobFieldConst
+
+    def _create_blob_field(self, tc, data):
+        f = _create_field(tc, tc.create_dynamic_blob_field_class())
+        f.length = len(data)
+        f.data = data
+        return f
+
+    def _create_const_blob_field(self, tc, data):
+        def value_setter(f):
+            f.length = len(data)
+            f.data = data
+
+        return utils.create_const_field(
+            tc, tc.create_dynamic_blob_field_class(), value_setter
+        )
+
+
+class TestDynBlobWithLenField(_TestDynBlob):
+    _FIELD_TYPE = bt2.DynamicBlobFieldWithLengthField
+    _CONST_FIELD_TYPE = bt2.DynamicBlobFieldWithLengthFieldConst
+
+    @staticmethod
+    def _create_blob_fc(tc, len_fc):
+        return tc.create_dynamic_blob_field_class(_ctrl_loc(tc))
+
+    def _create_blob_field(self, tc, data):
+        f = _create_ctrl_struct_field(
+            tc, tc.create_unsigned_integer_field_class(8), self._create_blob_fc
+        )
+        f["ctrl"] = len(data)
+        f["target"].length = len(data)
+        f["target"].data = data
+        return f["target"]
+
+    def _create_const_blob_field(self, tc, data):
+        def value_setter(f):
+            f["ctrl"] = len(data)
+            f["target"].length = len(data)
+            f["target"].data = data
+
+        return _create_const_ctrl_struct_field(
+            tc,
+            tc.create_unsigned_integer_field_class(8),
+            self._create_blob_fc,
+            value_setter,
+        )["target"]

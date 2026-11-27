@@ -1992,3 +1992,157 @@ class TestVarWithSIntSel(_TestVarWithIntSel):
     @pytest.fixture
     def invalid_ranges(self):
         return bt2.UnsignedIntegerRangeSet([(8, 16), (48, 99)])
+
+
+# Subclass must define:
+#
+# create_fc_func() fixture:
+#     See `_TestBase`.
+#
+# const_fc_func() fixture:
+#     Returns a callable which, given a BLOB field class, returns its
+#     const version.
+#
+# `_FC_TYPE` and `_CONST_FC_TYPE` class attributes:
+#     The expected (const) BLOB field class type.
+#
+# Provides:
+#
+# • const_fc() fixture (calls your const_fc_func() fixture).
+# • Common BLOB field class tests.
+#
+# BLOB field classes only exist with MIP ≥ 1.
+@pytest.mark.mip_versions(min=1)
+class _TestBlob(_TestBase):
+    _FC_TYPE: type
+    _CONST_FC_TYPE: type
+
+    def test_type(self, fc):
+        assert type(fc) is self._FC_TYPE
+
+    def test_const_type(self, const_fc):
+        assert type(const_fc) is self._CONST_FC_TYPE
+
+    def test_create_def_media_type(self, fc):
+        assert fc.media_type == "application/octet-stream"
+
+    def test_media_type(self, create_fc_func):
+        assert create_fc_func(media_type="image/png").media_type == "image/png"
+
+    def test_const_media_type(self, create_fc_func, const_fc_func):
+        assert const_fc_func(create_fc_func(media_type="image/png")).media_type == (
+            "image/png"
+        )
+
+    def test_create_invalid_media_type_type(self, create_fc_func):
+        with pytest.raises(TypeError, match="'int' is not a 'str' object"):
+            create_fc_func(media_type=23)
+
+    @pytest.fixture
+    def const_fc(self, fc, const_fc_func):
+        return const_fc_func(fc)
+
+
+class TestStaticBlob(_TestBlob):
+    _FC_TYPE = bt2.StaticBlobFieldClass
+    _CONST_FC_TYPE = bt2.StaticBlobFieldClassConst
+
+    @pytest.fixture
+    def create_fc_func(self, def_tc):
+        return functools.partial(def_tc.create_static_blob_field_class, 5)
+
+    @pytest.fixture
+    def const_fc_func(self, def_tc):
+        def func(fc):
+            def value_setter(field):
+                field.data = b"salut"
+
+            return utils.create_const_fc(def_tc, fc, value_setter)
+
+        return func
+
+    def test_len(self, fc):
+        assert fc.length == 5
+
+    def test_const_len(self, const_fc):
+        assert const_fc.length == 5
+
+    def test_create_invalid_len_type(self, def_tc):
+        with pytest.raises(TypeError, match="'str' is not an 'int' object"):
+            def_tc.create_static_blob_field_class("lel")
+
+    @pytest.mark.mip_versions(0)
+    def test_create_mip0(self, def_tc):
+        with utils.raises_mip_unavail("Static BLOB field class", "≥ 1", def_tc):
+            def_tc.create_static_blob_field_class(5)
+
+
+class TestDynBlob(_TestBlob):
+    _FC_TYPE = bt2.DynamicBlobFieldClass
+    _CONST_FC_TYPE = bt2.DynamicBlobFieldClassConst
+
+    @pytest.fixture
+    def create_fc_func(self, def_tc):
+        return def_tc.create_dynamic_blob_field_class
+
+    @pytest.fixture
+    def const_fc_func(self, def_tc):
+        def func(fc):
+            def value_setter(field):
+                field.length = 3
+                field.data = b"mdr"
+
+            return utils.create_const_fc(def_tc, fc, value_setter)
+
+        return func
+
+    @pytest.mark.mip_versions(0)
+    def test_create_mip0(self, def_tc):
+        with utils.raises_mip_unavail("Dynamic BLOB field class", "≥ 1", def_tc):
+            def_tc.create_dynamic_blob_field_class()
+
+
+class TestDynBlobWithLenField(_TestBlob):
+    _FC_TYPE = bt2.DynamicBlobFieldClassWithLengthField
+    _CONST_FC_TYPE = bt2.DynamicBlobFieldClassWithLengthFieldConst
+
+    @pytest.fixture
+    def create_fc_func(self, def_tc):
+        return functools.partial(
+            def_tc.create_dynamic_blob_field_class, _len_loc(def_tc)
+        )
+
+    @pytest.fixture
+    def const_fc_func(self, def_tc):
+        def func(fc):
+            def value_setter(field):
+                field["len"] = 0
+
+            return utils.create_const_fc(
+                def_tc,
+                def_tc.create_structure_field_class(
+                    members=(
+                        ("len", def_tc.create_unsigned_integer_field_class(8)),
+                        ("blob", fc),
+                    )
+                ),
+                value_setter,
+                field_name="field",
+            )["blob"].field_class
+
+        return func
+
+    def test_len_field_loc(self, fc):
+        loc = fc.length_field_location
+        assert type(loc) is bt2.FieldLocationConst
+        assert loc.root_scope == bt2.FieldLocationScope.PACKET_CONTEXT
+        assert list(loc) == ["field", "len"]
+
+    def test_const_len_field_loc(self, const_fc):
+        assert list(const_fc.length_field_location) == ["field", "len"]
+
+    def test_create_invalid_len_loc_type(self, def_tc):
+        with pytest.raises(
+            TypeError, match=r"'int' is not a 'bt2\.FieldLocationConst' object"
+        ):
+            def_tc.create_dynamic_blob_field_class(17)
