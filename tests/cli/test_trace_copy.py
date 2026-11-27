@@ -80,7 +80,7 @@ def test_trace_copy(
 ):
     # Read original trace with `--no-delta`
     orig_result = btu_cli.run_cli(
-        ["--no-delta", str(trace_path)],
+        ["--no-delta", trace_path],
         check=True,
     )
 
@@ -99,7 +99,7 @@ def test_trace_copy(
     # Copy trace using `sink.ctf.fs`
     btu_cli.run_cli(
         [
-            str(trace_path),
+            trace_path,
             "-c",
             "sink.ctf.fs",
             btu_cli.CliParams({"path": str(tmp_path), "ctf-version": str(ctf_version)}),
@@ -109,7 +109,7 @@ def test_trace_copy(
 
     # Read copied trace with `--no-delta` and compare
     copied_result = btu_cli.run_cli(
-        ["--no-delta", str(tmp_path)],
+        ["--no-delta", tmp_path],
         check=True,
     )
     copied_output = copied_result.stdout
