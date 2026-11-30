@@ -47,16 +47,22 @@ def run_in_component_init(
     return res
 
 
+# Creates and returns a fresh, default trace class with the MIP version
+# `mip_version`.
+def create_tc(mip_version: int) -> bt2.TraceClass:
+    def f(comp_self: bt2.UserSinkComponent):
+        return comp_self._create_trace_class()
+
+    return run_in_component_init(mip_version, f)
+
+
 # All the MIP versions, from 0 to the maximal one.
 mip_versions = list(range(bt2.get_maximal_mip_version() + 1))
 
 
 # Create an empty trace class with default values.
 def def_tc():
-    def f(comp_self: bt2.UserSinkComponent):
-        return comp_self._create_trace_class()
-
-    return run_in_component_init(0, f)
+    return create_tc(0)
 
 
 # Creates and returns a pair of list, the first containing non-const
@@ -268,7 +274,7 @@ def create_const_field(tc, fc, field_value_setter_func):
             self._add_output_port("out", params)
 
     field_name = "const field"
-    graph = bt2.Graph()
+    graph = bt2.Graph(tc.graph_mip_version)
     msg_iter = TestOutputPortMessageIterator(
         graph, graph.add_component(MySrc, "my_source", None).output_ports["out"]
     )
@@ -321,7 +327,7 @@ def create_const_fc(tc, fc, field_value_setter_func):
             self._add_output_port("out", params)
 
     field_name = "const field"
-    graph = bt2.Graph()
+    graph = bt2.Graph(tc.graph_mip_version)
     msg_iter = TestOutputPortMessageIterator(
         graph, graph.add_component(MySrc, "my_source", None).output_ports["out"]
     )

@@ -715,6 +715,8 @@ class TestDynArray(_TestDynArray):
             def_tc.create_dynamic_array_field_class(object())
 
 
+# Uses MIP 0-only field class creation methods.
+@pytest.mark.mip_versions(0)
 class TestDynArrayWithLenField(_TestDynArray):
     @pytest.fixture
     def create_fc_func(self, def_tc):
@@ -852,6 +854,9 @@ class _TestOpt(_TestBase):
 # Provides:
 #
 # • const_fc() fixture.
+#
+# Uses MIP 0-only field class creation methods.
+@pytest.mark.mip_versions(0)
 class _TestOptWithSel(_TestOpt):
     @pytest.fixture
     def const_fc(self, def_tc, fc, sel_fc):
@@ -1077,6 +1082,9 @@ class TestOptWithSIntSel(_TestOptWithIntSel):
 
 
 # Subclass must satisfy the requirements of `_TestBase`.
+#
+# Uses MIP 0-only field class creation methods.
+@pytest.mark.mip_versions(0)
 class _TestVar(_TestBase):
     def test_getitem_invalid_key_type(self, fc):
         with pytest.raises(TypeError):

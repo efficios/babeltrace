@@ -8,6 +8,8 @@ import utils
 import pytest
 
 
+# Temporary: checks the MIP 0-only `uuid` property.
+@pytest.mark.mip_versions(0)
 def test_create_def(def_tc):
     trace = def_tc()
     assert trace.name is None
@@ -59,6 +61,7 @@ def test_attr_name(def_tc):
     assert trace.name == "mein trace"
 
 
+@pytest.mark.mip_versions(0)
 def test_attr_uuid(def_tc):
     trace = def_tc(uuid=uuid.UUID("da7d6b6f-3108-4706-89bd-ab554732611b"))
     assert trace.uuid == uuid.UUID("da7d6b6f-3108-4706-89bd-ab554732611b")

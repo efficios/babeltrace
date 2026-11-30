@@ -1530,6 +1530,8 @@ class TestOpt:
         assert repr(field) == repr(field.field)
 
 
+# Uses MIP 0-only field class creation methods.
+@pytest.mark.mip_versions(0)
 class TestVar:
     _RAW_VAL = 1334
 

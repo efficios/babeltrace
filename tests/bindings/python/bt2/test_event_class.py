@@ -34,7 +34,7 @@ def const_ec(def_tc, sc):
         def __init__(self, config, params, obj):
             self._add_output_port("out", params)
 
-    graph = bt2.Graph()
+    graph = bt2.Graph(def_tc.graph_mip_version)
     src_comp = graph.add_component(MySrc, "my_source", None)
     msg_iter = utils.TestOutputPortMessageIterator(graph, src_comp.output_ports["out"])
 

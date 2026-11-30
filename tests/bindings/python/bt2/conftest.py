@@ -147,9 +147,9 @@ def mip_version(request) -> int:
     return request.param
 
 
-# Fresh, default trace class.
+# Fresh, default trace class with the MIP version of the test.
 @pytest.fixture
-def def_tc() -> bt2.TraceClass:
+def def_tc(mip_version: int) -> bt2.TraceClass:
     import utils
 
-    return utils.def_tc()
+    return utils.create_tc(mip_version)
