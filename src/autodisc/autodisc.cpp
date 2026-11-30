@@ -476,7 +476,10 @@ static auto_source_discovery_internal_status support_info_query_all_sources(
                     winner.weight = weight;
                 }
             } else if (query_status == BT_QUERY_EXECUTOR_QUERY_STATUS_ERROR) {
-                BT_AUTODISC_LOGE_APPEND_CAUSE("babeltrace.support-info query failed.");
+                BT_AUTODISC_LOGE_APPEND_CAUSE(
+                    "babeltrace.support-info query failed: component-class-name=source.%s.%s, "
+                    "input=%s, input-type=%s",
+                    bt_plugin_get_name(plugin), bt_component_class_get_name(cc), input, input_type);
                 goto error;
             } else if (query_status == BT_QUERY_EXECUTOR_QUERY_STATUS_MEMORY_ERROR) {
                 BT_AUTODISC_LOGE_APPEND_CAUSE("Memory error.");
