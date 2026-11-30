@@ -28,7 +28,7 @@ _EST_ENV = {"TZ": "EST5"}
 # arguments `cli_args` and returns the number of printed events.
 def _trimmed_event_count(cli_args, extra_env=None):
     result = btu_cli.run_cli(
-        [str(btu.CTF_TRACES_DIR / "1/succeed/wk-heartbeat-u")] + cli_args,
+        [btu.CTF_TRACES_DIR / "1/succeed/wk-heartbeat-u"] + cli_args,
         check=True,
         extra_env=extra_env,
     )
@@ -270,7 +270,7 @@ def test_trimmer_from_pretty_trimmer_ts_format(args, trimmer_ts_format):
 # `trim_args` are additional arguments for the trimming run only.
 def _check_trimmer_from_pretty(args, trim_args=()):
     trace_args = [
-        str(btu.CTF_TRACES_DIR / "1/succeed/wk-heartbeat-u"),
+        btu.CTF_TRACES_DIR / "1/succeed/wk-heartbeat-u",
         *args,
     ]
     all_ts = _line_timestamps(
@@ -318,7 +318,7 @@ def test_trimmer_ts_tz_with_pretty_ts_format_without_tz(fmt):
 def test_trimmer_ts_tz_invalid():
     result = btu_cli.run_cli(
         [
-            str(btu.CTF_TRACES_DIR / "1/succeed/wk-heartbeat-u"),
+            btu.CTF_TRACES_DIR / "1/succeed/wk-heartbeat-u",
             "--output-format=dummy",
             "--ts-tz=+25:00",
             "--begin=17:48",
@@ -346,7 +346,7 @@ def test_trimmer_ts_tz_invalid():
 def test_trimmer_ts_format_mismatch(ts_format, begin):
     result = btu_cli.run_cli(
         [
-            str(btu.CTF_TRACES_DIR / "1/succeed/wk-heartbeat-u"),
+            btu.CTF_TRACES_DIR / "1/succeed/wk-heartbeat-u",
             "--output-format=dummy",
             "--trimmer-ts-format=" + ts_format,
             "--begin=" + begin,
@@ -526,7 +526,7 @@ def test_trimmer_formats(expected_event_count, cli_args):
 )
 def test_trimmer_failure(cli_args):
     result = btu_cli.run_cli(
-        [str(btu.CTF_TRACES_DIR / "1/succeed/wk-heartbeat-u")] + cli_args,
+        [btu.CTF_TRACES_DIR / "1/succeed/wk-heartbeat-u"] + cli_args,
         check=False,
         extra_env={**_EST_ENV, "BABELTRACE_FLT_UTILS_TRIMMER_LOG_LEVEL": "E"},
     )
@@ -599,7 +599,7 @@ def test_trimmer_failure(cli_args):
 )
 def test_trimmer_out_of_range(cli_args, expected_msg):
     result = btu_cli.run_cli(
-        [str(btu.CTF_TRACES_DIR / "1/succeed/wk-heartbeat-u")] + cli_args,
+        [btu.CTF_TRACES_DIR / "1/succeed/wk-heartbeat-u"] + cli_args,
         check=False,
         extra_env={**_EST_ENV, "BABELTRACE_FLT_UTILS_TRIMMER_LOG_LEVEL": "E"},
     )

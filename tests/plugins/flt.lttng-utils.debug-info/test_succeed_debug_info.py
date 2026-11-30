@@ -105,7 +105,7 @@ def test_compare_ctf_src_trace(
     mip_version, trace_name, details_comp_cls, debug_info_comp_cls
 ):
     _compare_with_without_debug_info(
-        str(btu.CTF_TRACES_DIR / "1/succeed" / trace_name),
+        btu.CTF_TRACES_DIR / "1/succeed" / trace_name,
         mip_version,
         details_comp_cls,
         debug_info_comp_cls,

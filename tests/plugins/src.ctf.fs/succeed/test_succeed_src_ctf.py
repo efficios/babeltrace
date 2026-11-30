@@ -109,7 +109,7 @@ def test_trace(trace_name, ctf_version, mip_version):
 def test_meta_trailing_byte(dummy_comp_cls, capfd):
     btu.convert(
         bt2.AutoSourceComponentSpec(
-            str(btu.CTF_TRACES_DIR / "1/succeed/meta-trailing-byte"),
+            btu.CTF_TRACES_DIR / "1/succeed/meta-trailing-byte",
             logging_level=bt2.LoggingLevel.WARNING,
         ),
         btu.SinkComponentSpec(dummy_comp_cls),
@@ -182,7 +182,7 @@ def test_force_origin_unix_epoch(ctf_version, mip_version):
     btu.convert_sink_text_details_test(
         [
             bt2.AutoSourceComponentSpec(
-                str(btu.CTF_TRACES_DIR / str(ctf_version) / "succeed/2packets"),
+                btu.CTF_TRACES_DIR / str(ctf_version) / "succeed/2packets",
                 params={"force-clock-class-origin-unix-epoch": True},
             ),
             bt2.AutoSourceComponentSpec(

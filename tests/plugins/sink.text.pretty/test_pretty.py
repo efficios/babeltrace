@@ -38,7 +38,7 @@ def test_invalid_param_error_cause(pretty_comp_cls):
 def test_term_colors():
     result = btu_cli.run_cli(
         [
-            str(btu.CTF_TRACES_DIR / "2/succeed/smalltrace"),
+            btu.CTF_TRACES_DIR / "2/succeed/smalltrace",
             "-c",
             "sink.text.pretty",
             btu_cli.CliParams({"color": "always"}),
@@ -562,7 +562,7 @@ def test_ts_format_invalid(
 def test_legacy_ts_format_ignored_warning(params, expected_ignored):
     result = btu_cli.run_cli(
         [
-            str(btu.CTF_TRACES_DIR / "2/succeed/smalltrace"),
+            btu.CTF_TRACES_DIR / "2/succeed/smalltrace",
             "-c",
             "sink.text.pretty",
             "-l",

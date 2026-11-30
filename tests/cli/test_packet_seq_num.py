@@ -15,7 +15,7 @@ import bt_tests_cli_utils as btu_cli
 )
 def test_no_lost(trace_name):
     result = btu_cli.run_cli(
-        [str(btu.CTF_TRACES_DIR / "1/packet-seq-num" / trace_name)],
+        [btu.CTF_TRACES_DIR / "1/packet-seq-num" / trace_name],
         check=True,
     )
     assert "WARNING: Tracer discarded" not in result.stderr
@@ -31,7 +31,7 @@ def test_no_lost(trace_name):
 )
 def test_lost(trace_name, expected_counts):
     result = btu_cli.run_cli(
-        [str(btu.CTF_TRACES_DIR / "1/packet-seq-num" / trace_name)],
+        [btu.CTF_TRACES_DIR / "1/packet-seq-num" / trace_name],
         check=True,
     )
 
