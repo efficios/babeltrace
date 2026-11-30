@@ -89,3 +89,24 @@ def test_empty_metadata(ctf_fs_comp_cls, ctf_traces_dir):
     ).query()
 
     assert result["weight"] == 0.0
+
+
+@pytest.mark.parametrize(
+    "metadata",
+    [
+        pytest.param(b"/* CTF 1.8 */\nthis is not TSDL;\n", id="ctf-1.8"),
+        pytest.param(b"\x1e{\n  ,\n}\n", id="ctf-2"),
+    ],
+)
+def test_invalid_metadata_path_in_error(ctf_fs_comp_cls, tmp_path, metadata):
+    metadata_path = tmp_path / "metadata"
+    metadata_path.write_bytes(metadata)
+
+    with btu.raises_bt2_error_with_causes(
+        f'Failed to parse metadata stream file: path="{metadata_path}"'
+    ):
+        bt2.QueryExecutor(
+            ctf_fs_comp_cls,
+            "babeltrace.support-info",
+            {"input": str(tmp_path), "type": "directory"},
+        ).query()

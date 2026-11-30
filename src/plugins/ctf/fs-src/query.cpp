@@ -6,6 +6,8 @@
  * Babeltrace CTF file system Reader Component queries
  */
 
+#include <functional>
+
 #include <glib.h>
 #include <glib/gstdio.h>
 #include <sys/types.h>
@@ -48,9 +50,9 @@ bt2::Value::Shared metadata_info_query(const bt2::ConstValue params, const bt2c:
     }
 
     const auto path = params["path"]->asString().value();
+    const auto metadataPath = fmt::format("{}/metadata", path);
 
     try {
-        const auto metadataPath = fmt::format("{}/metadata", path);
         const auto buffer = bt2c::dataFromFile(metadataPath, logger, true);
 
         if (buffer.empty()) {
@@ -76,7 +78,8 @@ bt2::Value::Shared metadata_info_query(const bt2::ConstValue params, const bt2c:
         result->insert("is-packetized", decoder.pktInfo().has_value());
         return result;
     } catch (const bt2c::Error&) {
-        BT_CPPLOGE_APPEND_CAUSE_AND_RETHROW_SPEC(logger, "Error reading metadata file");
+        BT_CPPLOGE_APPEND_CAUSE_AND_RETHROW_SPEC(logger, "Error reading metadata file: path=\"{}\"",
+                                                 metadataPath);
     }
 }
 
@@ -208,8 +211,10 @@ bt2::Value::Shared support_info_query(const bt2::ConstValue params, const bt2c::
     const auto input = params["input"]->asString().value();
 
     const auto result = bt2::MapValue::create();
+    const auto metadataPath = fmt::format("{}/metadata", input);
+
     try {
-        const auto buffer = bt2c::dataFromFile(fmt::format("{}/metadata", input), logger, false);
+        const auto buffer = bt2c::dataFromFile(metadataPath, logger, false);
 
         if (buffer.empty()) {
             BT_CPPLOGD_SPEC(logger, "Metadata stream is empty: input=\"{}\"", input);
@@ -217,7 +222,14 @@ bt2::Value::Shared support_info_query(const bt2::ConstValue params, const bt2c::
             return result;
         }
 
-        const auto parseRet = ctf::src::parseMetadataStream({}, {}, buffer, logger);
+        const auto parseRet = std::invoke([&] {
+            try {
+                return ctf::src::parseMetadataStream({}, {}, buffer, logger);
+            } catch (const bt2c::Error&) {
+                BT_CPPLOGE_APPEND_CAUSE_AND_RETHROW_SPEC(
+                    logger, "Failed to parse metadata stream file: path=\"{}\"", metadataPath);
+            }
+        });
 
         BT_ASSERT(parseRet.traceCls);
 

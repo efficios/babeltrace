@@ -5,6 +5,7 @@ import tempfile
 
 import bt2
 import pytest
+import normand
 import bt_tests_utils as btu
 
 
@@ -54,4 +55,27 @@ def test_empty_metadata(ctf_fs_comp_cls, ctf_traces_dir):
             ctf_fs_comp_cls,
             "metadata-info",
             {"path": str(ctf_traces_dir / "1/fail/empty-metadata")},
+        ).query()
+
+
+def test_invalid_metadata_path_in_error(ctf_fs_comp_cls, tmp_path):
+    metadata_path = tmp_path / "metadata"
+    metadata_path.write_bytes(normand.parse("""
+        !le
+        <beg>
+        [0x75d11d57 : 32]      # magic
+        00 * 16                # UUID
+        [0 : 32]               # checksum
+        [(end - beg) * 8 : 32] # content size
+        [(end - beg) * 8 : 32] # packet size
+        00 00 00               # compression, encryption, and checksum schemes
+        02 00                  # unsupported 2.0 version
+        <end>
+    """).data)
+
+    with btu.raises_bt2_error_with_causes(
+        f'Error reading metadata file: path="{metadata_path}"'
+    ):
+        bt2.QueryExecutor(
+            ctf_fs_comp_cls, "metadata-info", {"path": str(tmp_path)}
         ).query()

@@ -516,7 +516,13 @@ ctf_fs_trace_create(const char *path, const char *name, const ctf::src::ClkClsCf
     }
 
     ctf_fs_trace->path = path;
-    ctf_fs_trace->parseMetadata(metadataBuf);
+
+    try {
+        ctf_fs_trace->parseMetadata(metadataBuf);
+    } catch (const bt2c::Error&) {
+        BT_CPPLOGE_APPEND_CAUSE_AND_RETHROW_SPEC(
+            logger, "Failed to parse metadata stream file: path=\"{}\"", metadataPath);
+    }
 
     BT_ASSERT(ctf_fs_trace->cls());
 
