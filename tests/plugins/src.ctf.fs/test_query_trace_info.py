@@ -1,8 +1,6 @@
 # SPDX-FileCopyrightText: 2019-2025 Efficios, Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
-import re
-
 import bt2
 import pytest
 import bt_tests_utils as btu
@@ -122,14 +120,9 @@ def test_clock_class_offset_wrong_type(
 def test_port_name_trace_uuid_stream_class_id_no_stream_id(
     ctf_fs_comp_cls, ctf_traces_dir, ctf_version
 ):
+    trace_dir = ctf_traces_dir / str(ctf_version) / "intersection/3eventsintersect"
     res = bt2.QueryExecutor(
-        ctf_fs_comp_cls,
-        _QUERY_OBJECT,
-        {
-            "inputs": [
-                str(ctf_traces_dir / str(ctf_version) / "intersection/3eventsintersect")
-            ]
-        },
+        ctf_fs_comp_cls, _QUERY_OBJECT, {"inputs": [str(trace_dir)]}
     ).query()
 
     assert len(res) == 1
@@ -137,30 +130,30 @@ def test_port_name_trace_uuid_stream_class_id_no_stream_id(
     assert len(streams) == 2
 
     for i, stream in enumerate(streams):
-        assert re.match(
-            rf"^\{{name: ``, uid: `7afe8fbe-79b8-4f6a-bbc7-d0c782e7ddaf`}} \| 0 \| .*[/\\]tests[/\\]common-data[/\\]ctf-traces[/\\]{ctf_version}[/\\]intersection[/\\]3eventsintersect[/\\]test_stream_{i}$",
-            str(stream["port-name"]),
+        expected = (
+            "{name: ``, uid: `7afe8fbe-79b8-4f6a-bbc7-d0c782e7ddaf`} | 0 | "
+            + btu.posix_path_str(trace_dir / f"test_stream_{i}")
         )
+        assert btu.posix_path_str(str(stream["port-name"])) == expected
 
 
 # This test only applies to CTF 1.8.
 def test_port_name_trace_uuid_no_stream_class_id_no_stream_id(
     ctf_fs_comp_cls, ctf_traces_dir
 ):
+    trace_dir = ctf_traces_dir / "1/succeed/succeed1"
     res = bt2.QueryExecutor(
-        ctf_fs_comp_cls,
-        _QUERY_OBJECT,
-        {"inputs": [str(ctf_traces_dir / "1/succeed/succeed1")]},
+        ctf_fs_comp_cls, _QUERY_OBJECT, {"inputs": [str(trace_dir)]}
     ).query()
 
     assert len(res) == 1
     streams = sorted(res[0]["stream-infos"], key=lambda s: s["port-name"])
     assert len(streams) == 1
-    assert re.match(
-        r"^\{name: ``, uid: `2a6422d0-6cee-11e0-8c08-cb07d7b3a564`} \| "
-        r".*[/\\]tests[/\\]common-data[/\\]ctf-traces[/\\]1[/\\]succeed[/\\]succeed1[/\\]dummystream$",
-        str(streams[0]["port-name"]),
+    expected = (
+        "{name: ``, uid: `2a6422d0-6cee-11e0-8c08-cb07d7b3a564`} | 0 | "
+        + btu.posix_path_str(trace_dir / "dummystream")
     )
+    assert btu.posix_path_str(str(streams[0]["port-name"])) == expected
 
 
 @pytest.mark.parametrize("ctf_version", _CTF_VERSIONS)

@@ -101,6 +101,12 @@ def shared_lib_path(path: pathlib.Path) -> pathlib.Path:
         return path.with_suffix(f"{path.suffix}.so")
 
 
+# Returns `path` as a string with forward slashes only so that it
+# compares equal to a path which a component normalized on Windows.
+def posix_path_str(path: Union[str, pathlib.Path]) -> str:
+    return str(path).replace("\\", "/")
+
+
 # Cached set of standard plugins, loaded lazily and only once
 # by plugin_set().
 _plugin_set: Optional[bt2._PluginSet] = None
