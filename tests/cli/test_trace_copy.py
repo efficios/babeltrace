@@ -2,12 +2,21 @@
 # SPDX-FileCopyrightText: 2025 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
-import pytest
 import bt_tests_cli_utils as btu_cli
+
+# (CTF version, trace name) pairs of the succeed traces which contain
+# no events: copying them leaves nothing to compare.
+_EMPTY_TRACES = {
+    (1, "event-header-ts-packet-context-no-ts"),
+    (1, "meta-ctx-sequence"),
+    (1, "succeed4"),
+    (2, "meta-clk-cls-before-trace-cls"),
+    (2, "meta-ctx-sequence"),
+}
 
 
 # Returns a list of (CTF version, trace path) tuples for all
-# succeed traces.
+# non-empty succeed traces.
 def _succeed_traces(ctf_traces_dir):
     traces = []
 
@@ -15,7 +24,8 @@ def _succeed_traces(ctf_traces_dir):
         traces_dir = ctf_traces_dir / str(ctf_version) / "succeed"
 
         for trace_path in sorted(traces_dir.iterdir()):
-            traces.append((ctf_version, trace_path))
+            if (ctf_version, trace_path.name) not in _EMPTY_TRACES:
+                traces.append((ctf_version, trace_path))
 
     return traces
 
@@ -59,16 +69,14 @@ def _has_duplicate_timestamps(output_lines):
 # Tests that copying a trace with `sink.ctf.fs` produces an
 # identical trace.
 #
-# For each CTF version and each success trace:
+# For each CTF version and each non-empty success trace:
 #
-# 1. Read original trace with `--no-delta`, capture output.
-# 2. If empty output, skip (empty trace).
-# 3. Check for duplicate timestamps; if found, sort output for comparison.
-# 4. Copy trace using `sink.ctf.fs`.
-# 5. Read copied trace with `--no-delta` and compare with original.
+# 1. Read original trace with `--no-delta`, capture output, and make
+#    sure it's not empty.
+# 2. Check for duplicate timestamps; if found, sort output for comparison.
+# 3. Copy trace using `sink.ctf.fs`.
+# 4. Read copied trace with `--no-delta` and compare with original.
 def test_trace_copy(build_root_dir, ctf_version, trace_path, tmp_path):
-    trace_name = trace_path.name
-
     # Read original trace with `--no-delta`
     orig_result = btu_cli.run_cli(
         build_root_dir,
@@ -79,9 +87,8 @@ def test_trace_copy(build_root_dir, ctf_version, trace_path, tmp_path):
     orig_output = orig_result.stdout
     orig_lines = orig_output.strip().split("\n") if orig_output.strip() else []
 
-    # Skip empty trace
-    if not orig_lines or (len(orig_lines) == 1 and orig_lines[0] == ""):
-        pytest.skip(f"Empty trace `{trace_name}`: nothing to copy")
+    # An empty trace belongs to `_EMPTY_TRACES`
+    assert orig_lines, f"`{trace_path.name}` is empty: add it to `_EMPTY_TRACES`"
 
     # Check for duplicate timestamps and sort if needed
     needs_sorting = _has_duplicate_timestamps(orig_lines)

@@ -28,21 +28,23 @@ def _create_no_clk_cls(comp):
     return None
 
 
-# Determines if a test combination should be skipped.
-def _should_skip(create_clk_cls_func_1, create_clk_cls_func_2, msg_type_1, msg_type_2):
+# Returns whether or not a test combination is valid.
+def _is_valid_combo(
+    create_clk_cls_func_1, create_clk_cls_func_2, msg_type_1, msg_type_2
+):
     # It's not possible to create message iterator inactivity messages
-    # without a clock class. Skip those cases.
+    # without a clock class. Exclude those cases.
     if (
         msg_type_1 == _MsgType.MSG_ITER_INACTIVITY
         and create_clk_cls_func_1 is _create_no_clk_cls
     ):
-        return True
+        return False
 
     if (
         msg_type_2 == _MsgType.MSG_ITER_INACTIVITY
         and create_clk_cls_func_2 is _create_no_clk_cls
     ):
-        return True
+        return False
 
     # The test scenarios depend on the message with the first clock
     # class going through the muxer first.
@@ -63,14 +65,14 @@ def _should_skip(create_clk_cls_func_1, create_clk_cls_func_2, msg_type_1, msg_t
     #
     # Then there's no way for the first message to go through first.
     #
-    # Skip those cases.
+    # Exclude those cases.
     if (
         msg_type_1 == _MsgType.MSG_ITER_INACTIVITY
         and create_clk_cls_func_2 is _create_no_clk_cls
     ):
-        return True
+        return False
 
-    return False
+    return True
 
 
 class _TestSourceIter(bt2._UserMessageIterator):
@@ -188,9 +190,6 @@ def _run_succeed_test(
     muxer_comp_cls,
     dummy_comp_cls,
 ):
-    if _should_skip(create_clk_cls_func, create_clk_cls_func, msg_type_1, msg_type_2):
-        pytest.skip("Invalid test combination")
-
     error = _run_graph(
         create_clk_cls_func,
         create_clk_cls_func,
@@ -268,28 +267,58 @@ _MSG_TYPE_COMBOS = [
 ]
 
 
+# Returns the valid combinations, as pytest.param() objects, of the
+# parameter sets `clk_cls_params` and `_MSG_TYPE_COMBOS`.
+#
+# The first value of each parameter set of `clk_cls_params` is the
+# clock class creation function of the first source. If `same_clk_cls`
+# is true, then it's also the one of the second source; otherwise, the
+# second value is the one of the second source.
+def _clk_cls_msg_type_combo_params(clk_cls_params, same_clk_cls):
+    combos = []
+
+    for msg_types in _MSG_TYPE_COMBOS:
+        for clk_cls in clk_cls_params:
+            if _is_valid_combo(
+                clk_cls.values[0],
+                clk_cls.values[0 if same_clk_cls else 1],
+                *msg_types.values,
+            ):
+                combos.append(
+                    pytest.param(
+                        *clk_cls.values,
+                        *msg_types.values,
+                        id=f"{msg_types.id}-{clk_cls.id}",
+                    )
+                )
+
+    return combos
+
+
 @pytest.mark.parametrize(
-    ["create_clk_cls_func", "mip_version"],
-    [
-        pytest.param(_create_no_clk_cls, 0, id="no-clk-cls-mip-0"),
-        pytest.param(_create_no_clk_cls, 1, id="no-clk-cls-mip-1"),
-        pytest.param(
-            _create_unix_epoch_origin_clk_cls, 0, id="unix-epoch-origin-mip-0"
-        ),
-        pytest.param(
-            _create_unknown_origin_uuid_a_clk_cls,
-            0,
-            id="unknown-origin-same-uuid-mip-0",
-        ),
-        pytest.param(_create_known_origin_clk_cls, 1, id="known-origin-mip-1"),
-        pytest.param(
-            _create_unknown_origin_identity_clk_cls,
-            1,
-            id="unknown-origin-same-identity-mip-1",
-        ),
-    ],
+    ["create_clk_cls_func", "mip_version", "msg_type_1", "msg_type_2"],
+    _clk_cls_msg_type_combo_params(
+        [
+            pytest.param(_create_no_clk_cls, 0, id="no-clk-cls-mip-0"),
+            pytest.param(_create_no_clk_cls, 1, id="no-clk-cls-mip-1"),
+            pytest.param(
+                _create_unix_epoch_origin_clk_cls, 0, id="unix-epoch-origin-mip-0"
+            ),
+            pytest.param(
+                _create_unknown_origin_uuid_a_clk_cls,
+                0,
+                id="unknown-origin-same-uuid-mip-0",
+            ),
+            pytest.param(_create_known_origin_clk_cls, 1, id="known-origin-mip-1"),
+            pytest.param(
+                _create_unknown_origin_identity_clk_cls,
+                1,
+                id="unknown-origin-same-identity-mip-1",
+            ),
+        ],
+        same_clk_cls=True,
+    ),
 )
-@pytest.mark.parametrize(["msg_type_1", "msg_type_2"], _MSG_TYPE_COMBOS)
 def test_compat_clk_classes(
     create_clk_cls_func,
     mip_version,
@@ -349,144 +378,148 @@ def test_compat_clk_classes_same_instance(
         "create_clk_cls_func_2",
         "mip_version",
         "expected_cause_msg",
+        "msg_type_1",
+        "msg_type_2",
     ],
-    [
-        # No clock class followed by clock class (both MIP versions)
-        pytest.param(
-            _create_no_clk_cls,
-            _create_unix_epoch_origin_clk_cls,
-            0,
-            "Expecting no clock class, got one",
-            id="no-clk-cls-then-clk-cls-mip-0",
-        ),
-        pytest.param(
-            _create_no_clk_cls,
-            _create_unix_epoch_origin_clk_cls,
-            1,
-            "Expecting no clock class, got one",
-            id="no-clk-cls-then-clk-cls-mip-1",
-        ),
-        # MIP 0: Unix epoch origin errors
-        pytest.param(
-            _create_unix_epoch_origin_clk_cls,
-            _create_no_clk_cls,
-            0,
-            "Expecting a clock class with a Unix epoch origin, got none",
-            id="unix-epoch-then-no-clk-cls-mip-0",
-        ),
-        pytest.param(
-            _create_unix_epoch_origin_clk_cls,
-            _create_unknown_origin_no_uuid_clk_cls,
-            0,
-            "Expecting a clock class with a Unix epoch origin, got one with an unknown origin",
-            id="unix-epoch-then-unknown-origin-mip-0",
-        ),
-        # MIP 0: Unknown origin with UUID errors
-        pytest.param(
-            _create_unknown_origin_uuid_a_clk_cls,
-            _create_no_clk_cls,
-            0,
-            "Expecting a clock class with an unknown origin and a specific UUID, got none",
-            id="unknown-origin-uuid-then-no-clk-cls-mip-0",
-        ),
-        pytest.param(
-            _create_unknown_origin_uuid_a_clk_cls,
-            _create_unix_epoch_origin_clk_cls,
-            0,
-            "Expecting a clock class with an unknown origin and a specific UUID, got one with a Unix epoch origin",
-            id="unknown-origin-uuid-then-unix-epoch-mip-0",
-        ),
-        pytest.param(
-            _create_unknown_origin_uuid_a_clk_cls,
-            _create_unknown_origin_no_uuid_clk_cls,
-            0,
-            "Expecting a clock class with an unknown origin and a specific UUID, got one without a UUID",
-            id="unknown-origin-uuid-then-no-uuid-mip-0",
-        ),
-        pytest.param(
-            _create_unknown_origin_uuid_a_clk_cls,
-            _create_unknown_origin_uuid_b_clk_cls,
-            0,
-            "Expecting a clock class with an unknown origin and a specific UUID, got one with a different UUID",
-            id="unknown-origin-uuid-then-different-uuid-mip-0",
-        ),
-        # MIP 0: Unknown origin without UUID errors
-        pytest.param(
-            _create_unknown_origin_no_uuid_clk_cls,
-            _create_no_clk_cls,
-            0,
-            "Expecting a clock class, got none",
-            id="unknown-origin-no-uuid-then-no-clk-cls-mip-0",
-        ),
-        pytest.param(
-            _create_unknown_origin_no_uuid_clk_cls,
-            _create_unknown_origin_no_uuid_clk_cls,
-            0,
-            "Unexpected clock class",
-            id="unknown-origin-no-uuid-then-different-clk-cls-mip-0",
-        ),
-        # MIP 1: Known origin errors
-        pytest.param(
-            _create_unix_epoch_origin_clk_cls,
-            _create_no_clk_cls,
-            1,
-            "Expecting a clock class with a known origin, got none",
-            id="known-origin-then-no-clk-cls-mip-1",
-        ),
-        pytest.param(
-            _create_unix_epoch_origin_clk_cls,
-            _create_unknown_origin_no_identity_clk_cls,
-            1,
-            "Expecting a clock class with a known origin, got one with an unknown origin",
-            id="known-origin-then-unknown-origin-mip-1",
-        ),
-        # MIP 1: Unknown origin with identity errors
-        pytest.param(
-            _create_unknown_origin_identity_clk_cls,
-            _create_no_clk_cls,
-            1,
-            "Expecting a clock class with an unknown origin and a specific identity, got none",
-            id="unknown-origin-identity-then-no-clk-cls-mip-1",
-        ),
-        pytest.param(
-            _create_unknown_origin_identity_clk_cls,
-            _create_unix_epoch_origin_clk_cls,
-            1,
-            "Expecting a clock class with an unknown origin and a specific identity, got one with a known origin",
-            id="unknown-origin-identity-then-known-origin-mip-1",
-        ),
-        pytest.param(
-            _create_unknown_origin_identity_clk_cls,
-            _create_unknown_origin_no_identity_clk_cls,
-            1,
-            "Expecting a clock class with an unknown origin and a specific identity, got one without identity",
-            id="unknown-origin-identity-then-no-identity-mip-1",
-        ),
-        pytest.param(
-            _create_unknown_origin_identity_clk_cls,
-            _create_unknown_origin_different_identity_clk_cls,
-            1,
-            "Expecting a clock class with an unknown origin and a specific identity, got one with a different identity",
-            id="unknown-origin-identity-then-different-identity-mip-1",
-        ),
-        # MIP 1: Unknown origin without identity errors
-        pytest.param(
-            _create_unknown_origin_no_identity_clk_cls,
-            _create_no_clk_cls,
-            1,
-            "Expecting a clock class, got none",
-            id="unknown-origin-no-identity-then-no-clk-cls-mip-1",
-        ),
-        pytest.param(
-            _create_unknown_origin_no_identity_clk_cls,
-            _create_unknown_origin_no_identity_clk_cls,
-            1,
-            "Unexpected clock class",
-            id="unknown-origin-no-identity-then-different-clk-cls-mip-1",
-        ),
-    ],
+    _clk_cls_msg_type_combo_params(
+        [
+            # No clock class followed by clock class (both MIP versions)
+            pytest.param(
+                _create_no_clk_cls,
+                _create_unix_epoch_origin_clk_cls,
+                0,
+                "Expecting no clock class, got one",
+                id="no-clk-cls-then-clk-cls-mip-0",
+            ),
+            pytest.param(
+                _create_no_clk_cls,
+                _create_unix_epoch_origin_clk_cls,
+                1,
+                "Expecting no clock class, got one",
+                id="no-clk-cls-then-clk-cls-mip-1",
+            ),
+            # MIP 0: Unix epoch origin errors
+            pytest.param(
+                _create_unix_epoch_origin_clk_cls,
+                _create_no_clk_cls,
+                0,
+                "Expecting a clock class with a Unix epoch origin, got none",
+                id="unix-epoch-then-no-clk-cls-mip-0",
+            ),
+            pytest.param(
+                _create_unix_epoch_origin_clk_cls,
+                _create_unknown_origin_no_uuid_clk_cls,
+                0,
+                "Expecting a clock class with a Unix epoch origin, got one with an unknown origin",
+                id="unix-epoch-then-unknown-origin-mip-0",
+            ),
+            # MIP 0: Unknown origin with UUID errors
+            pytest.param(
+                _create_unknown_origin_uuid_a_clk_cls,
+                _create_no_clk_cls,
+                0,
+                "Expecting a clock class with an unknown origin and a specific UUID, got none",
+                id="unknown-origin-uuid-then-no-clk-cls-mip-0",
+            ),
+            pytest.param(
+                _create_unknown_origin_uuid_a_clk_cls,
+                _create_unix_epoch_origin_clk_cls,
+                0,
+                "Expecting a clock class with an unknown origin and a specific UUID, got one with a Unix epoch origin",
+                id="unknown-origin-uuid-then-unix-epoch-mip-0",
+            ),
+            pytest.param(
+                _create_unknown_origin_uuid_a_clk_cls,
+                _create_unknown_origin_no_uuid_clk_cls,
+                0,
+                "Expecting a clock class with an unknown origin and a specific UUID, got one without a UUID",
+                id="unknown-origin-uuid-then-no-uuid-mip-0",
+            ),
+            pytest.param(
+                _create_unknown_origin_uuid_a_clk_cls,
+                _create_unknown_origin_uuid_b_clk_cls,
+                0,
+                "Expecting a clock class with an unknown origin and a specific UUID, got one with a different UUID",
+                id="unknown-origin-uuid-then-different-uuid-mip-0",
+            ),
+            # MIP 0: Unknown origin without UUID errors
+            pytest.param(
+                _create_unknown_origin_no_uuid_clk_cls,
+                _create_no_clk_cls,
+                0,
+                "Expecting a clock class, got none",
+                id="unknown-origin-no-uuid-then-no-clk-cls-mip-0",
+            ),
+            pytest.param(
+                _create_unknown_origin_no_uuid_clk_cls,
+                _create_unknown_origin_no_uuid_clk_cls,
+                0,
+                "Unexpected clock class",
+                id="unknown-origin-no-uuid-then-different-clk-cls-mip-0",
+            ),
+            # MIP 1: Known origin errors
+            pytest.param(
+                _create_unix_epoch_origin_clk_cls,
+                _create_no_clk_cls,
+                1,
+                "Expecting a clock class with a known origin, got none",
+                id="known-origin-then-no-clk-cls-mip-1",
+            ),
+            pytest.param(
+                _create_unix_epoch_origin_clk_cls,
+                _create_unknown_origin_no_identity_clk_cls,
+                1,
+                "Expecting a clock class with a known origin, got one with an unknown origin",
+                id="known-origin-then-unknown-origin-mip-1",
+            ),
+            # MIP 1: Unknown origin with identity errors
+            pytest.param(
+                _create_unknown_origin_identity_clk_cls,
+                _create_no_clk_cls,
+                1,
+                "Expecting a clock class with an unknown origin and a specific identity, got none",
+                id="unknown-origin-identity-then-no-clk-cls-mip-1",
+            ),
+            pytest.param(
+                _create_unknown_origin_identity_clk_cls,
+                _create_unix_epoch_origin_clk_cls,
+                1,
+                "Expecting a clock class with an unknown origin and a specific identity, got one with a known origin",
+                id="unknown-origin-identity-then-known-origin-mip-1",
+            ),
+            pytest.param(
+                _create_unknown_origin_identity_clk_cls,
+                _create_unknown_origin_no_identity_clk_cls,
+                1,
+                "Expecting a clock class with an unknown origin and a specific identity, got one without identity",
+                id="unknown-origin-identity-then-no-identity-mip-1",
+            ),
+            pytest.param(
+                _create_unknown_origin_identity_clk_cls,
+                _create_unknown_origin_different_identity_clk_cls,
+                1,
+                "Expecting a clock class with an unknown origin and a specific identity, got one with a different identity",
+                id="unknown-origin-identity-then-different-identity-mip-1",
+            ),
+            # MIP 1: Unknown origin without identity errors
+            pytest.param(
+                _create_unknown_origin_no_identity_clk_cls,
+                _create_no_clk_cls,
+                1,
+                "Expecting a clock class, got none",
+                id="unknown-origin-no-identity-then-no-clk-cls-mip-1",
+            ),
+            pytest.param(
+                _create_unknown_origin_no_identity_clk_cls,
+                _create_unknown_origin_no_identity_clk_cls,
+                1,
+                "Unexpected clock class",
+                id="unknown-origin-no-identity-then-different-clk-cls-mip-1",
+            ),
+        ],
+        same_clk_cls=False,
+    ),
 )
-@pytest.mark.parametrize(["msg_type_1", "msg_type_2"], _MSG_TYPE_COMBOS)
 def test_incompat_clk_classes(
     create_clk_cls_func_1,
     create_clk_cls_func_2,
@@ -497,11 +530,6 @@ def test_incompat_clk_classes(
     muxer_comp_cls,
     dummy_comp_cls,
 ):
-    if _should_skip(
-        create_clk_cls_func_1, create_clk_cls_func_2, msg_type_1, msg_type_2
-    ):
-        pytest.skip("Invalid test combination")
-
     error = _run_graph(
         create_clk_cls_func_1,
         create_clk_cls_func_2,
