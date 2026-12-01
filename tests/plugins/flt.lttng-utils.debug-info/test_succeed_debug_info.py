@@ -110,11 +110,11 @@ def test_compare_ctf_src_trace(
 #
 # Both are expected to be identical.
 @pytest.mark.parametrize("mip_version", _MIP_VERSIONS)
-def test_compare_complete_src_trace(mip_version, details_comp_cls, debug_info_comp_cls):
+def test_compare_complete_src_trace(
+    mip_version, details_comp_cls, debug_info_comp_cls, all_fields_comp_cls
+):
     _compare_with_without_debug_info(
-        bt2.ComponentSpec(
-            btu.plugin_by_name("trace-ir-test").source_component_classes["AllFields"]
-        ),
+        bt2.ComponentSpec(all_fields_comp_cls),
         mip_version,
         details_comp_cls,
         debug_info_comp_cls,

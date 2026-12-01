@@ -105,6 +105,11 @@ def dmesg_comp_cls() -> bt2.SourceComponentClassConst:
 
 
 @pytest.fixture(scope="session")
+def all_fields_comp_cls() -> bt2.SourceComponentClassConst:
+    return btu.plugin_by_name("trace-ir-test").source_component_classes["AllFields"]
+
+
+@pytest.fixture(scope="session")
 def dummy_comp_cls() -> bt2.SinkComponentClassConst:
     return btu.plugin_by_name("utils").sink_component_classes["dummy"]
 
