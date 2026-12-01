@@ -1106,15 +1106,23 @@ void write_field_class(struct details_write_ctx *ctx, const bt_field_class *fc)
 		color_fg_blue(ctx), type, color_reset(ctx));
 
 	/* Write field class's single-line properties */
-	if (fc_type == BT_FIELD_CLASS_TYPE_BIT_ARRAY &&
-			ctx->details_comp->mip_version >= 1) {
-		uint64_t flag_count =
-			bt_field_class_bit_array_get_flag_count(fc);
+	if (fc_type == BT_FIELD_CLASS_TYPE_BIT_ARRAY) {
+		g_string_append_printf(ctx->str, " (%s%" PRIu64 "-bit%s",
+			color_bold(ctx),
+			bt_field_class_bit_array_get_length(fc),
+			color_reset(ctx));
 
-		g_string_append(ctx->str, " (");
-		write_uint_prop_value(ctx, flag_count);
-		g_string_append_printf(ctx->str, " flag%s)",
-			plural(flag_count));
+		if (ctx->details_comp->mip_version >= 1) {
+			uint64_t flag_count =
+				bt_field_class_bit_array_get_flag_count(fc);
+
+			g_string_append(ctx->str, ", ");
+			write_uint_prop_value(ctx, flag_count);
+			g_string_append_printf(ctx->str, " flag%s",
+				plural(flag_count));
+		}
+
+		g_string_append_c(ctx->str, ')');
 	} else if (bt_field_class_type_is(
 			fc_type, BT_FIELD_CLASS_TYPE_ENUMERATION)) {
 		uint64_t mapping_count =
