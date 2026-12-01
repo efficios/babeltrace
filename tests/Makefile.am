@@ -175,6 +175,8 @@ EXTRA_DIST = \
 	plugins/sink.text.details/names-without-uid-mip1.expect \
 	plugins/sink.text.details/no-packet-context.expect \
 	plugins/sink.text.details/test_succeed_details.py \
+	plugins/sink.text.pretty/all-fields-mip0.expect \
+	plugins/sink.text.pretty/all-fields-mip1.expect \
 	plugins/sink.text.pretty/data/jan-jul.mctf \
 	plugins/sink.text.pretty/data/monrovia-1971.mctf \
 	plugins/sink.text.pretty/test_pretty.py \

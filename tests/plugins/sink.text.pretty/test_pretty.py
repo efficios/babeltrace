@@ -107,6 +107,28 @@ def test_ts_after_2038(pretty_comp_cls, tmp_path: pathlib.Path):
     )
 
 
+# Tests the output of a `sink.text.pretty` component for the event of
+# `src.trace-ir-test.AllFields`.
+@pytest.mark.parametrize(
+    "mip_version", [pytest.param(0, id="mip-0"), pytest.param(1, id="mip-1")]
+)
+def test_all_fields(
+    pretty_comp_cls, all_fields_comp_cls, mip_version, tmp_path: pathlib.Path
+):
+    out_path = tmp_path / "output.txt"
+    btu.convert(
+        bt2.ComponentSpec(all_fields_comp_cls),
+        btu.SinkComponentSpec(
+            pretty_comp_cls, {"path": str(out_path), "color": "never"}
+        ),
+        mip_version=mip_version,
+    )
+    btu.assert_output_matches(
+        out_path.read_text(encoding="utf-8"),
+        btu.this_src_dir(__file__) / f"all-fields-mip{mip_version}.expect",
+    )
+
+
 # Directory of the `.mctf` files which only tests of this module use
 # (as opposed to the common CTF traces, see
 # `test_pretty_common_ctf.py`).
