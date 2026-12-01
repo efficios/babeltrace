@@ -220,7 +220,7 @@ def test_getitem_invalid_key(trace_with_some_streams):
         trace_with_some_streams[18]
 
 
-def test_destruction_listener():
+def test_destruction_listener(mip_version):
     def on_tc_destruction(tc):
         nonlocal num_tc_destroyed_calls
 
@@ -234,7 +234,7 @@ def test_destruction_listener():
 
     num_tc_destroyed_calls = 0
     num_trace_destroyed_calls = 0
-    tc = utils.def_tc()
+    tc = utils.create_tc(mip_version)
     sc = tc.create_stream_class()
     trace = tc()
     stream = trace.create_stream(sc)
@@ -282,13 +282,13 @@ def test_remove_destruction_listener_wrong_type(def_tc):
         trace.remove_destruction_listener(123)
 
 
-def test_remove_destruction_listener_wrong_object():
+def test_remove_destruction_listener_wrong_object(mip_version):
     def on_trace_destruction(trace):
         pass
 
-    tc_1 = utils.def_tc()
+    tc_1 = utils.create_tc(mip_version)
     trace_1 = tc_1()
-    tc_2 = utils.def_tc()
+    tc_2 = utils.create_tc(mip_version)
     trace_2 = tc_2()
     handle_1 = trace_1.add_destruction_listener(on_trace_destruction)
 
