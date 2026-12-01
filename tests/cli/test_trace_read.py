@@ -2,6 +2,10 @@
 # SPDX-FileCopyrightText: 2025 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
+import pathlib
+
 import pytest
 import bt_tests_utils as btu
 import bt_tests_cli_utils as btu_cli
@@ -14,5 +18,5 @@ import bt_tests_cli_utils as btu_cli
         for trace_path in sorted((btu.CTF_TRACES_DIR / "1/fail").iterdir())
     ],
 )
-def test_fail_trace(fail_trace):
+def test_fail_trace(fail_trace: pathlib.Path):
     assert btu_cli.run_cli([str(fail_trace)]).returncode != 0
