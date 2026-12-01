@@ -832,21 +832,23 @@ class TestDynArray(_TestDynArray):
 @pytest.mark.mip_versions(0)
 class TestDynArrayWithLenField(_TestDynArray):
     @pytest.fixture
-    def create_fc_func(self, def_tc):
+    def len_fc(self, def_tc):
+        return def_tc.create_unsigned_integer_field_class(12)
+
+    # Returns a callable which creates a dynamic array field class with
+    # a length field, passing `*args` and `**kwargs` after the length
+    # field class.
+    @pytest.fixture
+    def create_fc_func(self, def_tc, elem_fc, len_fc):
         def func(*args, **kwargs):
             return def_tc.create_dynamic_array_field_class(
-                def_tc.create_signed_integer_field_class(23),
-                def_tc.create_unsigned_integer_field_class(12),
-                *args,
-                **kwargs,
+                elem_fc, len_fc, *args, **kwargs
             )
 
         return func
 
     @pytest.fixture
-    def const_fc(self, def_tc):
-        len_fc = def_tc.create_unsigned_integer_field_class(12)
-
+    def const_fc(self, def_tc, fc, len_fc):
         def value_setter(field):
             field["len"] = 0
             field["dyn_array"] = []
@@ -854,25 +856,12 @@ class TestDynArrayWithLenField(_TestDynArray):
         return utils.create_const_fc(
             def_tc,
             def_tc.create_structure_field_class(
-                members=(
-                    ("len", len_fc),
-                    (
-                        "dyn_array",
-                        def_tc.create_dynamic_array_field_class(
-                            def_tc.create_signed_integer_field_class(23), len_fc
-                        ),
-                    ),
-                )
+                members=(("len", len_fc), ("dyn_array", fc))
             ),
             value_setter,
         )["dyn_array"].field_class
 
-    @pytest.fixture
-    def len_fc(self, def_tc):
-        return def_tc.create_unsigned_integer_field_class(12)
-
-    def test_create_def(self, def_tc, elem_fc, len_fc):
-        fc = def_tc.create_dynamic_array_field_class(elem_fc, len_fc)
+    def test_create_def(self, fc, elem_fc):
         assert fc.element_field_class.addr == elem_fc.addr
         assert fc.length_field_path is None
         assert len(fc.user_attributes) == 0
