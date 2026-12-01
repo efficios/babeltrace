@@ -769,6 +769,7 @@ bt_field_bit_array_get_active_flag_labels(const struct bt_field *field,
 	BT_ASSERT_PRE_DEV_FIELD_IS_SET("field", field);
 	BT_ASSERT_PRE_DEV_FIELD_HAS_CLASS_TYPE("field", field,
 		"bit-array-field", BT_FIELD_CLASS_TYPE_BIT_ARRAY, "Field");
+	BT_ASSERT_PRE_DEV_FC_MIP_VERSION_GE(field->class, 1);
 	BT_ASSERT_PRE_DEV_NON_NULL("label-array-output", label_array,
 		"Label array (output)");
 	BT_ASSERT_PRE_DEV_NON_NULL("count-output", count, "Count (output)");

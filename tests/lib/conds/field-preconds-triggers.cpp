@@ -605,6 +605,23 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
     addEventPayloadFieldTrigger(
         triggers,
         [](const auto traceCls) {
+            return singleMemberStructFc(traceCls, *traceCls.createBitArrayFieldClass(8));
+        },
+        [](const auto libStructFieldPtr) {
+            const auto bitArrayField = firstMember(libStructFieldPtr);
+
+            bt_field_bit_array_set_value_as_integer(bitArrayField, 0);
+
+            bt_field_class_bit_array_flag_label_array labels;
+            std::uint64_t count = 0;
+
+            bt_field_bit_array_get_active_flag_labels(bitArrayField, &labels, &count);
+        },
+        "field-bit-array-get-active-flag-labels:mip-version-is-valid");
+
+    addEventPayloadFieldTrigger(
+        triggers,
+        [](const auto traceCls) {
             return singleMemberStructFc(traceCls, *traceCls.createUnsignedEnumerationFieldClass());
         },
         [](const auto libStructFieldPtr) {
