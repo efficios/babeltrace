@@ -87,6 +87,32 @@ CTF_TRACES_DIR = COMMON_DATA_DIR / "ctf-traces"
 CLI_PATH = BUILD_ROOT_DIR / "src/cli/babeltrace2"
 
 
+# Valid combination of major CTF version and MIP version.
+class CtfMipCombo(NamedTuple):
+    # Major CTF version (1 or 2)
+    ctf_version: int
+
+    # MIP version
+    mip_version: int
+
+    # Test ID of this combination (for example, `ctf-1.8-mip-0`)
+    @property
+    def id(self) -> str:
+        return f"ctf-{'1.8' if self.ctf_version == 1 else '2'}-mip-{self.mip_version}"
+
+
+# Valid CTF/MIP combinations: CTF 1.8 with any MIP version, or CTF 2
+# with MIP 1 only.
+CTF_MIP_COMBOS = [CtfMipCombo(1, 0), CtfMipCombo(1, 1), CtfMipCombo(2, 1)]
+
+# `CTF_MIP_COMBOS` as pytest parameters with their IDs.
+#
+# Typical usage:
+#
+#     @pytest.mark.parametrize(["ctf_version", "mip_version"], btu.CTF_MIP_PARAMS)
+CTF_MIP_PARAMS = [pytest.param(*combo, id=combo.id) for combo in CTF_MIP_COMBOS]
+
+
 class OsType(enum.Enum):
     # MinGW (Windows)
     MINGW = "mingw"

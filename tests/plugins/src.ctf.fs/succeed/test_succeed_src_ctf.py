@@ -29,15 +29,6 @@ def _find_expect_file(test_name, ctf_version, mip_version):
     )
 
 
-# Valid CTF/MIP combinations: CTF 1.8 with any MIP, or any CTF with
-# MIP 1 (CTF 2 + MIP 0 is invalid).
-_CTF_MIP_COMBOS = [
-    pytest.param(1, 0, id="ctf-1.8-mip-0"),
-    pytest.param(1, 1, id="ctf-1.8-mip-1"),
-    pytest.param(2, 1, id="ctf-2-mip-1"),
-]
-
-
 # Test for generated trace using the `gen-trace-simple` binary.
 def test_generated_trace_simple(tmp_path):
     trace_dir = tmp_path / "trace"
@@ -80,9 +71,9 @@ _MULTI_CTF_VERSION_TRACE_NAMES = [
 @pytest.mark.parametrize(
     ["trace_name", "ctf_version", "mip_version"],
     [
-        pytest.param(trace_name, *combo.values, id=f"{trace_name}-{combo.id}")
+        pytest.param(trace_name, *combo, id=f"{trace_name}-{combo.id}")
         for trace_name in _MULTI_CTF_VERSION_TRACE_NAMES
-        for combo in _CTF_MIP_COMBOS
+        for combo in btu.CTF_MIP_COMBOS
     ]
     + [
         # Traces which exist in a single CTF version
@@ -123,7 +114,7 @@ def test_meta_trailing_byte(dummy_comp_cls, capfd):
 
 # Test that packet end messages are correctly emitted for traces with
 # event records occurring after the packet end timestamp.
-@pytest.mark.parametrize(["ctf_version", "mip_version"], _CTF_MIP_COMBOS)
+@pytest.mark.parametrize(["ctf_version", "mip_version"], btu.CTF_MIP_PARAMS)
 @pytest.mark.parametrize("trace_name", ["lttng-event-after-packet", "lttng-crash"])
 def test_packet_end(details_comp_cls, trace_name, ctf_version, mip_version):
     with tempfile.TemporaryDirectory(prefix="bt-test-packet-end-") as temp_dir:
@@ -177,7 +168,7 @@ def test_clock_offset_goes_back_in_time():
 
 # Test the `force-clock-class-origin-unix-epoch` parameter with
 # two traces.
-@pytest.mark.parametrize(["ctf_version", "mip_version"], _CTF_MIP_COMBOS)
+@pytest.mark.parametrize(["ctf_version", "mip_version"], btu.CTF_MIP_PARAMS)
 def test_force_origin_unix_epoch(ctf_version, mip_version):
     btu.convert_sink_text_details_test(
         [

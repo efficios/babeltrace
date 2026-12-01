@@ -25,16 +25,7 @@ def _find_expect_file(expect_dir, test_name, ctf_version, mip_version):
     )
 
 
-@pytest.mark.parametrize(
-    ["ctf_version", "mip_version"],
-    # Valid CTF/MIP combinations: CTF 1.8 with any MIP, or any CTF with
-    # MIP 1 (CTF 2 + MIP 0 is invalid).
-    [
-        pytest.param(1, 0, id="ctf-1.8-mip-0"),
-        pytest.param(1, 1, id="ctf-1.8-mip-1"),
-        pytest.param(2, 1, id="ctf-2-mip-1"),
-    ],
-)
+@pytest.mark.parametrize(["ctf_version", "mip_version"], btu.CTF_MIP_PARAMS)
 @pytest.mark.parametrize(
     ["test_name", "trace_name", "details_params"],
     [
