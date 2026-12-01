@@ -1111,7 +1111,7 @@ void write_field_class(struct details_write_ctx *ctx, const bt_field_class *fc)
 		uint64_t flag_count =
 			bt_field_class_bit_array_get_flag_count(fc);
 
-		write_sp(ctx);
+		g_string_append(ctx->str, " (");
 		write_uint_prop_value(ctx, flag_count);
 		g_string_append_printf(ctx->str, " flag%s)",
 			plural(flag_count));
