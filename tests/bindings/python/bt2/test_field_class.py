@@ -1044,22 +1044,18 @@ class TestOptWithBoolSel(_TestOptWithSel):
         assert not fc.selector_is_reversed
         assert len(fc.user_attributes) == 0
 
-    def test_create_selector_is_reversed_wrong_type(self, def_tc, content_fc, sel_fc):
+    def test_create_selector_is_reversed_wrong_type(self, create_fc_func):
         with pytest.raises(TypeError):
-            def_tc.create_option_field_class_with_bool_selector_field(
-                content_fc, sel_fc, selector_is_reversed=23
-            )
+            create_fc_func(selector_is_reversed=23)
 
     def test_create_invalid_selector_type(self, def_tc, content_fc):
         with pytest.raises(TypeError):
             def_tc.create_option_field_class_with_bool_selector_field(content_fc, 17)
 
-    def test_attr_selector_is_reversed(self, def_tc, content_fc, sel_fc):
-        assert def_tc.create_option_field_class_with_bool_selector_field(
-            content_fc, sel_fc, selector_is_reversed=True
-        ).selector_is_reversed
+    def test_attr_selector_is_reversed(self, create_fc_func):
+        assert create_fc_func(selector_is_reversed=True).selector_is_reversed
 
-    def test_const_attr_selector_is_reversed(self, def_tc, content_fc, sel_fc):
+    def test_const_attr_selector_is_reversed(self, def_tc, create_fc_func, sel_fc):
         def value_setter(field):
             field["opt"].has_field = False
 
@@ -1068,12 +1064,7 @@ class TestOptWithBoolSel(_TestOptWithSel):
             def_tc.create_structure_field_class(
                 members=(
                     ("selecteux", sel_fc),
-                    (
-                        "opt",
-                        def_tc.create_option_field_class_with_bool_selector_field(
-                            content_fc, sel_fc, selector_is_reversed=True
-                        ),
-                    ),
+                    ("opt", create_fc_func(selector_is_reversed=True)),
                 )
             ),
             value_setter,
@@ -1136,17 +1127,23 @@ class TestOptWithBoolSel(_TestOptWithSel):
 #
 # Provides:
 #
-# • create_fc_func() and deprecated_create_fc_func() fixtures.
+# • create_fc_func(), create_fc_with_ranges_func(), and
+#   deprecated_create_fc_func() fixtures.
+#
 # • Common tests.
 class _TestOptWithIntSel(_TestOptWithSel):
     @pytest.fixture
-    def create_fc_func(self, def_tc, content_fc, sel_fc, ranges):
-        return functools.partial(
-            def_tc.create_option_field_class_with_integer_selector_field,
-            content_fc,
-            sel_fc,
-            ranges,
-        )
+    def create_fc_with_ranges_func(self, def_tc, content_fc, sel_fc):
+        def func(ranges, *args, **kwargs):
+            return def_tc.create_option_field_class_with_integer_selector_field(
+                content_fc, sel_fc, ranges, *args, **kwargs
+            )
+
+        return func
+
+    @pytest.fixture
+    def create_fc_func(self, create_fc_with_ranges_func, ranges):
+        return functools.partial(create_fc_with_ranges_func, ranges)
 
     @pytest.fixture
     def deprecated_create_fc_func(self, def_tc, content_fc, sel_fc, ranges):
@@ -1162,11 +1159,13 @@ class _TestOptWithIntSel(_TestOptWithSel):
         assert fc.ranges == ranges
         assert len(fc.user_attributes) == 0
 
-    def test_create_ranges_wrong_type(self, def_tc, content_fc, sel_fc):
+    def test_create_ranges_wrong_type(self, create_fc_with_ranges_func):
         with pytest.raises(TypeError):
-            def_tc.create_option_field_class_with_integer_selector_field(
-                content_fc, sel_fc, 23
-            )
+            create_fc_with_ranges_func(23)
+
+    def test_create_ranges_empty(self, create_fc_with_ranges_func, ranges):
+        with pytest.raises(ValueError):
+            create_fc_with_ranges_func(type(ranges)())
 
     def test_create_invalid_sel_type(self, def_tc, content_fc, ranges):
         with pytest.raises(TypeError):
@@ -1190,12 +1189,6 @@ class TestOptWithUIntSel(_TestOptWithIntSel):
     def ranges(self):
         return bt2.UnsignedIntegerRangeSet([(1, 3), (18, 44)])
 
-    def test_create_ranges_empty(self, def_tc, content_fc, sel_fc):
-        with pytest.raises(ValueError):
-            def_tc.create_option_field_class_with_integer_selector_field(
-                content_fc, sel_fc, bt2.UnsignedIntegerRangeSet()
-            )
-
 
 class TestOptWithSIntSel(_TestOptWithIntSel):
     @pytest.fixture
@@ -1205,12 +1198,6 @@ class TestOptWithSIntSel(_TestOptWithIntSel):
     @pytest.fixture
     def ranges(self):
         return bt2.SignedIntegerRangeSet([(-10, -4), (18, 44)])
-
-    def test_create_ranges_empty(self, def_tc, content_fc, sel_fc):
-        with pytest.raises(ValueError):
-            def_tc.create_option_field_class_with_integer_selector_field(
-                content_fc, sel_fc, bt2.SignedIntegerRangeSet()
-            )
 
 
 # Subclass must satisfy the requirements of `_TestBase`.
