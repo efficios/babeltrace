@@ -159,3 +159,16 @@ def test_details_names(test_name, mip_version, details_params):
         details_params=details_params,
         mip_version=mip_version,
     )
+
+
+# Tests the output of a `sink.text.details` component for the event of
+# `src.trace-ir-test.AllFields`.
+@pytest.mark.parametrize(
+    "mip_version", [pytest.param(0, id="mip-0"), pytest.param(1, id="mip-1")]
+)
+def test_details_all_fields(all_fields_comp_cls, mip_version):
+    btu.convert_sink_text_details_test(
+        bt2.ComponentSpec(all_fields_comp_cls),
+        btu.this_src_dir(__file__) / f"all-fields-mip{mip_version}.expect",
+        mip_version=mip_version,
+    )

@@ -1,0 +1,135 @@
+Trace class:
+  Stream class (ID 0):
+    Supports packets: No
+    Supports discarded events: No
+    Supports discarded packets: No
+    Event class (ID 0):
+      Payload field class: Structure (37 members):
+        bool: Boolean
+        real_single: Single-precision real
+        real_double: Double-precision real
+        bit-array: Bit array (16-bit, 2 flags):
+          flag1: [1, 3] [6, 9]
+          flag2: [4, 6]
+        int32: Signed integer (32-bit, Base 10)
+        int3: Signed integer (3-bit, Base 10)
+        int9_hex: Signed integer (9-bit, Base 16)
+        uint32: Unsigned integer (32-bit, Base 10)
+        uint61: Unsigned integer (61-bit, Base 10)
+        uint5_oct: Unsigned integer (5-bit, Base 8)
+        struct: Structure (2 members):
+          str: String
+          option_real: Option (no selector):
+            Content: Double-precision real
+        string: String
+        dynamic-array-without-length-field: Dynamic array (no length field):
+          Element: Double-precision real
+        dynamic-array-with-length-field-length: Unsigned integer (19-bit, Base 10)
+        dynamic-array-with-length-field: Dynamic array (with length field) (Length field location [Event payload: dynamic-array-with-length-field-length]):
+          Element: Double-precision real
+        static-array: Static array (Length 3):
+          Element: String
+        option-without-selector-field-without-value: Option (no selector):
+          Content: Double-precision real
+        option-without-selector-field-with-value: Option (no selector):
+          Content: String
+        option-with-bool-selector-field-selector-true: Boolean
+        option-with-bool-selector-field-selector-false: Boolean
+        option-with-bool-selector-field-with-value: Option (boolean selector) (Selector field location [Event payload: option-with-bool-selector-field-selector-true]):
+          Selector is reversed: No
+          Content: String
+        option-with-bool-selector-field-without-value: Option (boolean selector) (Selector field location [Event payload: option-with-bool-selector-field-selector-false]):
+          Selector is reversed: No
+          Content: String
+        option-with-reversed-bool-selector-field-with-value: Option (boolean selector) (Selector field location [Event payload: option-with-bool-selector-field-selector-false]):
+          Selector is reversed: Yes
+          Content: String
+        option-with-reversed-bool-selector-field-without-value: Option (boolean selector) (Selector field location [Event payload: option-with-bool-selector-field-selector-true]):
+          Selector is reversed: Yes
+          Content: String
+        option-with-unsigned-integer-selector-field-selector: Unsigned integer (8-bit, Base 10)
+        option-with-unsigned-integer-selector-field: Option (unsigned integer selector) (Selector field location [Event payload: option-with-unsigned-integer-selector-field-selector]):
+          Selector ranges: [1, 3] [18, 44]
+          Content: String
+        option-with-signed-integer-selector-field-selector: Signed integer (8-bit, Base 10)
+        option-with-signed-integer-selector-field: Option (signed integer selector) (Selector field location [Event payload: option-with-signed-integer-selector-field-selector]):
+          Selector ranges: [1, 3] [18, 44]
+          Content: String
+        variant-without-selector-field: Variant (no selector) (2 options):
+          opt1: String
+          Unnamed: String
+        variant-with-unsigned-integer-selector-field-selector: Unsigned integer (8-bit, Base 10)
+        variant-with-unsigned-integer-selector-field: Variant (unsigned integer selector) (1 option, Selector field location [Event payload: variant-with-unsigned-integer-selector-field-selector]):
+          var_str: [5]: String
+        variant-with-signed-integer-selector-field-selector: Signed integer (8-bit, Base 10)
+        variant-with-signed-integer-selector-field: Variant (signed integer selector) (1 option, Selector field location [Event payload: variant-with-signed-integer-selector-field-selector]):
+          var_str: [5]: String
+        static-blob: Static BLOB (Length 10, Media type `application/x-gameboy-rom`)
+        dynamic-blob-without-length-field: Dynamic BLOB (no length field) (Media type `application/x-shockwave-flash`)
+        dynamic-blob-with-length-field-length: Unsigned integer (8-bit, Base 10)
+        dynamic-blob-with-length-field: Dynamic BLOB (with length field) (Length field location [Event payload: dynamic-blob-with-length-field-length], Media type `application/vnd.wordperfect`)
+
+{Trace 0, Stream class ID 0, Stream ID 0}
+Stream beginning:
+  Trace:
+    Stream (ID 0, Class ID 0)
+
+{Trace 0, Stream class ID 0, Stream ID 0}
+Event (Class ID 0):
+  Payload:
+    bool: No
+    real_single: 2.000000
+    real_double: 3.141593
+    bit-array: 0x40
+    int32: 121
+    int3: -1
+    int9_hex: -0x5c
+    uint32: 121
+    uint61: 299,792,458
+    uint5_oct: 035
+    struct:
+      str: Rotisserie St-Hubert
+      option_real: 3.141593
+    string: 🎉
+    dynamic-array-without-length-field: Length 4:
+      [0]: 1.200000
+      [1]: 0.666667
+      [2]: 42.300000
+      [3]: 3.141593
+    dynamic-array-with-length-field-length: 4
+    dynamic-array-with-length-field: Length 4:
+      [0]: 5.200000
+      [1]: 1.666667
+      [2]: 42.500000
+      [3]: 37.699112
+    static-array: Length 3:
+      [0]: 🕰
+      [1]: 🦴
+      [2]:  🎍
+    option-without-selector-field-without-value: None
+    option-without-selector-field-with-value: NORMANDIN
+    option-with-bool-selector-field-selector-true: Yes
+    option-with-bool-selector-field-selector-false: No
+    option-with-bool-selector-field-with-value: Mike's
+    option-with-bool-selector-field-without-value: None
+    option-with-reversed-bool-selector-field-with-value: Boustan
+    option-with-reversed-bool-selector-field-without-value: None
+    option-with-unsigned-integer-selector-field-selector: 1
+    option-with-unsigned-integer-selector-field: Barbies resto bar grill
+    option-with-signed-integer-selector-field-selector: 1
+    option-with-signed-integer-selector-field: Pacini
+    variant-without-selector-field: Couche-Tard
+    variant-with-unsigned-integer-selector-field-selector: 5
+    variant-with-unsigned-integer-selector-field: Marco Smith
+    variant-with-signed-integer-selector-field-selector: 5
+    variant-with-signed-integer-selector-field: Pascal Lefebvre
+    static-blob: Length 10:
+      4d 61 73 62 6f 75 72 69 61 6e
+    dynamic-blob-without-length-field: Length 3:
+      6d 64 72
+    dynamic-blob-with-length-field-length: 5
+    dynamic-blob-with-length-field: Length 5:
+      62 75 69 63 6b
+
+{Trace 0, Stream class ID 0, Stream ID 0}
+Stream end

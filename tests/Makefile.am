@@ -137,6 +137,8 @@ EXTRA_DIST = \
 	plugins/sink.ctf.fs/test_option_field_class.py \
 	plugins/sink.ctf.fs/test_stream_names.py \
 	plugins/sink.ctf.fs/test_tc_workaround.py \
+	plugins/sink.text.details/all-fields-mip0.expect \
+	plugins/sink.text.details/all-fields-mip1.expect \
 	plugins/sink.text.details/default-compact-ctf1-mip0.expect \
 	plugins/sink.text.details/default-compact-ctf1-mip1.expect \
 	plugins/sink.text.details/default-compact-ctf2-mip1.expect \
