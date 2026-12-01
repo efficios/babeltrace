@@ -7,12 +7,10 @@ import pytest
 
 
 # Returns a const signed integer range set containing `int_ranges`
-# (list of (lower, upper) tuples).
-def _const_sint_range(int_ranges):
+# (list of (lower, upper) tuples), using the trace class `tc`.
+def _const_sint_range(tc, int_ranges):
     def range_setter(field):
         field.value = 12
-
-    tc = utils.def_tc()
 
     return (
         utils.create_const_field(
@@ -29,12 +27,10 @@ def _const_sint_range(int_ranges):
 
 
 # Returns a const unsigned integer range set containing `int_ranges`
-# (list of (lower, upper) tuples).
-def _const_uint_range(int_ranges):
+# (list of (lower, upper) tuples), using the trace class `tc`.
+def _const_uint_range(tc, int_ranges):
     def range_setter(field):
         field.value = 12
-
-    tc = utils.def_tc()
 
     return (
         utils.create_const_field(
@@ -146,8 +142,10 @@ class TestIntRange:
         assert rg.upper == info.def_upper
         assert type(rg) is info.range_cls
 
-    def test_const_create(self, info):
-        const_rg = list(info.get_const_range_set([(info.def_lower, info.def_upper)]))[0]
+    def test_const_create(self, info, def_tc):
+        const_rg = list(
+            info.get_const_range_set(def_tc, [(info.def_lower, info.def_upper)])
+        )[0]
         assert const_rg.lower == info.def_lower
         assert const_rg.upper == info.def_upper
         assert type(const_rg) is info.range_const_cls
@@ -210,18 +208,20 @@ class TestIntRange:
         rg2 = info.range_cls(info.def_lower, info.def_upper)
         assert rg1 == rg2
 
-    def test_const_eq(self, info):
-        const_rg1 = list(info.get_const_range_set([(info.def_lower, info.def_upper)]))[
-            0
-        ]
-        const_rg2 = list(info.get_const_range_set([(info.def_lower, info.def_upper)]))[
-            0
-        ]
+    def test_const_eq(self, info, def_tc):
+        const_rg1 = list(
+            info.get_const_range_set(def_tc, [(info.def_lower, info.def_upper)])
+        )[0]
+        const_rg2 = list(
+            info.get_const_range_set(def_tc, [(info.def_lower, info.def_upper)])
+        )[0]
         assert const_rg1 == const_rg2
 
-    def test_const_nonconst_eq(self, info):
+    def test_const_nonconst_eq(self, info, def_tc):
         rg = info.range_cls(info.def_lower, info.def_upper)
-        const_rg = list(info.get_const_range_set([(info.def_lower, info.def_upper)]))[0]
+        const_rg = list(
+            info.get_const_range_set(def_tc, [(info.def_lower, info.def_upper)])
+        )[0]
         assert rg == const_rg
 
     def test_ne(self, info):
@@ -229,12 +229,12 @@ class TestIntRange:
         rg2 = info.range_cls(info.def_lower, info.def_upper - 1)
         assert rg1 != rg2
 
-    def test_const_ne(self, info):
-        const_rg1 = list(info.get_const_range_set([(info.def_lower, info.def_upper)]))[
-            0
-        ]
+    def test_const_ne(self, info, def_tc):
+        const_rg1 = list(
+            info.get_const_range_set(def_tc, [(info.def_lower, info.def_upper)])
+        )[0]
         const_rg2 = list(
-            info.get_const_range_set([(info.def_lower, info.def_upper - 1)])
+            info.get_const_range_set(def_tc, [(info.def_lower, info.def_upper - 1)])
         )[0]
         assert const_rg1 != const_rg2
 
@@ -252,9 +252,9 @@ class TestIntRangeSet:
         assert info.range_3 in rs
         assert type(info.range_1) is info.range_cls
 
-    def test_const_create(self, info):
+    def test_const_create(self, info, def_tc):
         const_rs = info.get_const_range_set(
-            [info.range_1_vals, info.range_2_vals, info.range_3_vals]
+            def_tc, [info.range_1_vals, info.range_2_vals, info.range_3_vals]
         )
         assert len(const_rs) == 3
         assert info.range_1 in const_rs
@@ -312,9 +312,9 @@ class TestIntRangeSet:
         for rg in range_list:
             assert type(rg) is info.range_cls
 
-    def test_const_iter(self, info):
+    def test_const_iter(self, info, def_tc):
         const_rs = info.get_const_range_set(
-            [info.range_1_vals, info.range_2_vals, info.range_3_vals]
+            def_tc, [info.range_1_vals, info.range_2_vals, info.range_3_vals]
         )
         range_list = list(const_rs)
         assert info.range_1 in range_list
@@ -336,9 +336,9 @@ class TestIntRangeSet:
         assert len(rs) == 2
         assert info.range_2 in rs
 
-    def test_const_add_range_obj(self, info):
+    def test_const_add_range_obj(self, info, def_tc):
         const_rs = info.get_const_range_set(
-            [info.range_1_vals, info.range_2_vals, info.range_3_vals]
+            def_tc, [info.range_1_vals, info.range_2_vals, info.range_3_vals]
         )
         with pytest.raises(AttributeError):
             const_rs.add((12, 4434))
