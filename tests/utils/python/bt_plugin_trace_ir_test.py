@@ -302,7 +302,8 @@ class AllFields(bt2.UserSourceComponent, message_iterator_class=AllFieldsIter):
                         else tc.create_dynamic_array_field_class(
                             tc.create_double_precision_real_field_class(),
                             length_field_location=tc.create_field_location(
-                                bt2.FieldLocationScope.EVENT_PAYLOAD, ["dyn_array_len"]
+                                bt2.FieldLocationScope.EVENT_PAYLOAD,
+                                ["dynamic-array-with-length-field-length"],
                             ),
                         )
                     ),
