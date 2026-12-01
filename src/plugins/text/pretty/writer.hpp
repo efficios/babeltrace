@@ -1248,6 +1248,11 @@ private:
             this->_appendFmtToBuf(FMT_COMPILE("0x{:X}"), bitArrayField.valueAsInteger());
         });
 
+        /* Bit array field classes only have flags with MIP ≥ 1 */
+        if (_mMipVersion == 0) {
+            return;
+        }
+
         const auto labels = bitArrayField.activeFlagLabels();
 
         if (labels.length() > 0) {
