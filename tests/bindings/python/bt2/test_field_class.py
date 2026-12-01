@@ -1399,7 +1399,20 @@ class TestOptWithSIntSel(_TestOptWithIntSel):
         return bt2.SignedIntegerRangeSet([(-10, -4), (18, 44)])
 
 
-# Subclass must satisfy the requirements of `_TestBase`.
+# Subclass must satisfy the requirements of `_TestBase` and define:
+#
+# append_opt() fixture:
+#     Returns a callable which appends an option to a variant field
+#     class: `func(fc, name, opt_fc, index=0, **kwargs)`, where `index`
+#     selects the ranges (variant field class with an integer selector).
+#
+# The const_fc() fixture of `_TestBase` must return a variant field
+# class of which the option at index 0 contains a signed integer field
+# class.
+#
+# Provides:
+#
+# • Common tests.
 #
 # Uses MIP 0-only field class creation methods.
 @pytest.mark.mip_versions(0)
@@ -1416,11 +1429,137 @@ class _TestVar(_TestBase):
         with pytest.raises(TypeError, match="'int' is not a 'str' object"):
             fc.option_with_name(23)
 
+    def test_append_opt_invalid_name(self, def_tc, fc, append_opt):
+        with pytest.raises(TypeError):
+            append_opt(fc, 23, def_tc.create_string_field_class())
+
+    def test_append_opt_invalid_fc(self, fc, append_opt):
+        with pytest.raises(TypeError):
+            append_opt(fc, "yes", object())
+
+    def test_append_opt_dup_name(self, def_tc, fc, append_opt):
+        with pytest.raises(ValueError):
+            append_opt(fc, "yes", def_tc.create_string_field_class(), 0)
+            append_opt(fc, "yes", def_tc.create_string_field_class(), 1)
+
+    def test_bool_op(self, def_tc, fc, append_opt):
+        assert not fc
+        append_opt(fc, "a", def_tc.create_string_field_class())
+        assert fc
+
+    def test_len(self, def_tc, fc, append_opt):
+        append_opt(fc, "a", def_tc.create_string_field_class(), 0)
+        append_opt(fc, "b", def_tc.create_string_field_class(), 1)
+        append_opt(fc, "c", def_tc.create_string_field_class(), 2)
+        assert len(fc) == 3
+
+    def test_getitem(self, def_tc, fc, append_opt):
+        b_fc = def_tc.create_string_field_class()
+        append_opt(fc, "a", def_tc.create_signed_integer_field_class(32), 0)
+        append_opt(fc, "b", b_fc, 1)
+        append_opt(fc, "c", def_tc.create_single_precision_real_field_class(), 2)
+        opt = fc["b"]
+        assert opt.field_class.addr == b_fc.addr
+        assert opt.name == "b"
+
+    def test_contains(self, def_tc, fc, append_opt):
+        assert "a" not in fc
+        append_opt(fc, "a", def_tc.create_string_field_class())
+        assert "a" in fc
+
+    def test_iter(self, def_tc, fc, append_opt):
+        opts = (
+            ("a", def_tc.create_signed_integer_field_class(32)),
+            ("b", def_tc.create_string_field_class()),
+            ("c", def_tc.create_single_precision_real_field_class()),
+        )
+
+        for index, (name, opt_fc) in enumerate(opts):
+            append_opt(fc, name, opt_fc, index)
+
+        for (name, opt), test_opt in zip(fc.items(), opts):
+            assert name == test_opt[0]
+            assert opt.name == test_opt[0]
+            assert opt.field_class.addr == test_opt[1].addr
+            assert len(opt.user_attributes) == 0
+
+    def test_at_index(self, def_tc, fc, append_opt):
+        a_fc = def_tc.create_signed_integer_field_class(32)
+        append_opt(fc, "c", def_tc.create_single_precision_real_field_class(), 0)
+        append_opt(fc, "a", a_fc, 1)
+        append_opt(fc, "b", def_tc.create_string_field_class(), 2)
+        opt = fc.option_at_index(1)
+        assert opt.field_class.addr == a_fc.addr
+        assert opt.name == "a"
+
+    def test_at_index_invalid(self, def_tc, fc, append_opt):
+        append_opt(fc, "c", def_tc.create_signed_integer_field_class(32))
+
+        with pytest.raises(TypeError):
+            fc.option_at_index("yes")
+
+    def test_at_index_out_of_bounds(self, def_tc, fc, append_opt):
+        append_opt(fc, "c", def_tc.create_signed_integer_field_class(32))
+
+        with pytest.raises(IndexError):
+            fc.option_at_index(len(fc))
+
+    def test_opt_with_name(self, def_tc, fc, append_opt):
+        a_fc = def_tc.create_signed_integer_field_class(32)
+        append_opt(fc, "c", def_tc.create_single_precision_real_field_class(), 0)
+        append_opt(fc, "a", a_fc, 1)
+        append_opt(fc, "b", def_tc.create_string_field_class(), 2)
+        assert fc.option_with_name("a").field_class.addr == a_fc.addr
+        assert fc.option_with_name("a").name == "a"
+        assert fc.option_with_name("bloup") is None
+
+    def test_opt_fc(self, def_tc, fc, append_opt):
+        append_opt(fc, "a", def_tc.create_signed_integer_field_class(32))
+        assert type(fc.option_at_index(0).field_class) is bt2.SignedIntegerFieldClass
+
+    def test_opt_const_fc(self, const_fc):
+        assert (
+            type(const_fc.option_at_index(0).field_class)
+            is bt2.SignedIntegerFieldClassConst
+        )
+
+    def test_opt_user_attrs(self, def_tc, fc, append_opt):
+        append_opt(
+            fc,
+            "c",
+            def_tc.create_string_field_class(),
+            user_attributes={"salut": 23},
+        )
+
+        opt = fc["c"]
+        assert opt.user_attributes == {"salut": 23}
+        assert type(opt.user_attributes) is bt2.MapValue
+
+    def test_const_opt_user_attrs(self, const_fc):
+        assert type(const_fc.option_at_index(0).user_attributes) is bt2.MapValueConst
+
+    def test_invalid_opt_user_attrs(self, def_tc, fc, append_opt):
+        with pytest.raises(TypeError):
+            append_opt(
+                fc, "c", def_tc.create_string_field_class(), user_attributes=object()
+            )
+
+    def test_invalid_opt_user_attrs_value_type(self, def_tc, fc, append_opt):
+        with pytest.raises(TypeError):
+            append_opt(fc, "c", def_tc.create_string_field_class(), user_attributes=23)
+
 
 class TestVarWithoutSel(_TestVar):
     @pytest.fixture
     def create_fc_func(self, def_tc):
         return def_tc.create_variant_field_class
+
+    @pytest.fixture
+    def append_opt(self):
+        def func(fc, name, opt_fc, index=0, **kwargs):
+            fc.append_option(name, opt_fc, **kwargs)
+
+        return func
 
     @pytest.fixture
     def const_fc(self, def_tc, fc):
@@ -1440,22 +1579,6 @@ class TestVarWithoutSel(_TestVar):
         int_fc = def_tc.create_signed_integer_field_class(32)
         fc.append_option(name="int32", field_class=int_fc)
         assert fc["int32"].field_class.addr == int_fc.addr
-
-    def test_append_opt_invalid_name(self, def_tc, fc):
-        sub_fc = def_tc.create_string_field_class()
-        with pytest.raises(TypeError):
-            fc.append_option(23, sub_fc)
-
-    def test_append_opt_invalid_fc(self, fc):
-        with pytest.raises(TypeError):
-            fc.append_option("yes", object())
-
-    def test_append_opt_dup_name(self, def_tc, fc):
-        sub_fc_1 = def_tc.create_string_field_class()
-        sub_fc_2 = def_tc.create_string_field_class()
-        with pytest.raises(ValueError):
-            fc.append_option("yes", sub_fc_1)
-            fc.append_option("yes", sub_fc_2)
 
     def test_iadd(self, def_tc, fc):
         a_fc = def_tc.create_single_precision_real_field_class()
@@ -1487,103 +1610,6 @@ class TestVarWithoutSel(_TestVar):
         with pytest.raises(TypeError):
             const_fc += a_fc
 
-    def test_bool_op(self, def_tc, fc):
-        assert not fc
-        fc.append_option("a", def_tc.create_string_field_class())
-        assert fc
-
-    def test_len(self, def_tc, fc):
-        fc.append_option("a", def_tc.create_string_field_class())
-        fc.append_option("b", def_tc.create_string_field_class())
-        fc.append_option("c", def_tc.create_string_field_class())
-        assert len(fc) == 3
-
-    def test_getitem(self, def_tc, fc):
-        b_fc = def_tc.create_string_field_class()
-        fc.append_option("a", def_tc.create_signed_integer_field_class(32))
-        fc.append_option("b", b_fc)
-        fc.append_option("c", def_tc.create_single_precision_real_field_class())
-        assert fc["b"].field_class.addr == b_fc.addr
-        assert fc["b"].name == "b"
-
-    def test_contains(self, def_tc, fc):
-        assert "a" not in fc
-        fc.append_option("a", def_tc.create_string_field_class())
-        assert "a" in fc
-
-    def test_iter(self, def_tc, fc):
-        opts = (
-            ("a", def_tc.create_signed_integer_field_class(32)),
-            ("b", def_tc.create_string_field_class()),
-            ("c", def_tc.create_single_precision_real_field_class()),
-        )
-
-        for name, elem_fc in opts:
-            fc.append_option(name, elem_fc)
-
-        for (name, opt), test_opt in zip(fc.items(), opts):
-            assert opt.name == test_opt[0]
-            assert name == opt.name
-            assert opt.field_class.addr == test_opt[1].addr
-            assert len(opt.user_attributes) == 0
-
-    def test_at_index(self, def_tc, fc):
-        a_fc = def_tc.create_signed_integer_field_class(32)
-        fc.append_option("c", def_tc.create_single_precision_real_field_class())
-        fc.append_option("a", a_fc)
-        fc.append_option("b", def_tc.create_string_field_class())
-        opt = fc.option_at_index(1)
-        assert opt.field_class.addr == a_fc.addr
-        assert opt.name == "a"
-
-    def test_at_index_invalid(self, def_tc, fc):
-        fc.append_option("c", def_tc.create_signed_integer_field_class(32))
-
-        with pytest.raises(TypeError):
-            fc.option_at_index("yes")
-
-    def test_at_index_out_of_bounds(self, def_tc, fc):
-        fc.append_option("c", def_tc.create_signed_integer_field_class(32))
-
-        with pytest.raises(IndexError):
-            fc.option_at_index(len(fc))
-
-    def test_opt_user_attrs(self, def_tc, fc):
-        fc.append_option(
-            "c",
-            def_tc.create_string_field_class(),
-            user_attributes={"salut": 23},
-        )
-
-        assert fc["c"].user_attributes == {"salut": 23}
-        assert type(fc.user_attributes) is bt2.MapValue
-        assert type(fc["c"].user_attributes) is bt2.MapValue
-
-    def test_invalid_opt_user_attrs(self, def_tc, fc):
-        with pytest.raises(TypeError):
-            fc.append_option(
-                "c",
-                def_tc.create_string_field_class(),
-                user_attributes=object(),
-            )
-
-    def test_invalid_opt_user_attrs_value_type(self, def_tc, fc):
-        with pytest.raises(TypeError):
-            fc.append_option(
-                "c",
-                def_tc.create_string_field_class(),
-                user_attributes=23,
-            )
-
-    def test_opt_with_name(self, def_tc, fc):
-        a_fc = def_tc.create_signed_integer_field_class(32)
-        fc.append_option("c", def_tc.create_single_precision_real_field_class())
-        fc.append_option("a", a_fc)
-        fc.append_option("b", def_tc.create_string_field_class())
-        assert fc.option_with_name("a").field_class.addr == a_fc.addr
-        assert fc.option_with_name("a").name == "a"
-        assert fc.option_with_name("bloup") is None
-
 
 # Subclass must provide:
 #
@@ -1600,7 +1626,11 @@ class TestVarWithoutSel(_TestVar):
 #
 # Provides:
 #
-# • create_fc_func() and const_fc() fixtures.
+# • create_fc_func() fixture.
+#
+# • append_opt() fixture.
+#
+# • const_fc() fixture.
 #
 # • Append/__iadd__() tests with ranges.
 #
@@ -1609,6 +1639,15 @@ class _TestVarWithIntSel(_TestVar):
     @pytest.fixture
     def create_fc_func(self, def_tc, sel_fc):
         return functools.partial(def_tc.create_variant_field_class, selector_fc=sel_fc)
+
+    @pytest.fixture
+    def append_opt(self, ranges_1, ranges_2, ranges_3):
+        def func(fc, name, opt_fc, index=0, **kwargs):
+            fc.append_option(
+                name, opt_fc, (ranges_1, ranges_2, ranges_3)[index], **kwargs
+            )
+
+        return func
 
     @pytest.fixture
     def const_fc(self, def_tc, fc, sel_fc, ranges_1):
@@ -1653,6 +1692,11 @@ class _TestVarWithIntSel(_TestVar):
         with pytest.raises(TypeError):
             fc.append_option("str", sub_fc, invalid_ranges)
 
+    def test_append_opt_invalid_ranges(self, def_tc, fc):
+        sub_fc = def_tc.create_string_field_class()
+        with pytest.raises(TypeError):
+            fc.append_option("yes", sub_fc, "lel")
+
     def test_iadd(self, def_tc, fc, ranges_1, ranges_2, ranges_3):
         a_fc = def_tc.create_single_precision_real_field_class()
         fc.append_option("a_float", a_fc, ranges_1)
@@ -1671,6 +1715,25 @@ class _TestVarWithIntSel(_TestVar):
         assert fc["d_enum"].field_class.addr == d_fc.addr
         assert fc["d_enum"].name == "d_enum"
         assert fc["d_enum"].ranges == ranges_3
+
+    def test_const_iadd(self, def_tc, const_fc, ranges_1):
+        a_fc = def_tc.create_single_precision_real_field_class()
+
+        with pytest.raises(TypeError):
+            const_fc += [("a_float", a_fc, ranges_1)]
+
+    def test_opt_ranges(self, def_tc, fc, ranges_1, ranges_2, ranges_3):
+        fc.append_option("a", def_tc.create_signed_integer_field_class(32), ranges_1)
+        fc.append_option("b", def_tc.create_string_field_class(), ranges_2)
+        fc.append_option(
+            "c", def_tc.create_single_precision_real_field_class(), ranges_3
+        )
+        assert fc.option_at_index(1).ranges.addr == ranges_2.addr
+        assert fc.option_with_name("b").ranges.addr == ranges_2.addr
+        assert fc["b"].ranges.addr == ranges_2.addr
+
+        for (_, opt), ranges in zip(fc.items(), (ranges_1, ranges_2, ranges_3)):
+            assert opt.ranges.addr == ranges.addr
 
     @pytest.fixture
     def fc_for_field_path_test(self, def_tc, fc, sel_fc, ranges_1, ranges_2, ranges_3):
@@ -1722,151 +1785,6 @@ class _TestVarWithIntSel(_TestVar):
             fc_for_field_path_test.selector_field_path.root_scope
             == bt2.FieldPathScope.PACKET_CONTEXT
         )
-
-    def test_append_opt_invalid_name(self, def_tc, fc, ranges_1):
-        sub_fc = def_tc.create_string_field_class()
-        with pytest.raises(TypeError):
-            fc.append_option(23, sub_fc, ranges_1)
-
-    def test_append_opt_invalid_fc(self, fc, ranges_1):
-        with pytest.raises(TypeError):
-            fc.append_option("yes", object(), ranges_1)
-
-    def test_append_opt_invalid_ranges(self, def_tc, fc):
-        sub_fc = def_tc.create_string_field_class()
-        with pytest.raises(TypeError):
-            fc.append_option("yes", sub_fc, "lel")
-
-    def test_append_opt_dup_name(self, def_tc, fc, ranges_1, ranges_2):
-        sub_fc_1 = def_tc.create_string_field_class()
-        sub_fc_2 = def_tc.create_string_field_class()
-
-        with pytest.raises(ValueError):
-            fc.append_option("yes", sub_fc_1, ranges_1)
-            fc.append_option("yes", sub_fc_2, ranges_2)
-
-    def test_opt_user_attrs(self, def_tc, fc, ranges_1):
-        fc.append_option(
-            "c",
-            def_tc.create_string_field_class(),
-            ranges_1,
-            user_attributes={"salut": 23},
-        )
-
-        assert fc["c"].user_attributes == {"salut": 23}
-        assert type(fc.user_attributes) is bt2.MapValue
-
-    def test_const_opt_user_attrs(self, const_fc):
-        assert type(const_fc.user_attributes) is bt2.MapValueConst
-
-    def test_invalid_opt_user_attrs(self, def_tc, fc, ranges_1):
-        with pytest.raises(TypeError):
-            fc.append_option(
-                "c",
-                def_tc.create_string_field_class(),
-                ranges_1,
-                user_attributes=object(),
-            )
-
-    def test_invalid_opt_user_attrs_value_type(self, def_tc, fc, ranges_1):
-        with pytest.raises(TypeError):
-            fc.append_option(
-                "c",
-                def_tc.create_string_field_class(),
-                ranges_1,
-                user_attributes=23,
-            )
-
-    def test_const_iadd(self, def_tc, const_fc, ranges_1):
-        a_fc = def_tc.create_single_precision_real_field_class()
-
-        with pytest.raises(TypeError):
-            const_fc += [("a_float", a_fc, ranges_1)]
-
-    def test_bool_op(self, def_tc, fc, ranges_1):
-        assert not fc
-        fc.append_option("a", def_tc.create_string_field_class(), ranges_1)
-        assert fc
-
-    def test_len(self, def_tc, fc, ranges_1, ranges_2, ranges_3):
-        fc.append_option("a", def_tc.create_string_field_class(), ranges_1)
-        fc.append_option("b", def_tc.create_string_field_class(), ranges_2)
-        fc.append_option("c", def_tc.create_string_field_class(), ranges_3)
-        assert len(fc) == 3
-
-    def test_getitem(self, def_tc, fc, ranges_1, ranges_2, ranges_3):
-        b_fc = def_tc.create_string_field_class()
-        fc.append_option("a", def_tc.create_signed_integer_field_class(32), ranges_1)
-        fc.append_option("b", b_fc, ranges_2)
-        fc.append_option(
-            "c", def_tc.create_single_precision_real_field_class(), ranges_3
-        )
-        assert fc["b"].field_class.addr == b_fc.addr
-        assert fc["b"].name == "b"
-        assert fc["b"].ranges.addr == ranges_2.addr
-
-    def test_opt_fc(self, def_tc, fc, ranges_1):
-        fc.append_option("a", def_tc.create_signed_integer_field_class(32), ranges_1)
-        assert type(fc["a"].field_class) is bt2.SignedIntegerFieldClass
-
-    def test_opt_const_fc(self, const_fc):
-        assert type(const_fc["a"].field_class) is bt2.SignedIntegerFieldClassConst
-
-    def test_contains(self, def_tc, fc, ranges_1):
-        assert "a" not in fc
-        fc.append_option("a", def_tc.create_string_field_class(), ranges_1)
-        assert "a" in fc
-
-    def test_iter(self, def_tc, fc, ranges_1, ranges_2, ranges_3):
-        opts = (
-            ("a", def_tc.create_signed_integer_field_class(32), ranges_1),
-            ("b", def_tc.create_string_field_class(), ranges_2),
-            ("c", def_tc.create_single_precision_real_field_class(), ranges_3),
-        )
-
-        for opt in opts:
-            fc.append_option(*opt)
-
-        for (name, opt), test_opt in zip(fc.items(), opts):
-            assert opt.name == test_opt[0]
-            assert name == opt.name
-            assert opt.field_class.addr == test_opt[1].addr
-            assert opt.ranges.addr == test_opt[2].addr
-
-    def test_at_index(self, def_tc, fc, ranges_1, ranges_2, ranges_3):
-        a_fc = def_tc.create_signed_integer_field_class(32)
-        fc.append_option(
-            "c", def_tc.create_single_precision_real_field_class(), ranges_1
-        )
-        fc.append_option("a", a_fc, ranges_2)
-        fc.append_option("b", def_tc.create_string_field_class(), ranges_3)
-        assert fc.option_at_index(1).field_class.addr == a_fc.addr
-        assert fc.option_at_index(1).name == "a"
-        assert fc.option_at_index(1).ranges.addr == ranges_2.addr
-
-    def test_at_index_invalid(self, def_tc, fc, ranges_3):
-        fc.append_option("c", def_tc.create_signed_integer_field_class(32), ranges_3)
-
-        with pytest.raises(TypeError):
-            fc.option_at_index("yes")
-
-    def test_at_index_out_of_bounds(self, def_tc, fc, ranges_3):
-        fc.append_option("c", def_tc.create_signed_integer_field_class(32), ranges_3)
-
-        with pytest.raises(IndexError):
-            fc.option_at_index(len(fc))
-
-    def test_opt_with_name(self, def_tc, fc, ranges_1, ranges_2, ranges_3):
-        a_fc = def_tc.create_signed_integer_field_class(32)
-        fc.append_option(
-            "c", def_tc.create_single_precision_real_field_class(), ranges_1
-        )
-        fc.append_option("a", a_fc, ranges_2)
-        fc.append_option("b", def_tc.create_string_field_class(), ranges_3)
-        assert fc.option_with_name("a").field_class.addr == a_fc.addr
-        assert fc.option_with_name("a").name == "a"
-        assert fc.option_with_name("a").ranges.addr == ranges_2.addr
-        assert fc.option_with_name("bloup") is None
 
 
 class TestVarWithUIntSel(_TestVarWithIntSel):
