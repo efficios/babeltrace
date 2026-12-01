@@ -1,0 +1,182 @@
+Trace class:
+  Stream class (ID 0):
+    Supports packets: Yes
+    Packets have beginning default clock snapshot: No
+    Packets have end default clock snapshot: No
+    Supports discarded events: No
+    Supports discarded packets: Yes
+    Discarded packets have default clock snapshots: No
+    Event class `unknown` (ID 0):
+      Payload field class: Structure (45 members):
+        bool: Unsigned integer (8-bit, Base 10)
+        real_single: Single-precision real
+        real_double: Double-precision real
+        bit_array: Unsigned integer (16-bit, Base 16)
+        int32: Signed integer (32-bit, Base 10)
+        int3: Signed integer (3-bit, Base 10)
+        int9_hex: Signed integer (9-bit, Base 16)
+        uint32: Unsigned integer (32-bit, Base 10)
+        uint61: Unsigned integer (61-bit, Base 10)
+        uint5_oct: Unsigned integer (5-bit, Base 8)
+        struct: Structure (3 members):
+          str: String
+          __option_real_tag: Unsigned enumeration (8-bit, Base 10, 2 mappings):
+            content: [1]
+            none: [0]
+          option_real: Variant (unsigned integer selector) (2 options, Selector field path [Event payload: 10, 1]):
+            none: [0]: Structure (0 members)
+            content: [1]: Double-precision real
+        string: String
+        __dynamic_array_without_length_field_len: Unsigned integer (32-bit, Base 10)
+        dynamic_array_without_length_field: Dynamic array (with length field) (Length field path [Event payload: 12]):
+          Element: Double-precision real
+        dynamic_array_with_length_field_length: Unsigned integer (19-bit, Base 10)
+        dynamic_array_with_length_field: Dynamic array (with length field) (Length field path [Event payload: 14]):
+          Element: Double-precision real
+        static_array: Static array (Length 3):
+          Element: String
+        __option_without_selector_field_without_value_tag: Unsigned enumeration (8-bit, Base 10, 2 mappings):
+          content: [1]
+          none: [0]
+        option_without_selector_field_without_value: Variant (unsigned integer selector) (2 options, Selector field path [Event payload: 17]):
+          none: [0]: Structure (0 members)
+          content: [1]: Double-precision real
+        __option_without_selector_field_with_value_tag: Unsigned enumeration (8-bit, Base 10, 2 mappings):
+          content: [1]
+          none: [0]
+        option_without_selector_field_with_value: Variant (unsigned integer selector) (2 options, Selector field path [Event payload: 19]):
+          none: [0]: Structure (0 members)
+          content: [1]: String
+        option_with_bool_selector_field_selector_true: Unsigned integer (8-bit, Base 10)
+        option_with_bool_selector_field_selector_false: Unsigned integer (8-bit, Base 10)
+        __option_with_bool_selector_field_with_value_tag: Unsigned enumeration (8-bit, Base 10, 2 mappings):
+          content: [1]
+          none: [0]
+        option_with_bool_selector_field_with_value: Variant (unsigned integer selector) (2 options, Selector field path [Event payload: 23]):
+          none: [0]: Structure (0 members)
+          content: [1]: String
+        __option_with_bool_selector_field_without_value_tag: Unsigned enumeration (8-bit, Base 10, 2 mappings):
+          content: [1]
+          none: [0]
+        option_with_bool_selector_field_without_value: Variant (unsigned integer selector) (2 options, Selector field path [Event payload: 25]):
+          none: [0]: Structure (0 members)
+          content: [1]: String
+        __option_with_reversed_bool_selector_field_with_value_tag: Unsigned enumeration (8-bit, Base 10, 2 mappings):
+          content: [1]
+          none: [0]
+        option_with_reversed_bool_selector_field_with_value: Variant (unsigned integer selector) (2 options, Selector field path [Event payload: 27]):
+          none: [0]: Structure (0 members)
+          content: [1]: String
+        __option_with_reversed_bool_selector_field_without_value_tag: Unsigned enumeration (8-bit, Base 10, 2 mappings):
+          content: [1]
+          none: [0]
+        option_with_reversed_bool_selector_field_without_value: Variant (unsigned integer selector) (2 options, Selector field path [Event payload: 29]):
+          none: [0]: Structure (0 members)
+          content: [1]: String
+        option_with_unsigned_integer_selector_field_selector: Unsigned integer (8-bit, Base 10)
+        __option_with_unsigned_integer_selector_field_tag: Unsigned enumeration (8-bit, Base 10, 2 mappings):
+          content: [1]
+          none: [0]
+        option_with_unsigned_integer_selector_field: Variant (unsigned integer selector) (2 options, Selector field path [Event payload: 32]):
+          none: [0]: Structure (0 members)
+          content: [1]: String
+        option_with_signed_integer_selector_field_selector: Signed integer (8-bit, Base 10)
+        __option_with_signed_integer_selector_field_tag: Unsigned enumeration (8-bit, Base 10, 2 mappings):
+          content: [1]
+          none: [0]
+        option_with_signed_integer_selector_field: Variant (unsigned integer selector) (2 options, Selector field path [Event payload: 35]):
+          none: [0]: Structure (0 members)
+          content: [1]: String
+        __variant_without_selector_field_tag: Unsigned enumeration (16-bit, Base 10, 2 mappings):
+          opt1: [0]
+          opt2: [1]
+        variant_without_selector_field: Variant (unsigned integer selector) (2 options, Selector field path [Event payload: 37]):
+          opt1: [0]: String
+          opt2: [1]: String
+        variant_with_unsigned_integer_selector_field_selector: Unsigned integer (8-bit, Base 10)
+        __variant_with_unsigned_integer_selector_field_tag: Unsigned enumeration (16-bit, Base 10, 1 mapping):
+          var_str: [0]
+        variant_with_unsigned_integer_selector_field: Variant (unsigned integer selector) (1 option, Selector field path [Event payload: 40]):
+          var_str: [0]: String
+        variant_with_signed_integer_selector_field_selector: Signed integer (8-bit, Base 10)
+        __variant_with_signed_integer_selector_field_tag: Unsigned enumeration (16-bit, Base 10, 1 mapping):
+          var_str: [0]
+        variant_with_signed_integer_selector_field: Variant (unsigned integer selector) (1 option, Selector field path [Event payload: 43]):
+          var_str: [0]: String
+
+{Trace 0, Stream class ID 0, Stream ID 0}
+Stream beginning:
+  Trace:
+    Stream (ID 0, Class ID 0)
+
+{Trace 0, Stream class ID 0, Stream ID 0}
+Packet beginning
+
+{Trace 0, Stream class ID 0, Stream ID 0}
+Event `unknown` (Class ID 0):
+  Payload:
+    bool: 0
+    real_single: 2.000000
+    real_double: 3.141593
+    bit_array: 0x40
+    int32: 121
+    int3: -1
+    int9_hex: -0x5c
+    uint32: 121
+    uint61: 299,792,458
+    uint5_oct: 035
+    struct:
+      str: Rotisserie St-Hubert
+      __option_real_tag: 1
+      option_real: 3.141593
+    string: 🎉
+    __dynamic_array_without_length_field_len: 4
+    dynamic_array_without_length_field: Length 4:
+      [0]: 1.200000
+      [1]: 0.666667
+      [2]: 42.300000
+      [3]: 3.141593
+    dynamic_array_with_length_field_length: 4
+    dynamic_array_with_length_field: Length 4:
+      [0]: 5.200000
+      [1]: 1.666667
+      [2]: 42.500000
+      [3]: 37.699112
+    static_array: Length 3:
+      [0]: 🕰
+      [1]: 🦴
+      [2]:  🎍
+    __option_without_selector_field_without_value_tag: 0
+    option_without_selector_field_without_value: Empty
+    __option_without_selector_field_with_value_tag: 1
+    option_without_selector_field_with_value: NORMANDIN
+    option_with_bool_selector_field_selector_true: 1
+    option_with_bool_selector_field_selector_false: 0
+    __option_with_bool_selector_field_with_value_tag: 1
+    option_with_bool_selector_field_with_value: Mike's
+    __option_with_bool_selector_field_without_value_tag: 0
+    option_with_bool_selector_field_without_value: Empty
+    __option_with_reversed_bool_selector_field_with_value_tag: 1
+    option_with_reversed_bool_selector_field_with_value: Boustan
+    __option_with_reversed_bool_selector_field_without_value_tag: 0
+    option_with_reversed_bool_selector_field_without_value: Empty
+    option_with_unsigned_integer_selector_field_selector: 1
+    __option_with_unsigned_integer_selector_field_tag: 1
+    option_with_unsigned_integer_selector_field: Barbies resto bar grill
+    option_with_signed_integer_selector_field_selector: 1
+    __option_with_signed_integer_selector_field_tag: 1
+    option_with_signed_integer_selector_field: Pacini
+    __variant_without_selector_field_tag: 1
+    variant_without_selector_field: Couche-Tard
+    variant_with_unsigned_integer_selector_field_selector: 5
+    __variant_with_unsigned_integer_selector_field_tag: 0
+    variant_with_unsigned_integer_selector_field: Marco Smith
+    variant_with_signed_integer_selector_field_selector: 5
+    __variant_with_signed_integer_selector_field_tag: 0
+    variant_with_signed_integer_selector_field: Pascal Lefebvre
+
+{Trace 0, Stream class ID 0, Stream ID 0}
+Packet end
+
+{Trace 0, Stream class ID 0, Stream ID 0}
+Stream end
