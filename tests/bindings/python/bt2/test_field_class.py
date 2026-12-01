@@ -1418,28 +1418,37 @@ class TestOptWithSIntSel(_TestOptWithIntSel):
 @pytest.mark.mip_versions(0)
 class _TestVar(_TestBase):
     def test_getitem_invalid_key_type(self, fc):
-        with pytest.raises(TypeError):
+        with pytest.raises(TypeError, match="'int' is not a 'str' object"):
             fc[0]
 
-    def test_getitem_invalid_key(self, fc):
-        with pytest.raises(KeyError):
-            fc["no way"]
+    def test_getitem_invalid_key(self, def_tc, fc, append_opt):
+        append_opt(fc, "a", def_tc.create_string_field_class())
+
+        for key in ("no way", ""):
+            with pytest.raises(KeyError, match=re.escape(repr(key))):
+                fc[key]
+
+            assert key not in fc
+            assert fc.get(key) is None
 
     def test_opt_with_name_invalid_type(self, fc):
         with pytest.raises(TypeError, match="'int' is not a 'str' object"):
             fc.option_with_name(23)
 
     def test_append_opt_invalid_name(self, def_tc, fc, append_opt):
-        with pytest.raises(TypeError):
+        with pytest.raises(TypeError, match="'int' is not a 'str' object"):
             append_opt(fc, 23, def_tc.create_string_field_class())
 
     def test_append_opt_invalid_fc(self, fc, append_opt):
-        with pytest.raises(TypeError):
+        with pytest.raises(
+            TypeError, match=r"'object' is not a 'bt2\.FieldClass' object"
+        ):
             append_opt(fc, "yes", object())
 
     def test_append_opt_dup_name(self, def_tc, fc, append_opt):
-        with pytest.raises(ValueError):
-            append_opt(fc, "yes", def_tc.create_string_field_class(), 0)
+        append_opt(fc, "yes", def_tc.create_string_field_class())
+
+        with pytest.raises(ValueError, match="duplicate option name 'yes'"):
             append_opt(fc, "yes", def_tc.create_string_field_class(), 1)
 
     def test_bool_op(self, def_tc, fc, append_opt):
@@ -1477,6 +1486,8 @@ class _TestVar(_TestBase):
         for index, (name, opt_fc) in enumerate(opts):
             append_opt(fc, name, opt_fc, index)
 
+        assert list(fc) == [name for name, _ in opts]
+
         for (name, opt), test_opt in zip(fc.items(), opts):
             assert name == test_opt[0]
             assert opt.name == test_opt[0]
@@ -1495,7 +1506,7 @@ class _TestVar(_TestBase):
     def test_at_index_invalid(self, def_tc, fc, append_opt):
         append_opt(fc, "c", def_tc.create_signed_integer_field_class(32))
 
-        with pytest.raises(TypeError):
+        with pytest.raises(TypeError, match="'str' is not an 'int' object"):
             fc.option_at_index("yes")
 
     def test_at_index_out_of_bounds(self, def_tc, fc, append_opt):
@@ -1524,28 +1535,35 @@ class _TestVar(_TestBase):
         )
 
     def test_opt_user_attrs(self, def_tc, fc, append_opt):
+        append_opt(fc, "a", def_tc.create_string_field_class(), 0)
         append_opt(
             fc,
             "c",
             def_tc.create_string_field_class(),
+            1,
             user_attributes={"salut": 23},
         )
 
-        opt = fc["c"]
-        assert opt.user_attributes == {"salut": 23}
-        assert type(opt.user_attributes) is bt2.MapValue
+        assert len(fc.option_at_index(0).user_attributes) == 0
+        opt_1 = fc.option_at_index(1)
+        assert opt_1.user_attributes == {"salut": 23}
+        assert type(opt_1.user_attributes) is bt2.MapValue
 
     def test_const_opt_user_attrs(self, const_fc):
         assert type(const_fc.option_at_index(0).user_attributes) is bt2.MapValueConst
 
     def test_invalid_opt_user_attrs(self, def_tc, fc, append_opt):
-        with pytest.raises(TypeError):
+        with pytest.raises(
+            TypeError, match="cannot create value object from 'object' object"
+        ):
             append_opt(
                 fc, "c", def_tc.create_string_field_class(), user_attributes=object()
             )
 
     def test_invalid_opt_user_attrs_value_type(self, def_tc, fc, append_opt):
-        with pytest.raises(TypeError):
+        with pytest.raises(
+            TypeError, match=r"'SignedIntegerValue' is not a 'bt2\.MapValue' object"
+        ):
             append_opt(fc, "c", def_tc.create_string_field_class(), user_attributes=23)
 
 
@@ -1686,15 +1704,23 @@ class _TestVarWithIntSel(_TestVar):
         assert opt.name == "int32"
         assert opt.ranges.addr == ranges_1.addr
 
-    def test_append_opt_invalid_ranges_signedness(self, def_tc, fc, invalid_ranges):
+    def test_append_opt_invalid_ranges_signedness(
+        self, def_tc, fc, ranges_1, invalid_ranges
+    ):
         sub_fc = def_tc.create_string_field_class()
 
-        with pytest.raises(TypeError):
+        with pytest.raises(
+            TypeError,
+            match=rf"'{type(invalid_ranges).__name__}' is not a 'bt2\.{type(ranges_1).__name__}Const' object",
+        ):
             fc.append_option("str", sub_fc, invalid_ranges)
 
-    def test_append_opt_invalid_ranges(self, def_tc, fc):
+    def test_append_opt_invalid_ranges(self, def_tc, fc, ranges_1):
         sub_fc = def_tc.create_string_field_class()
-        with pytest.raises(TypeError):
+        with pytest.raises(
+            TypeError,
+            match=rf"'str' is not a 'bt2\.{type(ranges_1).__name__}Const' object",
+        ):
             fc.append_option("yes", sub_fc, "lel")
 
     def test_iadd(self, def_tc, fc, ranges_1, ranges_2, ranges_3):
@@ -1719,7 +1745,10 @@ class _TestVarWithIntSel(_TestVar):
     def test_const_iadd(self, def_tc, const_fc, ranges_1):
         a_fc = def_tc.create_single_precision_real_field_class()
 
-        with pytest.raises(TypeError):
+        with pytest.raises(
+            TypeError,
+            match=rf"unsupported operand type\(s\) for \+=: '{type(const_fc).__name__}' and 'list'",
+        ):
             const_fc += [("a_float", a_fc, ranges_1)]
 
     def test_opt_ranges(self, def_tc, fc, ranges_1, ranges_2, ranges_3):
