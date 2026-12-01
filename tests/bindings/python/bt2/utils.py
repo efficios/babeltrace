@@ -66,11 +66,6 @@ def create_tc(mip_version: int) -> bt2.TraceClass:
 mip_versions = list(range(bt2.get_maximal_mip_version() + 1))
 
 
-# Create an empty trace class with default values.
-def def_tc() -> bt2.TraceClass:
-    return create_tc(0)
-
-
 # Creates non-const and const messages of all the types, and returns a
 # dictionary which maps each message type to its message.
 def _get_all_msg_types():
