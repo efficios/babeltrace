@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: 2025 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+import pytest
 import bt_tests_utils as btu
 import bt_tests_cli_utils as btu_cli
 
@@ -14,31 +15,6 @@ _EMPTY_TRACES = {
     (2, "meta-clk-cls-before-trace-cls"),
     (2, "meta-ctx-sequence"),
 }
-
-
-# Returns a list of (CTF version, trace path) tuples for all
-# non-empty succeed traces.
-def _succeed_traces():
-    traces = []
-
-    for ctf_version in 1, 2:
-        traces_dir = btu.CTF_TRACES_DIR / str(ctf_version) / "succeed"
-
-        for trace_path in sorted(traces_dir.iterdir()):
-            if (ctf_version, trace_path.name) not in _EMPTY_TRACES:
-                traces.append((ctf_version, trace_path))
-
-    return traces
-
-
-def pytest_generate_tests(metafunc):
-    if "ctf_version" in metafunc.fixturenames and "trace_path" in metafunc.fixturenames:
-        traces = _succeed_traces()
-        metafunc.parametrize(
-            ["ctf_version", "trace_path"],
-            traces,
-            ids=[f"{p.name}-ctf-{'1.8' if v == 1 else '2'}" for v, p in traces],
-        )
 
 
 # Checks if the trace output has duplicate timestamps.
@@ -77,6 +53,21 @@ def _has_duplicate_timestamps(output_lines):
 # 2. Check for duplicate timestamps; if found, sort output for comparison.
 # 3. Copy trace using `sink.ctf.fs`.
 # 4. Read copied trace with `--no-delta` and compare with original.
+@pytest.mark.parametrize(
+    ["ctf_version", "trace_path"],
+    [
+        pytest.param(
+            ctf_version,
+            trace_path,
+            id=f"{trace_path.name}-ctf-{'1.8' if ctf_version == 1 else '2'}",
+        )
+        for ctf_version in (1, 2)
+        for trace_path in sorted(
+            (btu.CTF_TRACES_DIR / str(ctf_version) / "succeed").iterdir()
+        )
+        if (ctf_version, trace_path.name) not in _EMPTY_TRACES
+    ],
+)
 def test_trace_copy(ctf_version, trace_path, tmp_path):
     # Read original trace with `--no-delta`
     orig_result = btu_cli.run_cli(
