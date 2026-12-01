@@ -1125,6 +1125,9 @@ class TestOptWithBoolSel(_TestOptWithSel):
 # ranges() fixture:
 #     Returns the ranges for the option field class.
 #
+# `_CONST_RANGES_TYPE` class attribute:
+#     Expected type of the `ranges` property.
+#
 # Provides:
 #
 # • create_fc_func(), create_fc_with_ranges_func(), and
@@ -1132,6 +1135,8 @@ class TestOptWithBoolSel(_TestOptWithSel):
 #
 # • Common tests.
 class _TestOptWithIntSel(_TestOptWithSel):
+    _CONST_RANGES_TYPE: type
+
     @pytest.fixture
     def create_fc_with_ranges_func(self, def_tc, content_fc, sel_fc):
         def func(ranges, *args, **kwargs):
@@ -1164,7 +1169,7 @@ class _TestOptWithIntSel(_TestOptWithSel):
             create_fc_with_ranges_func(23)
 
     def test_create_ranges_empty(self, create_fc_with_ranges_func, ranges):
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="integer range set is empty"):
             create_fc_with_ranges_func(type(ranges)())
 
     def test_create_invalid_sel_type(self, def_tc, content_fc, ranges):
@@ -1175,12 +1180,16 @@ class _TestOptWithIntSel(_TestOptWithSel):
 
     def test_attr_ranges(self, fc, ranges):
         assert fc.ranges == ranges
+        assert type(fc.ranges) is self._CONST_RANGES_TYPE
 
     def test_const_attr_ranges(self, const_fc, ranges):
         assert const_fc.ranges == ranges
+        assert type(const_fc.ranges) is self._CONST_RANGES_TYPE
 
 
 class TestOptWithUIntSel(_TestOptWithIntSel):
+    _CONST_RANGES_TYPE = bt2.UnsignedIntegerRangeSetConst
+
     @pytest.fixture
     def sel_fc(self, def_tc):
         return def_tc.create_unsigned_integer_field_class()
@@ -1191,6 +1200,8 @@ class TestOptWithUIntSel(_TestOptWithIntSel):
 
 
 class TestOptWithSIntSel(_TestOptWithIntSel):
+    _CONST_RANGES_TYPE = bt2.SignedIntegerRangeSetConst
+
     @pytest.fixture
     def sel_fc(self, def_tc):
         return def_tc.create_signed_integer_field_class()
