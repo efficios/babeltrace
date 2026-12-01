@@ -454,8 +454,7 @@ class _TestInt(_TestNumeric):
             field.value = "yes"
 
     def test_assign_uint(self, def_tc):
-        uint_fc = def_tc.create_unsigned_integer_field_class(32)
-        field = _create_field(def_tc, uint_fc)
+        field = _create_field(def_tc, def_tc.create_unsigned_integer_field_class(32))
         field.value = 1777
         assert field == 1777
 
@@ -469,8 +468,7 @@ class _TestInt(_TestNumeric):
         assert field == raw_val
 
     def test_assign_uint_out_of_range(self, def_tc):
-        uint_fc = def_tc.create_unsigned_integer_field_class(8)
-        field = _create_field(def_tc, uint_fc)
+        field = _create_field(def_tc, def_tc.create_unsigned_integer_field_class(8))
 
         with pytest.raises(ValueError, match=r"Value 256 is outside valid range"):
             field.value = 256
@@ -479,8 +477,7 @@ class _TestInt(_TestNumeric):
             field.value = -1
 
     def test_assign_int_out_of_range(self, def_tc):
-        int_fc = def_tc.create_signed_integer_field_class(8)
-        field = _create_field(def_tc, int_fc)
+        field = _create_field(def_tc, def_tc.create_signed_integer_field_class(8))
 
         with pytest.raises(ValueError, match=r"Value 128 is outside valid range"):
             field.value = 128
@@ -529,9 +526,7 @@ class TestSignedEnum(TestSInt):
         # the order in which mappings are enumerated is not explicitly
         # part of the API.
         for p in itertools.permutations(["whole range", "something", "zip"]):
-            candidate = f"{raw_val} ({', '.join(p)})"
-
-            if candidate == str(field):
+            if f"{raw_val} ({', '.join(p)})" == str(field):
                 expected_str_found = True
                 break
 
@@ -568,9 +563,7 @@ class TestUnsignedEnum(TestUInt):
         # the order in which mappings are enumerated is not explicitly
         # part of the API.
         for p in itertools.permutations(["whole range", "something", "zip"]):
-            candidate = f"{raw_val} ({', '.join(p)})"
-
-            if candidate == str(field):
+            if f"{raw_val} ({', '.join(p)})" == str(field):
                 expected_str_found = True
                 break
 
@@ -1057,9 +1050,7 @@ class _TestArrayField:
             field.value = vals
 
     def test_str_op(self, field, raw_val):
-        s = str(field)
-        expected_str = f"[{', '.join([repr(v) for v in raw_val])}]"
-        assert expected_str == s
+        assert str(field) == f"[{', '.join([repr(v) for v in raw_val])}]"
 
 
 class TestStaticArray(_TestArrayField):
@@ -1437,10 +1428,7 @@ class TestStruct:
         # the order in which mappings are enumerated is not explicitly
         # part of the API.
         for p in itertools.permutations([(k, v) for k, v in field.items()]):
-            items = [f"{k!r}: {v!r}" for k, v in p]
-            candidate = f"{{{', '.join(items)}}}"
-
-            if candidate == str(field):
+            if f"{{{', '.join(f'{k!r}: {v!r}' for k, v in p)}}}" == str(field):
                 expected_str_found = True
                 break
 

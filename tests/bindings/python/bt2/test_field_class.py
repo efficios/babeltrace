@@ -125,12 +125,18 @@ class _TestInt(_TestBase):
             create_fc_func(field_value_range=0)
 
     def test_create_base(self, create_fc_func):
-        fc = create_fc_func(preferred_display_base=bt2.IntegerDisplayBase.HEXADECIMAL)
-        assert fc.preferred_display_base == bt2.IntegerDisplayBase.HEXADECIMAL
+        assert (
+            create_fc_func(
+                preferred_display_base=bt2.IntegerDisplayBase.HEXADECIMAL
+            ).preferred_display_base
+            == bt2.IntegerDisplayBase.HEXADECIMAL
+        )
 
     def test_create_base_int(self, create_fc_func):
-        fc = create_fc_func(preferred_display_base=16)
-        assert fc.preferred_display_base == bt2.IntegerDisplayBase.HEXADECIMAL
+        assert (
+            create_fc_func(preferred_display_base=16).preferred_display_base
+            == bt2.IntegerDisplayBase.HEXADECIMAL
+        )
 
     def test_create_invalid_base_type(self, create_fc_func):
         with pytest.raises(TypeError):
@@ -284,13 +290,14 @@ class _TestEnum(_TestInt):
         fc.add_mapping("a", ranges_1)
         fc.add_mapping("b", ranges_2)
         fc.add_mapping("c", ranges_3)
-        mappings = fc.mappings_for_value(find_by_value)
-        assert {mapping.label for mapping in mappings} == {"a", "c"}
+        assert {mapping.label for mapping in fc.mappings_for_value(find_by_value)} == {
+            "a",
+            "c",
+        }
 
     def test_find_by_value_none_found(self, fc, ranges_1):
         fc.add_mapping("a", ranges_1)
-        mappings = fc.mappings_for_value(999999)
-        assert mappings == []
+        assert fc.mappings_for_value(999999) == []
 
 
 class TestUnsignedEnum(_TestEnum):
@@ -464,9 +471,11 @@ class TestStruct(_TestBase):
             field.value = {}
 
         fc.append_member("int32", int_fc)
-        const_fc = utils.create_const_fc(def_tc, fc, value_setter)
 
-        assert type(const_fc["int32"].field_class) is bt2.SignedIntegerFieldClassConst
+        assert (
+            type(utils.create_const_fc(def_tc, fc, value_setter)["int32"].field_class)
+            is bt2.SignedIntegerFieldClassConst
+        )
 
     def test_iadd(self, def_tc, fc):
         a_fc = def_tc.create_single_precision_real_field_class()
@@ -598,32 +607,41 @@ class TestStruct(_TestBase):
         def real_value_setter(field):
             field.value = {"real": 0}
 
-        const_fc = utils.create_const_fc(
-            def_tc,
-            def_tc.create_structure_field_class(
-                members=(("real", def_tc.create_single_precision_real_field_class()),)
-            ),
-            real_value_setter,
-        )
-
         assert (
-            type(const_fc["real"].field_class) is bt2.SinglePrecisionRealFieldClassConst
+            type(
+                utils.create_const_fc(
+                    def_tc,
+                    def_tc.create_structure_field_class(
+                        members=(
+                            ("real", def_tc.create_single_precision_real_field_class()),
+                        )
+                    ),
+                    real_value_setter,
+                )["real"].field_class
+            )
+            is bt2.SinglePrecisionRealFieldClassConst
         )
 
     def test_member_fc(self, def_tc):
-        fc = def_tc.create_structure_field_class(
-            members=(("real", def_tc.create_single_precision_real_field_class()),)
+        assert (
+            type(
+                def_tc.create_structure_field_class(
+                    members=(
+                        ("real", def_tc.create_single_precision_real_field_class()),
+                    )
+                )["real"].field_class
+            )
+            is bt2.SinglePrecisionRealFieldClass
         )
-
-        assert type(fc["real"].field_class) is bt2.SinglePrecisionRealFieldClass
 
 
 class TestStaticArray(_TestBase):
     @pytest.fixture
     def create_fc_func(self, def_tc):
         def func(*args, **kwargs):
-            elem_fc = def_tc.create_signed_integer_field_class(23)
-            return def_tc.create_static_array_field_class(elem_fc, 45, *args, **kwargs)
+            return def_tc.create_static_array_field_class(
+                def_tc.create_signed_integer_field_class(23), 45, *args, **kwargs
+            )
 
         return func
 
@@ -910,17 +928,15 @@ class TestOptWithBoolSel(_TestOptWithSel):
             def_tc.create_option_with_bool_selector_field_class(content_fc, 17)
 
     def test_attr_selector_is_reversed(self, def_tc, content_fc, sel_fc):
-        fc = def_tc.create_option_with_bool_selector_field_class(
+        assert def_tc.create_option_with_bool_selector_field_class(
             content_fc, sel_fc, selector_is_reversed=True
-        )
-
-        assert fc.selector_is_reversed
+        ).selector_is_reversed
 
     def test_const_attr_selector_is_reversed(self, def_tc, content_fc, sel_fc):
         def value_setter(field):
             field["opt"].has_field = False
 
-        const_fc = utils.create_const_fc(
+        assert utils.create_const_fc(
             def_tc,
             def_tc.create_structure_field_class(
                 members=(
@@ -934,9 +950,7 @@ class TestOptWithBoolSel(_TestOptWithSel):
                 )
             ),
             value_setter,
-        )["opt"].field_class
-
-        assert const_fc.selector_is_reversed
+        )["opt"].field_class.selector_is_reversed
 
     @pytest.fixture
     def fc_for_field_path_test(self, def_tc, content_fc, sel_fc):
@@ -1457,19 +1471,18 @@ class _TestVarWithIntSel(_TestVar):
         assert len(fc) == 3
 
     def test_getitem(self, def_tc, fc, ranges_1, ranges_2, ranges_3):
-        a_fc = def_tc.create_signed_integer_field_class(32)
         b_fc = def_tc.create_string_field_class()
-        c_fc = def_tc.create_single_precision_real_field_class()
-        fc.append_option("a", a_fc, ranges_1)
+        fc.append_option("a", def_tc.create_signed_integer_field_class(32), ranges_1)
         fc.append_option("b", b_fc, ranges_2)
-        fc.append_option("c", c_fc, ranges_3)
+        fc.append_option(
+            "c", def_tc.create_single_precision_real_field_class(), ranges_3
+        )
         assert fc["b"].field_class.addr == b_fc.addr
         assert fc["b"].name == "b"
         assert fc["b"].ranges.addr == ranges_2.addr
 
     def test_opt_fc(self, def_tc, fc, ranges_1):
-        a_fc = def_tc.create_signed_integer_field_class(32)
-        fc.append_option("a", a_fc, ranges_1)
+        fc.append_option("a", def_tc.create_signed_integer_field_class(32), ranges_1)
         assert type(fc["a"].field_class) is bt2.SignedIntegerFieldClass
 
     def test_opt_const_fc(self, const_fc):
@@ -1481,13 +1494,10 @@ class _TestVarWithIntSel(_TestVar):
         assert "a" in fc
 
     def test_iter(self, def_tc, fc, ranges_1, ranges_2, ranges_3):
-        a_fc = def_tc.create_signed_integer_field_class(32)
-        b_fc = def_tc.create_string_field_class()
-        c_fc = def_tc.create_single_precision_real_field_class()
         opts = (
-            ("a", a_fc, ranges_1),
-            ("b", b_fc, ranges_2),
-            ("c", c_fc, ranges_3),
+            ("a", def_tc.create_signed_integer_field_class(32), ranges_1),
+            ("b", def_tc.create_string_field_class(), ranges_2),
+            ("c", def_tc.create_single_precision_real_field_class(), ranges_3),
         )
 
         for opt in opts:
@@ -1501,11 +1511,11 @@ class _TestVarWithIntSel(_TestVar):
 
     def test_at_index(self, def_tc, fc, ranges_1, ranges_2, ranges_3):
         a_fc = def_tc.create_signed_integer_field_class(32)
-        b_fc = def_tc.create_string_field_class()
-        c_fc = def_tc.create_single_precision_real_field_class()
-        fc.append_option("c", c_fc, ranges_1)
+        fc.append_option(
+            "c", def_tc.create_single_precision_real_field_class(), ranges_1
+        )
         fc.append_option("a", a_fc, ranges_2)
-        fc.append_option("b", b_fc, ranges_3)
+        fc.append_option("b", def_tc.create_string_field_class(), ranges_3)
         assert fc.option_at_index(1).field_class.addr == a_fc.addr
         assert fc.option_at_index(1).name == "a"
         assert fc.option_at_index(1).ranges.addr == ranges_2.addr
