@@ -1683,7 +1683,6 @@ class _LttngLiveViewerSession:
             has_new_metadata,
             self._needs_new_streams(timestamp_begin),
         )
-        self._last_delivered_index_timestamp_begin = timestamp_begin
         stream_state.goto_next_index_entry()
         return reply
 
@@ -1998,16 +1997,16 @@ class LttngLiveServer:
         )
 
         # Set our effective minor version
-        self._minor_version = min([self._max_minor_version, cmd.minor])
+        minor_version = min([self._max_minor_version, cmd.minor])
         _logger.info(
-            f"Effective server version is available: version={2}.{self._minor_version}"
+            f"Effective server version is available: version={2}.{minor_version}"
         )
-        self._codec.server_minor_version = self._minor_version
+        self._codec.server_minor_version = minor_version
 
         # Send "connect" reply
         self._send_reply(
             _LttngLiveViewerConnectReply(
-                viewer_session.viewer_session_id, 2, self._minor_version
+                viewer_session.viewer_session_id, 2, minor_version
             )
         )
 
