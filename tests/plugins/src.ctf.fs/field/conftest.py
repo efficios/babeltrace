@@ -95,7 +95,7 @@ def _field_to_str(
             lines.append(f"{indent_str}{intro_str.rstrip()}")
             indent += 1
 
-        for sub_field in typing.cast(List[bt2.FieldConst], field):
+        for sub_field in field:
             lines.append(_field_to_str(_ARRAY_ELEM, sub_field, indent))
 
         return "\n".join(lines)
