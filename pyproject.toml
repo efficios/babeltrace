@@ -82,6 +82,14 @@ ignore = ["E501"]
 [tool.ruff.lint.isort]
 length-sort = true
 
+[tool.pyright]
+pythonVersion = "3.6"
+
+# Rules which even strict mode doesn't enable.
+reportCallInDefaultInitializer = true
+reportImportCycles = true
+reportUnnecessaryTypeIgnoreComment = true
+
 [tool.pytest.ini_options]
 python_files = [
     "test_*.py",
