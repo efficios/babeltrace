@@ -73,7 +73,7 @@ def pytest_sessionstart(session: pytest.Session) -> None:
 def pytest_collection_modifyitems(
     config: pytest.Config, items: List[pytest.Item]
 ) -> None:
-    lttng_utils_plugin_avail = btu.plugin_by_name("lttng-utils") is not None
+    lttng_utils_plugin_avail = btu.plugin_is_available("lttng-utils")
 
     for item in items:
         # Handle `needs_lttng_utils_plugin` marker
@@ -88,74 +88,42 @@ def pytest_collection_modifyitems(
 
 @pytest.fixture(scope="session")
 def muxer_comp_cls() -> bt2._FilterComponentClassConst:
-    return btu.plugin_by_name(
-        "utils"
-    ).filter_component_classes[  # pyright: ignore[reportOptionalMemberAccess]
-        "muxer"
-    ]
+    return btu.plugin_by_name("utils").filter_component_classes["muxer"]
 
 
 @pytest.fixture(scope="session")
 def sink_ctf_comp_cls() -> bt2._SinkComponentClassConst:
-    return btu.plugin_by_name(
-        "ctf"
-    ).sink_component_classes[  # pyright: ignore[reportOptionalMemberAccess]
-        "fs"
-    ]
+    return btu.plugin_by_name("ctf").sink_component_classes["fs"]
 
 
 @pytest.fixture(scope="session")
 def src_ctf_comp_cls() -> bt2._SourceComponentClassConst:
-    return btu.plugin_by_name(
-        "ctf"
-    ).source_component_classes[  # pyright: ignore[reportOptionalMemberAccess]
-        "fs"
-    ]
+    return btu.plugin_by_name("ctf").source_component_classes["fs"]
 
 
 @pytest.fixture(scope="session")
 def trimmer_comp_cls() -> bt2._FilterComponentClassConst:
-    return btu.plugin_by_name(
-        "utils"
-    ).filter_component_classes[  # pyright: ignore[reportOptionalMemberAccess]
-        "trimmer"
-    ]
+    return btu.plugin_by_name("utils").filter_component_classes["trimmer"]
 
 
 @pytest.fixture(scope="session")
 def details_comp_cls() -> bt2._SinkComponentClassConst:
-    return btu.plugin_by_name(
-        "text"
-    ).sink_component_classes[  # pyright: ignore[reportOptionalMemberAccess]
-        "details"
-    ]
+    return btu.plugin_by_name("text").sink_component_classes["details"]
 
 
 @pytest.fixture(scope="session")
 def pretty_comp_cls() -> bt2._SinkComponentClassConst:
-    return btu.plugin_by_name(
-        "text"
-    ).sink_component_classes[  # pyright: ignore[reportOptionalMemberAccess]
-        "pretty"
-    ]
+    return btu.plugin_by_name("text").sink_component_classes["pretty"]
 
 
 @pytest.fixture(scope="session")
 def dmesg_comp_cls() -> bt2._SourceComponentClassConst:
-    return btu.plugin_by_name(
-        "text"
-    ).source_component_classes[  # pyright: ignore[reportOptionalMemberAccess]
-        "dmesg"
-    ]
+    return btu.plugin_by_name("text").source_component_classes["dmesg"]
 
 
 @pytest.fixture(scope="session")
 def dummy_comp_cls() -> bt2._SinkComponentClassConst:
-    return btu.plugin_by_name(
-        "utils"
-    ).sink_component_classes[  # pyright: ignore[reportOptionalMemberAccess]
-        "dummy"
-    ]
+    return btu.plugin_by_name("utils").sink_component_classes["dummy"]
 
 
 class _Catch2TestItem(pytest.Item):

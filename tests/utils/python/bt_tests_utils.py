@@ -249,7 +249,7 @@ def _test_utils_plugin_set() -> bt2._PluginSet:
 # only once) through plugin_set() and _test_utils_plugin_set(), getting
 # `name` from the cached sets instead of reloading the plugins on
 # each call.
-def plugin_by_name(name: str) -> Optional[bt2._Plugin]:
+def _find_plugin_by_name(name: str) -> Optional[bt2._Plugin]:
     for plugin in plugin_set():
         if plugin.name == name:
             return plugin
@@ -257,6 +257,21 @@ def plugin_by_name(name: str) -> Optional[bt2._Plugin]:
     for plugin in _test_utils_plugin_set():
         if plugin.name == name:
             return plugin
+
+
+# Returns whether or not the standard or test utility plugin named
+# `name` is available.
+def plugin_is_available(name: str) -> bool:
+    return _find_plugin_by_name(name) is not None
+
+
+# Returns the standard or test utility plugin named `name`.
+#
+# The plugin must exist.
+def plugin_by_name(name: str) -> bt2._Plugin:
+    plugin = _find_plugin_by_name(name)
+    assert plugin is not None, f"cannot find `{name}` plugin"
+    return plugin
 
 
 # Logs a command to be run.
@@ -815,11 +830,6 @@ def convert(
     # Create muxer
     plugin = plugin_by_name("utils")
 
-    if plugin is None:
-        raise RuntimeError(
-            "cannot find `utils` plugin (needed for the `flt.utils.muxer`)"
-        )
-
     if "muxer" not in plugin.filter_component_classes:
         raise RuntimeError("cannot find `flt.utils.muxer` within the `utils` plugin")
 
@@ -967,9 +977,6 @@ def convert_sink_text_details(
 
     # Find the `text` plugin and get `details` sink component class
     plugin = plugin_by_name("text")
-
-    if plugin is None:
-        raise RuntimeError("cannot find `text` plugin")
 
     if "details" not in plugin.sink_component_classes:
         raise RuntimeError("cannot find `sink.text.details` within the `text` plugin")

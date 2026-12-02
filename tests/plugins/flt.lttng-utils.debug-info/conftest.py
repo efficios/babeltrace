@@ -10,6 +10,4 @@ import bt_tests_utils as btu
 
 @pytest.fixture(scope="session")
 def debug_info_comp_cls() -> bt2._FilterComponentClassConst:
-    plugin = btu.plugin_by_name("lttng-utils")
-    assert plugin is not None
-    return plugin.filter_component_classes["debug-info"]
+    return btu.plugin_by_name("lttng-utils").filter_component_classes["debug-info"]

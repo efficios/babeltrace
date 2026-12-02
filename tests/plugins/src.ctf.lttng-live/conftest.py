@@ -13,11 +13,7 @@ from lttng_live_server import LttngLiveServerProcess
 
 @pytest.fixture(scope="module")
 def live_comp_cls() -> bt2._SourceComponentClassConst:
-    return btu.plugin_by_name(
-        "ctf"
-    ).source_component_classes[  # pyright: ignore[reportOptionalMemberAccess]
-        "lttng-live"
-    ]
+    return btu.plugin_by_name("ctf").source_component_classes["lttng-live"]
 
 
 @pytest.fixture(scope="module")

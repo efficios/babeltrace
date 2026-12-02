@@ -39,8 +39,6 @@ def payload_field():
 
     graph = bt2.Graph(1)
     trace_ir = btu.plugin_by_name("trace-ir-test")
-
-    assert trace_ir is not None
     all_fields = trace_ir.source_component_classes["AllFields"]
     assert all_fields is not None
 

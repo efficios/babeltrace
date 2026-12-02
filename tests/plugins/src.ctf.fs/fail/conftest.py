@@ -22,16 +22,8 @@ class _FailMctfItem(btu_mctf.MCtfTestItem):
         trace_dir: pathlib.Path,
         non_ctf_parts: Dict[str, moultipart.Part],
     ) -> None:
-        src_ctf_comp_cls: bt2._SourceComponentClassConst = btu.plugin_by_name(
-            "ctf"
-        ).source_component_classes[  # pyright: ignore[reportOptionalMemberAccess]
-            "fs"
-        ]
-        dummy_comp_cls: bt2._SinkComponentClassConst = btu.plugin_by_name(
-            "utils"
-        ).sink_component_classes[  # pyright: ignore[reportOptionalMemberAccess]
-            "dummy"
-        ]
+        src_ctf_comp_cls = btu.plugin_by_name("ctf").source_component_classes["fs"]
+        dummy_comp_cls = btu.plugin_by_name("utils").sink_component_classes["dummy"]
 
         expected_error = non_ctf_parts["@error"].content.strip()
         expected_label = "Expected the graph to raise an error containing"
