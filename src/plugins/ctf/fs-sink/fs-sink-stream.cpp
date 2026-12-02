@@ -165,8 +165,9 @@ struct fs_sink_stream *fs_sink_stream_create(struct fs_sink_trace *trace,
         bt_common_g_string_append_printf(stream->index_path, "/%s.idx", stream->file_name->str);
         stream->index_fp = fopen(stream->index_path->str, "wb");
         if (!stream->index_fp) {
-            BT_CPPLOGE_ERRNO_SPEC(stream->logger, "Failed to open LTTng index file for writing",
-                                  ": path=\"{}\"", stream->index_path->str);
+            BT_CPPLOGE_ERRNO_APPEND_CAUSE_SPEC(stream->logger,
+                                               "Failed to open LTTng index file for writing",
+                                               ": path=\"{}\"", stream->index_path->str);
             ret = -1;
             goto error;
         }
@@ -633,8 +634,9 @@ int fs_sink_stream_open_packet(struct fs_sink_stream *stream, const bt_clock_sna
     ret = bt_ctfser_write_byte_aligned_unsigned_int(&stream->ctfser, UINT64_C(0xc1fc1fc1), 8, 32,
                                                     BYTE_ORDER);
     if (ret) {
-        BT_CPPLOGE_SPEC(stream->logger, "Error writing packet header magic: stream-file-name={}",
-                        stream->file_name->str);
+        BT_CPPLOGE_APPEND_CAUSE_SPEC(stream->logger,
+                                     "Error writing packet header magic: stream-file-name={}",
+                                     stream->file_name->str);
         goto end;
     }
 
@@ -643,8 +645,9 @@ int fs_sink_stream_open_packet(struct fs_sink_stream *stream, const bt_clock_sna
         ret = bt_ctfser_write_byte_aligned_unsigned_int(
             &stream->ctfser, (uint64_t) stream->sc->trace->uuid[i], 8, 8, BYTE_ORDER);
         if (ret) {
-            BT_CPPLOGE_SPEC(stream->logger, "Error writing packet header UUID: stream-file-name={}",
-                            stream->file_name->str);
+            BT_CPPLOGE_APPEND_CAUSE_SPEC(stream->logger,
+                                         "Error writing packet header UUID: stream-file-name={}",
+                                         stream->file_name->str);
             goto end;
         }
     }
@@ -653,10 +656,11 @@ int fs_sink_stream_open_packet(struct fs_sink_stream *stream, const bt_clock_sna
     ret = bt_ctfser_write_byte_aligned_unsigned_int(
         &stream->ctfser, bt_stream_class_get_id(stream->sc->ir_sc), 8, 64, BYTE_ORDER);
     if (ret) {
-        BT_CPPLOGE_SPEC(stream->logger,
-                        "Error writing packet header stream class id: "
-                        "stream-file-name={}, stream-class-id={}",
-                        stream->file_name->str, bt_stream_class_get_id(stream->sc->ir_sc));
+        BT_CPPLOGE_APPEND_CAUSE_SPEC(stream->logger,
+                                     "Error writing packet header stream class id: "
+                                     "stream-file-name={}, stream-class-id={}",
+                                     stream->file_name->str,
+                                     bt_stream_class_get_id(stream->sc->ir_sc));
         goto end;
     }
 
@@ -664,10 +668,10 @@ int fs_sink_stream_open_packet(struct fs_sink_stream *stream, const bt_clock_sna
     ret = bt_ctfser_write_byte_aligned_unsigned_int(
         &stream->ctfser, bt_stream_get_id(stream->ir_stream), 8, 64, BYTE_ORDER);
     if (ret) {
-        BT_CPPLOGE_SPEC(stream->logger,
-                        "Error writing packet header stream id: "
-                        "stream-file-name={}, stream-id={}",
-                        stream->file_name->str, bt_stream_get_id(stream->ir_stream));
+        BT_CPPLOGE_APPEND_CAUSE_SPEC(stream->logger,
+                                     "Error writing packet header stream id: "
+                                     "stream-file-name={}, stream-id={}",
+                                     stream->file_name->str, bt_stream_get_id(stream->ir_stream));
         goto end;
     }
 
@@ -748,8 +752,8 @@ static int write_index_header(struct fs_sink_stream *stream)
                                                       htobe32(sizeof(struct ctf_packet_index))};
 
     if (fwrite(&hdr, sizeof(hdr), 1, stream->index_fp) != 1) {
-        BT_CPPLOGE_ERRNO_SPEC(stream->logger, "Failed to write LTTng index header", ": path=\"{}\"",
-                              stream->index_path->str);
+        BT_CPPLOGE_ERRNO_APPEND_CAUSE_SPEC(stream->logger, "Failed to write LTTng index header",
+                                           ": path=\"{}\"", stream->index_path->str);
         return -1;
     }
 
@@ -771,8 +775,8 @@ static int write_index_packet_entry(struct fs_sink_stream *stream)
         .packet_seq_num = htobe64(stream->packet_state.seq_num)};
 
     if (fwrite(&entry, sizeof(entry), 1, stream->index_fp) != 1) {
-        BT_CPPLOGE_ERRNO_SPEC(stream->logger, "Failed to write LTTng index entry", ": path=\"{}\"",
-                              stream->index_path->str);
+        BT_CPPLOGE_ERRNO_APPEND_CAUSE_SPEC(stream->logger, "Failed to write LTTng index entry",
+                                           ": path=\"{}\"", stream->index_path->str);
         return -1;
     }
 

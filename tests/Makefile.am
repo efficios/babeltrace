@@ -134,6 +134,7 @@ EXTRA_DIST = \
 	plugins/sink.ctf.fs/test_clock_classes.py \
 	plugins/sink.ctf.fs/test_copy_common_ctf.py \
 	plugins/sink.ctf.fs/test_create_lttng_index.py \
+	plugins/sink.ctf.fs/test_non_tsdl_names.py \
 	plugins/sink.ctf.fs/test_option_field_class.py \
 	plugins/sink.ctf.fs/test_stream_names.py \
 	plugins/sink.ctf.fs/test_tc_workaround.py \

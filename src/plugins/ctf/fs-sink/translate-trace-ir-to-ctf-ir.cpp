@@ -213,10 +213,11 @@ static inline int cur_path_stack_push(ctf::sink::TraceIrToCtfIrCtx *ctx, const c
                     is_reserved_member_name(name, "timestamp_end") ||
                     is_reserved_member_name(name, "events_discarded") ||
                     is_reserved_member_name(name, "packet_seq_num")) {
-                    BT_CPPLOGE_SPEC(ctx->logger,
-                                    "Unsupported reserved TSDL structure field class member "
-                                    "or variant field class option name: name=\"{}\"",
-                                    name);
+                    BT_CPPLOGE_APPEND_CAUSE_SPEC(
+                        ctx->logger,
+                        "Unsupported reserved TSDL structure field class member "
+                        "or variant field class option name: name=\"{}\"",
+                        name);
                     ret = -1;
                     goto end;
                 }
@@ -224,10 +225,10 @@ static inline int cur_path_stack_push(ctf::sink::TraceIrToCtfIrCtx *ctx, const c
 
             if (!ist_valid_identifier(field_path_elem->name->str)) {
                 ret = -1;
-                BT_CPPLOGE_SPEC(ctx->logger,
-                                "Unsupported non-TSDL structure field class member "
-                                "or variant field class option name: name=\"{}\"",
-                                field_path_elem->name->str);
+                BT_CPPLOGE_APPEND_CAUSE_SPEC(ctx->logger,
+                                             "Unsupported non-TSDL structure field class member "
+                                             "or variant field class option name: name=\"{}\"",
+                                             field_path_elem->name->str);
                 goto end;
             }
         } else {
@@ -657,19 +658,19 @@ translate_structure_field_class_members(ctf::sink::TraceIrToCtfIrCtx *ctx,
         memb_ir_fc = bt_field_class_structure_member_borrow_field_class_const(member);
         ret = cur_path_stack_push(ctx, name, true, memb_ir_fc, &struct_fc->base);
         if (ret) {
-            BT_CPPLOGE_SPEC(ctx->logger,
-                            "Cannot translate structure field class member: "
-                            "name=\"{}\"",
-                            name);
+            BT_CPPLOGE_APPEND_CAUSE_SPEC(ctx->logger,
+                                         "Cannot translate structure field class member: "
+                                         "name=\"{}\"",
+                                         name);
             goto end;
         }
 
         ret = translate_field_class(ctx);
         if (ret) {
-            BT_CPPLOGE_SPEC(ctx->logger,
-                            "Cannot translate structure field class member: "
-                            "name=\"{}\"",
-                            name);
+            BT_CPPLOGE_APPEND_CAUSE_SPEC(ctx->logger,
+                                         "Cannot translate structure field class member: "
+                                         "name=\"{}\"",
+                                         name);
             goto end;
         }
 
@@ -932,13 +933,13 @@ static inline int translate_option_field_class(ctf::sink::TraceIrToCtfIrCtx *ctx
     append_to_parent_field_class(ctx, &fc->base);
     ret = cur_path_stack_push(ctx, NULL, false, content_ir_fc, &fc->base);
     if (ret) {
-        BT_CPPLOGE_SPEC(ctx->logger, "Cannot translate option field class content.");
+        BT_CPPLOGE_APPEND_CAUSE_SPEC(ctx->logger, "Cannot translate option field class content.");
         goto end;
     }
 
     ret = translate_field_class(ctx);
     if (ret) {
-        BT_CPPLOGE_SPEC(ctx->logger, "Cannot translate option field class content.");
+        BT_CPPLOGE_APPEND_CAUSE_SPEC(ctx->logger, "Cannot translate option field class content.");
         goto end;
     }
 
@@ -1106,19 +1107,19 @@ append_to_parent:
          */
         ret = cur_path_stack_push(ctx, prot_opt_name, false, opt_ir_fc, &fc->base);
         if (ret) {
-            BT_CPPLOGE_SPEC(ctx->logger,
-                            "Cannot translate variant field class option: "
-                            "name=\"{}\"",
-                            prot_opt_name);
+            BT_CPPLOGE_APPEND_CAUSE_SPEC(ctx->logger,
+                                         "Cannot translate variant field class option: "
+                                         "name=\"{}\"",
+                                         prot_opt_name);
             goto end;
         }
 
         ret = translate_field_class(ctx);
         if (ret) {
-            BT_CPPLOGE_SPEC(ctx->logger,
-                            "Cannot translate variant field class option: "
-                            "name=\"{}\"",
-                            prot_opt_name);
+            BT_CPPLOGE_APPEND_CAUSE_SPEC(ctx->logger,
+                                         "Cannot translate variant field class option: "
+                                         "name=\"{}\"",
+                                         prot_opt_name);
             goto end;
         }
 
@@ -1146,13 +1147,15 @@ static inline int translate_static_array_field_class(ctf::sink::TraceIrToCtfIrCt
     append_to_parent_field_class(ctx, &fc->base.base);
     ret = cur_path_stack_push(ctx, NULL, false, elem_ir_fc, &fc->base.base);
     if (ret) {
-        BT_CPPLOGE_SPEC(ctx->logger, "Cannot translate static array field class element.");
+        BT_CPPLOGE_APPEND_CAUSE_SPEC(ctx->logger,
+                                     "Cannot translate static array field class element.");
         goto end;
     }
 
     ret = translate_field_class(ctx);
     if (ret) {
-        BT_CPPLOGE_SPEC(ctx->logger, "Cannot translate static array field class element.");
+        BT_CPPLOGE_APPEND_CAUSE_SPEC(ctx->logger,
+                                     "Cannot translate static array field class element.");
         goto end;
     }
 
@@ -1207,13 +1210,15 @@ static inline int translate_dynamic_array_field_class(ctf::sink::TraceIrToCtfIrC
     append_to_parent_field_class(ctx, &fc->base.base);
     ret = cur_path_stack_push(ctx, NULL, false, elem_ir_fc, &fc->base.base);
     if (ret) {
-        BT_CPPLOGE_SPEC(ctx->logger, "Cannot translate dynamic array field class element.");
+        BT_CPPLOGE_APPEND_CAUSE_SPEC(ctx->logger,
+                                     "Cannot translate dynamic array field class element.");
         goto end;
     }
 
     ret = translate_field_class(ctx);
     if (ret) {
-        BT_CPPLOGE_SPEC(ctx->logger, "Cannot translate dynamic array field class element.");
+        BT_CPPLOGE_APPEND_CAUSE_SPEC(ctx->logger,
+                                     "Cannot translate dynamic array field class element.");
         goto end;
     }
 
@@ -1571,16 +1576,18 @@ static int translate_scope_field_class(ctf::sink::TraceIrToCtfIrCtx *ctx, bt_fie
     BT_ASSERT(ctx->cur_path->len == 0);
     ret = cur_path_stack_push(ctx, NULL, false, ir_fc, NULL);
     if (ret) {
-        BT_CPPLOGE_SPEC(ctx->logger, "Cannot translate scope structure field class: scope={}",
-                        static_cast<bt2::FieldPathScope>(scope));
+        BT_CPPLOGE_APPEND_CAUSE_SPEC(ctx->logger,
+                                     "Cannot translate scope structure field class: scope={}",
+                                     static_cast<bt2::FieldPathScope>(scope));
         goto end;
     }
 
     ret =
         translate_structure_field_class_members(ctx, fs_sink_ctf_field_class_as_struct(*fc), ir_fc);
     if (ret) {
-        BT_CPPLOGE_SPEC(ctx->logger, "Cannot translate scope structure field class: scope={}",
-                        static_cast<bt2::FieldPathScope>(scope));
+        BT_CPPLOGE_APPEND_CAUSE_SPEC(ctx->logger,
+                                     "Cannot translate scope structure field class: scope={}",
+                                     static_cast<bt2::FieldPathScope>(scope));
         goto end;
     }
 
@@ -1836,10 +1843,10 @@ struct fs_sink_ctf_trace *translate_trace_trace_ir_to_ctf_ir(struct fs_sink_comp
         bt_trace_borrow_environment_entry_by_index_const(ir_trace, i, &name, &val);
 
         if (!ist_valid_identifier(name)) {
-            BT_CPPLOGE_SPEC(fs_sink->logger,
-                            "Unsupported trace class's environment entry name: "
-                            "name=\"{}\"",
-                            name);
+            BT_CPPLOGE_APPEND_CAUSE_SPEC(fs_sink->logger,
+                                         "Unsupported trace class's environment entry name: "
+                                         "name=\"{}\"",
+                                         name);
             goto end;
         }
 
@@ -1848,10 +1855,10 @@ struct fs_sink_ctf_trace *translate_trace_trace_ir_to_ctf_ir(struct fs_sink_comp
         case BT_VALUE_TYPE_STRING:
             break;
         default:
-            BT_CPPLOGE_SPEC(fs_sink->logger,
-                            "Unsupported trace class's environment entry value type: "
-                            "type={}",
-                            static_cast<bt2::ValueType>(bt_value_get_type(val)));
+            BT_CPPLOGE_APPEND_CAUSE_SPEC(fs_sink->logger,
+                                         "Unsupported trace class's environment entry value type: "
+                                         "type={}",
+                                         static_cast<bt2::ValueType>(bt_value_get_type(val)));
             goto end;
         }
     }

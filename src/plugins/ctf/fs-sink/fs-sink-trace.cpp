@@ -595,8 +595,9 @@ struct fs_sink_trace *fs_sink_trace_create(struct fs_sink_comp *fs_sink, const b
     BT_ASSERT(trace->path);
     ret = g_mkdir_with_parents(trace->path->str, 0755);
     if (ret) {
-        BT_CPPLOGE_ERRNO_SPEC(trace->logger, "Cannot create directories for trace directory",
-                              ": path=\"{}\"", trace->path->str);
+        BT_CPPLOGE_ERRNO_APPEND_CAUSE_SPEC(trace->logger,
+                                           "Cannot create directories for trace directory",
+                                           ": path=\"{}\"", trace->path->str);
         goto error;
     }
 
@@ -605,8 +606,9 @@ struct fs_sink_trace *fs_sink_trace_create(struct fs_sink_comp *fs_sink, const b
         g_string_append(trace->lttng_index_path, "/index");
         ret = g_mkdir(trace->lttng_index_path->str, 0755);
         if (ret) {
-            BT_CPPLOGE_ERRNO_SPEC(trace->logger, "Failed to create LTTng index directory",
-                                  ": path=\"{}\"", trace->lttng_index_path->str);
+            BT_CPPLOGE_ERRNO_APPEND_CAUSE_SPEC(trace->logger,
+                                               "Failed to create LTTng index directory",
+                                               ": path=\"{}\"", trace->lttng_index_path->str);
             goto error;
         }
     }
