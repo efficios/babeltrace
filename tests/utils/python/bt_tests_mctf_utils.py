@@ -187,7 +187,7 @@ class _MCtfTestFile(pytest.File):
         log_label: str = "mctf",
         **kwargs: Any,
     ) -> None:
-        super().__init__(**kwargs)  # pyright: ignore[reportUnknownMemberType]
+        super().__init__(**kwargs)
         self._item_cls = item_cls
         self._log_label = log_label
 

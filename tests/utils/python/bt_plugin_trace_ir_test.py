@@ -140,7 +140,7 @@ class AllFieldsIter(bt2._UserMessageIterator):
 
         self._msgs = self._gen_msgs(stream, ev)
 
-    def _gen_msgs(self, stream, ev):
+    def _gen_msgs(self, stream: bt2._Stream, ev: bt2._EventMessage):
         yield self._create_stream_beginning_message(stream)
         yield ev
         yield self._create_stream_end_message(stream)
@@ -470,16 +470,18 @@ class AllFields(bt2._UserSourceComponent, message_iterator_class=AllFieldsIter):
                 (
                     "variant-without-selector-field",
                     (
-                        tc.create_variant_field_class
+                        tc.create_variant_field_class(
+                            options=(
+                                ("opt1", tc.create_string_field_class()),
+                                ("opt2", tc.create_string_field_class()),
+                            )
+                        )
                         if mip == 0
-                        else tc.create_variant_field_class_without_selector_field
-                    )(
-                        options=(
-                            ("opt1", tc.create_string_field_class()),
-                            (
-                                "opt2" if mip == 0 else None,
-                                tc.create_string_field_class(),
-                            ),
+                        else tc.create_variant_field_class_without_selector_field(
+                            options=(
+                                ("opt1", tc.create_string_field_class()),
+                                (None, tc.create_string_field_class()),
+                            )
                         )
                     ),
                 ),
