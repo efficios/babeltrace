@@ -85,6 +85,14 @@ length-sort = true
 [tool.pyright]
 pythonVersion = "3.6"
 
+# Paths to find the `bt2` package in the source tree, as well as the test
+# utility modules.
+extraPaths = [
+    "src/bindings/python/bt2",
+    "tests/utils/python",
+    "tests/utils/python/vendor",
+]
+
 # Rules which even strict mode doesn't enable.
 reportCallInDefaultInitializer = true
 reportImportCycles = true

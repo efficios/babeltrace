@@ -2375,6 +2375,35 @@ All Python code must be formatted and linted using the version of
 https://docs.astral.sh/ruff/[Ruff] specified in `dev-requirements.txt`
 (`ruff format` and `ruff check`).
 
+=== Static type checking
+
+The Python files which contain the `# pyright: strict` comment are
+strictly typed: they must be free of errors from the version of
+https://github.com/microsoft/pyright[Pyright] specified in
+`dev-requirements.txt`.
+
+The Pyright configuration of the project is in `pyproject.toml`. It
+makes Pyright find the `bt2` package in the source tree, so that type
+checking doesn't require a build. Pyright, when run from the root
+directory of the project, and editors which use it (for example, Visual
+Studio Code with the Pylance extension) use this configuration.
+
+For a correct analysis of the tests, Pyright must also be able to find
+the `pytest` package, for example by installing pytest in the Python
+environment which Pyright uses. Alternatively, make Pyright use the
+vendored copy of pytest:
+
+----
+$ PYTHONPATH=$PWD/tests/utils/python/vendor/pytest-7.4.3 \
+  tools/type-check-py.sh
+----
+
+To check all the strictly typed files:
+
+----
+$ tools/type-check-py.sh
+----
+
 == Git
 
 === Commit message style

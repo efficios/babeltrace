@@ -198,7 +198,12 @@ build-python-bindings.stamp: native_bt.la $(STATIC_BINDINGS_DEPS) \
 clean-local:
 	rm -rf $(UNINSTALLED_DIR)
 
-# distribute: internal documentation of the native extension module
-EXTRA_DIST = native/README.adoc
+# distribute:
+#
+# * Stub of the generated `bt2.version` module, for type checkers.
+# * Internal documentation of the native extension module.
+EXTRA_DIST = \
+	bt2/version.pyi \
+	native/README.adoc
 
 CLEANFILES = build-python-bindings.stamp
