@@ -45,9 +45,9 @@ def _log_env_var(name: str) -> None:
 
 # pytest hook.
 def pytest_sessionstart(session: pytest.Session) -> None:
-    btu.set_mctf_cache_dir(
-        getattr(session.config, "_tmp_path_factory").mktemp("mctf-cache")  # noqa: B009
-    )
+    tmp_path_factory = getattr(session.config, "_tmp_path_factory")  # noqa: B009
+    assert isinstance(tmp_path_factory, pytest.TempPathFactory)
+    btu.set_mctf_cache_dir(tmp_path_factory.mktemp("mctf-cache"))
 
     _logger.info("pytest_sessionstart():")
     _logger.info(f"  Root source directory: `{btu.SRC_ROOT_DIR}`")

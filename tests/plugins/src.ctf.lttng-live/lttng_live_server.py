@@ -544,9 +544,10 @@ class _LttngLiveViewerProtocolCodec:
         self._override_session_name_len = override_session_name_len
         self._override_trace_format = override_trace_format
 
-    def _unpack(self, fmt: str, data: bytes, offset: int = 0):
-        fmt = f"!{fmt}"
-        return struct.unpack_from(fmt, data, offset)
+    def _unpack(self, fmt: str, data: bytes, offset: int = 0) -> Tuple[int, ...]:
+        values = struct.unpack_from(f"!{fmt}", data, offset)
+        assert all(isinstance(v, int) for v in values)
+        return values
 
     def _unpack_payload(self, fmt: str, data: bytes):
         return self._unpack(
@@ -615,7 +616,7 @@ class _LttngLiveViewerProtocolCodec:
         else:
             raise RuntimeError(f"Unknown command type {cmd_type}")
 
-    def _pack(self, fmt: str, *args: Any):
+    def _pack(self, fmt: str, *args: int):
         # Force network byte order
         return struct.pack(f"!{fmt}", *args)
 
@@ -1913,7 +1914,9 @@ class LttngLiveServer:
 
     @property
     def port(self) -> int:
-        return self._sock.getsockname()[1]
+        port = self._sock.getsockname()[1]
+        assert isinstance(port, int)
+        return port
 
     # URL for listing sessions.
     @property

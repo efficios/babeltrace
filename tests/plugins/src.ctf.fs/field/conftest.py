@@ -99,10 +99,10 @@ def _field_to_str(
             lines.append(_field_to_str(_ARRAY_ELEM, sub_field, indent))
 
         return "\n".join(lines)
-    elif isinstance(field.cls, bt2.IntegerFieldClassConst):
+    elif isinstance(field, bt2.IntegerFieldConst):
         # Honor the preferred display base
         base = field.cls.preferred_display_base
-        int_val = int(typing.cast(Any, field))
+        int_val = int(field)
 
         if base == 10:
             return f"{indent_str}{intro_str}{int_val}"

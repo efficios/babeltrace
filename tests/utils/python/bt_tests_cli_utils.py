@@ -7,7 +7,7 @@ import typing
 import logging
 import pathlib
 import subprocess
-from typing import Any, Dict, List, Union, Iterable, Optional
+from typing import Any, Dict, List, Union, Iterable, Optional, Sequence
 
 import bt2
 import bt_tests_utils as btu
@@ -107,7 +107,7 @@ class CliParams:
 # `check`, `timeout`, and `extra_env` are passed to btu.run().
 def run_cli(
     args: Iterable[Union[str, pathlib.Path, CliParams]],
-    plugin_paths: Optional[List[Any]] = None,
+    plugin_paths: Optional[Sequence[pathlib.Path]] = None,
     check: bool = False,
     timeout: Optional[float] = None,
     extra_env: Optional[Dict[str, str]] = None,

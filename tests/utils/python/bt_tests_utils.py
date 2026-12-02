@@ -1113,8 +1113,8 @@ def materialize_mctf(path: Union[str, pathlib.Path]) -> MaterializedMctf:
 
 
 # Builds a `bt2.TraceCollectionMessageIterator` with
-# `src_component_specs`, `args`, and `kwargs`, collects all the event
-# messages until the end, and returns the list.
+# `src_component_specs` and `flt_component_specs`, collects all the
+# event messages until the end, and returns the list.
 #
 # Like with convert(), `src_component_specs` may contain paths of
 # `.mctf` files (see _materialize_mctf_src_comp_specs()).
@@ -1128,17 +1128,18 @@ def tcmi_events(
             Union[str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.ComponentSpec]
         ],
     ],
-    *args: Any,
-    **kwargs: Any,
+    flt_component_specs: Union[
+        None, bt2.ComponentSpec, Iterable[bt2.ComponentSpec]
+    ] = None,
 ) -> List[bt2.EventConst]:
     _logger.info("btu.tcmi_events():")
-    assert "plugin_set" not in kwargs
-    kwargs["plugin_set"] = plugin_set()
 
     msgs = typing.cast(
         Iterable[bt2.MessageConst],
         bt2.TraceCollectionMessageIterator(
-            _materialize_mctf_src_comp_specs(src_component_specs), *args, **kwargs
+            _materialize_mctf_src_comp_specs(src_component_specs),
+            flt_component_specs,
+            plugin_set=plugin_set(),
         ),
     )
 
