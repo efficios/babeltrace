@@ -474,34 +474,17 @@ end:
     return unique_full_path;
 }
 
-void fs_sink_trace_destroy(struct fs_sink_trace *trace)
+/*
+ * Writes the metadata file of `trace`.
+ */
+static void write_metadata(struct fs_sink_trace *trace)
 {
-    GString *metadata = NULL;
-    FILE *fh = NULL;
+    GString *metadata = g_string_new(NULL);
+    FILE *fh;
     size_t len;
 
-    if (!trace) {
-        goto end;
-    }
-
-    if (trace->ir_trace_destruction_listener_id != UINT64_C(-1)) {
-        /*
-         * Remove the destruction listener, otherwise it could
-         * be called in the future, and its private data is this
-         * CTF FS sink trace object which won't exist anymore.
-         */
-        (void) bt_trace_remove_destruction_listener(trace->ir_trace,
-                                                    trace->ir_trace_destruction_listener_id);
-        trace->ir_trace_destruction_listener_id = UINT64_C(-1);
-    }
-
-    if (trace->streams) {
-        g_hash_table_destroy(trace->streams);
-        trace->streams = NULL;
-    }
-
-    metadata = g_string_new(NULL);
     BT_ASSERT(metadata);
+    BT_ASSERT(trace->trace);
 
     if (trace->fs_sink->ctf_version == 1) {
         translate_trace_ctf_ir_to_tsdl(trace->trace, metadata);
@@ -533,32 +516,64 @@ void fs_sink_trace_destroy(struct fs_sink_trace *trace)
         printf("Created CTF trace `%s`.\n", trace->path->str);
     }
 
+    if (fclose(fh) != 0) {
+        BT_CPPLOGW_ERRNO_SPEC(trace->logger,
+                              "In trace destruction listener: "
+                              "cannot close metadata file",
+                              ": path=\"{}\"", trace->metadata_path->str);
+    }
+
+    g_string_free(metadata, TRUE);
+}
+
+void fs_sink_trace_destroy(struct fs_sink_trace *trace)
+{
+    if (!trace) {
+        goto end;
+    }
+
+    if (trace->ir_trace_destruction_listener_id != UINT64_C(-1)) {
+        /*
+         * Remove the destruction listener, otherwise it could
+         * be called in the future, and its private data is this
+         * CTF FS sink trace object which won't exist anymore.
+         */
+        (void) bt_trace_remove_destruction_listener(trace->ir_trace,
+                                                    trace->ir_trace_destruction_listener_id);
+        trace->ir_trace_destruction_listener_id = UINT64_C(-1);
+    }
+
+    if (trace->streams) {
+        g_hash_table_destroy(trace->streams);
+        trace->streams = NULL;
+    }
+
+    /*
+     * fs_sink_trace_create() also calls this function when it fails:
+     * only write the metadata file if the object has a CTF IR trace
+     * and a metadata file path.
+     */
+    if (trace->trace && trace->metadata_path) {
+        write_metadata(trace);
+    }
+
     if (trace->path) {
         g_string_free(trace->path, TRUE);
         trace->path = NULL;
-    }
-
-    if (fh) {
-        if (fclose(fh) != 0) {
-            BT_CPPLOGW_ERRNO_SPEC(trace->logger,
-                                  "In trace destruction listener: "
-                                  "cannot close metadata file",
-                                  ": path=\"{}\"", trace->metadata_path->str);
-        }
     }
 
     if (trace->lttng_index_path) {
         g_string_free(trace->lttng_index_path, TRUE);
     }
 
-    g_string_free(trace->metadata_path, TRUE);
-    trace->metadata_path = NULL;
+    if (trace->metadata_path) {
+        g_string_free(trace->metadata_path, TRUE);
+        trace->metadata_path = NULL;
+    }
 
     fs_sink_ctf_trace_destroy(trace->trace);
     trace->trace = NULL;
     delete trace;
-
-    g_string_free(metadata, TRUE);
 
 end:
     return;

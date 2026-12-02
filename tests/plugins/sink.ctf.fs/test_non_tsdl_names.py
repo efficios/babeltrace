@@ -113,6 +113,25 @@ def test_member_name_ctf_1_8_error(
         )
 
 
+# Tests that a `sink.ctf.fs` component writing CTF 1.8 reports, as an
+# error cause, that it can't translate a trace having an environment
+# entry name which isn't a TSDL identifier.
+def test_env_entry_name_ctf_1_8_error(
+    sink_ctf_comp_cls: bt2.SinkComponentClassConst, tmp_path: pathlib.Path
+):
+    with btu.raises_bt2_error_with_causes(
+        'Unsupported trace class\'s environment entry name: name="bad-name"'
+    ):
+        btu.convert(
+            bt2.ComponentSpec(_Src, obj=_SrcData(env={"bad-name": "meow"})),
+            btu.SinkComponentSpec(
+                sink_ctf_comp_cls,
+                {"path": str(tmp_path / "trace"), "quiet": True, "ctf-version": "1"},
+            ),
+            mip_version=0,
+        )
+
+
 # Tests that a `sink.ctf.fs` component writing CTF 2 accepts an
 # environment entry name which isn't a TSDL identifier (only TSDL
 # restricts it).
