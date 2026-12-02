@@ -1834,7 +1834,7 @@ struct fs_sink_ctf_trace *translate_trace_trace_ir_to_ctf_ir(struct fs_sink_comp
     uint64_t i;
     struct fs_sink_ctf_trace *trace = NULL;
 
-    /* Check that trace's environment is TSDL-compatible */
+    /* Check that trace's environment is compatible with the CTF version */
     count = bt_trace_get_environment_entry_count(ir_trace);
     for (i = 0; i < count; i++) {
         const char *name;
@@ -1842,7 +1842,8 @@ struct fs_sink_ctf_trace *translate_trace_trace_ir_to_ctf_ir(struct fs_sink_comp
 
         bt_trace_borrow_environment_entry_by_index_const(ir_trace, i, &name, &val);
 
-        if (!ist_valid_identifier(name)) {
+        /* Only TSDL (CTF 1.8) requires identifiers as names */
+        if (fs_sink->ctf_version == 1 && !ist_valid_identifier(name)) {
             BT_CPPLOGE_APPEND_CAUSE_SPEC(fs_sink->logger,
                                          "Unsupported trace class's environment entry name: "
                                          "name=\"{}\"",
