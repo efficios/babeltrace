@@ -38,9 +38,6 @@ norecursedirs = [
     "venv",
     "__py*",
 ]
-markers = [
-    "needs_lttng_utils_plugin: skip test if the `lttng-utils` plugin isn't available",
-]
 
 [tool.coverage.run]
 include = ["**/src/bindings/python/bt2/uninstalled/bt2/*.py"]

@@ -1460,13 +1460,11 @@ Component class fixtures::
     `trimmer_comp_cls`, `details_comp_cls`, `pretty_comp_cls`,
     `dmesg_comp_cls`, and `dummy_comp_cls`.
 
-==== Markers
+==== Optional plugins
 
-`needs_lttng_utils_plugin`::
-    Skip the test if the `lttng-utils` plugin isn't available.
-+
-`tests/plugins/flt.lttng-utils.debug-info/conftest.py`
-automatically adds this marker to all its test items.
+The `lttng-utils` plugin is optional. The `debug_info_comp_cls` fixture
+of `tests/plugins/flt.lttng-utils.debug-info/conftest.py` skips any
+test which uses it when that plugin isn't available.
 
 === `bt_tests_utils` module
 

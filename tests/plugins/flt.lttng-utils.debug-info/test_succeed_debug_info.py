@@ -8,8 +8,6 @@ import bt2
 import pytest
 import bt_tests_utils as btu
 
-pytestmark = pytest.mark.needs_lttng_utils_plugin
-
 
 def _run_convert_with_details(
     source_component_specs,

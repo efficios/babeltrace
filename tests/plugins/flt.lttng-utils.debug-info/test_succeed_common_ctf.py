@@ -9,8 +9,6 @@ import bt2
 import pytest
 import bt_tests_utils as btu
 
-pytestmark = pytest.mark.needs_lttng_utils_plugin
-
 # Names of the common traces which test_compare_common_ctf()
 # doesn't test.
 _COMMON_SKIPS = {

@@ -69,23 +69,6 @@ def pytest_sessionstart(session: pytest.Session) -> None:
     _logger.info(f"  `bt2` package version: {bt2.__version__}")
 
 
-# pytest hook.
-def pytest_collection_modifyitems(
-    config: pytest.Config, items: List[pytest.Item]
-) -> None:
-    lttng_utils_plugin_avail = btu.plugin_is_available("lttng-utils")
-
-    for item in items:
-        # Handle `needs_lttng_utils_plugin` marker
-        if (
-            item.get_closest_marker("needs_lttng_utils_plugin")
-            and not lttng_utils_plugin_avail
-        ):
-            item.add_marker(
-                pytest.mark.skip(reason="`lttng-utils` plugin isn't available")
-            )
-
-
 @pytest.fixture(scope="session")
 def muxer_comp_cls() -> bt2._FilterComponentClassConst:
     return btu.plugin_by_name("utils").filter_component_classes["muxer"]
