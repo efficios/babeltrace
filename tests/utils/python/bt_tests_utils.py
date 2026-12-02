@@ -828,13 +828,10 @@ def convert(
     graph = bt2.Graph(mip_version)
 
     # Create muxer
-    plugin = plugin_by_name("utils")
-
-    if "muxer" not in plugin.filter_component_classes:
-        raise RuntimeError("cannot find `flt.utils.muxer` within the `utils` plugin")
-
     _logger.info("  Instantiating `flt.utils.muxer` as component `muxer`")
-    muxer_comp = graph.add_component(plugin.filter_component_classes["muxer"], "muxer")
+    muxer_comp = graph.add_component(
+        plugin_by_name("utils").filter_component_classes["muxer"], "muxer"
+    )
     all_comps.append(muxer_comp)
 
     # Track the last output port and its component in the chain
@@ -975,12 +972,6 @@ def convert_sink_text_details(
     if details_params is None:
         details_params = {}
 
-    # Find the `text` plugin and get `details` sink component class
-    plugin = plugin_by_name("text")
-
-    if "details" not in plugin.sink_component_classes:
-        raise RuntimeError("cannot find `sink.text.details` within the `text` plugin")
-
     with tempfile.TemporaryDirectory(prefix="bt-test-sink.text.details-") as temp_dir:
         # Output file path
         temp_path = pathlib.Path(temp_dir) / "output.txt"
@@ -992,7 +983,7 @@ def convert_sink_text_details(
 
         # Create sink component spec
         sink_spec = SinkComponentSpec(
-            plugin.sink_component_classes["details"], full_params
+            plugin_by_name("text").sink_component_classes["details"], full_params
         )
 
         # Run the conversion

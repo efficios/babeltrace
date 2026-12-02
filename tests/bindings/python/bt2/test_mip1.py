@@ -38,12 +38,12 @@ def payload_field():
                 field = msg.event.payload_field
 
     graph = bt2.Graph(1)
-    trace_ir = btu.plugin_by_name("trace-ir-test")
-    all_fields = trace_ir.source_component_classes["AllFields"]
-    assert all_fields is not None
 
     graph.connect_ports(
-        graph.add_component(all_fields, "the-source").output_ports["out"],
+        graph.add_component(
+            btu.plugin_by_name("trace-ir-test").source_component_classes["AllFields"],
+            "the-source",
+        ).output_ports["out"],
         graph.add_component(FieldCapture, "the-sink").input_ports["in"],
     )
 
