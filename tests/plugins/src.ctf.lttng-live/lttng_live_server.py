@@ -2375,6 +2375,21 @@ def _loglevel_parser(string: str):
     return loglevels[string]
 
 
+# Command-line arguments.
+class _Args(argparse.Namespace):
+    log_level: str
+    port: Optional[int]
+    port_filename: Optional[str]
+    max_query_data_response_size: Optional[int]
+    extra_data_response_len: Optional[int]
+    override_hostname_len: Optional[int]
+    override_session_name_len: Optional[int]
+    override_trace_format: Optional[int]
+    trace_path_prefix: Optional[pathlib.Path]
+    server_max_minor_version: int
+    sessions_filename: pathlib.Path
+
+
 if __name__ == "__main__":
     logging.basicConfig(format="# %(asctime)-25s%(message)s")
     parser = argparse.ArgumentParser(
@@ -2387,7 +2402,7 @@ if __name__ == "__main__":
         help="The loglevel to be used.",
     )
 
-    loglevel_namespace, remaining_args = parser.parse_known_args()
+    loglevel_namespace, remaining_args = parser.parse_known_args(namespace=_Args())
     logging.getLogger().setLevel(_loglevel_parser(loglevel_namespace.log_level))
 
     parser.add_argument(
@@ -2454,7 +2469,7 @@ if __name__ == "__main__":
         help="Show this help message and exit.",
     )
 
-    args = parser.parse_args(args=remaining_args)
+    args = parser.parse_args(args=remaining_args, namespace=_Args())
 
     server = LttngLiveServer.from_config_file(
         args.sessions_filename,

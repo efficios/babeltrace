@@ -6,10 +6,9 @@
 
 import os
 import sys
-import typing
 import pathlib
 import argparse
-from typing import Any, Dict, List, Union
+from typing import Dict, List, Union
 
 import normand
 import moultipart
@@ -150,6 +149,13 @@ def generate(
         return non_ctf_parts
 
 
+# Command-line arguments.
+class _Args(argparse.Namespace):
+    input_path: pathlib.Path
+    base_dir: pathlib.Path
+    verbose: bool
+
+
 def _parse_cli_args():
     argparser = argparse.ArgumentParser()
     argparser.add_argument(
@@ -167,15 +173,11 @@ def _parse_cli_args():
     argparser.add_argument(
         "--verbose", "-v", action="store_true", help="increase verbosity"
     )
-    return argparser.parse_args()
+    return argparser.parse_args(namespace=_Args())
 
 
-def _run_cli(args: Any):
-    generate(
-        typing.cast(pathlib.Path, args.input_path),
-        typing.cast(pathlib.Path, args.base_dir),
-        typing.cast(bool, args.verbose),
-    )
+def _run_cli(args: _Args):
+    generate(args.input_path, args.base_dir, args.verbose)
 
 
 def _try_run_cli():

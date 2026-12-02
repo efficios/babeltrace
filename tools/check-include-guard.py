@@ -92,6 +92,12 @@ def _check_file(filename: pathlib.Path, fix: bool):
             f.write(contents)
 
 
+# Command-line arguments.
+class _Args(argparse.Namespace):
+    fix: bool
+    FILE: str
+
+
 def _main():
     argparser = argparse.ArgumentParser()
     argparser.add_argument(
@@ -101,7 +107,7 @@ def _main():
         help="attempt to fix the include guards of FILE",
     )
     argparser.add_argument("FILE")
-    args = argparser.parse_args()
+    args = argparser.parse_args(namespace=_Args())
     filename = pathlib.Path(args.FILE)
 
     try:
