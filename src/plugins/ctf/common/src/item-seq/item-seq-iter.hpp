@@ -2301,11 +2301,12 @@ private:
      * Builds and returns the table of field preparations: the index of
      * an element is the numeric value of its deep type.
      */
-    static constexpr std::array<_FieldPrep, wise_enum::size<FcDeepType>> _fieldPreps() noexcept
+    static constexpr std::array<_FieldPrep, wise_enum::enumerators<FcDeepType>::size>
+    _fieldPreps() noexcept
     {
-        std::array<_FieldPrep, wise_enum::size<FcDeepType>> preps {};
+        std::array<_FieldPrep, wise_enum::enumerators<FcDeepType>::size> preps {};
 
-        for (const auto& enumerator : wise_enum::range<FcDeepType>) {
+        for (const auto& enumerator : wise_enum::enumerators<FcDeepType>::range) {
             preps[static_cast<std::size_t>(enumerator.value)] = _fieldPrep(enumerator.value);
         }
 
