@@ -47,9 +47,9 @@ class Graph(bt2_object._SharedObject):
         ptr = native_bt.graph_create(mip_version)
 
         if ptr is None:
-            raise bt2_error._MemoryError("cannot create graph object")
+            raise bt2_error._MemoryError._create("cannot create graph object")
 
-        super().__init__(ptr)
+        self._init(ptr)
 
         # list of listener partials to keep a reference as long as
         # this graph exists
@@ -201,7 +201,7 @@ class Graph(bt2_object._SharedObject):
             native_bt.graph_add_port_added_listener(self._ptr, listener_from_native)
             is None
         ):
-            raise bt2_error._Error("cannot add listener to graph object")
+            raise bt2_error._Error._create("cannot add listener to graph object")
 
     def run_once(self):
         bt2_utils._handle_func_status(

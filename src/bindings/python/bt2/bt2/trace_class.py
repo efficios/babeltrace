@@ -92,7 +92,7 @@ class _TraceClassConst(
         if not callable(listener):
             raise TypeError("'listener' parameter is not callable")
 
-        handle = bt2_utils._ListenerHandle(self.addr)
+        handle = bt2_utils._ListenerHandle._create(self.addr)
 
         native_callable = functools.partial(
             _trace_class_destruction_listener_from_native, listener, handle
@@ -167,7 +167,7 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
         trace_ptr = native_bt.trace_create(self._ptr)
 
         if trace_ptr is None:
-            raise bt2_error._MemoryError("cannot create trace class object")
+            raise bt2_error._MemoryError._create("cannot create trace class object")
 
         trace = bt2_trace._Trace._create_from_ptr(trace_ptr)
 
@@ -332,7 +332,9 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
         expected_type: typing.Type[_FieldClassT],
     ) -> _FieldClassT:
         if ptr is None:
-            raise bt2_error._MemoryError(f"cannot create {type_name} field class")
+            raise bt2_error._MemoryError._create(
+                f"cannot create {type_name} field class"
+            )
 
         fc = bt2_field_class._create_field_class_from_ptr(ptr)
         assert type(fc) is expected_type

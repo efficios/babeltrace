@@ -1,6 +1,9 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # Copyright (C) 2019-2026 EfficiOS Inc.
 
+import enum
+import inspect
+
 import bt2
 import pytest
 
@@ -307,3 +310,90 @@ import pytest
 )
 def test_has_public_name(name):
     assert name in dir(bt2)
+
+
+# Names of the user component base classes of `bt2`.
+_USER_COMPONENT_BASE_CLASS_NAMES = {
+    "_UserComponent",
+    "_UserFilterComponent",
+    "_UserSinkComponent",
+    "_UserSourceComponent",
+}
+
+# Names of the classes of `bt2` which the user may instantiate, as well
+# as of the other classes which test_cannot_instantiate() must skip.
+_INSTANTIABLE_CLASS_NAMES = {
+    # Classes which the user may instantiate.
+    "ArrayValue",
+    "AutoSourceComponentSpec",
+    "BoolValue",
+    "ClockClassOffset",
+    "ClockOffset",
+    "ClockOrigin",
+    "ComponentDescriptor",
+    "ComponentSpec",
+    "Graph",
+    "Interrupter",
+    "MapValue",
+    "QueryExecutor",
+    "RealValue",
+    "SignedIntegerRange",
+    "SignedIntegerRangeSet",
+    "SignedIntegerValue",
+    "StringValue",
+    "TraceCollectionMessageIterator",
+    "UnsignedIntegerRange",
+    "UnsignedIntegerRangeSet",
+    "UnsignedIntegerValue",
+    # Exceptions which user component classes and message iterators
+    # may raise.
+    "Stop",
+    "TryAgain",
+    "UnknownObject",
+    # Class which the user subclasses: calling it directly returns an
+    # object which doesn't wrap any message iterator.
+    "_UserMessageIterator",
+    # Not instantiable either, but calling it raises `AttributeError`
+    # instead of `TypeError` because it defines the __init__() method
+    # which `SignedIntegerValue` and `UnsignedIntegerValue` inherit.
+    "_IntegerValue",
+}
+
+
+def _is_class_to_check(name: str) -> bool:
+    obj = getattr(bt2, name)
+    return (
+        inspect.isclass(obj)
+        and not issubclass(obj, enum.Enum)
+        and name not in _INSTANTIABLE_CLASS_NAMES | _USER_COMPONENT_BASE_CLASS_NAMES
+    )
+
+
+# Verify that the user can't instantiate the classes of `bt2`, other
+# than enumerations and the classes of `_INSTANTIABLE_CLASS_NAMES` and
+# of `_USER_COMPONENT_BASE_CLASS_NAMES`.
+@pytest.mark.parametrize(
+    "name", [name for name in dir(bt2) if _is_class_to_check(name)]
+)
+def test_cannot_instantiate(name):
+    cls = getattr(bt2, name)
+
+    # An abstract class (`abc` module) rejects the call before
+    # __init__().
+    with pytest.raises(
+        TypeError,
+        match=rf"^(cannot instantiate `{cls.__name__}` directly$|Can't instantiate abstract class {cls.__name__}\b)",
+    ):
+        cls()
+
+
+# Verify that calling a user component base class of `bt2` raises
+# `RuntimeError`, like calling a user component class (as in
+# Babeltrace 2.0).
+@pytest.mark.parametrize("name", sorted(_USER_COMPONENT_BASE_CLASS_NAMES))
+def test_cannot_instantiate_user_component_base(name):
+    with pytest.raises(
+        RuntimeError,
+        match=r"^cannot directly instantiate a user component from a Python module$",
+    ):
+        getattr(bt2, name)()

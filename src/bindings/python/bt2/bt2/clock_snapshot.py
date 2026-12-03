@@ -39,5 +39,6 @@ class _ClockSnapshotConst(bt2_object._UniqueObject):
         return self.value < int(other)
 
 
-class _UnknownClockSnapshot:
-    pass
+class _UnknownClockSnapshot(bt2_object._NoPublicInit):
+    def _init(self):
+        pass

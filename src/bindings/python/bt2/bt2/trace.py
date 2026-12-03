@@ -26,12 +26,12 @@ def _bt2_trace_class():
     return bt2_trace_class
 
 
-class _TraceEnvironmentConst(collections.abc.Mapping):
+class _TraceEnvironmentConst(bt2_object._NoPublicInit, collections.abc.Mapping):
     _create_value_from_ptr_and_get_ref = staticmethod(
         bt2_value._create_from_const_ptr_and_get_ref
     )
 
-    def __init__(self, trace):
+    def _init(self, trace):
         self._trace = trace
 
     def __getitem__(
@@ -163,7 +163,7 @@ class _TraceConst(
 
     @property
     def environment(self) -> _TraceEnvironmentConst:
-        return _TraceEnvironmentConst(self)
+        return _TraceEnvironmentConst._create(self)
 
     def add_destruction_listener(
         self, listener: typing.Callable[["_TraceConst"], None]
@@ -172,7 +172,7 @@ class _TraceConst(
         if not callable(listener):
             raise TypeError("'listener' parameter is not callable")
 
-        handle = bt2_utils._ListenerHandle(self.addr)
+        handle = bt2_utils._ListenerHandle._create(self.addr)
         native_callable = functools.partial(
             _trace_destruction_listener_from_native, listener, handle
         )
@@ -252,7 +252,7 @@ class _Trace(bt2_user_attrs._WithUserAttrs, _TraceConst):
 
     @property
     def environment(self) -> _TraceEnvironment:
-        return _TraceEnvironment(self)
+        return _TraceEnvironment._create(self)
 
     def create_stream(
         self,
@@ -282,7 +282,7 @@ class _Trace(bt2_user_attrs._WithUserAttrs, _TraceConst):
             )
 
         if stream_ptr is None:
-            raise bt2_error._MemoryError("cannot create stream object")
+            raise bt2_error._MemoryError._create("cannot create stream object")
 
         stream = bt2_stream._Stream._create_from_ptr(stream_ptr)
 

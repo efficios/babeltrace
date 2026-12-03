@@ -6,8 +6,41 @@
 import abc
 import typing
 
+# Type variable representing any sub-class of _NoPublicInit.
+_NoPublicInitT = typing.TypeVar("_NoPublicInitT", bound="_NoPublicInit")
 
-class _BaseObject:
+
+# Mixin class for a class which the user may not instantiate directly.
+#
+# Calling such a class raises `TypeError`.
+#
+# For static type checkers, __init__() has a required parameter of
+# which the type has no possible value, so that they reject any call.
+#
+# A subclass which the user may instantiate defines its own __init__()
+# method which doesn't call this one.
+#
+# To create an instance internally, call _create(): it creates the
+# instance without calling __init__(), and then calls the _init()
+# method, which the subclass must define, with the same arguments.
+class _NoPublicInit:
+    if typing.TYPE_CHECKING:
+
+        def __init__(self, _no_public_ctor: typing.NoReturn) -> None: ...
+
+    else:
+
+        def __init__(self, *args, **kwargs):
+            raise TypeError(f"cannot instantiate `{type(self).__name__}` directly")
+
+    @classmethod
+    def _create(cls: typing.Type[_NoPublicInitT], *args: typing.Any) -> _NoPublicInitT:
+        obj = cls.__new__(cls)
+        typing.cast(typing.Any, obj)._init(*args)
+        return obj
+
+
+class _BaseObject(_NoPublicInit):
     # Ensure that the object always has _ptr_internal set, even if it throws during
     # construction.
 
@@ -16,7 +49,11 @@ class _BaseObject:
         obj._ptr_internal = None
         return obj
 
-    def __init__(self, ptr):
+    # Sets the native pointer of this object.
+    #
+    # Called by _create() as well as by the __init__() method of a
+    # subclass which the user may instantiate.
+    def _init(self, ptr):
         self._ptr_internal = ptr
 
     @property
@@ -78,6 +115,11 @@ class _UniqueObject(_BaseObject):
         return obj
 
     def __del__(self):
+        # Not created through _create_from_ptr_and_get_ref() (the user
+        # tried to instantiate the class directly).
+        if self._ptr_internal is None:
+            return
+
         self._owner_put_ref(self._owner_ptr)
 
 

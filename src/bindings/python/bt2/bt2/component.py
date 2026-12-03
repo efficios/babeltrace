@@ -23,8 +23,9 @@ from bt2 import integer_range_set as bt2_integer_range_set
 _ComponentParams = typing.Optional[bt2_value._ConvertibleToValue]
 
 
-class _IncompleteUserClass(Exception):
-    pass
+class _IncompleteUserClass(bt2_object._NoPublicInit, Exception):
+    def _init(self, msg):
+        Exception.__init__(self, msg)
 
 
 # This class wraps a component class pointer. This component class could
@@ -196,7 +197,7 @@ class _ComponentPorts(typing.Mapping[str, _PortPyCls]):
 #     component pointer (e.g. 'bt_component_sink *') as a 'bt_component *'.
 
 
-class _ComponentConst:
+class _ComponentConst(bt2_object._NoPublicInit):
     @property
     def name(self) -> str:
         return native_bt.component_get_name(self._bt_as_component_ptr(self._ptr))
@@ -529,7 +530,7 @@ class _UserComponentType(type):
             )
         elif _UserSinkComponent in bases:
             if not hasattr(cls, "_user_consume"):
-                raise _IncompleteUserClass(
+                raise _IncompleteUserClass._create(
                     f"cannot create component class '{class_name}': missing a _user_consume() method"
                 )
 
@@ -537,7 +538,7 @@ class _UserComponentType(type):
                 cls, comp_cls_name, comp_cls_descr, comp_cls_help
             )
         else:
-            raise _IncompleteUserClass(
+            raise _IncompleteUserClass._create(
                 f"cannot find a known component class base in the bases of '{class_name}'"
             )
 
@@ -548,7 +549,7 @@ class _UserComponentType(type):
         self = cls.__new__(cls)
 
         # config object
-        config = cls._config_pycls()
+        config = cls._config_pycls._create()
 
         # pointer to native self component object (weak/borrowed)
         self._bt_ptr = comp_ptr
@@ -567,31 +568,31 @@ class _UserComponentType(type):
     @staticmethod
     def _bt_set_iterator_class(cls, iter_cls):
         if iter_cls is None:
-            raise _IncompleteUserClass(
+            raise _IncompleteUserClass._create(
                 f"cannot create component class '{cls.__name__}': missing message iterator class"
             )
 
         if not issubclass(iter_cls, bt2_message_iterator._UserMessageIterator):
-            raise _IncompleteUserClass(
+            raise _IncompleteUserClass._create(
                 f"cannot create component class '{cls.__name__}': message iterator class does not inherit bt2._UserMessageIterator"
             )
 
         if not hasattr(iter_cls, "__next__"):
-            raise _IncompleteUserClass(
+            raise _IncompleteUserClass._create(
                 f"cannot create component class '{cls.__name__}': message iterator class is missing a __next__() method"
             )
 
         if hasattr(iter_cls, "_user_can_seek_ns_from_origin") and not hasattr(
             iter_cls, "_user_seek_ns_from_origin"
         ):
-            raise _IncompleteUserClass(
+            raise _IncompleteUserClass._create(
                 f"cannot create component class '{cls.__name__}': message iterator class implements _user_can_seek_ns_from_origin but not _user_seek_ns_from_origin"
             )
 
         if hasattr(iter_cls, "_user_can_seek_beginning") and not hasattr(
             iter_cls, "_user_seek_beginning"
         ):
-            raise _IncompleteUserClass(
+            raise _IncompleteUserClass._create(
                 f"cannot create component class '{cls.__name__}': message iterator class implements _user_can_seek_beginning but not _user_seek_beginning"
             )
 
@@ -639,7 +640,9 @@ class _UserComponentType(type):
     def _bt_query_from_native(
         cls, priv_query_exec_ptr, object_name, params_ptr, method_obj
     ):
-        priv_query_exec = bt2_query_executor._PrivateQueryExecutor(priv_query_exec_ptr)
+        priv_query_exec = bt2_query_executor._PrivateQueryExecutor._create(
+            priv_query_exec_ptr
+        )
 
         try:
             # this can raise, but the native side checks the exception
@@ -690,8 +693,9 @@ class _UserComponentType(type):
 # used at the moment, but are there in case we want to add such parameters.
 
 
-class _UserComponentConfiguration:
-    pass
+class _UserComponentConfiguration(bt2_object._NoPublicInit):
+    def _init(self):
+        pass
 
 
 class _UserSourceComponentConfiguration(_UserComponentConfiguration):
@@ -790,7 +794,7 @@ class _UserComponent(metaclass=_UserComponentType):
         )
 
         if tc_ptr is None:
-            raise bt2_error._MemoryError("could not create trace class")
+            raise bt2_error._MemoryError._create("could not create trace class")
 
         tc = bt2_trace_class._TraceClass._create_from_ptr(tc_ptr)
         tc._set_assigns_automatic_stream_class_id(assigns_automatic_stream_class_id)
@@ -824,7 +828,7 @@ class _UserComponent(metaclass=_UserComponentType):
         cc_ptr = native_bt.clock_class_create(ptr)
 
         if cc_ptr is None:
-            raise bt2_error._MemoryError("could not create clock class")
+            raise bt2_error._MemoryError._create("could not create clock class")
 
         cc = bt2_clock_class._ClockClass._create_from_ptr(cc_ptr)
 
@@ -1043,7 +1047,7 @@ class _UserSinkComponent(_UserComponent, _SinkComponentConst):
         if not input_port.is_connected:
             raise ValueError("input port is not connected")
 
-        return bt2_message_iterator._UserComponentInputPortMessageIterator(
+        return bt2_message_iterator._UserComponentInputPortMessageIterator._create_from_ptr(
             native_bt.message_iterator_create_from_sink_component(
                 self._bt_ptr, input_port._ptr
             )

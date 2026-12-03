@@ -62,6 +62,32 @@ void setBt2PyErr(const char * const name, const char * const msg) noexcept
 }
 
 /*
+ * Sets the Python error indicator to an instance of the `bt2._Error`
+ * exception class or of its subclass named `name` within the `bt2`
+ * package, with the message `msg`.
+ *
+ * The user may not call such a class, therefore this function creates
+ * the instance with its _create() class method, which takes the error
+ * of the current thread.
+ */
+void setBt2ErrorPyErr(const char * const name, const char * const msg) noexcept
+{
+    const auto pyExcType = bt2PyAttr(name);
+
+    /* `bt2` imports this module: the class exists */
+    BT_ASSERT(pyExcType);
+
+    const PyObjUP pyExc {PyObject_CallMethod(pyExcType.get(), "_create", "s", msg)};
+
+    if (!pyExc) {
+        /* _create() raised: keep its Python error */
+        return;
+    }
+
+    PyErr_SetObject(pyExcType.get(), pyExc.get());
+}
+
+/*
  * Moves the libbabeltrace2 error which the `bt2._Error` exception
  * `pyExc` wraps back as the error of the current thread,
  * returning true.
@@ -207,11 +233,11 @@ void setPyErrFromCurCppExc() noexcept
     } catch (const PyErrSet&) {
         /* Already set; keep before `std::exception` below */
     } catch (const bt2::MemoryError&) {
-        setBt2PyErr("_MemoryError", "Memory error");
+        setBt2ErrorPyErr("_MemoryError", "Memory error");
     } catch (const bt2::OverflowError& exc) {
-        setBt2PyErr("_OverflowError", exc.what());
+        setBt2ErrorPyErr("_OverflowError", exc.what());
     } catch (const bt2::Error& exc) {
-        setBt2PyErr("_Error", exc.what());
+        setBt2ErrorPyErr("_Error", exc.what());
     } catch (const bt2::TryAgain&) {
         setBt2PyErr("TryAgain", "Try again");
     } catch (const bt2c::End&) {

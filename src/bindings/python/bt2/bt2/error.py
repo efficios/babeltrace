@@ -6,6 +6,7 @@ import enum
 import typing
 from collections import abc
 
+from bt2 import object as bt2_object
 from bt2 import native_bt
 
 
@@ -23,11 +24,11 @@ _COMPONENT_CLASS_TYPE_TO_STR = {
 
 
 def _create_error_cause_from_ptr(ptr):
-    return _ACTOR_TYPE_TO_CLS[native_bt.error_cause_get_actor_type(ptr)](ptr)
+    return _ACTOR_TYPE_TO_CLS[native_bt.error_cause_get_actor_type(ptr)]._create(ptr)
 
 
-class _ErrorCause:
-    def __init__(self, ptr):
+class _ErrorCause(bt2_object._NoPublicInit):
+    def _init(self, ptr):
         self._message = native_bt.error_cause_get_message(ptr)
         self._module_name = native_bt.error_cause_get_module_name(ptr)
         self._file_name = native_bt.error_cause_get_file_name(ptr)
@@ -55,8 +56,8 @@ class _ErrorCause:
 
 
 class _ComponentErrorCause(_ErrorCause):
-    def __init__(self, ptr):
-        super().__init__(ptr)
+    def _init(self, ptr):
+        super()._init(ptr)
         self._component_name = native_bt.error_cause_component_actor_get_component_name(
             ptr
         )
@@ -86,8 +87,8 @@ class _ComponentErrorCause(_ErrorCause):
 
 
 class _ComponentClassErrorCause(_ErrorCause):
-    def __init__(self, ptr):
-        super().__init__(ptr)
+    def _init(self, ptr):
+        super()._init(ptr)
         self._component_class_type = ComponentClassType(
             native_bt.error_cause_component_class_actor_get_component_class_type(ptr)
         )
@@ -112,8 +113,8 @@ class _ComponentClassErrorCause(_ErrorCause):
 
 
 class _MessageIteratorErrorCause(_ErrorCause):
-    def __init__(self, ptr):
-        super().__init__(ptr)
+    def _init(self, ptr):
+        super()._init(ptr)
         self._component_name = (
             native_bt.error_cause_message_iterator_actor_get_component_name(ptr)
         )
@@ -161,7 +162,7 @@ _ACTOR_TYPE_TO_CLS = {
 }
 
 
-class _Error(Exception, abc.Sequence):
+class _Error(bt2_object._NoPublicInit, Exception, abc.Sequence):
     """
     Babeltrace API call error.
 
@@ -169,8 +170,9 @@ class _Error(Exception, abc.Sequence):
     the ERROR or MEMORY_ERROR status codes.
     """
 
-    def __init__(self, msg):
-        super().__init__(msg)
+    def _init(self, msg):
+        Exception.__init__(self, msg)
+
         # Steal the current thread's error.
         self._ptr = native_bt.current_thread_take_error()
         assert self._ptr is not None
@@ -211,7 +213,10 @@ class _Error(Exception, abc.Sequence):
         # native code will steal `_ptr` to restore it as the current thread's
         # error.  If the exception is caught and discarded by the Python code,
         # the exception object still owns the error, so we must release it.
-        if self._ptr is not None:
+        #
+        # `_ptr` doesn't exist if the user tried to instantiate the class
+        # directly.
+        if getattr(self, "_ptr", None) is not None:
             native_bt.error_release(self._ptr)
 
     def __getitem__(self, index: int) -> _ErrorCause:

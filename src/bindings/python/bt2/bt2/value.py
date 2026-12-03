@@ -109,7 +109,7 @@ class _ValueConst(bt2_object._SharedObject, metaclass=abc.ABCMeta):
 
     def _check_create_status(self, ptr):
         if ptr is None:
-            raise bt2_error._MemoryError(
+            raise bt2_error._MemoryError._create(
                 f"cannot create {self._NAME.lower()} value object"
             )
 
@@ -283,7 +283,7 @@ class BoolValue(_BoolValueConst, _IntegralValue):
             ptr = native_bt.value_bool_create_init(self._value_to_bool(value))
 
         self._check_create_status(ptr)
-        super().__init__(ptr)
+        self._init(ptr)
 
     @classmethod
     def _value_to_bool(cls, value):
@@ -317,7 +317,7 @@ class _IntegerValue(_IntegerValueConst, _IntegralValue):
             ptr = self._create_value(self._value_to_int(value))
 
         self._check_create_status(ptr)
-        super().__init__(ptr)
+        self._init(ptr)
 
     @classmethod
     def _value_to_int(cls, value):
@@ -379,7 +379,7 @@ class RealValue(_RealValueConst, _NumericValue):
             ptr = native_bt.value_real_create_init(value)
 
         self._check_create_status(ptr)
-        super().__init__(ptr)
+        self._init(ptr)
 
     @classmethod
     def _value_to_float(cls, value):
@@ -448,7 +448,7 @@ class StringValue(_StringValueConst, _Value):
             ptr = native_bt.value_string_create_init(self._value_to_str(value))
 
         self._check_create_status(ptr)
-        super().__init__(ptr)
+        self._init(ptr)
 
     def _set_value(self, value):
         bt2_utils._handle_func_status(
@@ -533,7 +533,7 @@ class ArrayValue(_ArrayValueConst, _Container, collections.abc.MutableSequence, 
     def __init__(self, value: typing.Optional[typing.Iterable] = None):
         ptr = native_bt.value_array_create()
         self._check_create_status(ptr)
-        super().__init__(ptr)
+        self._init(ptr)
 
         # Python will raise a TypeError if there's anything wrong with
         # the iterable protocol.
@@ -653,7 +653,7 @@ class MapValue(_MapValueConst, _Container, collections.abc.MutableMapping, _Valu
     def __init__(self, value: typing.Optional[typing.Iterable] = None):
         ptr = native_bt.value_map_create()
         self._check_create_status(ptr)
-        super().__init__(ptr)
+        self._init(ptr)
 
         # Python will raise a TypeError if there's anything wrong with
         # the iterable/mapping protocol.

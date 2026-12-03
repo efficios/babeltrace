@@ -89,8 +89,8 @@ class _BoolFieldClass(_BoolFieldClassConst, _FieldClass):
     _NAME = "Boolean"
 
 
-class _BitArrayFieldClassFlagConst:
-    def __init__(self, ptr):
+class _BitArrayFieldClassFlagConst(bt2_object._NoPublicInit):
+    def _init(self, ptr):
         self._label = native_bt.field_class_bit_array_flag_get_label(ptr)
         self._ranges = (
             bt2_integer_range_set.UnsignedIntegerRangeSet._create_from_ptr_and_get_ref(
@@ -152,7 +152,7 @@ class _BitArrayFieldClassConst(
         if flag_ptr is None:
             raise KeyError(label)
 
-        return _BitArrayFieldClassFlagConst(flag_ptr)
+        return _BitArrayFieldClassFlagConst._create(flag_ptr)
 
 
 class _BitArrayFieldClass(_BitArrayFieldClassConst, _FieldClass):
@@ -271,8 +271,8 @@ class _DoublePrecisionRealFieldClass(_RealFieldClass):
 
 # an enumeration field class mapping does not have a reference count, so
 # we copy the properties here to avoid eventual memory access errors.
-class _EnumerationFieldClassMapping:
-    def __init__(self, mapping_ptr):
+class _EnumerationFieldClassMapping(bt2_object._NoPublicInit):
+    def _init(self, mapping_ptr):
         self._label = native_bt.field_class_enumeration_mapping_get_label(
             self._as_enumeration_field_class_mapping_ptr(mapping_ptr)
         )
@@ -325,7 +325,7 @@ class _EnumerationFieldClassConst(
 
     def __iter__(self) -> typing.Iterator[str]:
         for idx in range(len(self)):
-            yield self._mapping_pycls(
+            yield self._mapping_pycls._create(
                 self._borrow_mapping_ptr_by_index(self._ptr, idx)
             ).label
 
@@ -336,7 +336,7 @@ class _EnumerationFieldClassConst(
         if mapping_ptr is None:
             raise KeyError(label)
 
-        return self._mapping_pycls(mapping_ptr)
+        return self._mapping_pycls._create(mapping_ptr)
 
 
 class _EnumerationFieldClass(_EnumerationFieldClassConst, _IntegerFieldClass):
@@ -462,7 +462,9 @@ class _StringFieldClass(_StringFieldClassConst, _FieldClass):
     _NAME = "String"
 
 
-class _StructureFieldClassMemberConst(bt2_user_attrs._WithUserAttrsConst):
+class _StructureFieldClassMemberConst(
+    bt2_object._NoPublicInit, bt2_user_attrs._WithUserAttrsConst
+):
     @property
     def _ptr(self):
         return self._member_ptr
@@ -478,7 +480,7 @@ class _StructureFieldClassMemberConst(bt2_user_attrs._WithUserAttrsConst):
     def _borrow_user_attributes_ptr(ptr):
         return native_bt.field_class_structure_member_borrow_user_attributes_const(ptr)
 
-    def __init__(self, owning_struct_fc, member_ptr):
+    def _init(self, owning_struct_fc, member_ptr):
         # this field class owns the member; keeping it here maintains
         # the member alive as members are not shared objects
         self._owning_struct_fc = owning_struct_fc
@@ -543,7 +545,7 @@ class _StructureFieldClassConst(
         if member_ptr is None:
             raise KeyError(key)
 
-        return self._structure_member_field_class_pycls(self, member_ptr)
+        return self._structure_member_field_class_pycls._create(self, member_ptr)
 
     def __iter__(self) -> typing.Iterator[str]:
         for idx in range(len(self)):
@@ -557,7 +559,7 @@ class _StructureFieldClassConst(
         if index >= len(self):
             raise IndexError
 
-        return self._structure_member_field_class_pycls(
+        return self._structure_member_field_class_pycls._create(
             self, self._borrow_member_ptr_by_index(self._ptr, index)
         )
 
@@ -799,7 +801,9 @@ _OptionWithSignedIntegerSelectorFieldClass = (
 )
 
 
-class _VariantFieldClassOptionConst(bt2_user_attrs._WithUserAttrsConst):
+class _VariantFieldClassOptionConst(
+    bt2_object._NoPublicInit, bt2_user_attrs._WithUserAttrsConst
+):
     @property
     def _ptr(self):
         return self._opt_ptr
@@ -815,11 +819,11 @@ class _VariantFieldClassOptionConst(bt2_user_attrs._WithUserAttrsConst):
     def _borrow_user_attributes_ptr(ptr):
         return native_bt.field_class_variant_option_borrow_user_attributes_const(ptr)
 
-    def __init__(self, owning_var_fc, option_ptr):
+    def _init(self, owning_var_fc, ptr):
         # this field class owns the option; keeping it here maintains
         # the option alive as options are not shared objects
         self._owning_var_fc = owning_var_fc
-        self._opt_ptr = option_ptr
+        self._opt_ptr = ptr
 
     @property
     def name(self) -> typing.Optional[str]:
@@ -854,9 +858,11 @@ class _VariantFieldClassOption(
 class _VariantFieldClassWithIntegerSelectorFieldOptionConst(
     _VariantFieldClassOptionConst
 ):
-    def __init__(self, owning_var_fc, spec_opt_ptr):
-        self._spec_ptr = spec_opt_ptr
-        super().__init__(owning_var_fc, self._as_option_ptr(spec_opt_ptr))
+    # `ptr` is a variant field class option with an integer selector
+    # field (specific option).
+    def _init(self, owning_var_fc, ptr):
+        self._spec_ptr = ptr
+        super()._init(owning_var_fc, self._as_option_ptr(ptr))
 
     @property
     def ranges(self) -> bt2_integer_range_set._IntegerRangeSetConst:
@@ -942,7 +948,7 @@ class _VariantFieldClassConst(
             return self._option_at_index(key)
 
     def __getitem__(self, key: typing.Union[str, int]) -> _VariantFieldClassOptionConst:
-        return _VariantFieldClassOptionConst(self, self._getitem(key))
+        return _VariantFieldClassOptionConst._create(self, self._getitem(key))
 
     def __iter__(
         self,
@@ -967,7 +973,7 @@ class _VariantFieldClassConst(
         return self._borrow_option_ptr_by_index(self._ptr, index)
 
     def option_at_index(self, index: int) -> _VariantFieldClassOptionConst:
-        return _VariantFieldClassOptionConst(self, self._option_at_index(index))
+        return _VariantFieldClassOptionConst._create(self, self._option_at_index(index))
 
     def _option_with_name(self, name: str):
         bt2_utils._check_str(name)
@@ -981,7 +987,7 @@ class _VariantFieldClassConst(
         if opt_ptr is None:
             return None
 
-        return _VariantFieldClassOptionConst(self, opt_ptr)
+        return _VariantFieldClassOptionConst._create(self, opt_ptr)
 
 
 class _VariantFieldClass(_VariantFieldClassConst, _FieldClass, collections.abc.Mapping):
@@ -995,10 +1001,10 @@ class _VariantFieldClass(_VariantFieldClassConst, _FieldClass, collections.abc.M
     _variant_option_pycls = _VariantFieldClassOption
 
     def __getitem__(self, key: typing.Union[str, int]) -> _VariantFieldClassOption:
-        return _VariantFieldClassOption(self, self._getitem(key))
+        return _VariantFieldClassOption._create(self, self._getitem(key))
 
     def option_at_index(self, index: int) -> _VariantFieldClassOption:
-        return _VariantFieldClassOption(self, self._option_at_index(index))
+        return _VariantFieldClassOption._create(self, self._option_at_index(index))
 
     def option_with_name(self, name: str) -> typing.Optional[_VariantFieldClassOption]:
         opt_ptr = self._option_with_name(name)
@@ -1006,7 +1012,7 @@ class _VariantFieldClass(_VariantFieldClassConst, _FieldClass, collections.abc.M
         if opt_ptr is None:
             return None
 
-        return _VariantFieldClassOption(self, opt_ptr)
+        return _VariantFieldClassOption._create(self, opt_ptr)
 
 
 class _VariantFieldClassWithoutSelectorFieldConst(_VariantFieldClassConst):
@@ -1085,14 +1091,14 @@ class _VariantFieldClassWithIntegerSelectorFieldConst(_VariantFieldClassConst):
     def __getitem__(
         self, key: typing.Union[str, int]
     ) -> _VariantFieldClassWithIntegerSelectorFieldOptionConst:
-        return _VariantFieldClassWithIntegerSelectorFieldOptionConst(
+        return _VariantFieldClassWithIntegerSelectorFieldOptionConst._create(
             self, self._getitem(key)
         )
 
     def option_at_index(
         self, index: int
     ) -> _VariantFieldClassWithIntegerSelectorFieldOptionConst:
-        return _VariantFieldClassWithIntegerSelectorFieldOptionConst(
+        return _VariantFieldClassWithIntegerSelectorFieldOptionConst._create(
             self, self._option_at_index(index)
         )
 
@@ -1104,7 +1110,9 @@ class _VariantFieldClassWithIntegerSelectorFieldConst(_VariantFieldClassConst):
         if opt_ptr is None:
             return None
 
-        return _VariantFieldClassWithIntegerSelectorFieldOptionConst(self, opt_ptr)
+        return _VariantFieldClassWithIntegerSelectorFieldOptionConst._create(
+            self, opt_ptr
+        )
 
     @property
     def selector_field_path(self) -> typing.Optional[bt2_field_path._FieldPathConst]:
@@ -1143,14 +1151,14 @@ class _VariantFieldClassWithIntegerSelectorField(
     def __getitem__(
         self, key: typing.Union[str, int]
     ) -> _VariantFieldClassWithIntegerSelectorFieldOption:
-        return _VariantFieldClassWithIntegerSelectorFieldOption(
+        return _VariantFieldClassWithIntegerSelectorFieldOption._create(
             self, self._getitem(key)
         )
 
     def option_at_index(
         self, index: int
     ) -> _VariantFieldClassWithIntegerSelectorFieldOption:
-        return _VariantFieldClassWithIntegerSelectorFieldOption(
+        return _VariantFieldClassWithIntegerSelectorFieldOption._create(
             self, self._option_at_index(index)
         )
 
@@ -1162,7 +1170,7 @@ class _VariantFieldClassWithIntegerSelectorField(
         if opt_ptr is None:
             return None
 
-        return _VariantFieldClassWithIntegerSelectorFieldOption(self, opt_ptr)
+        return _VariantFieldClassWithIntegerSelectorFieldOption._create(self, opt_ptr)
 
     def _append_option(
         self,
@@ -1252,14 +1260,14 @@ class _VariantFieldClassWithUnsignedIntegerSelectorFieldConst(
     def __getitem__(
         self, key: typing.Union[str, int]
     ) -> _VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst:
-        return _VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst(
+        return _VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst._create(
             self, self._getitem(key)
         )
 
     def option_at_index(
         self, index: int
     ) -> _VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst:
-        return _VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst(
+        return _VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst._create(
             self, self._option_at_index(index)
         )
 
@@ -1271,7 +1279,7 @@ class _VariantFieldClassWithUnsignedIntegerSelectorFieldConst(
         if opt_ptr is None:
             return None
 
-        return _VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst(
+        return _VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst._create(
             self, opt_ptr
         )
 
@@ -1295,14 +1303,14 @@ class _VariantFieldClassWithUnsignedIntegerSelectorField(
     def __getitem__(
         self, key: typing.Union[str, int]
     ) -> _VariantFieldClassWithUnsignedIntegerSelectorFieldOption:
-        return _VariantFieldClassWithUnsignedIntegerSelectorFieldOption(
+        return _VariantFieldClassWithUnsignedIntegerSelectorFieldOption._create(
             self, self._getitem(key)
         )
 
     def option_at_index(
         self, index: int
     ) -> _VariantFieldClassWithUnsignedIntegerSelectorFieldOption:
-        return _VariantFieldClassWithUnsignedIntegerSelectorFieldOption(
+        return _VariantFieldClassWithUnsignedIntegerSelectorFieldOption._create(
             self, self._option_at_index(index)
         )
 
@@ -1314,7 +1322,9 @@ class _VariantFieldClassWithUnsignedIntegerSelectorField(
         if opt_ptr is None:
             return None
 
-        return _VariantFieldClassWithUnsignedIntegerSelectorFieldOption(self, opt_ptr)
+        return _VariantFieldClassWithUnsignedIntegerSelectorFieldOption._create(
+            self, opt_ptr
+        )
 
     def append_option(
         self,
@@ -1369,14 +1379,14 @@ class _VariantFieldClassWithSignedIntegerSelectorFieldConst(
     def __getitem__(
         self, key: typing.Union[str, int]
     ) -> _VariantFieldClassWithSignedIntegerSelectorFieldOptionConst:
-        return _VariantFieldClassWithSignedIntegerSelectorFieldOptionConst(
+        return _VariantFieldClassWithSignedIntegerSelectorFieldOptionConst._create(
             self, self._getitem(key)
         )
 
     def option_at_index(
         self, index: int
     ) -> _VariantFieldClassWithSignedIntegerSelectorFieldOptionConst:
-        return _VariantFieldClassWithSignedIntegerSelectorFieldOptionConst(
+        return _VariantFieldClassWithSignedIntegerSelectorFieldOptionConst._create(
             self, self._option_at_index(index)
         )
 
@@ -1388,7 +1398,7 @@ class _VariantFieldClassWithSignedIntegerSelectorFieldConst(
         if opt_ptr is None:
             return None
 
-        return _VariantFieldClassWithSignedIntegerSelectorFieldOptionConst(
+        return _VariantFieldClassWithSignedIntegerSelectorFieldOptionConst._create(
             self, opt_ptr
         )
 
@@ -1412,14 +1422,14 @@ class _VariantFieldClassWithSignedIntegerSelectorField(
     def __getitem__(
         self, key: typing.Union[str, int]
     ) -> _VariantFieldClassWithSignedIntegerSelectorFieldOption:
-        return _VariantFieldClassWithSignedIntegerSelectorFieldOption(
+        return _VariantFieldClassWithSignedIntegerSelectorFieldOption._create(
             self, self._getitem(key)
         )
 
     def option_at_index(
         self, index: int
     ) -> _VariantFieldClassWithSignedIntegerSelectorFieldOption:
-        return _VariantFieldClassWithSignedIntegerSelectorFieldOption(
+        return _VariantFieldClassWithSignedIntegerSelectorFieldOption._create(
             self, self._option_at_index(index)
         )
 
@@ -1431,7 +1441,9 @@ class _VariantFieldClassWithSignedIntegerSelectorField(
         if opt_ptr is None:
             return None
 
-        return _VariantFieldClassWithSignedIntegerSelectorFieldOption(self, opt_ptr)
+        return _VariantFieldClassWithSignedIntegerSelectorFieldOption._create(
+            self, opt_ptr
+        )
 
     def append_option(
         self,

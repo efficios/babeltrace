@@ -20,9 +20,9 @@ class Interrupter(bt2_object._SharedObject):
         ptr = native_bt.interrupter_create()
 
         if ptr is None:
-            raise bt2_error._MemoryError("cannot create interrupter object")
+            raise bt2_error._MemoryError._create("cannot create interrupter object")
 
-        super().__init__(ptr)
+        self._init(ptr)
 
     @property
     def is_set(self) -> bool:

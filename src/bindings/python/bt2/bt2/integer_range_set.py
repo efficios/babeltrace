@@ -11,8 +11,8 @@ from bt2 import object as bt2_object
 from bt2 import native_bt
 
 
-class _IntegerRangeConst:
-    def __init__(self, lower, upper=None):
+class _IntegerRangeConst(bt2_object._NoPublicInit):
+    def _init(self, lower, upper=None):
         self._check_type(lower)
 
         if upper is None:
@@ -49,7 +49,7 @@ class _IntegerRangeConst:
 
 class _IntegerRange(_IntegerRangeConst):
     def __init__(self, lower: int, upper: typing.Optional[int] = None):
-        super().__init__(lower, upper)
+        self._init(lower, upper)
 
 
 class _SignedIntegerRangeConst(_IntegerRangeConst):
@@ -86,7 +86,7 @@ class _IntegerRangeSetConst(bt2_object._SharedObject, collections.abc.Set):
     def __iter__(self) -> typing.Iterator[_IntegerRangeConst]:
         for idx in range(len(self)):
             rg_ptr = self._borrow_range_ptr_by_index(self._ptr, idx)
-            yield self._range_pycls(
+            yield self._range_pycls._create(
                 self._range_get_lower(rg_ptr), self._range_get_upper(rg_ptr)
             )
 
@@ -120,9 +120,9 @@ class _IntegerRangeSet(_IntegerRangeSetConst, collections.abc.MutableSet):
         ptr = self._create_range_set()
 
         if ptr is None:
-            raise bt2_error._MemoryError("cannot create range set object")
+            raise bt2_error._MemoryError._create("cannot create range set object")
 
-        super().__init__(ptr)
+        self._init(ptr)
 
         if ranges is not None:
             # will raise if not iterable

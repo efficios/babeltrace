@@ -88,7 +88,7 @@ class QueryExecutor(bt2_object._SharedObject, _QueryExecutorCommon):
         ptr = native_bt.query_executor_create(
             cc_ptr, object_name, params_ptr, method_obj
         )
-        super().__init__(ptr)
+        self._init(ptr)
 
         # Keep a reference of `method_obj` as the native query executor
         # does not have any. This ensures that, when this object's
@@ -119,8 +119,8 @@ class QueryExecutor(bt2_object._SharedObject, _QueryExecutorCommon):
         )
 
 
-class _PrivateQueryExecutor(_QueryExecutorCommon):
-    def __init__(self, ptr):
+class _PrivateQueryExecutor(bt2_object._NoPublicInit, _QueryExecutorCommon):
+    def _init(self, ptr):
         self._ptr = ptr
 
     def _check_validity(self):

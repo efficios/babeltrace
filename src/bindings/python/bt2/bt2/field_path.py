@@ -16,12 +16,12 @@ class FieldPathScope(enum.Enum):
     EVENT_PAYLOAD = native_bt.FIELD_PATH_SCOPE_EVENT_PAYLOAD
 
 
-class _FieldPathItem:
+class _FieldPathItem(bt2_object._NoPublicInit):
     pass
 
 
 class _IndexFieldPathItem(_FieldPathItem):
-    def __init__(self, index):
+    def _init(self, index):
         self._index = index
 
     @property
@@ -30,11 +30,13 @@ class _IndexFieldPathItem(_FieldPathItem):
 
 
 class _CurrentArrayElementFieldPathItem(_FieldPathItem):
-    pass
+    def _init(self):
+        pass
 
 
 class _CurrentOptionContentFieldPathItem(_FieldPathItem):
-    pass
+    def _init(self):
+        pass
 
 
 class _FieldPathConst(bt2_object._SharedObject, typing.Iterable[_FieldPathItem]):
@@ -60,12 +62,12 @@ class _FieldPathConst(bt2_object._SharedObject, typing.Iterable[_FieldPathItem])
             item_ptr = native_bt.field_path_borrow_item_by_index_const(self._ptr, idx)
             item_type = native_bt.field_path_item_get_type(item_ptr)
             if item_type == native_bt.FIELD_PATH_ITEM_TYPE_INDEX:
-                yield _IndexFieldPathItem(
+                yield _IndexFieldPathItem._create(
                     native_bt.field_path_item_index_get_index(item_ptr)
                 )
             elif item_type == native_bt.FIELD_PATH_ITEM_TYPE_CURRENT_ARRAY_ELEMENT:
-                yield _CurrentArrayElementFieldPathItem()
+                yield _CurrentArrayElementFieldPathItem._create()
             elif item_type == native_bt.FIELD_PATH_ITEM_TYPE_CURRENT_OPTION_CONTENT:
-                yield _CurrentOptionContentFieldPathItem()
+                yield _CurrentOptionContentFieldPathItem._create()
             else:
                 assert False

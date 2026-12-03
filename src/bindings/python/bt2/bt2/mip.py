@@ -21,7 +21,9 @@ def get_greatest_operative_mip_version(
     comp_descr_set_ptr = native_bt.component_descriptor_set_create()
 
     if comp_descr_set_ptr is None:
-        raise bt2_error._MemoryError("cannot create component descriptor set object")
+        raise bt2_error._MemoryError._create(
+            "cannot create component descriptor set object"
+        )
 
     if len(component_descriptors) == 0:
         raise ValueError("no component descriptors")

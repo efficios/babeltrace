@@ -6,6 +6,7 @@
 import typing
 
 from bt2 import error as bt2_error
+from bt2 import object as bt2_object
 from bt2 import native_bt
 
 
@@ -179,10 +180,10 @@ def _handle_func_status(status, msg=None):
 
     if status == native_bt.__BT_FUNC_STATUS_ERROR:
         assert msg is not None
-        raise bt2_error._Error(msg)
+        raise bt2_error._Error._create(msg)
     elif status == native_bt.__BT_FUNC_STATUS_MEMORY_ERROR:
         assert msg is not None
-        raise bt2_error._MemoryError(msg)
+        raise bt2_error._MemoryError._create(msg)
     elif status == native_bt.__BT_FUNC_STATUS_END:
         if msg is None:
             raise Stop
@@ -194,7 +195,7 @@ def _handle_func_status(status, msg=None):
         else:
             raise TryAgain(msg)
     elif status == native_bt.__BT_FUNC_STATUS_OVERFLOW_ERROR:
-        raise _OverflowError(msg)
+        raise _OverflowError._create(msg)
     elif status == native_bt.__BT_FUNC_STATUS_UNKNOWN_OBJECT:
         if msg is None:
             raise UnknownObject
@@ -204,8 +205,8 @@ def _handle_func_status(status, msg=None):
         assert False
 
 
-class _ListenerHandle:
-    def __init__(self, addr):
+class _ListenerHandle(bt2_object._NoPublicInit):
+    def _init(self, addr):
         self._addr = addr
         self._listener_id = None
         self._native_callable = None

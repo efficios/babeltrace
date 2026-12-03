@@ -82,7 +82,7 @@ class _Stream(bt2_user_attrs._WithUserAttrs, _StreamConst):
         packet_ptr = native_bt.packet_create(self._ptr)
 
         if packet_ptr is None:
-            raise bt2_error._MemoryError("cannot create packet object")
+            raise bt2_error._MemoryError._create("cannot create packet object")
 
         return bt2_packet._Packet._create_from_ptr(packet_ptr)
 

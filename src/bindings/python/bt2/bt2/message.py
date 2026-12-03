@@ -141,7 +141,7 @@ class _StreamMessageConst(_MessageConst, _MessageWithDefaultClockSnapshot):
         snapshot_ptr = self._borrow_default_clock_snapshot_ptr(self._ptr)
 
         if snapshot_ptr is None:
-            return bt2_clock_snapshot._UnknownClockSnapshot()
+            return bt2_clock_snapshot._UnknownClockSnapshot._create()
 
         return bt2_clock_snapshot._ClockSnapshotConst._create_from_ptr_and_get_ref(
             snapshot_ptr, self._ptr, self._get_ref, self._put_ref

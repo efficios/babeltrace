@@ -67,16 +67,18 @@ class ClockOrigin:
         return self._uid
 
 
-class _UnixEpochClockOrigin:
-    pass
+class _UnixEpochClockOrigin(bt2_object._NoPublicInit):
+    def _init(self):
+        pass
 
 
-class _UnknownClockOrigin:
-    pass
+class _UnknownClockOrigin(bt2_object._NoPublicInit):
+    def _init(self):
+        pass
 
 
-unix_epoch_clock_origin = _UnixEpochClockOrigin()
-unknown_clock_origin = _UnknownClockOrigin()
+unix_epoch_clock_origin = _UnixEpochClockOrigin._create()
+unknown_clock_origin = _UnknownClockOrigin._create()
 
 
 class _ClockClassConst(bt2_object._SharedObject, bt2_user_attrs._WithUserAttrsConst):

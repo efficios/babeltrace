@@ -95,7 +95,7 @@ class _PluginProviderSet(bt2_object._BaseObject, typing.Sequence[_PluginProvider
         if index >= len(self):
             raise IndexError
 
-        return _PluginProvider(
+        return _PluginProvider._create(
             native_bt.plugin_provider_set_borrow_plugin_provider_by_index(
                 self._ptr, index
             )
@@ -103,7 +103,7 @@ class _PluginProviderSet(bt2_object._BaseObject, typing.Sequence[_PluginProvider
 
 
 def plugin_providers() -> _PluginProviderSet:
-    return _PluginProviderSet(native_bt.plugin_provider_set_borrow())
+    return _PluginProviderSet._create(native_bt.plugin_provider_set_borrow())
 
 
 class _PluginComponentClassesIterator(typing.Iterator[str]):
@@ -262,7 +262,7 @@ class _Plugin(bt2_object._SharedObject):
         if ptr is None:
             return
 
-        return _PluginProvider(ptr)
+        return _PluginProvider._create(ptr)
 
     @property
     def source_component_classes(
@@ -294,9 +294,9 @@ class _UserPlugin(_Plugin):
         ptr = native_bt.plugin_create(name)
 
         if ptr is None:
-            raise bt2_error._MemoryError("could not create plugin object")
+            raise bt2_error._MemoryError._create("could not create plugin object")
 
-        super().__init__(ptr)
+        self._init(ptr)
 
     def _set_author(self, author):
         assert isinstance(author, str)
