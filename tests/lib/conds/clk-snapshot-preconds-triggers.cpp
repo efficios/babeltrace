@@ -54,7 +54,7 @@ void addClkSnapshotTrigger(CondTriggers& triggers, ClkSnapshotTripFunc tripFunc,
              */
             msgs.append(bt2::toShared(*streamBegMsg));
         },
-        condId, mip0Only);
+        condId);
 }
 
 } /* namespace */
