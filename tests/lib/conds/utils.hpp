@@ -493,6 +493,30 @@ inline bt2::VariantWithoutSelectorFieldClass::Shared createVariantFc(const bt2::
 }
 
 /*
+ * Returns an option field class without a selector field, having the
+ * optional field class `optionalFc`, created from `traceCls`.
+ */
+inline bt2::OptionFieldClass::Shared createOptionWithoutSelFc(const bt2::TraceClass traceCls,
+                                                              const bt2::FieldClass optionalFc)
+{
+    return traceCls.graphMipVersion() == 0 ?
+               traceCls.createOptionFieldClass(optionalFc) :
+               traceCls.createOptionWithoutSelectorFieldLocationFieldClass(optionalFc);
+}
+
+/*
+ * Returns a dynamic array field class without a length field, having
+ * the element field class `elemFc`, created from `traceCls`.
+ */
+inline bt2::ArrayFieldClass::Shared createDynArrayWithoutLenFc(const bt2::TraceClass traceCls,
+                                                               const bt2::FieldClass elemFc)
+{
+    return traceCls.graphMipVersion() == 0 ?
+               traceCls.createDynamicArrayFieldClass(elemFc) :
+               traceCls.createDynamicArrayWithoutLengthFieldLocationFieldClass(elemFc);
+}
+
+/*
  * Returns a variant field class with an unsigned integer selector,
  * created from `traceCls`.
  *
