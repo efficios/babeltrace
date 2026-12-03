@@ -58,8 +58,8 @@ pytestdebug.log
 /src/babeltrace2.pc
 
 # Generated configuration/version header files
-/src/common/config.h
-/src/common/config.h.in
+/src/config.h
+/src/config.h.in
 /src/common/version.i
 /src/common/version.i.tmp
 

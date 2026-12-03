@@ -31,7 +31,7 @@ AC_INIT([babeltrace2],[bt_version],[jeremie dot galarneau at efficios dot com],[
 
 AC_SUBST([BABELTRACE_LIBRARY_VERSION], bt_lib_version)
 
-AC_CONFIG_HEADERS([src/common/config.h])
+AC_CONFIG_HEADERS([src/config.h])
 AC_CONFIG_AUX_DIR([config])
 AC_CONFIG_MACRO_DIR([m4])
 
@@ -1048,7 +1048,7 @@ AC_SUBST(AM_CFLAGS)
 AC_SUBST(AM_LDFLAGS)
 
 # Set global CPPFLAGS in AM_CPPFLAGS
-AM_CPPFLAGS="-I\$(top_srcdir)/include -I\$(top_builddir)/src -I\$(top_srcdir)/src -include common/config.h"
+AM_CPPFLAGS="-I\$(top_srcdir)/include -I\$(top_builddir)/src -I\$(top_srcdir)/src -include \$(top_builddir)/src/config.h"
 
 AE_IF_FEATURE_ENABLED([vendor-fmt], [
   AM_CPPFLAGS="${AM_CPPFLAGS} -I\$(top_srcdir)/src/cpp-common/vendor"
