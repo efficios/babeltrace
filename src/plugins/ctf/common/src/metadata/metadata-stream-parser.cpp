@@ -957,7 +957,7 @@ private:
 
     struct _CreateLibUIntFcFunc final
     {
-        static bt2::IntegerFieldClass::Shared create(bt2::TraceClass traceCls)
+        static bt2::UnsignedIntegerFieldClass::Shared create(bt2::TraceClass traceCls)
         {
             return traceCls.createUnsignedIntegerFieldClass();
         }
@@ -965,7 +965,7 @@ private:
 
     struct _CreateLibSIntFcFunc final
     {
-        static bt2::IntegerFieldClass::Shared create(bt2::TraceClass traceCls)
+        static bt2::SignedIntegerFieldClass::Shared create(bt2::TraceClass traceCls)
         {
             return traceCls.createSignedIntegerFieldClass();
         }
