@@ -33,7 +33,7 @@ def _event_name(ns: int) -> str:
     ).strftime("%Y-%m-%dT%H:%M")
 
 
-class _MsgIter(bt2._UserMessageIterator):
+class _MsgIter(bt2.UserMessageIterator):
     def __init__(self, config, port):
         sc, ec, times = port.user_data
         stream = sc.trace_class().create_stream(sc)
@@ -62,7 +62,7 @@ class _MsgIter(bt2._UserMessageIterator):
 # Source of which the single stream contains one event message for each
 # time of the `times` parameter (UTC date/times, `YYYY-MM-DDTHH:MM`),
 # the name of the event class being the time.
-class _Src(bt2._UserSourceComponent, message_iterator_class=_MsgIter):
+class _Src(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
     def __init__(self, config, params, obj):
         tc = self._create_trace_class()
         sc = tc.create_stream_class(

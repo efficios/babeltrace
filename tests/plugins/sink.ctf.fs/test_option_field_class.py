@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
-# pyright: strict, reportPrivateUsage=false
+# pyright: strict
 
 import enum
 import typing
@@ -30,14 +30,14 @@ class _Mode(enum.Enum):
 _CONTENTS = [171, None, 205]
 
 _SourceObjType = _Mode
-_PortUserDataType = bt2._EventClass
+_PortUserDataType = bt2.EventClass
 
 
-class _Iter(bt2._UserMessageIterator):
+class _Iter(bt2.UserMessageIterator):
     def __init__(
         self,
-        config: bt2._MessageIteratorConfiguration,
-        port: bt2._UserComponentOutputPort,
+        config: bt2.MessageIteratorConfiguration,
+        port: bt2.UserComponentOutputPort,
     ):
         ec = typing.cast(_PortUserDataType, port.user_data)
         self._msgs = self._gen_msgs(
@@ -45,13 +45,13 @@ class _Iter(bt2._UserMessageIterator):
         )
 
     def _gen_msgs(
-        self, ec: bt2._EventClass, stream: bt2._Stream
-    ) -> typing.Iterator[bt2._Message]:
+        self, ec: bt2.EventClass, stream: bt2.Stream
+    ) -> typing.Iterator[bt2.Message]:
         payload_fc = ec.payload_field_class
         assert payload_fc
         opt_fc = payload_fc["opt"].field_class
         sel_is_reversed = (
-            isinstance(opt_fc, bt2._OptionWithBoolSelectorFieldClassConst)
+            isinstance(opt_fc, bt2.OptionWithBoolSelectorFieldClassConst)
             and opt_fc.selector_is_reversed
         )
 
@@ -67,7 +67,7 @@ class _Iter(bt2._UserMessageIterator):
 
             if content is None:
                 opt_field = payload["opt"]
-                assert isinstance(opt_field, bt2._OptionField)
+                assert isinstance(opt_field, bt2.OptionField)
                 opt_field.has_field = False
             else:
                 payload["opt"] = content
@@ -91,11 +91,11 @@ class _Iter(bt2._UserMessageIterator):
 # the `sel` member of the payload, just before `opt`.
 #
 # The message iterator emits one event per item of `_CONTENTS`.
-class _Src(bt2._UserSourceComponent, message_iterator_class=_Iter):
+class _Src(bt2.UserSourceComponent, message_iterator_class=_Iter):
     def __init__(
         self,
-        config: bt2._UserSourceComponentConfiguration,
-        params: bt2._ComponentParams,
+        config: bt2.UserSourceComponentConfiguration,
+        params: bt2.ComponentParams,
         obj: _SourceObjType,
     ):
         tc = self._create_trace_class()
@@ -130,13 +130,13 @@ class _Src(bt2._UserSourceComponent, message_iterator_class=_Iter):
 
     @staticmethod
     def _user_get_supported_mip_versions(
-        params: bt2._ComponentParams, obj: object, log_level: bt2.LoggingLevel
+        params: bt2.ComponentParams, obj: object, log_level: bt2.LoggingLevel
     ):
         return [0, 1]
 
 
 def _check_ctf_1_8_event(
-    event: bt2._EventConst, mode: _Mode, expected_val: typing.Optional[int]
+    event: bt2.EventConst, mode: _Mode, expected_val: typing.Optional[int]
 ):
     payload_field = event.payload_field
     assert payload_field
@@ -145,18 +145,18 @@ def _check_ctf_1_8_event(
     # field class, where an empty structure represents "no field". It
     # generates an 8-bit enumeration tag just before.
     tag_field = payload_field["__opt_tag"]
-    assert type(tag_field) is bt2._UnsignedEnumerationFieldConst
+    assert type(tag_field) is bt2.UnsignedEnumerationFieldConst
     assert tag_field == (0 if expected_val is None else 1)
 
     opt_field = payload_field["opt"]
-    assert isinstance(opt_field, bt2._VariantFieldConst)
+    assert isinstance(opt_field, bt2.VariantFieldConst)
     field = opt_field.selected_option
 
     if expected_val is None:
-        assert type(field) is bt2._StructureFieldConst
+        assert type(field) is bt2.StructureFieldConst
         assert len(field) == 0
     else:
-        assert type(field) is bt2._UnsignedIntegerFieldConst
+        assert type(field) is bt2.UnsignedIntegerFieldConst
         assert field == expected_val
 
     # CTF 1.8 has no boolean field class: `sink.ctf.fs` writes the
@@ -167,14 +167,14 @@ def _check_ctf_1_8_event(
     if mode == _Mode.NO_SEL:
         assert sel_field is None
     else:
-        assert type(sel_field) is bt2._UnsignedIntegerFieldConst
+        assert type(sel_field) is bt2.UnsignedIntegerFieldConst
         assert sel_field == int(
             (expected_val is None) == (mode == _Mode.REVERSED_BOOL_SEL)
         )
 
 
 def _check_ctf_2_event(
-    event: bt2._EventConst, mode: _Mode, expected_val: typing.Optional[int]
+    event: bt2.EventConst, mode: _Mode, expected_val: typing.Optional[int]
 ):
     payload_field = event.payload_field
     assert payload_field
@@ -183,14 +183,14 @@ def _check_ctf_2_event(
     # Verify exact type of optional field. Even when the source
     # produces an optional field without a selector, the sink writes
     # an option field with a generated bool selector.
-    assert type(opt_field) is bt2._OptionFieldWithBoolSelectorFieldConst
+    assert type(opt_field) is bt2.OptionFieldWithBoolSelectorFieldConst
     assert opt_field == expected_val
 
     # The original selector field of a reversed option field class
     # remains an ordinary boolean field.
     if mode == _Mode.REVERSED_BOOL_SEL:
         sel_field = payload_field["sel"]
-        assert type(sel_field) is bt2._BoolFieldConst
+        assert type(sel_field) is bt2.BoolFieldConst
         assert sel_field == (expected_val is None)
 
 
@@ -202,7 +202,7 @@ def _check_ctf_2_event(
     "ctf_version", [pytest.param(v, id=f"ctf-{v}") for v in ("1.8", "2")]
 )
 def test_read_back(
-    sink_ctf_comp_cls: bt2._SinkComponentClassConst,
+    sink_ctf_comp_cls: bt2.SinkComponentClassConst,
     tmp_path: pathlib.Path,
     ctf_version: str,
     mode: _Mode,

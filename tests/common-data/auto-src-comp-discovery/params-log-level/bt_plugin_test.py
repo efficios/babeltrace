@@ -42,7 +42,7 @@ class Base:
 
 @bt2.plugin_component_class
 class TestSourceA(
-    Base, bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+    Base, bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
 ):
     def __init__(self, config, params, obj):
         super().__init__(params, obj)
@@ -67,7 +67,7 @@ class TestSourceA(
 
 @bt2.plugin_component_class
 class TestSourceB(
-    Base, bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+    Base, bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
 ):
     def __init__(self, config, params, obj):
         super().__init__(params, obj)

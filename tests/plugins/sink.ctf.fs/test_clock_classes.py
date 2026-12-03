@@ -20,7 +20,7 @@ class _Mode(enum.Enum):
     DISTINCT = "distinct"
 
 
-class _Iter(bt2._UserMessageIterator):
+class _Iter(bt2.UserMessageIterator):
     def __init__(self, config, port):
         tc, stream_clss, event_clss = port.user_data
         trace = tc()
@@ -45,7 +45,7 @@ class _Iter(bt2._UserMessageIterator):
 #
 # The initialization object (`obj`) is a `_Mode` member controlling how
 # the two default clock classes relate to each other.
-class _Src(bt2._UserSourceComponent, message_iterator_class=_Iter):
+class _Src(bt2.UserSourceComponent, message_iterator_class=_Iter):
     def __init__(self, config, params, obj):
         tc = self._create_trace_class()
 

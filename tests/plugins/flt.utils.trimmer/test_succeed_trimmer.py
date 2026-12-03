@@ -9,7 +9,7 @@ import pytest
 import bt_tests_utils as btu
 
 
-class _MsgIter(bt2._UserMessageIterator):
+class _MsgIter(bt2.UserMessageIterator):
     def __init__(self, config, port):
         ec1, ec2, with_pkt_msgs, with_stream_msgs_cs = port.user_data
         sc = ec1.stream_class
@@ -52,7 +52,7 @@ class _MsgIter(bt2._UserMessageIterator):
         return next(self._msgs)
 
 
-class _Src(bt2._UserSourceComponent, message_iterator_class=_MsgIter):
+class _Src(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
     def __init__(self, config, params, obj):
         tc = self._create_trace_class()
         with_pkt_msgs = bool(params["with-pkt-msgs"])

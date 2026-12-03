@@ -18,9 +18,7 @@ def test_comp_spec_create_src_from_plugin(dmesg_comp_cls):
     assert bt2.ComponentSpec(dmesg_comp_cls).component_class.name == "dmesg"
 
 
-class _SomeSrc(
-    bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
-):
+class _SomeSrc(bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator):
     pass
 
 
@@ -215,7 +213,7 @@ def test_create_end_datetime():
 
 
 def _event_msg_count(msgs):
-    return sum(1 for msg in msgs if type(msg) is bt2._EventMessageConst)
+    return sum(1 for msg in msgs if type(msg) is bt2.EventMessageConst)
 
 
 def test_no_intersection():
@@ -291,7 +289,7 @@ def test_intersection_params():
             ],
             stream_intersection_mode=True,
         )
-        if type(x) is bt2._EventMessageConst
+        if type(x) is bt2.EventMessageConst
     ]
 
     assert len(ev_msgs) == 3
@@ -431,12 +429,12 @@ def test_auto_src_comp_non_existent():
 
 
 def test_source_named_like_proxy_sink():
-    class MyIter(bt2._UserMessageIterator):
+    class MyIter(bt2.UserMessageIterator):
         def __next__(self):
             raise bt2.Stop
 
     class MySource(
-        bt2._UserSourceComponent,
+        bt2.UserSourceComponent,
         name="proxy-sink",
         message_iterator_class=MyIter,
     ):
@@ -465,7 +463,7 @@ def test_ascd_grouping(ascd_grouping_env):
                 bt2.AutoSourceComponentSpec(_ASCD_GROUPING_DIR),
             ]
         )
-        if type(x) is bt2._StreamBeginningMessageConst
+        if type(x) is bt2.StreamBeginningMessageConst
     ]
 
     assert len(msgs) == 8
@@ -553,8 +551,8 @@ def test_tcmi_ascd_from_plugin_set():
     )
 
     assert len(msgs) == 2
-    assert type(msgs[0]) is bt2._StreamBeginningMessageConst
-    assert type(msgs[1]) is bt2._StreamEndMessageConst
+    assert type(msgs[0]) is bt2.StreamBeginningMessageConst
+    assert type(msgs[1]) is bt2.StreamEndMessageConst
 
 
 _ASCD_PARAMS_LOG_LEVEL_DIR = (

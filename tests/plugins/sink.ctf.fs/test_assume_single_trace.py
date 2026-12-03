@@ -6,7 +6,7 @@ import pytest
 import bt_tests_utils as btu
 
 
-class _MyIter(bt2._UserMessageIterator):
+class _MyIter(bt2.UserMessageIterator):
     def __init__(self, config, port):
         ec = port.user_data
         sc = ec.stream_class
@@ -23,7 +23,7 @@ class _MyIter(bt2._UserMessageIterator):
         return next(self._msgs)
 
 
-class _MySrc(bt2._UserSourceComponent, message_iterator_class=_MyIter):
+class _MySrc(bt2.UserSourceComponent, message_iterator_class=_MyIter):
     def __init__(self, config, params, obj):
         self._add_output_port(
             "out",

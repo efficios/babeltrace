@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2025 Philippe Proulx <pproulx@efficios.com>
 # SPDX-License-Identifier: MIT
 
-# pyright: strict, reportMissingTypeStubs=false, reportPrivateUsage=false
+# pyright: strict, reportMissingTypeStubs=false
 
 import typing
 import logging
@@ -17,7 +17,7 @@ _logger = logging.getLogger(__name__)
 
 # Anything cli_params_from_obj() below can format.
 CliParamsObj = typing.Union[
-    bt2._ValueConst,
+    bt2.ValueConst,
     bool,
     int,
     float,
@@ -35,30 +35,30 @@ def cli_params_from_obj(obj: CliParamsObj, is_root: bool = True) -> str:
     if obj is None:
         return "null"
 
-    if isinstance(obj, bool) or isinstance(obj, bt2._BoolValueConst):
+    if isinstance(obj, bool) or isinstance(obj, bt2.BoolValueConst):
         return "yes" if obj else "no"
 
     if (isinstance(obj, int) and obj >= 0) or isinstance(
-        obj, bt2._UnsignedIntegerValueConst
+        obj, bt2.UnsignedIntegerValueConst
     ):
         # Prefix non-negative integers with `+` so the CLI parameter
         # parser builds an unsigned integer value (the bare `N` form
         # produces a signed integer).
         return f"+{obj}"
 
-    if isinstance(obj, int) or isinstance(obj, bt2._SignedIntegerValueConst):
+    if isinstance(obj, int) or isinstance(obj, bt2.SignedIntegerValueConst):
         return str(obj)
 
-    if isinstance(obj, float) or isinstance(obj, bt2._RealValueConst):
+    if isinstance(obj, float) or isinstance(obj, bt2.RealValueConst):
         return f"{float(obj):.7f}"
 
-    if isinstance(obj, str) or isinstance(obj, bt2._StringValueConst):
+    if isinstance(obj, str) or isinstance(obj, bt2.StringValueConst):
         return f'"{obj}"'
 
-    if isinstance(obj, list) or isinstance(obj, bt2._ArrayValueConst):
+    if isinstance(obj, list) or isinstance(obj, bt2.ArrayValueConst):
         return f"[{', '.join((cli_params_from_obj(item, False) for item in obj))}]"
 
-    if isinstance(obj, dict) or isinstance(obj, bt2._MapValueConst):
+    if isinstance(obj, dict) or isinstance(obj, bt2.MapValueConst):
         # Since this is used by tests that expect an exact string, sort the
         # entries by key to make the output stable.
         items = ", ".join(

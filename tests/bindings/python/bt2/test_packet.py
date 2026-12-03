@@ -64,23 +64,23 @@ def pkt_without_pc():
 def test_attr_stream(pkt_with_pc):
     pkt, stream, _ = pkt_with_pc
     assert pkt.stream.addr == stream.addr
-    assert type(pkt.stream) is bt2._Stream
+    assert type(pkt.stream) is bt2.Stream
 
 
 def test_const_attr_stream(const_pkt_beginning_msg):
     pkt = const_pkt_beginning_msg.packet
-    assert type(pkt.stream) is bt2._StreamConst
+    assert type(pkt.stream) is bt2.StreamConst
 
 
 def test_pc_field(pkt_with_pc):
     pkt, stream, pc_fc = pkt_with_pc
     assert pkt.context_field.cls.addr == pc_fc.addr
-    assert type(pkt.context_field) is bt2._StructureField
+    assert type(pkt.context_field) is bt2.StructureField
 
 
 def test_const_pc_field(const_pkt_beginning_msg):
     pkt = const_pkt_beginning_msg.packet
-    assert type(pkt.context_field) is bt2._StructureFieldConst
+    assert type(pkt.context_field) is bt2.StructureFieldConst
 
 
 def test_no_pc_field(pkt_without_pc):

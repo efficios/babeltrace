@@ -14,7 +14,7 @@ class TestClassDef:
 
     def test_no_init_src(self):
         class MySrc(
-            bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             pass
 
@@ -22,71 +22,71 @@ class TestClassDef:
 
     def test_no_init_filter(self):
         class MyFilter(
-            bt2._UserFilterComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             pass
 
         self._test_no_init(MyFilter)
 
     def test_no_init_sink(self):
-        class MySink(bt2._UserSinkComponent):
+        class MySink(bt2.UserSinkComponent):
             def _user_consume(self):
                 pass
 
         self._test_no_init(MySink)
 
     def test_incomplete_src_no_msg_iter_cls(self):
-        with pytest.raises(bt2._IncompleteUserClass):
+        with pytest.raises(bt2.IncompleteUserClass):
 
-            class MySrc(bt2._UserSourceComponent):
+            class MySrc(bt2.UserSourceComponent):
                 pass
 
     def test_incomplete_src_wrong_msg_iter_cls_type(self):
-        with pytest.raises(bt2._IncompleteUserClass):
+        with pytest.raises(bt2.IncompleteUserClass):
 
-            class MySrc(bt2._UserSourceComponent, message_iterator_class=int):
+            class MySrc(bt2.UserSourceComponent, message_iterator_class=int):
                 pass
 
     def test_incomplete_flt_no_msg_iter_cls(self):
-        with pytest.raises(bt2._IncompleteUserClass):
+        with pytest.raises(bt2.IncompleteUserClass):
 
-            class MyFlt(bt2._UserFilterComponent):
+            class MyFlt(bt2.UserFilterComponent):
                 pass
 
     def test_incomplete_sink_no_consume_method(self):
-        with pytest.raises(bt2._IncompleteUserClass):
+        with pytest.raises(bt2.IncompleteUserClass):
 
-            class MySink(bt2._UserSinkComponent):
+            class MySink(bt2.UserSinkComponent):
                 pass
 
     def test_minimal_src(self):
         class MySrc(
-            bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             pass
 
     def test_minimal_flt(self):
         class MyFilter(
-            bt2._UserFilterComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             pass
 
     def test_minimal_sink(self):
-        class MySink(bt2._UserSinkComponent):
+        class MySink(bt2.UserSinkComponent):
             def _user_consume(self):
                 pass
 
 
 class TestUser:
     def test_default_name(self):
-        class MySink(bt2._UserSinkComponent):
+        class MySink(bt2.UserSinkComponent):
             def _user_consume(self):
                 pass
 
         assert MySink.name == "MySink"
 
     def test_custom_name(self):
-        class MySink(bt2._UserSinkComponent, name="salut"):
+        class MySink(bt2.UserSinkComponent, name="salut"):
             def _user_consume(self):
                 pass
 
@@ -95,12 +95,12 @@ class TestUser:
     def test_invalid_custom_name(self):
         with pytest.raises(TypeError):
 
-            class MySink(bt2._UserSinkComponent, name=23):
+            class MySink(bt2.UserSinkComponent, name=23):
                 def _user_consume(self):
                     pass
 
     def test_descr(self):
-        class MySink(bt2._UserSinkComponent):
+        class MySink(bt2.UserSinkComponent):
             """
             The description.
 
@@ -117,7 +117,7 @@ class TestUser:
         assert MySink.description == "The description."
 
     def test_empty_descr_no_lines(self):
-        class MySink(bt2._UserSinkComponent):
+        class MySink(bt2.UserSinkComponent):
             """"""
 
             def _user_consume(self):
@@ -126,7 +126,7 @@ class TestUser:
         assert MySink.description is None
 
     def test_empty_descr_no_contents(self):
-        class MySink(bt2._UserSinkComponent):
+        class MySink(bt2.UserSinkComponent):
             # fmt: off
             """
             """
@@ -138,7 +138,7 @@ class TestUser:
         assert MySink.description is None
 
     def test_empty_descr_single_line(self):
-        class MySink(bt2._UserSinkComponent):
+        class MySink(bt2.UserSinkComponent):
             """my description"""
 
             def _user_consume(self):
@@ -147,7 +147,7 @@ class TestUser:
         assert MySink.description == "my description"
 
     def test_help(self):
-        class MySink(bt2._UserSinkComponent):
+        class MySink(bt2.UserSinkComponent):
             """
             The description.
 
@@ -162,7 +162,7 @@ class TestUser:
         assert MySink.help == "The help\ntext is\nhere."
 
     def test_addr(self):
-        class MySink(bt2._UserSinkComponent):
+        class MySink(bt2.UserSinkComponent):
             def _user_consume(self):
                 pass
 
@@ -170,7 +170,7 @@ class TestUser:
         assert MySink.addr != 0
 
     def test_eq(self):
-        class MySink(bt2._UserSinkComponent):
+        class MySink(bt2.UserSinkComponent):
             def _user_consume(self):
                 pass
 
@@ -179,7 +179,7 @@ class TestUser:
 
 class TestUserQuery:
     def test_not_implemented(self):
-        class MySink(bt2._UserSinkComponent):
+        class MySink(bt2.UserSinkComponent):
             def _user_consume(self):
                 pass
 
@@ -187,7 +187,7 @@ class TestUserQuery:
             bt2.QueryExecutor(MySink, "obj", 23).query()
 
     def test_raises(self):
-        class MySink(bt2._UserSinkComponent):
+        class MySink(bt2.UserSinkComponent):
             def _user_consume(self):
                 pass
 
@@ -199,7 +199,7 @@ class TestUserQuery:
             bt2.QueryExecutor(MySink, "obj", 23).query()
 
     def test_wrong_return_type(self):
-        class MySink(bt2._UserSinkComponent):
+        class MySink(bt2.UserSinkComponent):
             def _user_consume(self):
                 pass
 
@@ -213,7 +213,7 @@ class TestUserQuery:
             bt2.QueryExecutor(MySink, "obj", 23).query()
 
     def test_params_none(self):
-        class MySink(bt2._UserSinkComponent):
+        class MySink(bt2.UserSinkComponent):
             def _user_consume(self):
                 pass
 
@@ -230,7 +230,7 @@ class TestUserQuery:
         assert res is None
 
     def test_log_level(self):
-        class MySink(bt2._UserSinkComponent):
+        class MySink(bt2.UserSinkComponent):
             def _user_consume(self):
                 pass
 
@@ -248,7 +248,7 @@ class TestUserQuery:
         assert called
 
     def test_returns_none(self):
-        class MySink(bt2._UserSinkComponent):
+        class MySink(bt2.UserSinkComponent):
             def _user_consume(self):
                 pass
 
@@ -260,7 +260,7 @@ class TestUserQuery:
         assert res is None
 
     def test_simple(self):
-        class MySink(bt2._UserSinkComponent):
+        class MySink(bt2.UserSinkComponent):
             def _user_consume(self):
                 pass
 
@@ -278,7 +278,7 @@ class TestUserQuery:
         assert called
 
     def test_complex(self):
-        class MySink(bt2._UserSinkComponent):
+        class MySink(bt2.UserSinkComponent):
             def _user_consume(self):
                 pass
 
@@ -305,7 +305,7 @@ class TestUserQuery:
 class TestConst:
     @pytest.fixture(scope="class")
     def py_comp_cls_and_comp_cls(self):
-        class MySink(bt2._UserSinkComponent):
+        class MySink(bt2.UserSinkComponent):
             """
             The description.
 
@@ -323,7 +323,7 @@ class TestConst:
         graph = bt2.Graph()
         comp = graph.add_component(MySink, "salut")
         comp_cls = comp.cls
-        assert type(comp_cls) is bt2._SinkComponentClassConst
+        assert type(comp_cls) is bt2.SinkComponentClassConst
         return py_comp_cls, comp_cls
 
     @pytest.fixture(scope="class")

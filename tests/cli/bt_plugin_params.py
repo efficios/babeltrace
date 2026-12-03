@@ -8,7 +8,7 @@ import bt_tests_cli_utils as btu_cli
 
 
 @bt2.plugin_component_class
-class SinkThatPrintsParams(bt2._UserSinkComponent):
+class SinkThatPrintsParams(bt2.UserSinkComponent):
     def __init__(self, config, params, obj):
         self._add_input_port("in")
         print(btu_cli.cli_params_from_obj(params))

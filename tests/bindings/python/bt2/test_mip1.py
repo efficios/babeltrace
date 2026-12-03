@@ -22,7 +22,7 @@ def _assert_type(obj, expected_type):
 def payload_field():
     field = None
 
-    class FieldCapture(bt2._UserSinkComponent):
+    class FieldCapture(bt2.UserSinkComponent):
         def __init__(self, config, params, obj):
             self._in = self._add_input_port("in")
 
@@ -34,7 +34,7 @@ def payload_field():
 
             msg = next(self._iter)
 
-            if type(msg) is bt2._EventMessageConst:
+            if type(msg) is bt2.EventMessageConst:
                 field = msg.event.payload_field
 
     graph = bt2.Graph(1)
@@ -55,20 +55,20 @@ def payload_field():
 class TestBlobFc:
     @pytest.fixture(scope="class")
     def static_field(self, payload_field):
-        return _assert_type(payload_field["static-blob"], bt2._StaticBlobFieldConst)
+        return _assert_type(payload_field["static-blob"], bt2.StaticBlobFieldConst)
 
     @pytest.fixture(scope="class")
     def dyn_field_no_len(self, payload_field):
         return _assert_type(
             payload_field["dynamic-blob-without-length-field"],
-            bt2._DynamicBlobFieldConst,
+            bt2.DynamicBlobFieldConst,
         )
 
     @pytest.fixture(scope="class")
     def dyn_field_with_len(self, payload_field):
         return _assert_type(
             payload_field["dynamic-blob-with-length-field"],
-            bt2._DynamicBlobFieldWithLengthFieldConst,
+            bt2.DynamicBlobFieldWithLengthFieldConst,
         )
 
     def test_fc_media_type(self, static_field, dyn_field_no_len, dyn_field_with_len):
@@ -101,7 +101,7 @@ class TestBlobFc:
 class TestBitArrayFc:
     @pytest.fixture(scope="class")
     def field(self, payload_field):
-        return _assert_type(payload_field["bit-array"], bt2._BitArrayFieldConst)
+        return _assert_type(payload_field["bit-array"], bt2.BitArrayFieldConst)
 
     def test_fc_len(self, field):
         assert field.cls.length == 16
@@ -121,7 +121,7 @@ class TestBitArrayFc:
 
         def flag_to_tuple(flag):
             assert isinstance(flag.label, str)
-            assert isinstance(flag.ranges, bt2._UnsignedIntegerRangeSetConst)
+            assert isinstance(flag.ranges, bt2.UnsignedIntegerRangeSetConst)
             return (flag.label, [(rng.lower, rng.upper) for rng in flag.ranges])
 
         assert [flag_to_tuple(fc[name]) for name in fc] == [
@@ -138,7 +138,7 @@ class TestOptFc:
     def field(self, payload_field):
         return _assert_type(
             payload_field["option-with-bool-selector-field-with-value"],
-            bt2._OptionFieldWithBoolSelectorFieldConst,
+            bt2.OptionFieldWithBoolSelectorFieldConst,
         )
 
     def test_fc_sel_field_loc(self, field):
@@ -151,7 +151,7 @@ class TestVarFc:
     @pytest.fixture(scope="class")
     def field(self, payload_field):
         return _assert_type(
-            payload_field["variant-without-selector-field"], bt2._VariantFieldConst
+            payload_field["variant-without-selector-field"], bt2.VariantFieldConst
         )
 
     def test_fc_iter_yields_indices(self, field):

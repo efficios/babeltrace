@@ -9,7 +9,7 @@ import bt_tests_cli_utils as btu_cli
 
 @bt2.plugin_component_class
 class SourceWithQueryThatPrintsParams(
-    bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+    bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
 ):
     @classmethod
     def _user_query(cls, executor, obj, params, method_obj):

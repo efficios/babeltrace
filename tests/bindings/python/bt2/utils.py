@@ -16,9 +16,9 @@ _RetT = typing.TypeVar("_RetT")
 #
 # Returns the value returned by `func`.
 def run_in_component_init(
-    mip_version: int, func: typing.Callable[[bt2._UserSinkComponent], _RetT]
+    mip_version: int, func: typing.Callable[[bt2.UserSinkComponent], _RetT]
 ) -> _RetT:
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self, config, params, obj):
             nonlocal res_bound
 
@@ -49,7 +49,7 @@ def run_in_component_init(
 
 # Create an empty trace class with default values.
 def def_tc():
-    def f(comp_self: bt2._UserSinkComponent):
+    def f(comp_self: bt2.UserSinkComponent):
         return comp_self._create_trace_class()
 
     return run_in_component_init(0, f)
@@ -58,7 +58,7 @@ def def_tc():
 # Creates and returns a pair of list, the first containing non-const
 # messages and the other containing const messages.
 def _get_all_msg_types():
-    class MyIter(bt2._UserMessageIterator):
+    class MyIter(bt2.UserMessageIterator):
         def __init__(self, config, self_output_port):
             packet, event_class = self_output_port.user_data
             self._msgs = self._gen_msgs(packet, event_class)
@@ -82,7 +82,7 @@ def _get_all_msg_types():
             non_const_msgs.append(msg)
             return msg
 
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIter):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=MyIter):
         def __init__(self, config, params, obj):
             tc = self._create_trace_class(
                 user_attributes={"a-trace-class-attribute": 1}
@@ -142,35 +142,35 @@ def _get_all_msg_types():
 
 
 def stream_beginning_msg():
-    return _get_all_msg_types()[0][bt2._StreamBeginningMessage]
+    return _get_all_msg_types()[0][bt2.StreamBeginningMessage]
 
 
 def const_stream_beginning_msg():
-    return _get_all_msg_types()[1][bt2._StreamBeginningMessageConst]
+    return _get_all_msg_types()[1][bt2.StreamBeginningMessageConst]
 
 
 def stream_end_msg():
-    return _get_all_msg_types()[0][bt2._StreamEndMessage]
+    return _get_all_msg_types()[0][bt2.StreamEndMessage]
 
 
 def pkt_beginning_msg():
-    return _get_all_msg_types()[0][bt2._PacketBeginningMessage]
+    return _get_all_msg_types()[0][bt2.PacketBeginningMessage]
 
 
 def const_pkt_beginning_msg():
-    return _get_all_msg_types()[1][bt2._PacketBeginningMessageConst]
+    return _get_all_msg_types()[1][bt2.PacketBeginningMessageConst]
 
 
 def pkt_end_msg():
-    return _get_all_msg_types()[0][bt2._PacketEndMessage]
+    return _get_all_msg_types()[0][bt2.PacketEndMessage]
 
 
 def ev_msg():
-    return _get_all_msg_types()[0][bt2._EventMessage]
+    return _get_all_msg_types()[0][bt2.EventMessage]
 
 
 def const_ev_msg():
-    return _get_all_msg_types()[1][bt2._EventMessageConst]
+    return _get_all_msg_types()[1][bt2.EventMessageConst]
 
 
 # Proxy sink component class.
@@ -181,7 +181,7 @@ def const_ev_msg():
 # This sink creates a single input port `in`. When it consumes from this
 # port, it puts the returned message in the initialization list as the
 # first item.
-class _TestProxySink(bt2._UserSinkComponent):
+class _TestProxySink(bt2.UserSinkComponent):
     def __init__(self, config, params, msg_list):
         assert msg_list is not None
         self._msg_list = msg_list
@@ -205,7 +205,7 @@ class _TestProxySink(bt2._UserSinkComponent):
 # the consumed message to its user.
 #
 # This message iterator cannot seek.
-class TestOutputPortMessageIterator(typing.Iterator[bt2._MessageConst]):
+class TestOutputPortMessageIterator(typing.Iterator[bt2.MessageConst]):
     def __init__(self, graph, output_port):
         self._graph = graph
         self._msg_list = [None]
@@ -236,7 +236,7 @@ class TestOutputPortMessageIterator(typing.Iterator[bt2._MessageConst]):
 # The field is part of a dummy stream, itself part of a dummy trace
 # created from the trace class `tc`.
 def create_const_field(tc, fc, field_value_setter_func):
-    class MyIter(bt2._UserMessageIterator):
+    class MyIter(bt2.UserMessageIterator):
         def __init__(self, config, self_port_output):
             stream = tc().create_stream(
                 tc.create_stream_class(
@@ -259,7 +259,7 @@ def create_const_field(tc, fc, field_value_setter_func):
         def __next__(self):
             return next(self._msgs)
 
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIter):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=MyIter):
         def __init__(self, config, params, obj):
             self._add_output_port("out", params)
 
@@ -289,7 +289,7 @@ def create_const_field(tc, fc, field_value_setter_func):
 # field and sets its value. This is necessary because the field must
 # have a value before being part of a message.
 def create_const_fc(tc, fc, field_value_setter_func):
-    class MyIter(bt2._UserMessageIterator):
+    class MyIter(bt2.UserMessageIterator):
         def __init__(self, config, self_port_output):
             stream = tc().create_stream(
                 tc.create_stream_class(
@@ -312,7 +312,7 @@ def create_const_fc(tc, fc, field_value_setter_func):
         def __next__(self):
             return next(self._msgs)
 
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIter):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=MyIter):
         def __init__(self, config, params, obj):
             self._add_output_port("out", params)
 
@@ -329,7 +329,7 @@ def create_const_fc(tc, fc, field_value_setter_func):
 
 
 # Runs `msg_iter_next_func` in
-# bt2._UserMessageIterator.__next__() context.
+# bt2.UserMessageIterator.__next__() context.
 #
 # For convenience, this function creates a trace and a stream.
 #
@@ -343,7 +343,7 @@ def create_const_fc(tc, fc, field_value_setter_func):
 #
 # This function returns the value returned by `msg_iter_next_func`.
 def run_in_message_iterator_next(create_stream_class_func, msg_iter_next_func):
-    class MyIter(bt2._UserMessageIterator):
+    class MyIter(bt2.UserMessageIterator):
         def __init__(self, config, port):
             tc, sc = port.user_data
             self._stream = tc().create_stream(sc)
@@ -354,14 +354,14 @@ def run_in_message_iterator_next(create_stream_class_func, msg_iter_next_func):
             res_bound = msg_iter_next_func(self, self._stream)
             raise bt2.Stop
 
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIter):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=MyIter):
         def __init__(self, config, params, obj):
             tc = self._create_trace_class()
             self._add_output_port(
                 "out", (tc, create_stream_class_func(tc, self._create_clock_class()))
             )
 
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self, config, params, obj):
             self._input_port = self._add_input_port("in")
 

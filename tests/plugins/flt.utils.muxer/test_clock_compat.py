@@ -68,7 +68,7 @@ def _is_valid_combo(
     return True
 
 
-class _TestSourceIter(bt2._UserMessageIterator):
+class _TestSourceIter(bt2.UserMessageIterator):
     def __init__(self, config, port):
         create_clk_cls_func, msg_type, clock_snapshot = port.user_data
         self._msgs = self._gen_msgs(create_clk_cls_func, msg_type, clock_snapshot)
@@ -96,7 +96,7 @@ class _TestSourceIter(bt2._UserMessageIterator):
         return next(self._msgs)
 
 
-class _TestSource(bt2._UserSourceComponent, message_iterator_class=_TestSourceIter):
+class _TestSource(bt2.UserSourceComponent, message_iterator_class=_TestSourceIter):
     def __init__(self, config, params, obj):
         self._add_output_port("out", obj)
 
@@ -104,7 +104,7 @@ class _TestSource(bt2._UserSourceComponent, message_iterator_class=_TestSourceIt
 # Runs a graph with two sources connected to a muxer, then to a
 # dummy sink.
 #
-# Returns a `bt2._Error` instance if an error occurred, or
+# Returns a `bt2.Error` instance if an error occurred, or
 # `None` otherwise.
 def _run_graph(
     create_clk_cls_func_1,
@@ -155,7 +155,7 @@ def _run_graph(
     # Run the graph
     try:
         graph.run()
-    except bt2._Error as e:
+    except bt2.Error as e:
         return e
 
 
@@ -526,5 +526,5 @@ def test_incompat_clk_classes(
         expected_cause_msg
     ), f"Cause message mismatch: expected `{expected_cause_msg}`, got `{cause.message}`"
 
-    assert isinstance(cause, bt2._MessageIteratorErrorCause)
+    assert isinstance(cause, bt2.MessageIteratorErrorCause)
     assert cause.component_name == "the-muxer"

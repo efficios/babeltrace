@@ -13,7 +13,7 @@ import bt2
 # using the `sink.text.details` sink.
 
 
-class TestIter(bt2._UserMessageIterator):
+class TestIter(bt2.UserMessageIterator):
     def __init__(self, config, output_port):
         inputs = output_port.user_data["inputs"]
         sc = output_port.user_data["sc"]
@@ -44,7 +44,7 @@ class Base:
 
 
 @bt2.plugin_component_class
-class TestSourceExt(Base, bt2._UserSourceComponent, message_iterator_class=TestIter):
+class TestSourceExt(Base, bt2.UserSourceComponent, message_iterator_class=TestIter):
     """
     Recognize files whose name start with 'aaa', 'bbb' or 'ccc'.
 
@@ -78,9 +78,7 @@ class TestSourceExt(Base, bt2._UserSourceComponent, message_iterator_class=TestI
 
 
 @bt2.plugin_component_class
-class TestSourceSomeDir(
-    Base, bt2._UserSourceComponent, message_iterator_class=TestIter
-):
+class TestSourceSomeDir(Base, bt2.UserSourceComponent, message_iterator_class=TestIter):
     """Recognizes directories named "some-dir".  The file "aaa10" in the
     directory "some-dir" won't be found by TestSourceExt, because we won't
     recurse in "some-dir"."""
@@ -101,7 +99,7 @@ class TestSourceSomeDir(
 
 
 @bt2.plugin_component_class
-class TestSourceABCDE(Base, bt2._UserSourceComponent, message_iterator_class=TestIter):
+class TestSourceABCDE(Base, bt2.UserSourceComponent, message_iterator_class=TestIter):
     """A source that recognizes the arbitrary string input "ABCDE"."""
 
     def __init__(self, config, params, obj):
@@ -119,7 +117,7 @@ class TestSourceABCDE(Base, bt2._UserSourceComponent, message_iterator_class=Tes
             raise bt2.UnknownObject
 
 
-class TestSourceNoQuery(bt2._UserSourceComponent, message_iterator_class=TestIter):
+class TestSourceNoQuery(bt2.UserSourceComponent, message_iterator_class=TestIter):
     """A source that does not implement _query at all."""
 
 

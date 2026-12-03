@@ -6,22 +6,22 @@
 import bt2
 
 
-class MyIter(bt2._UserMessageIterator):
+class MyIter(bt2.UserMessageIterator):
     pass
 
 
 @bt2.plugin_component_class
-class MySource(bt2._UserSourceComponent, message_iterator_class=MyIter):
+class MySource(bt2.UserSourceComponent, message_iterator_class=MyIter):
     pass
 
 
 @bt2.plugin_component_class
-class MyFilter(bt2._UserFilterComponent, message_iterator_class=MyIter):
+class MyFilter(bt2.UserFilterComponent, message_iterator_class=MyIter):
     pass
 
 
 @bt2.plugin_component_class
-class MySink(bt2._UserSinkComponent):
+class MySink(bt2.UserSinkComponent):
     def _user_consume(self):
         pass
 

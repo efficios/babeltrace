@@ -63,7 +63,7 @@ def _parse_index_file(path):
     ]
 
 
-class _Iter(bt2._UserMessageIterator):
+class _Iter(bt2.UserMessageIterator):
     def __init__(self, config, port):
         ec, opts = port.user_data
         sc = ec.stream_class
@@ -125,7 +125,7 @@ class _Iter(bt2._UserMessageIterator):
 #
 #     If `None`, then the entry is omitted (the trace is not identified
 #     as LTTng).
-class _Src(bt2._UserSourceComponent, message_iterator_class=_Iter):
+class _Src(bt2.UserSourceComponent, message_iterator_class=_Iter):
     def __init__(self, config, params, obj):
         tc = self._create_trace_class()
 

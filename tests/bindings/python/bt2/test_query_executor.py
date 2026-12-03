@@ -9,7 +9,7 @@ import pytest
 
 
 def test_def_interrupter():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def _user_consume(self):
             pass
 
@@ -18,7 +18,7 @@ def test_def_interrupter():
 
 
 def test_query():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def _user_consume(self):
             pass
 
@@ -39,13 +39,13 @@ def test_query():
     called = False
     res = bt2.QueryExecutor(MySink, "obj", test_params).query()
     assert called
-    assert type(res) is bt2._MapValueConst
-    assert type(res["bt2"]) is bt2._StringValueConst
+    assert type(res) is bt2.MapValueConst
+    assert type(res["bt2"]) is bt2.StringValueConst
     assert res == test_ret
 
 
 def test_query_params_none():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def _user_consume(self):
             pass
 
@@ -62,7 +62,7 @@ def test_query_params_none():
 
 
 def test_query_no_params():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def _user_consume(self):
             pass
 
@@ -79,7 +79,7 @@ def test_query_no_params():
 
 
 def test_query_with_method_obj():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def _user_consume(self):
             pass
 
@@ -97,7 +97,7 @@ def test_query_with_method_obj():
 
 
 def test_query_with_method_obj_del_ref():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def _user_consume(self):
             pass
 
@@ -118,7 +118,7 @@ def test_query_with_method_obj_del_ref():
 
 
 def test_query_with_none_method_obj():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def _user_consume(self):
             pass
 
@@ -143,7 +143,7 @@ def test_query_with_method_obj_non_python_comp_cls(dmesg_comp_cls):
 
 
 def test_query_logging_level():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def _user_consume(self):
             pass
 
@@ -162,7 +162,7 @@ def test_query_logging_level():
 
 
 def test_query_gen_error():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def _user_consume(self):
             pass
 
@@ -170,20 +170,20 @@ def test_query_gen_error():
         def _user_query(cls, priv_query_exec, obj, params, method_obj):
             raise ValueError
 
-    with pytest.raises(bt2._Error) as exc_info:
+    with pytest.raises(bt2.Error) as exc_info:
         bt2.QueryExecutor(MySink, "obj", [17, 23]).query()
 
     exc = exc_info.value
     assert len(exc) == 2
     cause = exc[0]
-    assert isinstance(cause, bt2._ComponentClassErrorCause)
+    assert isinstance(cause, bt2.ComponentClassErrorCause)
     assert "raise ValueError" in cause.message
     assert cause.component_class_type == bt2.ComponentClassType.SINK
     assert cause.component_class_name == "MySink"
 
 
 def test_query_unknown_object():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def _user_consume(self):
             pass
 
@@ -196,7 +196,7 @@ def test_query_unknown_object():
 
 
 def test_query_logging_level_invalid_type():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def _user_consume(self):
             pass
 
@@ -211,7 +211,7 @@ def test_query_logging_level_invalid_type():
 
 
 def test_query_try_again():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def _user_consume(self):
             pass
 
@@ -224,7 +224,7 @@ def test_query_try_again():
 
 
 def test_query_add_interrupter():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def _user_consume(self):
             pass
 
@@ -250,7 +250,7 @@ def test_query_add_interrupter():
 
 
 def test_query_interrupt():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def _user_consume(self):
             pass
 
@@ -270,7 +270,7 @@ def test_query_interrupt():
 
 
 def test_query_priv_exec_invalid_after():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def _user_consume(self):
             pass
 

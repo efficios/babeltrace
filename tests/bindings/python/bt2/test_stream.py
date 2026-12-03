@@ -35,7 +35,7 @@ def trace(stream_env):
 def test_create_default(sc, trace):
     stream = trace.create_stream(sc)
     assert stream.name is None
-    assert type(stream) is bt2._Stream
+    assert type(stream) is bt2.Stream
     assert len(stream.user_attributes) == 0
 
 
@@ -58,7 +58,7 @@ def test_create_user_attrs(sc, trace):
 def test_const_user_attrs(const_stream_beginning_msg):
     stream = const_stream_beginning_msg.stream
     assert stream.user_attributes == {"a-stream-attribute": 1}
-    assert type(stream.user_attributes) is bt2._MapValueConst
+    assert type(stream.user_attributes) is bt2.MapValueConst
 
 
 def test_create_invalid_user_attrs(sc, trace):
@@ -74,23 +74,23 @@ def test_create_invalid_user_attrs_value_type(sc, trace):
 def test_sc(sc, trace):
     stream = trace.create_stream(sc)
     assert stream.cls == sc
-    assert type(stream.cls) is bt2._StreamClass
+    assert type(stream.cls) is bt2.StreamClass
 
 
 def test_const_sc(const_stream_beginning_msg):
     stream = const_stream_beginning_msg.stream
-    assert type(stream.cls) is bt2._StreamClassConst
+    assert type(stream.cls) is bt2.StreamClassConst
 
 
 def test_trace(sc, trace):
     stream = trace.create_stream(sc)
     assert stream.trace.addr == trace.addr
-    assert type(stream.trace) is bt2._Trace
+    assert type(stream.trace) is bt2.Trace
 
 
 def test_const_trace(const_stream_beginning_msg):
     stream = const_stream_beginning_msg.stream
-    assert type(stream.trace) is bt2._TraceConst
+    assert type(stream.trace) is bt2.TraceConst
 
 
 def test_invalid_id(tc, trace):

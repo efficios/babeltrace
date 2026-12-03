@@ -5,12 +5,12 @@ import bt2
 import pytest
 
 
-class _MySrc(bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator):
+class _MySrc(bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator):
     def __init__(self, config, params, obj):
         self._add_output_port("out")
 
 
-class _MySink(bt2._UserSinkComponent):
+class _MySink(bt2.UserSinkComponent):
     def __init__(self, config, params, obj):
         self._add_input_port("in")
 
@@ -45,15 +45,15 @@ def sink_comp(conn_env):
 
 
 def test_create(conn):
-    assert type(conn) is bt2._ConnectionConst
+    assert type(conn) is bt2.ConnectionConst
 
 
 def test_downstream_port(conn, sink_comp):
     assert conn.downstream_port.addr == sink_comp.input_ports["in"].addr
-    assert type(conn) is bt2._ConnectionConst
-    assert type(conn.downstream_port) is bt2._InputPortConst
+    assert type(conn) is bt2.ConnectionConst
+    assert type(conn.downstream_port) is bt2.InputPortConst
 
 
 def test_upstream_port(conn, src_comp):
     assert conn.upstream_port.addr == src_comp.output_ports["out"].addr
-    assert type(conn.upstream_port) is bt2._OutputPortConst
+    assert type(conn.upstream_port) is bt2.OutputPortConst

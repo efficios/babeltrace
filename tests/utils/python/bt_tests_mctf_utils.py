@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Philippe Proulx <pproulx@efficios.com>
 # SPDX-License-Identifier: MIT
 
-# pyright: strict, reportMissingTypeStubs=false, reportPrivateUsage=false
+# pyright: strict, reportMissingTypeStubs=false
 
 import abc
 import logging

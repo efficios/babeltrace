@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2025 Efficios, Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
-# pyright: strict, reportMissingTypeStubs=false, reportPrivateUsage=false
+# pyright: strict, reportMissingTypeStubs=false
 
 import pathlib
 from typing import Dict, ClassVar, FrozenSet
@@ -35,7 +35,7 @@ class _FailMctfItem(btu_mctf.MCtfTestItem):
                 ),
                 btu.SinkComponentSpec(dummy_comp_cls),
             )
-        except bt2._Error as exc:
+        except bt2.Error as exc:
             if expected_error not in exc[0].message:
                 raise btu_mctf.MCtfMismatchError(
                     self.mctf_path,

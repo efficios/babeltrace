@@ -62,7 +62,7 @@ def test_term_colors():
 _SEC_2040 = 2_208_988_800
 
 
-class _After2038MsgIter(bt2._UserMessageIterator):
+class _After2038MsgIter(bt2.UserMessageIterator):
     def __init__(self, config, port):
         ec = port.user_data
         sc = ec.stream_class
@@ -81,7 +81,7 @@ class _After2038MsgIter(bt2._UserMessageIterator):
         return next(self._msgs)
 
 
-class _After2038Src(bt2._UserSourceComponent, message_iterator_class=_After2038MsgIter):
+class _After2038Src(bt2.UserSourceComponent, message_iterator_class=_After2038MsgIter):
     def __init__(self, config, params, obj):
         self._add_output_port(
             "out",

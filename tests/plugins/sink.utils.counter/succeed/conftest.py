@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
-# pyright: strict, reportMissingTypeStubs=false, reportPrivateUsage=false
+# pyright: strict, reportMissingTypeStubs=false
 
 import typing
 import pathlib

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
-# pyright: strict, reportPrivateUsage=false
+# pyright: strict
 
 # Tests of `sink.text.pretty` using the common CTF traces of
 # `tests/common-data/ctf-traces`.
@@ -1522,8 +1522,8 @@ def _materialize_common_mctf(ctf_version: int, mctf_name: str) -> pathlib.Path:
     ],
 )
 def test_output(
-    src_ctf_comp_cls: bt2._SourceComponentClassConst,
-    pretty_comp_cls: bt2._SinkComponentClassConst,
+    src_ctf_comp_cls: bt2.SourceComponentClassConst,
+    pretty_comp_cls: bt2.SinkComponentClassConst,
     tmp_path: pathlib.Path,
     mctf_name: str,
     ctf_version: int,

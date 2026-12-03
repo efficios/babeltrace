@@ -19,7 +19,7 @@ def const_ec(def_tc, sc):
         payload_field_class=fc1, specific_context_field_class=fc2
     )
 
-    class MyIter(bt2._UserMessageIterator):
+    class MyIter(bt2.UserMessageIterator):
         def __init__(self, config, self_port_output):
             self._msgs = self._gen_msgs(ec, def_tc().create_stream(sc))
 
@@ -30,7 +30,7 @@ def const_ec(def_tc, sc):
         def __next__(self):
             return next(self._msgs)
 
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIter):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=MyIter):
         def __init__(self, config, params, obj):
             self._add_output_port("out", params)
 
@@ -45,7 +45,7 @@ def const_ec(def_tc, sc):
 
 def test_create_def(sc):
     ec = sc.create_event_class()
-    assert type(ec) is bt2._EventClass
+    assert type(ec) is bt2.EventClass
     assert ec.name is None
     assert type(ec.id) is int
     assert ec.specific_context_field_class is None
@@ -68,11 +68,11 @@ def test_create_specific_context_field_class(def_tc, sc):
     fc = def_tc.create_structure_field_class()
     ec = sc.create_event_class(specific_context_field_class=fc)
     assert ec.specific_context_field_class.addr == fc.addr
-    assert type(ec.specific_context_field_class) is bt2._StructureFieldClass
+    assert type(ec.specific_context_field_class) is bt2.StructureFieldClass
 
 
 def test_const_create_specific_context_field_class(const_ec):
-    assert type(const_ec.specific_context_field_class) is bt2._StructureFieldClassConst
+    assert type(const_ec.specific_context_field_class) is bt2.StructureFieldClassConst
 
 
 def test_create_invalid_specific_context_field_class(sc):
@@ -86,11 +86,11 @@ def test_create_payload_field_class(def_tc, sc):
     fc = def_tc.create_structure_field_class()
     ec = sc.create_event_class(payload_field_class=fc)
     assert ec.payload_field_class.addr == fc.addr
-    assert type(ec.payload_field_class) is bt2._StructureFieldClass
+    assert type(ec.payload_field_class) is bt2.StructureFieldClass
 
 
 def test_const_create_payload_field_class(const_ec):
-    assert type(const_ec.payload_field_class) is bt2._StructureFieldClassConst
+    assert type(const_ec.payload_field_class) is bt2.StructureFieldClassConst
 
 
 def test_create_invalid_payload_field_class(sc):
@@ -143,7 +143,7 @@ def test_create_user_attrs(sc):
 
 
 def test_const_create_user_attrs(const_ec):
-    assert type(const_ec.user_attributes) is bt2._MapValueConst
+    assert type(const_ec.user_attributes) is bt2.MapValueConst
 
 
 def test_create_invalid_user_attrs(sc):
@@ -163,8 +163,8 @@ def test_create_invalid_user_attrs_value_type(sc):
 def test_stream_class(sc):
     ec = sc.create_event_class()
     assert ec.stream_class.addr == sc.addr
-    assert type(ec.stream_class) is bt2._StreamClass
+    assert type(ec.stream_class) is bt2.StreamClass
 
 
 def test_const_stream_class(const_ec):
-    assert type(const_ec.stream_class) is bt2._StreamClassConst
+    assert type(const_ec.stream_class) is bt2.StreamClassConst

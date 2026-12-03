@@ -12,7 +12,7 @@ import bt2
 bt2.register_plugin(__name__, "test-exit-status")
 
 
-class StatusIter(bt2._UserMessageIterator):
+class StatusIter(bt2.UserMessageIterator):
     def __init__(self, config, output_port):
         self.case = output_port.user_data["case"]
 
@@ -41,6 +41,6 @@ class StatusIter(bt2._UserMessageIterator):
 
 
 @bt2.plugin_component_class
-class StatusSrc(bt2._UserSourceComponent, message_iterator_class=StatusIter):
+class StatusSrc(bt2.UserSourceComponent, message_iterator_class=StatusIter):
     def __init__(self, config, params, obj):
         self._add_output_port("out", {"case": params["case"]})

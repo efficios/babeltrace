@@ -8,20 +8,20 @@ import bt2
 
 @bt2.plugin_component_class
 class ThisIsASource(
-    bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+    bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
 ):
     pass
 
 
 @bt2.plugin_component_class
 class ThisIsAFilter(
-    bt2._UserFilterComponent, message_iterator_class=bt2._UserMessageIterator
+    bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
 ):
     pass
 
 
 @bt2.plugin_component_class
-class ThisIsASink(bt2._UserSinkComponent):
+class ThisIsASink(bt2.UserSinkComponent):
     def _user_consume(self):
         pass
 

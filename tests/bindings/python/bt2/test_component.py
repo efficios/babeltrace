@@ -16,7 +16,7 @@ def _create_comp(comp_cls, name=None, log_level=bt2.LoggingLevel.NONE):
 def test_user_comp_name():
     name = None
 
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(comp_self, config, params, obj):
             nonlocal name
             name = comp_self.name
@@ -31,7 +31,7 @@ def test_user_comp_name():
 def test_user_comp_log_level():
     log_level = None
 
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(comp_self, config, params, obj):
             nonlocal log_level
             log_level = comp_self.logging_level
@@ -46,7 +46,7 @@ def test_user_comp_log_level():
 def test_user_comp_graph_mip_version():
     mip_version = None
 
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(comp_self, config, params, obj):
             nonlocal mip_version
             mip_version = comp_self._graph_mip_version
@@ -61,7 +61,7 @@ def test_user_comp_graph_mip_version():
 def test_user_comp_cls():
     cls = None
 
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(comp_self, config, params, obj):
             nonlocal cls
             cls = comp_self.cls
@@ -76,7 +76,7 @@ def test_user_comp_cls():
 def test_user_comp_addr():
     addr = None
 
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(comp_self, config, params, obj):
             nonlocal addr
             addr = comp_self.addr
@@ -92,7 +92,7 @@ def test_user_comp_addr():
 def test_user_comp_finalize():
     finalized = False
 
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def _user_consume(self):
             pass
 
@@ -111,34 +111,34 @@ def test_src_comp_cfg():
     config_type = None
 
     class MySrc(
-        bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+        bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
     ):
         def __init__(comp_self, config, params, obj):
             nonlocal config_type
             config_type = type(config)
 
     _create_comp(MySrc)
-    assert config_type is bt2._UserSourceComponentConfiguration
+    assert config_type is bt2.UserSourceComponentConfiguration
 
 
 def test_flt_comp_cfg():
     config_type = None
 
     class MyFlt(
-        bt2._UserFilterComponent, message_iterator_class=bt2._UserMessageIterator
+        bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
     ):
         def __init__(comp_self, config, params, obj):
             nonlocal config_type
             config_type = type(config)
 
     _create_comp(MyFlt)
-    assert config_type is bt2._UserFilterComponentConfiguration
+    assert config_type is bt2.UserFilterComponentConfiguration
 
 
 def test_sink_comp_cfg():
     config_type = None
 
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(comp_self, config, params, obj):
             nonlocal config_type
             config_type = type(config)
@@ -147,10 +147,10 @@ def test_sink_comp_cfg():
             pass
 
     _create_comp(MySink)
-    assert config_type is bt2._UserSinkComponentConfiguration
+    assert config_type is bt2.UserSinkComponentConfiguration
 
 
-class _MySink(bt2._UserSinkComponent):
+class _MySink(bt2.UserSinkComponent):
     def _user_consume(self):
         pass
 

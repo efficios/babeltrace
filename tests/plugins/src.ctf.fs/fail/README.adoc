@@ -82,7 +82,7 @@ metadata stream alone must make `src.ctf.fs` fail.
 . **Expected error message**, always named `@error`:
 +
 The substring which must appear in the leaf error cause message of the
-`bt2._Error` that the graph raises (index{nbsp}0 in the cause chain,
+`bt2.Error` that the graph raises (index{nbsp}0 in the cause chain,
 that is, the deepest, originating cause).
 +
 Leading and trailing whitespaces are stripped before the comparison.
@@ -103,7 +103,7 @@ For each collected `.mctf` file, `_FailMctfItem.runtest()`:
 
 . Feeds the materialized trace directory into a graph made of
   `src.ctf.fs` and `sink.utils.dummy`, and expects the conversion to
-  raise `bt2._Error`.
+  raise `bt2.Error`.
 
 . Asserts that the expected substring (`@error` part) is
   contained in the leaf cause message (index{nbsp}0). If the graph

@@ -102,9 +102,9 @@ _PARAMS = [
     pytest.param(
         _IntRangeInfo(
             range_cls=bt2.UnsignedIntegerRange,
-            range_const_cls=bt2._UnsignedIntegerRangeConst,
+            range_const_cls=bt2.UnsignedIntegerRangeConst,
             range_set_cls=bt2.UnsignedIntegerRangeSet,
-            range_set_const_cls=bt2._UnsignedIntegerRangeSetConst,
+            range_set_const_cls=bt2.UnsignedIntegerRangeSetConst,
             get_const_range_set=_const_uint_range,
             def_lower=23,
             def_upper=18293,
@@ -120,9 +120,9 @@ _PARAMS = [
     pytest.param(
         _IntRangeInfo(
             range_cls=bt2.SignedIntegerRange,
-            range_const_cls=bt2._SignedIntegerRangeConst,
+            range_const_cls=bt2.SignedIntegerRangeConst,
             range_set_cls=bt2.SignedIntegerRangeSet,
-            range_set_const_cls=bt2._SignedIntegerRangeSetConst,
+            range_set_const_cls=bt2.SignedIntegerRangeSetConst,
             get_const_range_set=_const_sint_range,
             def_lower=-184,
             def_upper=11547,

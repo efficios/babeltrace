@@ -89,7 +89,7 @@ def test_details_succeed(
 #
 # With MIP 1, the trace and the stream class also have a namespace and
 # a UID.
-class _NamesMsgIter(bt2._UserMessageIterator):
+class _NamesMsgIter(bt2.UserMessageIterator):
     def __init__(self, config, port):
         tc = port.user_data._create_trace_class()
         mip1_kwargs = {}
@@ -113,7 +113,7 @@ class _NamesMsgIter(bt2._UserMessageIterator):
         return next(self._msgs)
 
 
-class _NamesSrc(bt2._UserSourceComponent, message_iterator_class=_NamesMsgIter):
+class _NamesSrc(bt2.UserSourceComponent, message_iterator_class=_NamesMsgIter):
     def __init__(self, config, params, obj):
         self._add_output_port("out", self)
 

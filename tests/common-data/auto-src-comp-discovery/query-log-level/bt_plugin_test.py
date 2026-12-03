@@ -16,7 +16,7 @@ import bt2
 
 @bt2.plugin_component_class
 class TestSource(
-    bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+    bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
 ):
     @staticmethod
     def _user_query(priv_query_exec, obj, params, method_obj):

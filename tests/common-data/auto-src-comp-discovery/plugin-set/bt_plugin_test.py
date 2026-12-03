@@ -6,7 +6,7 @@
 import bt2
 
 
-class TestIter(bt2._UserMessageIterator):
+class TestIter(bt2.UserMessageIterator):
     def __init__(self, config, output_port):
         sc = output_port.user_data["sc"]
         tc = sc.trace_class
@@ -23,7 +23,7 @@ class TestIter(bt2._UserMessageIterator):
 
 
 @bt2.plugin_component_class
-class TestSource(bt2._UserSourceComponent, message_iterator_class=TestIter):
+class TestSource(bt2.UserSourceComponent, message_iterator_class=TestIter):
     """
     A source component that recognizes the arbitrary string
     input `radis`.

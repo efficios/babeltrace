@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2025 Philippe Proulx <pproulx@efficios.com>
 # SPDX-License-Identifier: MIT
 
-# pyright: strict, reportMissingTypeStubs=false, reportPrivateUsage=false
+# pyright: strict, reportMissingTypeStubs=false
 
 import os
 import sys
@@ -195,7 +195,7 @@ def posix_path_str(path: Union[str, pathlib.Path]) -> str:
 
 # Cached set of standard plugins, loaded lazily and only once
 # by plugin_set().
-_plugin_set: Optional[bt2._PluginSet] = None
+_plugin_set: Optional[bt2.PluginSet] = None
 
 
 # Returns the cached set of standard plugins, loading it lazily (and
@@ -204,7 +204,7 @@ _plugin_set: Optional[bt2._PluginSet] = None
 # Pass the result to any `bt2.TraceCollectionMessageIterator` or other
 # TCMI interface accepting a `plugin_set` parameter to avoid reloading
 # the standard plugins on each call.
-def plugin_set() -> bt2._PluginSet:
+def plugin_set() -> bt2.PluginSet:
     global _plugin_set
 
     if _plugin_set is None:
@@ -219,7 +219,7 @@ def plugin_set() -> bt2._PluginSet:
 
 # Cached set of test utility plugins (from `tests/utils/python`), loaded
 # lazily and only once by _test_utils_plugin_set().
-_test_utils_plugin_set_cache: Optional[bt2._PluginSet] = None
+_test_utils_plugin_set_cache: Optional[bt2.PluginSet] = None
 
 
 # Returns the cached set of test utility plugins, loading it lazily (and
@@ -228,7 +228,7 @@ _test_utils_plugin_set_cache: Optional[bt2._PluginSet] = None
 # `tests/utils/python` isn't part of `BABELTRACE_PLUGIN_PATH` (see
 # `utils/env.sh`): otherwise, each `babeltrace2` CLI run would load the
 # Python plugin provider only to find those plugins.
-def _test_utils_plugin_set() -> bt2._PluginSet:
+def _test_utils_plugin_set() -> bt2.PluginSet:
     global _test_utils_plugin_set_cache
 
     if _test_utils_plugin_set_cache is None:
@@ -249,7 +249,7 @@ def _test_utils_plugin_set() -> bt2._PluginSet:
 # only once) through plugin_set() and _test_utils_plugin_set(), getting
 # `name` from the cached sets instead of reloading the plugins on
 # each call.
-def _find_plugin_by_name(name: str) -> Optional[bt2._Plugin]:
+def _find_plugin_by_name(name: str) -> Optional[bt2.Plugin]:
     for plugin in plugin_set():
         if plugin.name == name:
             return plugin
@@ -268,7 +268,7 @@ def plugin_is_available(name: str) -> bool:
 # Returns the standard or test utility plugin named `name`.
 #
 # The plugin must exist.
-def plugin_by_name(name: str) -> bt2._Plugin:
+def plugin_by_name(name: str) -> bt2.Plugin:
     plugin = _find_plugin_by_name(name)
     assert plugin is not None, f"cannot find `{name}` plugin"
     return plugin
@@ -439,19 +439,19 @@ def params_from_part(params: str) -> Dict[str, Any]:
 
 # Any component type
 _AnyCompT = Union[
-    bt2._GenericSourceComponentConst,
-    bt2._GenericFilterComponentConst,
-    bt2._GenericSinkComponentConst,
+    bt2.GenericSourceComponentConst,
+    bt2.GenericFilterComponentConst,
+    bt2.GenericSinkComponentConst,
 ]
 
 # Any component class type (user class or wrapper)
 _AnyCompClsT = Union[
-    bt2._SourceComponentClassConst,
-    bt2._FilterComponentClassConst,
-    bt2._SinkComponentClassConst,
-    Type[bt2._UserSourceComponent],
-    Type[bt2._UserFilterComponent],
-    Type[bt2._UserSinkComponent],
+    bt2.SourceComponentClassConst,
+    bt2.FilterComponentClassConst,
+    bt2.SinkComponentClassConst,
+    Type[bt2.UserSourceComponent],
+    Type[bt2.UserFilterComponent],
+    Type[bt2.UserSinkComponent],
 ]
 
 
@@ -462,10 +462,10 @@ class SinkComponentSpec:
     def __init__(
         self,
         component_class: Union[
-            bt2._SinkComponentClassConst,
-            Type[bt2._UserSinkComponent],
+            bt2.SinkComponentClassConst,
+            Type[bt2.UserSinkComponent],
         ],
-        params: bt2._ComponentParams = None,
+        params: bt2.ComponentParams = None,
         obj: object = None,
         logging_level: Optional[bt2.LoggingLevel] = None,
     ):
@@ -480,13 +480,13 @@ class SinkComponentSpec:
     def component_class(
         self,
     ) -> Union[
-        bt2._SinkComponentClassConst,
-        Type[bt2._UserSinkComponent],
+        bt2.SinkComponentClassConst,
+        Type[bt2.UserSinkComponent],
     ]:
         return self._component_class
 
     @property
-    def params(self) -> Optional[bt2._Value]:
+    def params(self) -> Optional[bt2.Value]:
         return self._params
 
     @property
@@ -501,17 +501,17 @@ class SinkComponentSpec:
 # Returns a string representation of a component class spec for logging.
 def _fmt_comp_cls_spec(comp_cls: _AnyCompClsT) -> str:
     # Determine the component type prefix
-    if isinstance(comp_cls, bt2._SourceComponentClassConst) or (
-        isinstance(comp_cls, type) and issubclass(comp_cls, bt2._UserSourceComponent)
+    if isinstance(comp_cls, bt2.SourceComponentClassConst) or (
+        isinstance(comp_cls, type) and issubclass(comp_cls, bt2.UserSourceComponent)
     ):
         type_prefix = "src"
-    elif isinstance(comp_cls, bt2._FilterComponentClassConst) or (
-        isinstance(comp_cls, type) and issubclass(comp_cls, bt2._UserFilterComponent)
+    elif isinstance(comp_cls, bt2.FilterComponentClassConst) or (
+        isinstance(comp_cls, type) and issubclass(comp_cls, bt2.UserFilterComponent)
     ):
         type_prefix = "flt"
     else:
-        assert isinstance(comp_cls, bt2._SinkComponentClassConst) or (
-            isinstance(comp_cls, type) and issubclass(comp_cls, bt2._UserSinkComponent)
+        assert isinstance(comp_cls, bt2.SinkComponentClassConst) or (
+            isinstance(comp_cls, type) and issubclass(comp_cls, bt2.UserSinkComponent)
         )
         type_prefix = "sink"
 
@@ -566,7 +566,7 @@ def _create_comp(
     comp = graph.add_component(
         comp_cls,
         comp_name,
-        typing.cast(bt2._ComponentParams, comp_spec.params),
+        typing.cast(bt2.ComponentParams, comp_spec.params),
         comp_spec.obj,
         comp_spec.logging_level,
     )
@@ -576,8 +576,8 @@ def _create_comp(
 
 # Returns the next free input port of an `flt.utils.muxer` component.
 def _get_free_muxer_input_port(
-    muxer_comp: bt2._GenericFilterComponentConst,
-) -> Optional[bt2._InputPortConst]:
+    muxer_comp: bt2.GenericFilterComponentConst,
+) -> Optional[bt2.InputPortConst]:
     for port in muxer_comp.input_ports.values():
         if not port.is_connected:
             return port
@@ -586,9 +586,9 @@ def _get_free_muxer_input_port(
 # Logs and connects ports.
 def _connect_ports(
     graph: bt2.Graph,
-    out_port: bt2._OutputPortConst,
+    out_port: bt2.OutputPortConst,
     out_comp: _AnyCompT,
-    in_port: bt2._InputPortConst,
+    in_port: bt2.InputPortConst,
     in_comp: _AnyCompT,
 ) -> None:
     _logger.info(
@@ -619,16 +619,16 @@ def _mctf_trace_dir(mctf_path: Union[str, pathlib.Path]) -> pathlib.Path:
 def _materialize_mctf_comp_spec_inputs(spec: bt2.ComponentSpec) -> bt2.ComponentSpec:
     params = spec.params
 
-    if not isinstance(params, bt2._MapValueConst):
+    if not isinstance(params, bt2.MapValueConst):
         return spec
 
     inputs = params.get("inputs")
 
-    if not isinstance(inputs, bt2._ArrayValueConst):
+    if not isinstance(inputs, bt2.ArrayValueConst):
         return spec
 
     is_mctf_input = [
-        isinstance(elem, bt2._StringValueConst) and _is_mctf_path(str(elem))
+        isinstance(elem, bt2.StringValueConst) and _is_mctf_path(str(elem))
         for elem in inputs
     ]
 
@@ -678,7 +678,7 @@ def _materialize_mctf_src_comp_spec(
         if _is_mctf_path(spec.input):
             return bt2.AutoSourceComponentSpec(
                 str(_mctf_trace_dir(spec.input)),
-                typing.cast(Optional[bt2._MapValueConst], spec.params),
+                typing.cast(Optional[bt2.MapValueConst], spec.params),
                 spec.obj,
                 spec.logging_level,
             )
@@ -814,7 +814,7 @@ def convert(
             descriptors.append(
                 bt2.ComponentDescriptor(
                     comp_spec.component_class,
-                    typing.cast(bt2._ComponentParams, comp_spec.params),
+                    typing.cast(bt2.ComponentParams, comp_spec.params),
                 )
             )
 
@@ -841,7 +841,7 @@ def convert(
     # Create filter components (chained)
     for comp_spec in flt_component_specs:
         flt_comp, next_suffix = _create_comp(graph, comp_spec, all_comps, next_suffix)
-        flt_comp = typing.cast(bt2._GenericFilterComponentConst, flt_comp)
+        flt_comp = typing.cast(bt2.GenericFilterComponentConst, flt_comp)
         out_port = list(flt_comp.output_ports.values())[0]
         in_port = list(flt_comp.input_ports.values())[0]
         _connect_ports(graph, last_out_port, last_out_comp, in_port, flt_comp)
@@ -857,7 +857,7 @@ def convert(
 
     # Connect source output ports to muxer input ports
     for src_comp in src_comps:
-        src_comp = typing.cast(bt2._GenericSourceComponentConst, src_comp)
+        src_comp = typing.cast(bt2.GenericSourceComponentConst, src_comp)
 
         for out_port in src_comp.output_ports.values():
             muxer_in_port = _get_free_muxer_input_port(muxer_comp)
@@ -868,7 +868,7 @@ def convert(
     sink_comp, next_suffix = _create_comp(
         graph, sink_component_spec, all_comps, next_suffix
     )
-    sink_comp = typing.cast(bt2._GenericSinkComponentConst, sink_comp)
+    sink_comp = typing.cast(bt2.GenericSinkComponentConst, sink_comp)
     sink_in_port = list(sink_comp.input_ports.values())[0]
     _connect_ports(graph, last_out_port, last_out_comp, sink_in_port, sink_comp)
 
@@ -1130,19 +1130,19 @@ def tcmi_events(
     ],
     *args: Any,
     **kwargs: Any,
-) -> List[bt2._EventConst]:
+) -> List[bt2.EventConst]:
     _logger.info("btu.tcmi_events():")
     assert "plugin_set" not in kwargs
     kwargs["plugin_set"] = plugin_set()
 
     msgs = typing.cast(
-        Iterable[bt2._MessageConst],
+        Iterable[bt2.MessageConst],
         bt2.TraceCollectionMessageIterator(
             _materialize_mctf_src_comp_specs(src_component_specs), *args, **kwargs
         ),
     )
 
-    return [m.event for m in msgs if isinstance(m, bt2._EventMessageConst)]
+    return [m.event for m in msgs if isinstance(m, bt2.EventMessageConst)]
 
 
 # Returns whether or not the time zone database of GLib has the time
@@ -1185,7 +1185,7 @@ def needs_zoneinfo(*tz_ids: str) -> pytest.MarkDecorator:
 
 
 # Returns a context manager which expects (through pytest.raises()) its
-# body to raise a `bt2._Error` exception of which, for each message of
+# body to raise a `bt2.Error` exception of which, for each message of
 # `expected_msgs`, at least one error cause message contains it.
 #
 # If `first_only` is true, then only considers the first error cause
@@ -1197,13 +1197,13 @@ def needs_zoneinfo(*tz_ids: str) -> pytest.MarkDecorator:
 def raises_bt2_error_with_causes(
     *expected_msgs: str,
     first_only: bool = False,
-) -> Generator[pytest.ExceptionInfo[bt2._Error], None, None]:
+) -> Generator[pytest.ExceptionInfo[bt2.Error], None, None]:
     __tracebackhide__ = True
 
-    with pytest.raises(bt2._Error) as exc_info:
+    with pytest.raises(bt2.Error) as exc_info:
         yield exc_info
 
-    causes = typing.cast(Sequence[bt2._ErrorCause], exc_info.value)
+    causes = typing.cast(Sequence[bt2.ErrorCause], exc_info.value)
     msgs = [cause.message for cause in causes]
     searched_msgs = msgs[:1] if first_only else msgs
 

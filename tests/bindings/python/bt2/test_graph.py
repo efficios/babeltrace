@@ -6,7 +6,7 @@ import pytest
 import bt_tests_utils as btu
 
 
-class _MyIter(bt2._UserMessageIterator):
+class _MyIter(bt2.UserMessageIterator):
     def __init__(self, config, self_output_port):
         self._build_meta()
         self._at = 0
@@ -43,7 +43,7 @@ def test_def_interrupter():
 
 
 def test_add_comp_user_cls():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def _user_consume(self):
             pass
 
@@ -51,7 +51,7 @@ def test_add_comp_user_cls():
 
 
 def test_add_comp_gen_cls():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def _user_consume(self):
             pass
 
@@ -61,7 +61,7 @@ def test_add_comp_gen_cls():
 
 
 def test_add_comp_params():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self_comp, config, params, obj):
             nonlocal called
 
@@ -78,7 +78,7 @@ def test_add_comp_params():
 
 
 def test_add_comp_obj_python_comp_cls():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self_comp, config, params, obj):
             nonlocal called
 
@@ -95,7 +95,7 @@ def test_add_comp_obj_python_comp_cls():
 
 
 def test_add_comp_obj_none_python_comp_cls():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self_comp, config, params, obj):
             nonlocal called
 
@@ -121,7 +121,7 @@ def test_add_comp_invalid_cls_type():
 
 
 def test_add_comp_invalid_logging_level_type():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def _user_consume(self):
             pass
 
@@ -130,7 +130,7 @@ def test_add_comp_invalid_logging_level_type():
 
 
 def test_add_comp_invalid_params_type():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def _user_consume(self):
             pass
 
@@ -139,7 +139,7 @@ def test_add_comp_invalid_params_type():
 
 
 def test_add_comp_params_dict():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self_comp, config, params, obj):
             nonlocal called
 
@@ -159,7 +159,7 @@ def test_add_comp_params_dict():
 
 
 def test_add_comp_params_mapvalue():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self_comp, config, params, obj):
             nonlocal called
 
@@ -176,7 +176,7 @@ def test_add_comp_params_mapvalue():
 
 
 def test_add_comp_logging_level():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def _user_consume(self):
             pass
 
@@ -188,12 +188,12 @@ def test_add_comp_logging_level():
 
 def test_connect_ports():
     class MySrc(
-        bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+        bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
     ):
         def __init__(self_comp, config, params, obj):
             self_comp._add_output_port("out")
 
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self_comp, config, params, obj):
             self_comp._add_input_port("in")
 
@@ -214,12 +214,12 @@ def test_connect_ports():
 
 def test_connect_ports_invalid_direction():
     class MySrc(
-        bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+        bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
     ):
         def __init__(self_comp, config, params, obj):
             self_comp._add_output_port("out")
 
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self_comp, config, params, obj):
             self_comp._add_input_port("in")
 
@@ -235,15 +235,15 @@ def test_connect_ports_invalid_direction():
 
 
 def test_add_interrupter():
-    class MyIter(bt2._UserMessageIterator):
+    class MyIter(bt2.UserMessageIterator):
         def __next__(self):
             raise TypeError
 
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIter):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=MyIter):
         def __init__(self_comp, config, params, obj):
             self_comp._add_output_port("out")
 
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self_comp, config, params, obj):
             self_comp._add_input_port("in")
 
@@ -284,11 +284,11 @@ def test_interrupt_while_running():
         def __next__(self):
             return self._create_stream_beginning_message(self._stream)
 
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIterLocal):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=MyIterLocal):
         def __init__(self_comp, config, params, obj):
             self_comp._add_output_port("out")
 
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self_comp, config, params, obj):
             self_comp._add_input_port("in")
 
@@ -329,11 +329,11 @@ def test_run():
         def __next__(self):
             return next(self._msgs)
 
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIterLocal):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=MyIterLocal):
         def __init__(self_comp, config, params, obj):
             self_comp._add_output_port("out")
 
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self_comp, config, params, obj):
             self_comp._input_port = self_comp._add_input_port("in")
             self_comp._at = 0
@@ -344,16 +344,16 @@ def test_run():
             msg = next(self_comp._msg_iter)
 
             if self_comp._at == 0:
-                assert type(msg) is bt2._StreamBeginningMessageConst
+                assert type(msg) is bt2.StreamBeginningMessageConst
             elif self_comp._at == 1:
-                assert type(msg) is bt2._PacketBeginningMessageConst
+                assert type(msg) is bt2.PacketBeginningMessageConst
             elif 2 <= self_comp._at <= 6:
-                assert type(msg) is bt2._EventMessageConst
+                assert type(msg) is bt2.EventMessageConst
                 assert msg.event.cls.name == "salut"
             elif self_comp._at == 7:
-                assert type(msg) is bt2._PacketEndMessageConst
+                assert type(msg) is bt2.PacketEndMessageConst
             elif self_comp._at == 8:
-                assert type(msg) is bt2._StreamEndMessageConst
+                assert type(msg) is bt2.StreamEndMessageConst
 
             self_comp._at += 1
             consumed_msg_count += 1
@@ -374,11 +374,11 @@ def test_run():
 
 
 def test_run_once():
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=_MyIter):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=_MyIter):
         def __init__(self_comp, config, params, obj):
             self_comp._add_output_port("out")
 
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self_comp, config, params, obj):
             self_comp._add_input_port("in")
 
@@ -396,11 +396,11 @@ def test_run_once():
 
 
 def test_run_once_stops():
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=_MyIter):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=_MyIter):
         def __init__(self_comp, config, params, obj):
             self_comp._add_output_port("out")
 
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self_comp, config, params, obj):
             self_comp._add_input_port("in")
 
@@ -433,11 +433,11 @@ def test_run_again():
             self._at += 1
             return msg
 
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIterLocal):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=MyIterLocal):
         def __init__(self_comp, config, params, obj):
             self_comp._add_output_port("out")
 
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self_comp, config, params, obj):
             self_comp._input_port = self_comp._add_input_port("in")
             self_comp._at = 0
@@ -445,11 +445,11 @@ def test_run_again():
         def _user_consume(self_comp):
             msg = next(self_comp._msg_iter)
             if self_comp._at == 0:
-                assert type(msg) is bt2._StreamBeginningMessageConst
+                assert type(msg) is bt2.StreamBeginningMessageConst
             elif self_comp._at == 1:
-                assert type(msg) is bt2._PacketBeginningMessageConst
+                assert type(msg) is bt2.PacketBeginningMessageConst
             elif self_comp._at == 2:
-                assert type(msg) is bt2._EventMessageConst
+                assert type(msg) is bt2.EventMessageConst
                 raise bt2.TryAgain
 
             self_comp._at += 1
@@ -490,11 +490,11 @@ def test_run_error():
             self._at += 1
             return msg
 
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIterLocal):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=MyIterLocal):
         def __init__(self_comp, config, params, obj):
             self_comp._add_output_port("out")
 
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self_comp, config, params, obj):
             self_comp._input_port = self_comp._add_input_port("in")
             self_comp._at = 0
@@ -502,11 +502,11 @@ def test_run_error():
         def _user_consume(self_comp):
             msg = next(self_comp._msg_iter)
             if self_comp._at == 0:
-                assert type(msg) is bt2._StreamBeginningMessageConst
+                assert type(msg) is bt2.StreamBeginningMessageConst
             elif self_comp._at == 1:
-                assert type(msg) is bt2._PacketBeginningMessageConst
+                assert type(msg) is bt2.PacketBeginningMessageConst
             elif self_comp._at == 2:
-                assert type(msg) is bt2._EventMessageConst
+                assert type(msg) is bt2.EventMessageConst
             elif self_comp._at == 3:
                 nonlocal raised_in_sink
                 raised_in_sink = True
@@ -531,13 +531,13 @@ def test_run_error():
 
 def test_listeners():
     class MySrc(
-        bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+        bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
     ):
         def __init__(self_comp, config, params, obj):
             self_comp._add_output_port("out")
             self_comp._add_output_port("zero")
 
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self_comp, config, params, obj):
             self_comp._add_input_port("in")
 
@@ -578,7 +578,7 @@ def test_invalid_listeners():
 
 
 def test_raise_in_comp_init():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self_comp, config, params, obj):
             raise ValueError("oops!")
 
@@ -590,7 +590,7 @@ def test_raise_in_comp_init():
 
 
 def test_raise_in_port_added_listener():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self_comp, config, params, obj):
             self_comp._add_input_port("in")
 

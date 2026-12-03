@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2025 Philippe Proulx <pproulx@efficios.com>
 # SPDX-License-Identifier: MIT
 
-# pyright: strict, reportMissingTypeStubs=false, reportPrivateUsage=false
+# pyright: strict, reportMissingTypeStubs=false
 
 import typing
 
@@ -12,7 +12,7 @@ from lttng_live_server import LttngLiveServerProcess
 
 
 @pytest.fixture(scope="module")
-def live_comp_cls() -> bt2._SourceComponentClassConst:
+def live_comp_cls() -> bt2.SourceComponentClassConst:
     return btu.plugin_by_name("ctf").source_component_classes["lttng-live"]
 
 

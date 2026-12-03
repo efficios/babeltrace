@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
-# pyright: strict, reportPrivateUsage=false
+# pyright: strict
 
 import pathlib
 from typing import Set, Tuple, Union
@@ -119,7 +119,7 @@ def test_copy_common_ctf(
     trace_path: pathlib.Path,
     out_ctf_version: int,
     tmp_path: pathlib.Path,
-    sink_ctf_comp_cls: bt2._SinkComponentClassConst,
+    sink_ctf_comp_cls: bt2.SinkComponentClassConst,
 ):
     out_trace_dir = tmp_path / "out-trace"
     btu.convert(

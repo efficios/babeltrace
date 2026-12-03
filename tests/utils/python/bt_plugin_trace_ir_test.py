@@ -12,22 +12,22 @@ import bt2
 
 bt2.register_plugin(__name__, "trace-ir-test")
 
-_FieldType = typing.TypeVar("_FieldType", bound=bt2._Field)
+_FieldType = typing.TypeVar("_FieldType", bound=bt2.Field)
 
 
-def c(field: bt2._Field, expected_type: typing.Type[_FieldType]) -> _FieldType:
+def c(field: bt2.Field, expected_type: typing.Type[_FieldType]) -> _FieldType:
     assert type(field) is expected_type
     return field
 
 
-class AllFieldsIter(bt2._UserMessageIterator):
+class AllFieldsIter(bt2.UserMessageIterator):
     def __init__(
         self,
-        config: bt2._MessageIteratorConfiguration,
-        output_port: bt2._UserComponentOutputPort,
+        config: bt2.MessageIteratorConfiguration,
+        output_port: bt2.UserComponentOutputPort,
     ):
         mip = self._component._graph_mip_version
-        ec = typing.cast(bt2._EventClass, output_port.user_data)
+        ec = typing.cast(bt2.EventClass, output_port.user_data)
         sc = ec.stream_class
         tc = sc.trace_class
         stream = tc().create_stream(sc)
@@ -41,7 +41,7 @@ class AllFieldsIter(bt2._UserMessageIterator):
         payload["real_double"] = math.pi
 
         # Bit array (with flags if MIP > 0)
-        c(payload["bit-array"], bt2._BitArrayField).value_as_integer = 0b1000000
+        c(payload["bit-array"], bt2.BitArrayField).value_as_integer = 0b1000000
 
         payload["int32"] = 121
         payload["int3"] = -1
@@ -51,7 +51,7 @@ class AllFieldsIter(bt2._UserMessageIterator):
         payload["uint5_oct"] = 29
 
         # Struct
-        struct = c(payload["struct"], bt2._StructureField)
+        struct = c(payload["struct"], bt2.StructureField)
         struct["str"] = "Rotisserie St-Hubert"
         struct["option_real"] = math.pi
 
@@ -87,18 +87,18 @@ class AllFieldsIter(bt2._UserMessageIterator):
         payload["option-with-signed-integer-selector-field"] = "Pacini"
 
         # Variant without selector field
-        variant = c(payload["variant-without-selector-field"], bt2._VariantField)
+        variant = c(payload["variant-without-selector-field"], bt2.VariantField)
         variant.selected_option_index = 1
         variant.value = "Couche-Tard"
 
         # Variant with unsigned integer selector field
         c(
             payload["variant-with-unsigned-integer-selector-field-selector"],
-            bt2._UnsignedIntegerField,
+            bt2.UnsignedIntegerField,
         ).value = 5
         variant_with_unsigned_integer_selector_field = c(
             payload["variant-with-unsigned-integer-selector-field"],
-            bt2._VariantFieldWithUnsignedIntegerSelectorField,
+            bt2.VariantFieldWithUnsignedIntegerSelectorField,
         )
         variant_with_unsigned_integer_selector_field.selected_option_index = 0
         variant_with_unsigned_integer_selector_field.value = "Marco Smith"
@@ -106,22 +106,22 @@ class AllFieldsIter(bt2._UserMessageIterator):
         # Variant with signed integer selector field
         c(
             payload["variant-with-signed-integer-selector-field-selector"],
-            bt2._SignedIntegerField,
+            bt2.SignedIntegerField,
         ).value = 5
         variant_with_signed_integer_selector_field = c(
             payload["variant-with-signed-integer-selector-field"],
-            bt2._VariantFieldWithSignedIntegerSelectorField,
+            bt2.VariantFieldWithSignedIntegerSelectorField,
         )
         variant_with_signed_integer_selector_field.selected_option_index = 0
         variant_with_signed_integer_selector_field.value = "Pascal Lefebvre"
 
         if mip > 0:
             # Static blob
-            c(payload["static-blob"], bt2._StaticBlobField).data = b"Masbourian"
+            c(payload["static-blob"], bt2.StaticBlobField).data = b"Masbourian"
 
             # Dynamic blob without length field
             dynamic_blob_without_length_field = c(
-                payload["dynamic-blob-without-length-field"], bt2._DynamicBlobField
+                payload["dynamic-blob-without-length-field"], bt2.DynamicBlobField
             )
             dynamic_blob_without_length_field.length = 3
             dynamic_blob_without_length_field.data = b"mdr"
@@ -129,18 +129,18 @@ class AllFieldsIter(bt2._UserMessageIterator):
             # Dynamic blob with length field
             c(
                 payload["dynamic-blob-with-length-field-length"],
-                bt2._UnsignedIntegerField,
+                bt2.UnsignedIntegerField,
             ).value = 5
             dynamic_blob_with_length_field = c(
                 payload["dynamic-blob-with-length-field"],
-                bt2._DynamicBlobFieldWithLengthField,
+                bt2.DynamicBlobFieldWithLengthField,
             )
             dynamic_blob_with_length_field.length = 5
             dynamic_blob_with_length_field.data = b"buick"
 
         self._msgs = self._gen_msgs(stream, ev)
 
-    def _gen_msgs(self, stream: bt2._Stream, ev: bt2._EventMessage):
+    def _gen_msgs(self, stream: bt2.Stream, ev: bt2.EventMessage):
         yield self._create_stream_beginning_message(stream)
         yield ev
         yield self._create_stream_end_message(stream)
@@ -150,17 +150,17 @@ class AllFieldsIter(bt2._UserMessageIterator):
 
 
 @bt2.plugin_component_class
-class AllFields(bt2._UserSourceComponent, message_iterator_class=AllFieldsIter):
+class AllFields(bt2.UserSourceComponent, message_iterator_class=AllFieldsIter):
     @staticmethod
     def _user_get_supported_mip_versions(
-        params: bt2._MapValueConst, obj: object, log_level: bt2.LoggingLevel
+        params: bt2.MapValueConst, obj: object, log_level: bt2.LoggingLevel
     ):
         return [0, 1]
 
     def __init__(
         self,
-        config: bt2._UserSourceComponentConfiguration,
-        params: bt2._MapValueConst,
+        config: bt2.UserSourceComponentConfiguration,
+        params: bt2.MapValueConst,
         obj: object,
     ):
         mip = self._graph_mip_version

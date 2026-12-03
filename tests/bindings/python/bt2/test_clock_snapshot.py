@@ -20,7 +20,7 @@ import pytest
 #     Event message with default clock snapshot value 2^63.
 @pytest.fixture(scope="module")
 def cs_setup():
-    class MyIter(bt2._UserMessageIterator):
+    class MyIter(bt2.UserMessageIterator):
         def __init__(self, config, self_port_output):
             ec, stream = self_port_output.user_data
 
@@ -35,7 +35,7 @@ def cs_setup():
         def __next__(self):
             return next(self._msgs)
 
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIter):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=MyIter):
         def __init__(self, config, params, obj):
             nonlocal clk_cls_from_src
 
@@ -57,10 +57,10 @@ def cs_setup():
 
     for i, cur_msg in enumerate(msg_iter):
         if i == 1:
-            assert type(cur_msg) is bt2._EventMessageConst
+            assert type(cur_msg) is bt2.EventMessageConst
             msg = cur_msg
         elif i == 2:
-            assert type(cur_msg) is bt2._EventMessageConst
+            assert type(cur_msg) is bt2.EventMessageConst
             msg_clk_overflow = cur_msg
             break
 
@@ -79,7 +79,7 @@ def test_create_def(cs_setup):
 def test_clk_cls(cs_setup):
     cs_clk_cls = cs_setup.msg.default_clock_snapshot.clock_class
     assert cs_clk_cls.addr == cs_setup.clk_cls.addr
-    assert type(cs_clk_cls) is bt2._ClockClassConst
+    assert type(cs_clk_cls) is bt2.ClockClassConst
 
 
 def test_ns_from_orig(cs_setup):
@@ -89,7 +89,7 @@ def test_ns_from_orig(cs_setup):
 
 
 def test_ns_from_orig_overflow(cs_setup):
-    with pytest.raises(bt2._OverflowError):
+    with pytest.raises(bt2.OverflowError):
         cs_setup.msg_clk_overflow.default_clock_snapshot.ns_from_origin
 
 

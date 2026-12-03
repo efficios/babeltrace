@@ -16,7 +16,7 @@ class _Scenario(enum.Enum):
 
 # Message iterator class which produces a predefined sequence of every
 # message type the `sink.utils.dummy` component is expected to consume.
-class _Iter(bt2._UserMessageIterator):
+class _Iter(bt2.UserMessageIterator):
     def __init__(self, config, port):
         ec, scenario, name = port.user_data
 
@@ -57,7 +57,7 @@ class _Iter(bt2._UserMessageIterator):
 
 
 # Source component class to feed the `sink.utils.dummy` component.
-class _Src(bt2._UserSourceComponent, message_iterator_class=_Iter):
+class _Src(bt2.UserSourceComponent, message_iterator_class=_Iter):
     def __init__(self, config, params, obj):
         self._add_output_port(
             "out",

@@ -164,7 +164,7 @@ Variant:::
 
 Fail::
     **Expected substring** which must appear in the leaf cause message
-    of the `bt2._Error` that the graph raises (index{nbsp}0 in the cause
+    of the `bt2.Error` that the graph raises (index{nbsp}0 in the cause
     chain, that is, the deepest, originating cause).
 +
 Leading and trailing whitespaces are stripped before the comparison.
@@ -193,7 +193,7 @@ part{nbsp}3.
 
 `_FailFieldTestItem`::
     Reads the trace through `bt_tests_utils.tcmi_events()` and expects
-    it to raise `bt2._Error`. The test asserts that part{nbsp}3 is a
+    it to raise `bt2.Error`. The test asserts that part{nbsp}3 is a
     substring of the leaf cause message (index{nbsp}0).
 +
 If the graph raises no error, or if the leaf cause message doesn't

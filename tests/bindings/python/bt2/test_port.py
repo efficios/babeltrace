@@ -21,18 +21,18 @@ def _assert_ports_match(ports, addrs):
 class TestAdd:
     def test_src_output_port(self):
         class _MySrc(
-            bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 assert comp_self._add_output_port("out").name == "out"
 
         comp = _create_comp(_MySrc)
         assert len(comp.output_ports) == 1
-        assert type(comp.output_ports["out"]) is bt2._OutputPortConst
+        assert type(comp.output_ports["out"]) is bt2.OutputPortConst
 
     def test_src_output_port_dup_name_raises(self):
         class _MySrc(
-            bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 nonlocal called
@@ -52,7 +52,7 @@ class TestAdd:
 
     def test_flt_output_port(self):
         class _MyFlt(
-            bt2._UserFilterComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 assert comp_self._add_output_port("out").name == "out"
@@ -62,7 +62,7 @@ class TestAdd:
 
     def test_flt_output_port_dup_name_raises(self):
         class _MyFlt(
-            bt2._UserFilterComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 nonlocal called
@@ -82,18 +82,18 @@ class TestAdd:
 
     def test_flt_input_port(self):
         class _MyFlt(
-            bt2._UserFilterComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 assert comp_self._add_input_port("in").name == "in"
 
         comp = _create_comp(_MyFlt)
         assert len(comp.input_ports) == 1
-        assert type(comp.input_ports["in"]) is bt2._InputPortConst
+        assert type(comp.input_ports["in"]) is bt2.InputPortConst
 
     def test_flt_input_port_dup_name_raises(self):
         class _MyFlt(
-            bt2._UserFilterComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 nonlocal called
@@ -112,7 +112,7 @@ class TestAdd:
         assert called
 
     def test_sink_input_port(self):
-        class _MySink(bt2._UserSinkComponent):
+        class _MySink(bt2.UserSinkComponent):
             def __init__(comp_self, config, params, obj):
                 assert comp_self._add_input_port("in").name == "in"
 
@@ -123,7 +123,7 @@ class TestAdd:
         assert len(comp.input_ports) == 1
 
     def test_sink_input_port_dup_name_raises(self):
-        class _MySink(bt2._UserSinkComponent):
+        class _MySink(bt2.UserSinkComponent):
             def __init__(comp_self, config, params, obj):
                 nonlocal called
 
@@ -147,7 +147,7 @@ class TestAdd:
 class TestUser:
     def test_src_output_ports_getitem(self):
         class _MySrc(
-            bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 nonlocal called
@@ -166,7 +166,7 @@ class TestUser:
 
     def test_flt_output_ports_getitem(self):
         class _MyFlt(
-            bt2._UserFilterComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 nonlocal called
@@ -185,7 +185,7 @@ class TestUser:
 
     def test_flt_input_ports_getitem(self):
         class _MyFlt(
-            bt2._UserFilterComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 nonlocal called
@@ -203,7 +203,7 @@ class TestUser:
         assert called
 
     def test_sink_input_ports_getitem(self):
-        class _MySink(bt2._UserSinkComponent):
+        class _MySink(bt2.UserSinkComponent):
             def __init__(comp_self, config, params, obj):
                 nonlocal called
 
@@ -224,7 +224,7 @@ class TestUser:
 
     def test_src_output_ports_getitem_invalid_key(self):
         class _MySrc(
-            bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 nonlocal called
@@ -243,7 +243,7 @@ class TestUser:
 
     def test_flt_output_ports_getitem_invalid_key(self):
         class _MyFlt(
-            bt2._UserFilterComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 nonlocal called
@@ -262,7 +262,7 @@ class TestUser:
 
     def test_flt_input_ports_getitem_invalid_key(self):
         class _MyFlt(
-            bt2._UserFilterComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 nonlocal called
@@ -280,7 +280,7 @@ class TestUser:
         assert called
 
     def test_sink_input_ports_getitem_invalid_key(self):
-        class _MySink(bt2._UserSinkComponent):
+        class _MySink(bt2.UserSinkComponent):
             def __init__(comp_self, config, params, obj):
                 nonlocal called
 
@@ -301,7 +301,7 @@ class TestUser:
 
     def test_src_output_ports_len(self):
         class _MySrc(
-            bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 nonlocal called
@@ -318,7 +318,7 @@ class TestUser:
 
     def test_flt_output_ports_len(self):
         class _MyFlt(
-            bt2._UserFilterComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 nonlocal called
@@ -335,7 +335,7 @@ class TestUser:
 
     def test_flt_input_ports_len(self):
         class _MyFlt(
-            bt2._UserFilterComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 nonlocal called
@@ -351,7 +351,7 @@ class TestUser:
         assert called
 
     def test_sink_input_ports_len(self):
-        class _MySink(bt2._UserSinkComponent):
+        class _MySink(bt2.UserSinkComponent):
             def __init__(comp_self, config, params, obj):
                 nonlocal called
 
@@ -370,7 +370,7 @@ class TestUser:
 
     def test_src_output_ports_iter(self):
         class _MySrc(
-            bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 nonlocal called
@@ -388,7 +388,7 @@ class TestUser:
 
     def test_flt_output_ports_iter(self):
         class _MyFlt(
-            bt2._UserFilterComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 nonlocal called
@@ -406,7 +406,7 @@ class TestUser:
 
     def test_flt_input_ports_iter(self):
         class _MyFlt(
-            bt2._UserFilterComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 nonlocal called
@@ -423,7 +423,7 @@ class TestUser:
         assert called
 
     def test_sink_input_ports_iter(self):
-        class _MySink(bt2._UserSinkComponent):
+        class _MySink(bt2.UserSinkComponent):
             def __init__(comp_self, config, params, obj):
                 nonlocal called
 
@@ -445,7 +445,7 @@ class TestUser:
 class TestGen:
     def test_src_output_ports_getitem(self):
         class _MySrc(
-            bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 addrs.append(comp_self._add_output_port("clear").addr)
@@ -460,7 +460,7 @@ class TestGen:
 
     def test_flt_output_ports_getitem(self):
         class _MyFlt(
-            bt2._UserFilterComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 addrs.append(comp_self._add_output_port("clear").addr)
@@ -475,7 +475,7 @@ class TestGen:
 
     def test_flt_input_ports_getitem(self):
         class _MyFlt(
-            bt2._UserFilterComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 addrs.append(comp_self._add_input_port("clear").addr)
@@ -489,7 +489,7 @@ class TestGen:
         assert addrs[2] == comp.input_ports["insert"].addr
 
     def test_sink_input_ports_getitem(self):
-        class _MySink(bt2._UserSinkComponent):
+        class _MySink(bt2.UserSinkComponent):
             def __init__(comp_self, config, params, obj):
                 addrs.append(comp_self._add_input_port("clear").addr)
                 addrs.append(comp_self._add_input_port("print").addr)
@@ -506,7 +506,7 @@ class TestGen:
 
     def test_src_output_ports_getitem_invalid_key(self):
         class _MySrc(
-            bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 nonlocal called
@@ -525,7 +525,7 @@ class TestGen:
 
     def test_flt_output_ports_getitem_invalid_key(self):
         class _MyFlt(
-            bt2._UserFilterComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 nonlocal called
@@ -544,7 +544,7 @@ class TestGen:
 
     def test_flt_input_ports_getitem_invalid_key(self):
         class _MyFlt(
-            bt2._UserFilterComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 nonlocal called
@@ -562,7 +562,7 @@ class TestGen:
             comp.input_ports["hello"]
 
     def test_sink_input_ports_getitem_invalid_key(self):
-        class _MySink(bt2._UserSinkComponent):
+        class _MySink(bt2.UserSinkComponent):
             def __init__(comp_self, config, params, obj):
                 nonlocal called
 
@@ -586,7 +586,7 @@ class TestGen:
 
     def test_src_output_ports_len(self):
         class _MySrc(
-            bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 comp_self._add_output_port("clear")
@@ -598,7 +598,7 @@ class TestGen:
 
     def test_flt_output_ports_len(self):
         class _MyFlt(
-            bt2._UserFilterComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 comp_self._add_output_port("clear")
@@ -610,7 +610,7 @@ class TestGen:
 
     def test_flt_input_ports_len(self):
         class _MyFlt(
-            bt2._UserFilterComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 comp_self._add_input_port("clear")
@@ -621,7 +621,7 @@ class TestGen:
         assert len(comp.input_ports) == 3
 
     def test_sink_input_ports_len(self):
-        class _MySink(bt2._UserSinkComponent):
+        class _MySink(bt2.UserSinkComponent):
             def __init__(comp_self, config, params, obj):
                 comp_self._add_input_port("clear")
                 comp_self._add_input_port("print")
@@ -635,7 +635,7 @@ class TestGen:
 
     def test_src_output_ports_iter(self):
         class _MySrc(
-            bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 addrs.append(comp_self._add_output_port("clear").addr)
@@ -648,7 +648,7 @@ class TestGen:
 
     def test_flt_output_ports_iter(self):
         class _MyFlt(
-            bt2._UserFilterComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 addrs.append(comp_self._add_output_port("clear").addr)
@@ -661,7 +661,7 @@ class TestGen:
 
     def test_flt_input_ports_iter(self):
         class _MyFlt(
-            bt2._UserFilterComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 addrs.append(comp_self._add_input_port("clear").addr)
@@ -673,7 +673,7 @@ class TestGen:
         _assert_ports_match(list(comp.input_ports.items()), addrs)
 
     def test_sink_input_ports_iter(self):
-        class _MySink(bt2._UserSinkComponent):
+        class _MySink(bt2.UserSinkComponent):
             def __init__(comp_self, config, params, obj):
                 addrs.append(comp_self._add_input_port("clear").addr)
                 addrs.append(comp_self._add_input_port("print").addr)
@@ -689,7 +689,7 @@ class TestGen:
 
 class TestProps:
     def test_name(self):
-        class _MySink(bt2._UserSinkComponent):
+        class _MySink(bt2.UserSinkComponent):
             def __init__(comp_self, config, params, obj):
                 comp_self._add_input_port("clear")
 
@@ -700,7 +700,7 @@ class TestProps:
         assert comp.input_ports["clear"].name == "clear"
 
     def test_conn_none(self):
-        class _MySink(bt2._UserSinkComponent):
+        class _MySink(bt2.UserSinkComponent):
             def __init__(comp_self, config, params, obj):
                 comp_self._add_input_port("clear")
 
@@ -711,7 +711,7 @@ class TestProps:
         assert comp.input_ports["clear"].connection is None
 
     def test_is_connected_false(self):
-        class _MySink(bt2._UserSinkComponent):
+        class _MySink(bt2.UserSinkComponent):
             def __init__(comp_self, config, params, obj):
                 comp_self._add_input_port("clear")
 
@@ -722,7 +722,7 @@ class TestProps:
         assert not comp.input_ports["clear"].is_connected
 
     def test_self_name(self):
-        class _MySink(bt2._UserSinkComponent):
+        class _MySink(bt2.UserSinkComponent):
             def __init__(comp_self, config, params, obj):
                 nonlocal called
 
@@ -737,7 +737,7 @@ class TestProps:
         assert called
 
     def test_self_conn_none(self):
-        class _MySink(bt2._UserSinkComponent):
+        class _MySink(bt2.UserSinkComponent):
             def __init__(comp_self, config, params, obj):
                 nonlocal called
 
@@ -752,7 +752,7 @@ class TestProps:
         assert called
 
     def test_self_is_connected_false(self):
-        class _MySink(bt2._UserSinkComponent):
+        class _MySink(bt2.UserSinkComponent):
             def __init__(comp_self, config, params, obj):
                 nonlocal called
 
@@ -776,7 +776,7 @@ class TestSelfPortUserData:
                 objects_deleted += 1
 
         class _MySrc(
-            bt2._UserFilterComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 p = comp_self._add_output_port("port1")
@@ -808,7 +808,7 @@ class TestSelfPortUserData:
                 objects_deleted += 1
 
         class _MyFlt(
-            bt2._UserFilterComponent, message_iterator_class=bt2._UserMessageIterator
+            bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
         ):
             def __init__(comp_self, config, params, obj):
                 p = comp_self._add_output_port("port1")
@@ -849,7 +849,7 @@ class TestSelfPortUserData:
 
                 objects_deleted += 1
 
-        class _MySink(bt2._UserSinkComponent):
+        class _MySink(bt2.UserSinkComponent):
             def __init__(comp_self, config, params, obj):
                 p = comp_self._add_input_port("port1")
                 user_datas.append(p.user_data)  # noqa: F821

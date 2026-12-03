@@ -6,7 +6,7 @@ import pytest
 import bt_tests_utils as btu
 
 
-class _Iter(bt2._UserMessageIterator):
+class _Iter(bt2.UserMessageIterator):
     def __init__(self, config, port):
         ec, tracer_name = port.user_data
         sc = ec.stream_class
@@ -44,7 +44,7 @@ class _Iter(bt2._UserMessageIterator):
 # Used by the tests below to verify how a `sink.ctf.fs` component writes
 # the `cpu_id` packet context member name in the resulting CTF 1.8
 # metadata stream.
-class _Src(bt2._UserSourceComponent, message_iterator_class=_Iter):
+class _Src(bt2.UserSourceComponent, message_iterator_class=_Iter):
     def __init__(self, config, params, obj):
         tc = self._create_trace_class()
         sc = tc.create_stream_class(

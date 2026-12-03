@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2023-2025 Efficios, Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
-# pyright: strict, reportMissingTypeStubs=false, reportPrivateUsage=false
+# pyright: strict, reportMissingTypeStubs=false
 
 import string
 import typing
@@ -34,7 +34,7 @@ _ARRAY_ELEM = object()
 # `_ARRAY_ELEM`:
 #     `field` is an array field element.
 def _field_to_str(
-    intro: Union[None, str, object], field: bt2._FieldConst, indent: int = 0
+    intro: Union[None, str, object], field: bt2.FieldConst, indent: int = 0
 ) -> str:
     indent_str = " " * indent * 2
     intro_str = ""
@@ -44,9 +44,9 @@ def _field_to_str(
     elif intro is not None:
         intro_str = f"{intro}: "
 
-    if isinstance(field, bt2._StringFieldConst):
+    if isinstance(field, bt2.StringFieldConst):
         return f'{indent_str}{intro_str}"{field}"'
-    elif isinstance(field, bt2._StructureFieldConst):
+    elif isinstance(field, bt2.StructureFieldConst):
         if len(field) == 0:
             # Special case for an empty structure field
             return f"{indent_str}{intro_str}∅"
@@ -82,7 +82,7 @@ def _field_to_str(
                     )
 
                 return "\n".join(lines)
-    elif isinstance(field, bt2._ArrayFieldConst):
+    elif isinstance(field, bt2.ArrayFieldConst):
         if len(field) == 0:
             # Special case for an empty array field
             return f"{indent_str}{intro_str}∅"
@@ -95,11 +95,11 @@ def _field_to_str(
             lines.append(f"{indent_str}{intro_str.rstrip()}")
             indent += 1
 
-        for sub_field in typing.cast(List[bt2._FieldConst], field):
+        for sub_field in typing.cast(List[bt2.FieldConst], field):
             lines.append(_field_to_str(_ARRAY_ELEM, sub_field, indent))
 
         return "\n".join(lines)
-    elif isinstance(field.cls, bt2._IntegerFieldClassConst):
+    elif isinstance(field.cls, bt2.IntegerFieldClassConst):
         # Honor the preferred display base
         base = field.cls.preferred_display_base
         int_val = int(typing.cast(Any, field))
@@ -113,31 +113,31 @@ def _field_to_str(
         else:
             assert base == 2
             return f"{indent_str}{intro_str}{bin(int_val)}"
-    elif isinstance(field, bt2._BitArrayFieldConst):
+    elif isinstance(field, bt2.BitArrayFieldConst):
         bits = ", ".join(
             str((field.value_as_integer >> i) & 1)
             for i in range(field.cls.length - 1, -1, -1)
         )
         return f"{indent_str}{intro_str}[{bits}]"
-    elif isinstance(field, bt2._BlobFieldConst):
+    elif isinstance(field, bt2.BlobFieldConst):
         if len(field) == 0:
             return f"{indent_str}{intro_str}∅"
 
         bytes_str = " ".join(f"{b:02x}" for b in field.data)
         return f"{indent_str}{intro_str}{bytes_str}"
-    elif isinstance(field, bt2._BoolFieldConst):
+    elif isinstance(field, bt2.BoolFieldConst):
         return f"{indent_str}{intro_str}{'yes' if field else 'no'}"
-    elif isinstance(field, bt2._RealFieldConst):
+    elif isinstance(field, bt2.RealFieldConst):
         return f"{indent_str}{intro_str}{float(field):.6f}"
-    elif isinstance(field, bt2._OptionFieldConst):
+    elif isinstance(field, bt2.OptionFieldConst):
         if field.has_field:
             return _field_to_str(
-                intro, typing.cast(bt2._FieldConst, field.field), indent
+                intro, typing.cast(bt2.FieldConst, field.field), indent
             )
         else:
             # Special case for an option field without a field
             return f"{indent_str}{intro_str}~"
-    elif isinstance(field, bt2._VariantFieldConst):
+    elif isinstance(field, bt2.VariantFieldConst):
         return _field_to_str(intro, field.selected_option, indent)
     else:
         return f"{indent_str}{intro_str}{field}"
@@ -657,7 +657,7 @@ class _FailFieldTestItem(_FieldTestItem):
 
         try:
             btu.tcmi_events(trace_dir)
-        except bt2._Error as exc:
+        except bt2.Error as exc:
             # Index 0 is the leaf (deepest) cause: the originating
             # error before any wrapping cause was appended.
             if expected not in exc[0].message:

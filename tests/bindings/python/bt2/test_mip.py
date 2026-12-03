@@ -7,21 +7,21 @@ import pytest
 
 def test_get_greatest_operative_mip_version():
     class Source1(
-        bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+        bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
     ):
         @classmethod
         def _user_get_supported_mip_versions(cls, params, obj, log_level):
             return [0, 1]
 
     class Source2(
-        bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+        bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
     ):
         @classmethod
         def _user_get_supported_mip_versions(cls, params, obj, log_level):
             return [0, 2]
 
     class Source3(
-        bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+        bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
     ):
         pass
 
@@ -38,14 +38,14 @@ def test_get_greatest_operative_mip_version():
 
 def test_get_greatest_operative_mip_version_no_match():
     class Source1(
-        bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+        bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
     ):
         @classmethod
         def _user_get_supported_mip_versions(cls, params, obj, log_level):
             return [0]
 
     class Source2(
-        bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+        bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
     ):
         @classmethod
         def _user_get_supported_mip_versions(cls, params, obj, log_level):
@@ -68,7 +68,7 @@ def test_get_greatest_operative_mip_version_empty_descriptors():
 
 def test_get_greatest_operative_mip_version_wrong_descriptor_type():
     class Source1(
-        bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+        bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
     ):
         @classmethod
         def _user_get_supported_mip_versions(cls, params, obj, log_level):
@@ -82,7 +82,7 @@ def test_get_greatest_operative_mip_version_wrong_descriptor_type():
 
 def test_get_greatest_operative_mip_version_wrong_log_level_type():
     class Source1(
-        bt2._UserSourceComponent, message_iterator_class=bt2._UserMessageIterator
+        bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
     ):
         pass
 

@@ -11,7 +11,7 @@ import bt_tests_utils as btu
 
 # Straightforward sink that creates one input port `in` and consumes
 # from it.
-class _SimpleSink(bt2._UserSinkComponent):
+class _SimpleSink(bt2.UserSinkComponent):
     def __init__(self, config, params, obj):
         self._add_input_port("in")
 
@@ -41,14 +41,14 @@ def test_init():
     the_output_port_from_src = None
     the_output_port_from_iter = None
 
-    class MyIter(bt2._UserMessageIterator):
+    class MyIter(bt2.UserMessageIterator):
         def __init__(self, config, self_port_output):
             nonlocal initialized, the_output_port_from_iter
 
             initialized = True
             the_output_port_from_iter = self_port_output
 
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIter):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=MyIter):
         def __init__(self, config, params, obj):
             nonlocal the_output_port_from_src
 
@@ -63,17 +63,17 @@ def test_init():
 
 
 def test_create_from_msg_iter():
-    class MySrcIter(bt2._UserMessageIterator):
+    class MySrcIter(bt2.UserMessageIterator):
         def __init__(self, config, self_port_output):
             nonlocal src_iter_initialized
 
             src_iter_initialized = True
 
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=MySrcIter):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=MySrcIter):
         def __init__(self, config, params, obj):
             self._add_output_port("out")
 
-    class MyFltIter(bt2._UserMessageIterator):
+    class MyFltIter(bt2.UserMessageIterator):
         def __init__(self, config, self_port_output):
             nonlocal flt_iter_initialized
 
@@ -85,7 +85,7 @@ def test_create_from_msg_iter():
         def __next__(self):
             return next(self._up_iter)
 
-    class MyFlt(bt2._UserFilterComponent, message_iterator_class=MyFltIter):
+    class MyFlt(bt2.UserFilterComponent, message_iterator_class=MyFltIter):
         def __init__(self, config, params, obj):
             self._add_input_port("in")
             self._add_output_port("out")
@@ -101,7 +101,7 @@ def test_create_from_msg_iter():
 # Test that creating a message iterator from a sink component on a
 # disconnected input port raises.
 def test_create_from_sink_comp_unconnected_port_raises():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(comp_self, config, params, obj):
             comp_self._input_port = comp_self._add_input_port("in")
 
@@ -126,7 +126,7 @@ def test_create_from_sink_comp_unconnected_port_raises():
 # Test that creating a message iterator from a message iterator on a
 # disconnected input port raises.
 def test_create_from_msg_iter_unconnected_port_raises():
-    class MyFltIter(bt2._UserMessageIterator):
+    class MyFltIter(bt2.UserMessageIterator):
         def __init__(iter_self, config, port):
             nonlocal called
 
@@ -136,12 +136,12 @@ def test_create_from_msg_iter_unconnected_port_raises():
             with pytest.raises(ValueError, match="input port is not connected"):
                 iter_self._create_message_iterator(input_port)
 
-    class MyFlt(bt2._UserFilterComponent, message_iterator_class=MyFltIter):
+    class MyFlt(bt2.UserFilterComponent, message_iterator_class=MyFltIter):
         def __init__(comp_self, config, params, obj):
             comp_self._add_input_port("in")
             comp_self._add_output_port("out")
 
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(comp_self, config, params, obj):
             comp_self._input_port = comp_self._add_input_port("in")
 
@@ -163,49 +163,49 @@ def test_create_from_msg_iter_unconnected_port_raises():
 
 
 # This tests both error handling by
-# _UserSinkComponent._create_message_iterator() and
-# _UserMessageIterator._create_message_iterator(), as they are both used
+# UserSinkComponent._create_message_iterator() and
+# UserMessageIterator._create_message_iterator(), as they are both used
 # in the graph.
 def test_create_user_error():
-    class MySrcIter(bt2._UserMessageIterator):
+    class MySrcIter(bt2.UserMessageIterator):
         def __init__(self, config, self_port_output):
             raise ValueError("Very bad error")
 
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=MySrcIter):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=MySrcIter):
         def __init__(self, config, params, obj):
             self._add_output_port("out")
 
-    class MyFltIter(bt2._UserMessageIterator):
+    class MyFltIter(bt2.UserMessageIterator):
         def __init__(self, config, self_port_output):
             # This is expected to raise because of the error in
             # MySrcIter.__init__().
             self._create_message_iterator(self._component._input_ports["in"])
 
-    class MyFlt(bt2._UserFilterComponent, message_iterator_class=MyFltIter):
+    class MyFlt(bt2.UserFilterComponent, message_iterator_class=MyFltIter):
         def __init__(self, config, params, obj):
             self._add_input_port("in")
             self._add_output_port("out")
 
     graph = _create_graph(MySrc, _SimpleSink, MyFlt)
 
-    with pytest.raises(bt2._Error) as ctx:
+    with pytest.raises(bt2.Error) as ctx:
         graph.run()
 
     cause = ctx.value[0]
-    assert isinstance(cause, bt2._MessageIteratorErrorCause)
+    assert isinstance(cause, bt2.MessageIteratorErrorCause)
     assert cause.component_name == "src"
     assert cause.component_output_port_name == "out"
     assert "ValueError: Very bad error" in cause.message
 
 
 def test_finalize():
-    class MyIter(bt2._UserMessageIterator):
+    class MyIter(bt2.UserMessageIterator):
         def _user_finalize(self):
             nonlocal finalized
 
             finalized = True
 
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIter):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=MyIter):
         def __init__(self, config, params, obj):
             self._add_output_port("out")
 
@@ -217,34 +217,34 @@ def test_finalize():
 
 
 def test_cfg_param():
-    class MyIter(bt2._UserMessageIterator):
+    class MyIter(bt2.UserMessageIterator):
         def __init__(self, config, port):
             nonlocal cfg_type
 
             cfg_type = type(config)
 
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIter):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=MyIter):
         def __init__(self, config, params, obj):
             self._add_output_port("out")
 
     cfg_type = None
     graph = _create_graph(MySrc, _SimpleSink)
     graph.run()
-    assert cfg_type is bt2._MessageIteratorConfiguration
+    assert cfg_type is bt2.MessageIteratorConfiguration
 
 
 @pytest.mark.parametrize("set_can_seek_forward", [False, True])
 def test_cfg_can_seek_forward(set_can_seek_forward):
-    class MyIter(bt2._UserMessageIterator):
+    class MyIter(bt2.UserMessageIterator):
         def __init__(self, config, port):
             if set_can_seek_forward:
                 config.can_seek_forward = True
 
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIter):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=MyIter):
         def __init__(self, config, params, obj):
             self._add_output_port("out")
 
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self, config, params, obj):
             self._add_input_port("in")
 
@@ -263,11 +263,11 @@ def test_cfg_can_seek_forward(set_can_seek_forward):
 
 
 def test_cfg_can_seek_forward_wrong_type():
-    class MyIter(bt2._UserMessageIterator):
+    class MyIter(bt2.UserMessageIterator):
         def __init__(self, config, port):
             config.can_seek_forward = 1
 
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIter):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=MyIter):
         def __init__(self, config, params, obj):
             self._add_output_port("out")
 
@@ -280,14 +280,14 @@ def test_cfg_can_seek_forward_wrong_type():
 
 
 def test_comp():
-    class MyIter(bt2._UserMessageIterator):
+    class MyIter(bt2.UserMessageIterator):
         def __init__(self, config, self_port_output):
             nonlocal called
 
             called = True
             assert self._component._salut == 23
 
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIter):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=MyIter):
         def __init__(self, config, params, obj):
             self._add_output_port("out")
             self._salut = 23
@@ -299,17 +299,17 @@ def test_comp():
 
 
 def test_port():
-    class MyIter(bt2._UserMessageIterator):
+    class MyIter(bt2.UserMessageIterator):
         def __init__(self_iter, config, self_port_output):
             nonlocal called
 
             called = True
             port = self_iter._port
-            assert type(self_port_output) is bt2._UserComponentOutputPort
-            assert type(port) is bt2._UserComponentOutputPort
+            assert type(self_port_output) is bt2.UserComponentOutputPort
+            assert type(port) is bt2.UserComponentOutputPort
             assert self_port_output.addr == port.addr
 
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIter):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=MyIter):
         def __init__(self, config, params, obj):
             self._add_output_port("out")
 
@@ -320,7 +320,7 @@ def test_port():
 
 
 def test_addr():
-    class MyIter(bt2._UserMessageIterator):
+    class MyIter(bt2.UserMessageIterator):
         def __init__(self, config, self_port_output):
             nonlocal called
 
@@ -328,7 +328,7 @@ def test_addr():
             assert self.addr is not None
             assert self.addr != 0
 
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIter):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=MyIter):
         def __init__(self, config, params, obj):
             self._add_output_port("out")
 
@@ -338,10 +338,10 @@ def test_addr():
     assert called
 
 
-# Test that messages returned by _UserMessageIterator.__next__() remain
+# Test that messages returned by UserMessageIterator.__next__() remain
 # valid and can be re-used.
 def test_reuse_msg():
-    class MyIter(bt2._UserMessageIterator):
+    class MyIter(bt2.UserMessageIterator):
         def __init__(self, config, port):
             ec = port.user_data
             sc = ec.stream_class
@@ -361,7 +361,7 @@ def test_reuse_msg():
         def __next__(self):
             return next(self._msgs)
 
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIter):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=MyIter):
         def __init__(self, config, params, obj):
             self._add_output_port(
                 "out",
@@ -376,15 +376,15 @@ def test_reuse_msg():
 
     # Skip beginning messages
     msg = next(msg_iter)
-    assert type(msg) is bt2._StreamBeginningMessageConst
+    assert type(msg) is bt2.StreamBeginningMessageConst
     msg = next(msg_iter)
-    assert type(msg) is bt2._PacketBeginningMessageConst
+    assert type(msg) is bt2.PacketBeginningMessageConst
 
     # Consume event messages
     msg_ev1 = next(msg_iter)
     msg_ev2 = next(msg_iter)
-    assert type(msg_ev1) is bt2._EventMessageConst
-    assert type(msg_ev2) is bt2._EventMessageConst
+    assert type(msg_ev1) is bt2.EventMessageConst
+    assert type(msg_ev2) is bt2.EventMessageConst
     assert msg_ev1.addr == msg_ev2.addr
 
 
@@ -399,11 +399,11 @@ def test_reuse_msg():
     sys.version_info >= (3, 12), reason="`None` is immortal starting with Python 3.12"
 )
 def test_try_again_many_times():
-    class MyIter(bt2._UserMessageIterator):
+    class MyIter(bt2.UserMessageIterator):
         def __next__(self):
             raise bt2.TryAgain
 
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIter):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=MyIter):
         def __init__(self, config, params, obj):
             self._add_output_port("out")
 
@@ -431,14 +431,14 @@ def test_try_again_many_times():
 # • An exception is raised, causing the initialization method of the
 #   filter iterator to fail.
 def test_error_in_iter_with_cycle_after_having_created_upstream_iter():
-    class MySrcIter(bt2._UserMessageIterator):
+    class MySrcIter(bt2.UserMessageIterator):
         pass
 
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=MySrcIter):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=MySrcIter):
         def __init__(self, config, params, obj):
             self._add_output_port("out")
 
-    class MyFltIter(bt2._UserMessageIterator):
+    class MyFltIter(bt2.UserMessageIterator):
         def __init__(self, config, port):
             # First, create an upstream message iterator
             self._upstream_iter = self._create_message_iterator(
@@ -453,12 +453,12 @@ def test_error_in_iter_with_cycle_after_having_created_upstream_iter():
             # Finally, raise an exception to make __init__() fail
             raise ValueError("woops")
 
-    class MyFlt(bt2._UserFilterComponent, message_iterator_class=MyFltIter):
+    class MyFlt(bt2.UserFilterComponent, message_iterator_class=MyFltIter):
         def __init__(self, config, params, obj):
             self._in = self._add_input_port("in")
             self._out = self._add_output_port("out")
 
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self, config, params, obj):
             self._input_port = self._add_input_port("in")
 
@@ -489,7 +489,7 @@ def _setup_seek_test(
     user_can_seek_ns_from_origin=None,
     can_seek_forward=False,
 ):
-    class MySrcIter(bt2._UserMessageIterator):
+    class MySrcIter(bt2.UserMessageIterator):
         def __init__(self, config, port):
             self._ec = port.user_data
             sc = self._ec.stream_class
@@ -521,7 +521,7 @@ def _setup_seek_test(
     if user_can_seek_ns_from_origin is not None:
         MySrcIter._user_can_seek_ns_from_origin = user_can_seek_ns_from_origin
 
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=MySrcIter):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=MySrcIter):
         def __init__(self, config, params, obj):
             self._add_output_port(
                 "out",
@@ -530,7 +530,7 @@ def _setup_seek_test(
                 .create_event_class(),
             )
 
-    class MyFltIter(bt2._UserMessageIterator):
+    class MyFltIter(bt2.UserMessageIterator):
         def __init__(self, config, port):
             self._upstream_iter = self._create_message_iterator(
                 self._component._input_ports["in"]
@@ -553,7 +553,7 @@ def _setup_seek_test(
         def _user_seek_ns_from_origin(self, ns_from_origin):
             self._upstream_iter.seek_ns_from_origin(ns_from_origin)
 
-    class MyFlt(bt2._UserFilterComponent, message_iterator_class=MyFltIter):
+    class MyFlt(bt2.UserFilterComponent, message_iterator_class=MyFltIter):
         def __init__(self, config, params, obj):
             self._add_input_port("in")
             self._add_output_port("out")
@@ -563,7 +563,7 @@ def _setup_seek_test(
 
 def test_can_seek_beginning_without_seek_beginning():
     with pytest.raises(
-        bt2._IncompleteUserClass,
+        bt2.IncompleteUserClass,
         match="cannot create component class 'MySrc': message iterator class implements _user_can_seek_beginning but not _user_seek_beginning",
     ):
         _setup_seek_test(_SimpleSink, user_can_seek_beginning=lambda: None)
@@ -573,7 +573,7 @@ def test_can_seek_beginning_without_seek_beginning():
 def test_can_seek_beginning(expected_can_seek_beginning):
     # Sink component class consuming from the message iterator and
     # calling can_seek_beginning() on it.
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self, config, params, obj):
             self._add_input_port("in")
 
@@ -601,7 +601,7 @@ def test_can_seek_beginning(expected_can_seek_beginning):
 # Test a message iterator without a _user_can_seek_beginning() method,
 # but with a _user_seek_beginning() method.
 def test_no_can_seek_beginning_with_seek_beginning():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self, config, params, obj):
             self._add_input_port("in")
 
@@ -625,7 +625,7 @@ def test_no_can_seek_beginning_with_seek_beginning():
 # Test a message iterator without a _user_can_seek_beginning() method
 # and without a _user_seek_beginning() method.
 def test_no_can_seek_beginning():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self, config, params, obj):
             self._add_input_port("in")
 
@@ -644,7 +644,7 @@ def test_no_can_seek_beginning():
 
 
 def test_can_seek_beginning_user_error():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self, config, params, obj):
             self._add_input_port("in")
 
@@ -669,7 +669,7 @@ def test_can_seek_beginning_user_error():
 
 
 def test_can_seek_beginning_wrong_return_value():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self, config, params, obj):
             self._add_input_port("in")
 
@@ -696,7 +696,7 @@ def test_can_seek_beginning_wrong_return_value():
 
 
 def test_seek_beginning():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self, config, params, obj):
             self._add_input_port("in")
 
@@ -721,11 +721,11 @@ def test_seek_beginning():
     # Consume message
     do_seek_beginning = False
     graph.run_once()
-    assert type(msg) is bt2._StreamBeginningMessageConst
+    assert type(msg) is bt2.StreamBeginningMessageConst
 
     # Consume message
     graph.run_once()
-    assert type(msg) is bt2._PacketBeginningMessageConst
+    assert type(msg) is bt2.PacketBeginningMessageConst
 
     # Seek beginning
     do_seek_beginning = True
@@ -734,11 +734,11 @@ def test_seek_beginning():
     # Consume message
     do_seek_beginning = False
     graph.run_once()
-    assert type(msg) is bt2._StreamBeginningMessageConst
+    assert type(msg) is bt2.StreamBeginningMessageConst
 
 
 def test_seek_beginning_user_error():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self, config, params, obj):
             self._add_input_port("in")
 
@@ -782,7 +782,7 @@ def _can_seek_ns_from_origin_test(
     iter_can_seek_beginning,
     iter_can_seek_forward,
 ):
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self, config, params, obj):
             self._add_input_port("in")
 
@@ -854,7 +854,7 @@ def test_can_seek_ns_from_origin_without_seek_ns_from_origin(
     iter_can_seek_beginning, iter_can_seek_forward
 ):
     with pytest.raises(
-        bt2._IncompleteUserClass,
+        bt2.IncompleteUserClass,
         match="cannot create component class 'MySrc': message iterator class implements _user_can_seek_ns_from_origin but not _user_seek_ns_from_origin",
     ):
         _can_seek_ns_from_origin_test(
@@ -1022,7 +1022,7 @@ def test_can_seek_ns_from_origin(
 
 
 def test_can_seek_ns_from_origin_user_error():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self, config, params, obj):
             self._add_input_port("in")
 
@@ -1047,7 +1047,7 @@ def test_can_seek_ns_from_origin_user_error():
 
 
 def test_can_seek_ns_from_origin_wrong_return_value():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self, config, params, obj):
             self._add_input_port("in")
 
@@ -1074,7 +1074,7 @@ def test_can_seek_ns_from_origin_wrong_return_value():
 
 
 def test_seek_ns_from_origin():
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def __init__(self, config, params, obj):
             self._add_input_port("in")
 

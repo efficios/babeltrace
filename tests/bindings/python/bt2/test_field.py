@@ -205,7 +205,7 @@ class _TestNumeric:
     @staticmethod
     def _unary_op(field, raw_val, op):
         if (
-            isinstance(field, bt2._BoolFieldConst) or isinstance(raw_val, bool)
+            isinstance(field, bt2.BoolFieldConst) or isinstance(raw_val, bool)
         ) and op is operator.invert:
             return None, None
 
@@ -383,8 +383,8 @@ class TestBool(_TestNumeric):
         )
 
     def test_classes(self, field, const_field):
-        assert type(field) is bt2._BoolField
-        assert type(const_field) is bt2._BoolFieldConst
+        assert type(field) is bt2.BoolField
+        assert type(const_field) is bt2.BoolFieldConst
 
     @pytest.mark.parametrize("raw_val", [True, False])
     def test_assign_bool(self, field, raw_val):
@@ -915,12 +915,12 @@ class _TestArrayField:
 
     def test_getitem(self, field):
         elem = field[1]
-        assert type(elem) is bt2._SignedIntegerField
+        assert type(elem) is bt2.SignedIntegerField
         assert elem == 1847
 
     def test_const_getitem(self, const_field):
         elem = const_field[1]
-        assert type(elem) is bt2._SignedIntegerFieldConst
+        assert type(elem) is bt2.SignedIntegerFieldConst
         assert elem == 1847
 
     def test_eq(self, def_tc, field):
@@ -1222,31 +1222,31 @@ class TestStruct:
         assert len(field) == len(raw_val)
 
     def test_getitem(self, field):
-        assert type(field["A"]) is bt2._SignedIntegerField
+        assert type(field["A"]) is bt2.SignedIntegerField
         assert field["A"] == -1872
-        assert type(field["B"]) is bt2._StringField
+        assert type(field["B"]) is bt2.StringField
         assert field["B"] == "salut"
-        assert type(field["C"]) is bt2._DoublePrecisionRealField
+        assert type(field["C"]) is bt2.DoublePrecisionRealField
         assert field["C"] == 17.5
-        assert type(field["D"]) is bt2._SignedIntegerField
+        assert type(field["D"]) is bt2.SignedIntegerField
         assert field["D"] == 16497
-        assert type(field["E"]) is bt2._StructureField
+        assert type(field["E"]) is bt2.StructureField
         assert field["E"] == {}
-        assert type(field["F"]) is bt2._StructureField
+        assert type(field["F"]) is bt2.StructureField
         assert field["F"] == {"F_1": 52}
 
     def test_const_getitem(self, const_field):
-        assert type(const_field["A"]) is bt2._SignedIntegerFieldConst
+        assert type(const_field["A"]) is bt2.SignedIntegerFieldConst
         assert const_field["A"] == -1872
-        assert type(const_field["B"]) is bt2._StringFieldConst
+        assert type(const_field["B"]) is bt2.StringFieldConst
         assert const_field["B"] == "salut"
-        assert type(const_field["C"]) is bt2._DoublePrecisionRealFieldConst
+        assert type(const_field["C"]) is bt2.DoublePrecisionRealFieldConst
         assert const_field["C"] == 17.5
-        assert type(const_field["D"]) is bt2._SignedIntegerFieldConst
+        assert type(const_field["D"]) is bt2.SignedIntegerFieldConst
         assert const_field["D"] == 16497
-        assert type(const_field["E"]) is bt2._StructureFieldConst
+        assert type(const_field["E"]) is bt2.StructureFieldConst
         assert const_field["E"] == {}
-        assert type(const_field["F"]) is bt2._StructureFieldConst
+        assert type(const_field["F"]) is bt2.StructureFieldConst
         assert const_field["F"] == {"F_1": 52}
 
     def test_member_at_index_out_of_bounds_after(self, field, raw_val):
@@ -1481,14 +1481,14 @@ class TestOpt:
     def test_val_prop(self, field, raw_val):
         field.value = raw_val
         assert field.field == raw_val
-        assert type(field) is bt2._OptionField
-        assert type(field.field) is bt2._StringField
+        assert type(field) is bt2.OptionField
+        assert type(field.field) is bt2.StringField
         assert field.has_field
 
     def test_const_val_prop(self, const_field, raw_val):
         assert const_field.field == raw_val
-        assert type(const_field) is bt2._OptionFieldConst
-        assert type(const_field.field) is bt2._StringFieldConst
+        assert type(const_field) is bt2.OptionFieldConst
+        assert type(const_field.field) is bt2.StringFieldConst
         assert const_field.has_field
 
     @pytest.mark.parametrize("has_field", [True, False])
@@ -1614,15 +1614,15 @@ class TestVar:
         field.selected_option_index = 2
         field.value = -17.34
         assert field.selected_option == -17.34
-        assert type(field.selected_option) is bt2._DoublePrecisionRealField
+        assert type(field.selected_option) is bt2.DoublePrecisionRealField
         field.selected_option_index = 3
         field.value = 1921
         assert field.selected_option == 1921
-        assert type(field.selected_option) is bt2._SignedIntegerField
+        assert type(field.selected_option) is bt2.SignedIntegerField
 
     def test_const_selected_opt(self, const_field, raw_val):
         assert const_field.selected_option == raw_val
-        assert type(const_field.selected_option) is bt2._SignedIntegerFieldConst
+        assert type(const_field.selected_option) is bt2.SignedIntegerFieldConst
 
     def test_eq(self, def_tc, field):
         other_field = _create_field(def_tc, self._create_fc(def_tc))

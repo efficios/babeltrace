@@ -5,7 +5,7 @@ import bt2
 import pytest
 
 
-class _DummySink(bt2._UserSinkComponent):
+class _DummySink(bt2.UserSinkComponent):
     def _user_consume(self):
         pass
 

@@ -30,7 +30,7 @@ def test_create_user_attrs(def_tc):
 def test_const_user_attrs(const_stream_beginning_msg):
     trace = const_stream_beginning_msg.stream.trace
     assert trace.user_attributes == {"a-trace-attribute": 1}
-    assert type(trace.user_attributes) is bt2._MapValueConst
+    assert type(trace.user_attributes) is bt2.MapValueConst
 
 
 def test_create_invalid_user_attrs(def_tc):
@@ -46,12 +46,12 @@ def test_create_invalid_user_attrs_value_type(def_tc):
 def test_attr_rc(def_tc):
     trace = def_tc()
     assert trace.cls.addr == def_tc.addr
-    assert type(trace.cls) is bt2._TraceClass
+    assert type(trace.cls) is bt2.TraceClass
 
 
 def test_const_attr_tc(const_stream_beginning_msg):
     trace = const_stream_beginning_msg.stream.trace
-    assert type(trace.cls) is bt2._TraceClassConst
+    assert type(trace.cls) is bt2.TraceClassConst
 
 
 def test_attr_name(def_tc):
@@ -66,7 +66,7 @@ def test_attr_uuid(def_tc):
 
 def test_env_get(def_tc):
     trace = def_tc(environment={"hello": "you", "foo": -5})
-    assert type(trace.environment) is bt2._TraceEnvironment
+    assert type(trace.environment) is bt2.TraceEnvironment
     assert type(trace.environment["foo"]) is bt2.SignedIntegerValue
     assert trace.environment["hello"] == "you"
     assert trace.environment["foo"] == -5
@@ -80,8 +80,8 @@ def test_env_iter(def_tc):
 
 def test_const_env_get(const_stream_beginning_msg):
     trace = const_stream_beginning_msg.stream.trace
-    assert type(trace.environment) is bt2._TraceEnvironmentConst
-    assert type(trace.environment["patate"]) is bt2._SignedIntegerValueConst
+    assert type(trace.environment) is bt2.TraceEnvironmentConst
+    assert type(trace.environment["patate"]) is bt2.SignedIntegerValueConst
 
 
 def test_const_env_iter(const_stream_beginning_msg):
@@ -128,12 +128,12 @@ def test_iter(trace_with_some_streams):
 
 def test_getitem(trace_with_some_streams):
     assert trace_with_some_streams[12].id == 12
-    assert type(trace_with_some_streams[12]) is bt2._Stream
+    assert type(trace_with_some_streams[12]) is bt2.Stream
 
 
 def test_const_getitem(const_stream_beginning_msg):
     trace = const_stream_beginning_msg.stream.trace
-    assert type(trace[0]) is bt2._StreamConst
+    assert type(trace[0]) is bt2.StreamConst
 
 
 def test_getitem_invalid_key(trace_with_some_streams):
@@ -151,7 +151,7 @@ def test_destruction_listener():
         nonlocal num_trace_destroyed_calls
 
         num_trace_destroyed_calls += 1
-        assert type(trace) is bt2._TraceConst
+        assert type(trace) is bt2.TraceConst
 
     num_tc_destroyed_calls = 0
     num_trace_destroyed_calls = 0
@@ -165,7 +165,7 @@ def test_destruction_listener():
     td_handle_1 = trace.add_destruction_listener(on_trace_destruction)
     td_handle_2 = trace.add_destruction_listener(on_trace_destruction)
 
-    assert type(td_handle_1) is bt2._ListenerHandle
+    assert type(td_handle_1) is bt2.ListenerHandle
 
     # Remove one listener
     trace.remove_destruction_listener(td_handle_2)

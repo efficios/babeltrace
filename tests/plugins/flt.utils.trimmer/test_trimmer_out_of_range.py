@@ -21,7 +21,7 @@ import bt_tests_utils as btu
     ],
 )
 def test_out_of_range(
-    trimmer_comp_cls: bt2._FilterComponentClassConst,
+    trimmer_comp_cls: bt2.FilterComponentClassConst,
     param_name: str,
     date_time: str,
 ):
@@ -55,7 +55,7 @@ def test_out_of_range(
     ],
 )
 def test_sec_out_of_range(
-    trimmer_comp_cls: bt2._FilterComponentClassConst,
+    trimmer_comp_cls: bt2.FilterComponentClassConst,
     param_name: str,
     time: str,
 ):
@@ -68,13 +68,13 @@ def test_sec_out_of_range(
 # Tests that a `flt.utils.trimmer` component accepts the largest number
 # of seconds from origin of which the number of nanoseconds from origin
 # fits a signed 64-bit integer.
-def test_secs_max(trimmer_comp_cls: bt2._FilterComponentClassConst):
+def test_secs_max(trimmer_comp_cls: bt2.FilterComponentClassConst):
     bt2.Graph().add_component(
         trimmer_comp_cls, "flt", params={"end": "9223372036.854775807"}
     )
 
 
-class _BeforeEpochMsgIter(bt2._UserMessageIterator):
+class _BeforeEpochMsgIter(bt2.UserMessageIterator):
     def __init__(self, config, port):
         ec = port.user_data
         sc = ec.stream_class
@@ -94,7 +94,7 @@ class _BeforeEpochMsgIter(bt2._UserMessageIterator):
 
 
 class _BeforeEpochSrc(
-    bt2._UserSourceComponent, message_iterator_class=_BeforeEpochMsgIter
+    bt2.UserSourceComponent, message_iterator_class=_BeforeEpochMsgIter
 ):
     def __init__(self, config, params, obj):
         self._add_output_port(
@@ -115,8 +115,8 @@ class _BeforeEpochSrc(
 # before the Unix epoch.
 @pytest.mark.parametrize("param_name", ["begin", "end"])
 def test_iter_before_epoch(
-    trimmer_comp_cls: bt2._FilterComponentClassConst,
-    dummy_comp_cls: bt2._SinkComponentClassConst,
+    trimmer_comp_cls: bt2.FilterComponentClassConst,
+    dummy_comp_cls: bt2.SinkComponentClassConst,
     param_name: str,
 ):
     graph = bt2.Graph()
@@ -142,7 +142,7 @@ def test_iter_before_epoch(
 _SEC_2040 = 2_208_988_800
 
 
-class _After2038MsgIter(bt2._UserMessageIterator):
+class _After2038MsgIter(bt2.UserMessageIterator):
     def __init__(self, config, port):
         ec = port.user_data
         sc = ec.stream_class
@@ -173,7 +173,7 @@ class _After2038MsgIter(bt2._UserMessageIterator):
         return next(self._msgs)
 
 
-class _After2038Src(bt2._UserSourceComponent, message_iterator_class=_After2038MsgIter):
+class _After2038Src(bt2.UserSourceComponent, message_iterator_class=_After2038MsgIter):
     def __init__(self, config, params, obj):
         self._add_output_port(
             "out",
@@ -190,7 +190,7 @@ class _After2038Src(bt2._UserSourceComponent, message_iterator_class=_After2038M
 # Tests that a `flt.utils.trimmer` message iterator converts a `begin`
 # time without a date to a number of nanoseconds from origin on the
 # date of the first message (after 2038).
-def test_iter_after_2038(trimmer_comp_cls: bt2._FilterComponentClassConst):
+def test_iter_after_2038(trimmer_comp_cls: bt2.FilterComponentClassConst):
     msg_it = bt2.TraceCollectionMessageIterator(
         [bt2.ComponentSpec(_After2038Src)],
         [bt2.ComponentSpec(trimmer_comp_cls, params={"gmt": True, "begin": "12:00"})],
@@ -201,5 +201,5 @@ def test_iter_after_2038(trimmer_comp_cls: bt2._FilterComponentClassConst):
     assert [
         msg.default_clock_snapshot.ns_from_origin
         for msg in msg_it
-        if isinstance(msg, bt2._EventMessageConst)
+        if isinstance(msg, bt2.EventMessageConst)
     ] == [(_SEC_2040 + 13 * 3600) * 1_000_000_000]

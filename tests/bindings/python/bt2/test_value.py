@@ -13,7 +13,7 @@ import pytest
 
 # Returns a const value object wrapping `raw_val`.
 def _create_const_val(raw_val):
-    class MySink(bt2._UserSinkComponent):
+    class MySink(bt2.UserSinkComponent):
         def _user_consume(self):
             pass
 
@@ -274,7 +274,7 @@ class _TestNumeric(_TestCopy):
     @staticmethod
     def _unary_op(val, raw_val, op):
         if (
-            isinstance(val, bt2._BoolValueConst) or isinstance(raw_val, bool)
+            isinstance(val, bt2.BoolValueConst) or isinstance(raw_val, bool)
         ) and op is operator.invert:
             return None, None
 
@@ -957,13 +957,13 @@ class TestArray(_TestCopy):
 
     def test_const_get_item(self, const_val):
         assert const_val[0] is None
-        assert type(const_val[2]) is bt2._BoolValueConst
+        assert type(const_val[2]) is bt2.BoolValueConst
         assert const_val[2] == True  # noqa: E712
-        assert type(const_val[5]) is bt2._SignedIntegerValueConst
+        assert type(const_val[5]) is bt2.SignedIntegerValueConst
         assert const_val[5] == 42
-        assert type(const_val[7]) is bt2._RealValueConst
+        assert type(const_val[7]) is bt2.RealValueConst
         assert const_val[7] == 23.17
-        assert type(const_val[8]) is bt2._StringValueConst
+        assert type(const_val[8]) is bt2.StringValueConst
         assert const_val[8] == "yes"
 
 
@@ -1111,13 +1111,13 @@ class TestMap(_TestCopy):
 
     def test_const_get_item(self, const_val):
         assert const_val["none"] is None
-        assert type(const_val["true"]) is bt2._BoolValueConst
+        assert type(const_val["true"]) is bt2.BoolValueConst
         assert const_val["true"] == True  # noqa: E712
-        assert type(const_val["pos-int"]) is bt2._SignedIntegerValueConst
+        assert type(const_val["pos-int"]) is bt2.SignedIntegerValueConst
         assert const_val["pos-int"] == 42
-        assert type(const_val["pos-float"]) is bt2._RealValueConst
+        assert type(const_val["pos-float"]) is bt2.RealValueConst
         assert const_val["pos-float"] == 23.17
-        assert type(const_val["str"]) is bt2._StringValueConst
+        assert type(const_val["str"]) is bt2.StringValueConst
         assert const_val["str"] == "yes"
 
     def test_getitem_wrong_key(self, val):

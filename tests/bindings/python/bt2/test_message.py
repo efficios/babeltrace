@@ -9,7 +9,7 @@ import pytest
 
 
 def _create_all_msgs(with_clk_cls, with_stream_msgs_cs=False):
-    class MyIter(bt2._UserMessageIterator):
+    class MyIter(bt2.UserMessageIterator):
         def __init__(self, config, self_port_output):
             self._msgs = self._gen_msgs(
                 self_port_output.user_data.get("with_stream_msgs_cs", False)
@@ -24,29 +24,29 @@ def _create_all_msgs(with_clk_cls, with_stream_msgs_cs=False):
                 else:
                     msg = self._create_stream_beginning_message(data.stream)
 
-                assert type(msg) is bt2._StreamBeginningMessage
+                assert type(msg) is bt2.StreamBeginningMessage
                 yield msg
 
                 msg = self._create_packet_beginning_message(data.pkt, 1)
-                assert type(msg) is bt2._PacketBeginningMessage
+                assert type(msg) is bt2.PacketBeginningMessage
                 yield msg
 
                 msg = self._create_event_message(data.ec, data.pkt, 2)
-                assert type(msg) is bt2._EventMessage
+                assert type(msg) is bt2.EventMessage
                 yield msg
 
                 yield self._create_message_iterator_inactivity_message(data.clk_cls, 3)
 
                 msg = self._create_discarded_events_message(data.stream, 890, 4, 4)
-                assert type(msg) is bt2._DiscardedEventsMessage
+                assert type(msg) is bt2.DiscardedEventsMessage
                 yield msg
 
                 msg = self._create_packet_end_message(data.pkt, 5)
-                assert type(msg) is bt2._PacketEndMessage
+                assert type(msg) is bt2.PacketEndMessage
                 yield msg
 
                 msg = self._create_discarded_packets_message(data.stream, 678, 6, 6)
-                assert type(msg) is bt2._DiscardedPacketsMessage
+                assert type(msg) is bt2.DiscardedPacketsMessage
                 yield msg
 
                 if with_stream_msgs_cs:
@@ -56,7 +56,7 @@ def _create_all_msgs(with_clk_cls, with_stream_msgs_cs=False):
                 else:
                     msg = self._create_stream_end_message(data.stream)
 
-                assert type(msg) is bt2._StreamEndMessage
+                assert type(msg) is bt2.StreamEndMessage
                 yield msg
             else:
                 yield self._create_stream_beginning_message(data.stream)
@@ -70,7 +70,7 @@ def _create_all_msgs(with_clk_cls, with_stream_msgs_cs=False):
         def __next__(self):
             return next(self._msgs)
 
-    class MySrc(bt2._UserSourceComponent, message_iterator_class=MyIter):
+    class MySrc(bt2.UserSourceComponent, message_iterator_class=MyIter):
         def __init__(self, config, params, obj):
             self._add_output_port("out", params)
 
@@ -158,54 +158,54 @@ def msgs_without_clk_cls():
 class TestStreamBeginning:
     def test_with_clk_cls(self, msgs_with_clk_cls):
         msg = msgs_with_clk_cls.stream_beg_msg
-        assert type(msg) is bt2._StreamBeginningMessageConst
-        assert type(msg.stream) is bt2._StreamConst
+        assert type(msg) is bt2.StreamBeginningMessageConst
+        assert type(msg.stream) is bt2.StreamConst
         assert msg.stream.addr == msgs_with_clk_cls.stream.addr
-        assert isinstance(msg.default_clock_snapshot, bt2._UnknownClockSnapshot)
+        assert isinstance(msg.default_clock_snapshot, bt2.UnknownClockSnapshot)
 
     def test_without_clk_cls(self, msgs_without_clk_cls):
         msg = msgs_without_clk_cls.stream_beg_msg
-        assert isinstance(msg, bt2._StreamBeginningMessageConst)
-        assert type(msg.stream) is bt2._StreamConst
+        assert isinstance(msg, bt2.StreamBeginningMessageConst)
+        assert type(msg.stream) is bt2.StreamConst
         assert msg.stream.addr == msgs_without_clk_cls.stream.addr
 
         with pytest.raises(ValueError, match="stream class has no default clock class"):
             msg.default_clock_snapshot
 
     def test_non_const_type(self, stream_beginning_msg):
-        assert type(stream_beginning_msg.stream) is bt2._Stream
+        assert type(stream_beginning_msg.stream) is bt2.Stream
 
 
 class TestStreamEnd:
     def test_with_clk_cls(self, msgs_with_clk_cls):
         msg = msgs_with_clk_cls.stream_end_msg
-        assert type(msg) is bt2._StreamEndMessageConst
-        assert type(msg.stream) is bt2._StreamConst
+        assert type(msg) is bt2.StreamEndMessageConst
+        assert type(msg.stream) is bt2.StreamConst
         assert msg.stream.addr == msgs_with_clk_cls.stream.addr
-        assert type(msg.default_clock_snapshot) is bt2._UnknownClockSnapshot
+        assert type(msg.default_clock_snapshot) is bt2.UnknownClockSnapshot
 
     def test_without_clk_cls(self, msgs_without_clk_cls):
         msg = msgs_without_clk_cls.stream_end_msg
-        assert isinstance(msg, bt2._StreamEndMessageConst)
-        assert type(msg.stream) is bt2._StreamConst
+        assert isinstance(msg, bt2.StreamEndMessageConst)
+        assert type(msg.stream) is bt2.StreamConst
         assert msg.stream.addr == msgs_without_clk_cls.stream.addr
 
         with pytest.raises(ValueError, match="stream class has no default clock class"):
             msg.default_clock_snapshot
 
     def test_non_const_type(self, stream_end_msg):
-        assert type(stream_end_msg.stream) is bt2._Stream
+        assert type(stream_end_msg.stream) is bt2.Stream
 
     def test_with_cs(self):
         data = _create_all_msgs(with_clk_cls=True, with_stream_msgs_cs=True)
-        assert isinstance(data.stream_beg_msg, bt2._StreamBeginningMessageConst)
+        assert isinstance(data.stream_beg_msg, bt2.StreamBeginningMessageConst)
         assert (
-            type(data.stream_beg_msg.default_clock_snapshot) is bt2._ClockSnapshotConst
+            type(data.stream_beg_msg.default_clock_snapshot) is bt2.ClockSnapshotConst
         )
         assert data.stream_beg_msg.default_clock_snapshot.value == 0
-        assert isinstance(data.stream_end_msg, bt2._StreamEndMessageConst)
+        assert isinstance(data.stream_end_msg, bt2.StreamEndMessageConst)
         assert (
-            type(data.stream_end_msg.default_clock_snapshot) is bt2._ClockSnapshotConst
+            type(data.stream_end_msg.default_clock_snapshot) is bt2.ClockSnapshotConst
         )
         assert data.stream_end_msg.default_clock_snapshot.value == 7
 
@@ -213,82 +213,82 @@ class TestStreamEnd:
 class TestPktBeginning:
     def test_with_clk_cls(self, msgs_with_clk_cls):
         msg = msgs_with_clk_cls.pkt_beg_msg
-        assert type(msg) is bt2._PacketBeginningMessageConst
-        assert type(msg.packet) is bt2._PacketConst
-        assert type(msg.default_clock_snapshot) is bt2._ClockSnapshotConst
+        assert type(msg) is bt2.PacketBeginningMessageConst
+        assert type(msg.packet) is bt2.PacketConst
+        assert type(msg.default_clock_snapshot) is bt2.ClockSnapshotConst
         assert msg.packet.addr == msgs_with_clk_cls.pkt.addr
         assert msg.default_clock_snapshot.value == 1
 
     def test_without_clk_cls(self, msgs_without_clk_cls):
         msg = msgs_without_clk_cls.pkt_beg_msg
-        assert isinstance(msg, bt2._PacketBeginningMessageConst)
-        assert type(msg.packet) is bt2._PacketConst
+        assert isinstance(msg, bt2.PacketBeginningMessageConst)
+        assert type(msg.packet) is bt2.PacketConst
         assert msg.packet.addr == msgs_without_clk_cls.pkt.addr
 
     def test_non_const_type(self, pkt_beginning_msg):
-        assert type(pkt_beginning_msg.packet) is bt2._Packet
+        assert type(pkt_beginning_msg.packet) is bt2.Packet
 
 
 class TestPktEnd:
     def test_with_clk_cls(self, msgs_with_clk_cls):
         msg = msgs_with_clk_cls.pkt_end_msg
-        assert type(msg) is bt2._PacketEndMessageConst
-        assert type(msg.packet) is bt2._PacketConst
-        assert type(msg.default_clock_snapshot) is bt2._ClockSnapshotConst
+        assert type(msg) is bt2.PacketEndMessageConst
+        assert type(msg.packet) is bt2.PacketConst
+        assert type(msg.default_clock_snapshot) is bt2.ClockSnapshotConst
         assert msg.packet.addr == msgs_with_clk_cls.pkt.addr
         assert msg.default_clock_snapshot.value == 5
 
     def test_without_clk_cls(self, msgs_without_clk_cls):
         msg = msgs_without_clk_cls.pkt_end_msg
-        assert isinstance(msg, bt2._PacketEndMessageConst)
-        assert type(msg.packet) is bt2._PacketConst
+        assert isinstance(msg, bt2.PacketEndMessageConst)
+        assert type(msg.packet) is bt2.PacketConst
         assert msg.packet.addr == msgs_without_clk_cls.pkt.addr
 
     def test_non_const_type(self, pkt_end_msg):
-        assert type(pkt_end_msg.packet) is bt2._Packet
+        assert type(pkt_end_msg.packet) is bt2.Packet
 
 
 class TestEv:
     def test_with_clk_cls(self, msgs_with_clk_cls):
         msg = msgs_with_clk_cls.ev_msg
-        assert type(msg) is bt2._EventMessageConst
-        assert type(msg.event) is bt2._EventConst
-        assert type(msg.default_clock_snapshot) is bt2._ClockSnapshotConst
-        assert type(msg.event.payload_field) is bt2._StructureFieldConst
-        assert type(msg.event.payload_field["my_int"]) is bt2._SignedIntegerFieldConst
+        assert type(msg) is bt2.EventMessageConst
+        assert type(msg.event) is bt2.EventConst
+        assert type(msg.default_clock_snapshot) is bt2.ClockSnapshotConst
+        assert type(msg.event.payload_field) is bt2.StructureFieldConst
+        assert type(msg.event.payload_field["my_int"]) is bt2.SignedIntegerFieldConst
         assert msg.event.cls.addr == msgs_with_clk_cls.ec.addr
         assert msg.default_clock_snapshot.value == 2
 
     def test_without_clk_cls(self, msgs_without_clk_cls):
         msg = msgs_without_clk_cls.ev_msg
-        assert isinstance(msg, bt2._EventMessageConst)
-        assert type(msg.event) is bt2._EventConst
-        assert type(msg.event.cls) is bt2._EventClassConst
+        assert isinstance(msg, bt2.EventMessageConst)
+        assert type(msg.event) is bt2.EventConst
+        assert type(msg.event.cls) is bt2.EventClassConst
         assert msg.event.cls.addr == msgs_without_clk_cls.ec.addr
 
         with pytest.raises(ValueError, match="stream class has no default clock class"):
             msg.default_clock_snapshot
 
     def test_non_const_type(self, ev_msg):
-        assert type(ev_msg.event) is bt2._Event
+        assert type(ev_msg.event) is bt2.Event
 
 
 class TestMsgIterInactivity:
     def test_with_clk_cls(self, msgs_with_clk_cls):
         msg = msgs_with_clk_cls.msg_iter_inactivity_msg
-        assert type(msg) is bt2._MessageIteratorInactivityMessageConst
-        assert type(msg.clock_snapshot) is bt2._ClockSnapshotConst
+        assert type(msg) is bt2.MessageIteratorInactivityMessageConst
+        assert type(msg.clock_snapshot) is bt2.ClockSnapshotConst
         assert msg.clock_snapshot.value == 3
 
 
 class TestDiscardedEvs:
     def test_with_clk_cls(self, msgs_with_clk_cls):
         msg = msgs_with_clk_cls.discarded_ev_msg
-        assert type(msg) is bt2._DiscardedEventsMessageConst
-        assert type(msg.stream) is bt2._StreamConst
-        assert type(msg.stream.cls) is bt2._StreamClassConst
-        assert type(msg.beginning_default_clock_snapshot) is bt2._ClockSnapshotConst
-        assert type(msg.end_default_clock_snapshot) is bt2._ClockSnapshotConst
+        assert type(msg) is bt2.DiscardedEventsMessageConst
+        assert type(msg.stream) is bt2.StreamConst
+        assert type(msg.stream.cls) is bt2.StreamClassConst
+        assert type(msg.beginning_default_clock_snapshot) is bt2.ClockSnapshotConst
+        assert type(msg.end_default_clock_snapshot) is bt2.ClockSnapshotConst
         assert msg.stream.addr == msgs_with_clk_cls.stream.addr
         assert msg.count == 890
         assert msg.stream.cls.default_clock_class.addr == msgs_with_clk_cls.clk_cls.addr
@@ -297,9 +297,9 @@ class TestDiscardedEvs:
 
     def test_without_clk_cls(self, msgs_without_clk_cls):
         msg = msgs_without_clk_cls.discarded_ev_msg
-        assert isinstance(msg, bt2._DiscardedEventsMessageConst)
-        assert type(msg.stream) is bt2._StreamConst
-        assert type(msg.stream.cls) is bt2._StreamClassConst
+        assert isinstance(msg, bt2.DiscardedEventsMessageConst)
+        assert type(msg.stream) is bt2.StreamConst
+        assert type(msg.stream.cls) is bt2.StreamClassConst
         assert msg.stream.addr == msgs_without_clk_cls.stream.addr
         assert msg.count == 890
         assert msg.stream.cls.default_clock_class is None
@@ -324,7 +324,7 @@ class TestDiscardedEvs:
             return msg_iter._create_discarded_events_message(stream)
 
         msg = utils.run_in_message_iterator_next(create_sc, msg_iter_next)
-        assert type(msg) is bt2._DiscardedEventsMessage
+        assert type(msg) is bt2.DiscardedEventsMessage
         assert msg.count is None
 
     def test_create_with_count(self):
@@ -335,7 +335,7 @@ class TestDiscardedEvs:
             return msg_iter._create_discarded_events_message(stream, count=242)
 
         msg = utils.run_in_message_iterator_next(create_sc, msg_iter_next)
-        assert type(msg) is bt2._DiscardedEventsMessage
+        assert type(msg) is bt2.DiscardedEventsMessage
         assert msg.count == 242
 
     def test_create_with_count_zero_raises(self):
@@ -362,7 +362,7 @@ class TestDiscardedEvs:
             )
 
         msg = utils.run_in_message_iterator_next(create_sc, msg_iter_next)
-        assert type(msg) is bt2._DiscardedEventsMessage
+        assert type(msg) is bt2.DiscardedEventsMessage
         assert msg.beginning_default_clock_snapshot == 10
         assert msg.end_default_clock_snapshot == 20
 
@@ -433,12 +433,12 @@ class TestDiscardedEvs:
 class TestDiscardedPkts:
     def test_with_clk_cls(self, msgs_with_clk_cls):
         msg = msgs_with_clk_cls.discarded_pkt_msg
-        assert type(msg) is bt2._DiscardedPacketsMessageConst
-        assert type(msg.stream) is bt2._StreamConst
-        assert type(msg.stream.trace) is bt2._TraceConst
-        assert type(msg.stream.trace.cls) is bt2._TraceClassConst
-        assert type(msg.beginning_default_clock_snapshot) is bt2._ClockSnapshotConst
-        assert type(msg.end_default_clock_snapshot) is bt2._ClockSnapshotConst
+        assert type(msg) is bt2.DiscardedPacketsMessageConst
+        assert type(msg.stream) is bt2.StreamConst
+        assert type(msg.stream.trace) is bt2.TraceConst
+        assert type(msg.stream.trace.cls) is bt2.TraceClassConst
+        assert type(msg.beginning_default_clock_snapshot) is bt2.ClockSnapshotConst
+        assert type(msg.end_default_clock_snapshot) is bt2.ClockSnapshotConst
         assert msg.stream.addr == msgs_with_clk_cls.stream.addr
         assert msg.count == 678
         assert msg.stream.cls.default_clock_class.addr == msgs_with_clk_cls.clk_cls.addr
@@ -447,10 +447,10 @@ class TestDiscardedPkts:
 
     def test_without_clk_cls(self, msgs_without_clk_cls):
         msg = msgs_without_clk_cls.discarded_pkt_msg
-        assert isinstance(msg, bt2._DiscardedPacketsMessageConst)
-        assert type(msg.stream) is bt2._StreamConst
-        assert type(msg.stream.cls) is bt2._StreamClassConst
-        assert type(msg.stream.cls.trace_class) is bt2._TraceClassConst
+        assert isinstance(msg, bt2.DiscardedPacketsMessageConst)
+        assert type(msg.stream) is bt2.StreamConst
+        assert type(msg.stream.cls) is bt2.StreamClassConst
+        assert type(msg.stream.cls.trace_class) is bt2.TraceClassConst
         assert msg.stream.addr == msgs_without_clk_cls.stream.addr
         assert msg.count == 678
         assert msg.stream.cls.default_clock_class is None
@@ -477,7 +477,7 @@ class TestDiscardedPkts:
             return msg_iter._create_discarded_packets_message(stream)
 
         msg = utils.run_in_message_iterator_next(create_sc, msg_iter_next)
-        assert type(msg) is bt2._DiscardedPacketsMessage
+        assert type(msg) is bt2.DiscardedPacketsMessage
         assert msg.count is None
 
     def test_create_with_count(self):
@@ -490,7 +490,7 @@ class TestDiscardedPkts:
             return msg_iter._create_discarded_packets_message(stream, count=242)
 
         msg = utils.run_in_message_iterator_next(create_sc, msg_iter_next)
-        assert type(msg) is bt2._DiscardedPacketsMessage
+        assert type(msg) is bt2.DiscardedPacketsMessage
         assert msg.count == 242
 
     def test_create_with_count_zero_raises(self):
@@ -520,7 +520,7 @@ class TestDiscardedPkts:
             )
 
         msg = utils.run_in_message_iterator_next(create_sc, msg_iter_next)
-        assert type(msg) is bt2._DiscardedPacketsMessage
+        assert type(msg) is bt2.DiscardedPacketsMessage
         assert msg.beginning_default_clock_snapshot == 10
         assert msg.end_default_clock_snapshot == 20
 

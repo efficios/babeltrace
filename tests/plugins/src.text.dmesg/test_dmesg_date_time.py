@@ -12,7 +12,7 @@ import bt_tests_utils as btu
 # a file, within `tmp_path`, which contains a single line having the
 # `[ts]` timestamp.
 def _msg_iter(
-    dmesg_comp_cls: bt2._SourceComponentClassConst, tmp_path: pathlib.Path, ts: str
+    dmesg_comp_cls: bt2.SourceComponentClassConst, tmp_path: pathlib.Path, ts: str
 ) -> bt2.TraceCollectionMessageIterator:
     path = tmp_path / "dmesg.txt"
     path.write_text(f"[{ts}] meow\n")
@@ -60,7 +60,7 @@ def _msg_iter(
     ],
 )
 def test_date_time(
-    dmesg_comp_cls: bt2._SourceComponentClassConst,
+    dmesg_comp_cls: bt2.SourceComponentClassConst,
     tmp_path: pathlib.Path,
     ts: str,
     expected_ns: int,
@@ -70,7 +70,7 @@ def test_date_time(
     assert [
         msg.default_clock_snapshot.ns_from_origin
         for msg in msgs
-        if isinstance(msg, bt2._EventMessageConst)
+        if isinstance(msg, bt2.EventMessageConst)
     ] == [expected_ns]
 
 
@@ -85,7 +85,7 @@ def test_date_time(
     ],
 )
 def test_date_time_before_epoch(
-    dmesg_comp_cls: bt2._SourceComponentClassConst,
+    dmesg_comp_cls: bt2.SourceComponentClassConst,
     tmp_path: pathlib.Path,
     ts: str,
 ):
@@ -108,7 +108,7 @@ def test_date_time_before_epoch(
     ],
 )
 def test_date_time_after_max(
-    dmesg_comp_cls: bt2._SourceComponentClassConst,
+    dmesg_comp_cls: bt2.SourceComponentClassConst,
     tmp_path: pathlib.Path,
     ts: str,
 ):
@@ -132,7 +132,7 @@ def test_date_time_after_max(
     ],
 )
 def test_sec_usec(
-    dmesg_comp_cls: bt2._SourceComponentClassConst,
+    dmesg_comp_cls: bt2.SourceComponentClassConst,
     tmp_path: pathlib.Path,
     ts: str,
     expected_ns: int,
@@ -142,7 +142,7 @@ def test_sec_usec(
     assert [
         msg.default_clock_snapshot.ns_from_origin
         for msg in msgs
-        if isinstance(msg, bt2._EventMessageConst)
+        if isinstance(msg, bt2.EventMessageConst)
     ] == [expected_ns]
 
 
@@ -164,7 +164,7 @@ def test_sec_usec(
     ],
 )
 def test_sec_usec_after_max(
-    dmesg_comp_cls: bt2._SourceComponentClassConst,
+    dmesg_comp_cls: bt2.SourceComponentClassConst,
     tmp_path: pathlib.Path,
     ts: str,
 ):

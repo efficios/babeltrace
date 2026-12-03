@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2025 Philippe Proulx <pproulx@efficios.com>
 # SPDX-License-Identifier: MIT
 
-# pyright: strict, reportMissingTypeStubs=false, reportPrivateUsage=false
+# pyright: strict, reportMissingTypeStubs=false
 
 import os
 import re
@@ -70,42 +70,42 @@ def pytest_sessionstart(session: pytest.Session) -> None:
 
 
 @pytest.fixture(scope="session")
-def muxer_comp_cls() -> bt2._FilterComponentClassConst:
+def muxer_comp_cls() -> bt2.FilterComponentClassConst:
     return btu.plugin_by_name("utils").filter_component_classes["muxer"]
 
 
 @pytest.fixture(scope="session")
-def sink_ctf_comp_cls() -> bt2._SinkComponentClassConst:
+def sink_ctf_comp_cls() -> bt2.SinkComponentClassConst:
     return btu.plugin_by_name("ctf").sink_component_classes["fs"]
 
 
 @pytest.fixture(scope="session")
-def src_ctf_comp_cls() -> bt2._SourceComponentClassConst:
+def src_ctf_comp_cls() -> bt2.SourceComponentClassConst:
     return btu.plugin_by_name("ctf").source_component_classes["fs"]
 
 
 @pytest.fixture(scope="session")
-def trimmer_comp_cls() -> bt2._FilterComponentClassConst:
+def trimmer_comp_cls() -> bt2.FilterComponentClassConst:
     return btu.plugin_by_name("utils").filter_component_classes["trimmer"]
 
 
 @pytest.fixture(scope="session")
-def details_comp_cls() -> bt2._SinkComponentClassConst:
+def details_comp_cls() -> bt2.SinkComponentClassConst:
     return btu.plugin_by_name("text").sink_component_classes["details"]
 
 
 @pytest.fixture(scope="session")
-def pretty_comp_cls() -> bt2._SinkComponentClassConst:
+def pretty_comp_cls() -> bt2.SinkComponentClassConst:
     return btu.plugin_by_name("text").sink_component_classes["pretty"]
 
 
 @pytest.fixture(scope="session")
-def dmesg_comp_cls() -> bt2._SourceComponentClassConst:
+def dmesg_comp_cls() -> bt2.SourceComponentClassConst:
     return btu.plugin_by_name("text").source_component_classes["dmesg"]
 
 
 @pytest.fixture(scope="session")
-def dummy_comp_cls() -> bt2._SinkComponentClassConst:
+def dummy_comp_cls() -> bt2.SinkComponentClassConst:
     return btu.plugin_by_name("utils").sink_component_classes["dummy"]
 
 

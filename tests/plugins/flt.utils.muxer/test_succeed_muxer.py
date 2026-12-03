@@ -9,7 +9,7 @@ import bt_tests_utils as btu
 
 # Generic message iterator that calls the generator function stored in its
 # user data, passing itself, and returns the messages it yields.
-class _MsgIter(bt2._UserMessageIterator):
+class _MsgIter(bt2.UserMessageIterator):
     def __init__(self, config, port):
         self._msgs = port.user_data(self)
 
@@ -19,7 +19,7 @@ class _MsgIter(bt2._UserMessageIterator):
 
 # Tests that messages are ordered by timestamp across
 # multiple iterators.
-class _BasicTsOrderingSrc(bt2._UserSourceComponent, message_iterator_class=_MsgIter):
+class _BasicTsOrderingSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
     def __init__(self, config, params, obj):
         def make_msgs(iter_id, ts):
             def func(msg_iter):
@@ -40,7 +40,7 @@ class _BasicTsOrderingSrc(bt2._UserSourceComponent, message_iterator_class=_MsgI
 
 
 # Tests ordering of event messages with different event class IDs.
-class _DiffEcIdSrc(bt2._UserSourceComponent, message_iterator_class=_MsgIter):
+class _DiffEcIdSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
     def __init__(self, config, params, obj):
         def make_msgs(iter_id, tc, clk_cls, ec_id):
             def func(msg_iter):
@@ -72,7 +72,7 @@ class _DiffEcIdSrc(bt2._UserSourceComponent, message_iterator_class=_MsgIter):
 
 
 # Tests ordering of event messages with different event class names.
-class _DiffEcNameSrc(bt2._UserSourceComponent, message_iterator_class=_MsgIter):
+class _DiffEcNameSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
     def __init__(self, config, params, obj):
         def make_msgs(iter_id, tc, clk_cls, ec_name):
             def func(msg_iter):
@@ -103,9 +103,7 @@ class _DiffEcNameSrc(bt2._UserSourceComponent, message_iterator_class=_MsgIter):
 
 
 # Tests ordering of inactivity messages with different clock classes.
-class _DiffInactivityMsgCsSrc(
-    bt2._UserSourceComponent, message_iterator_class=_MsgIter
-):
+class _DiffInactivityMsgCsSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
     def __init__(self, config, params, obj):
         def make_msgs(clk_cls):
             def func(msg_iter):
@@ -124,7 +122,7 @@ class _DiffInactivityMsgCsSrc(
 
 
 # Tests ordering of messages with different stream class IDs.
-class _DiffScIdSrc(bt2._UserSourceComponent, message_iterator_class=_MsgIter):
+class _DiffScIdSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
     def __init__(self, config, params, obj):
         def make_msgs(iter_id, tc, clk_cls, stream_class_id):
             def func(msg_iter):
@@ -150,7 +148,7 @@ class _DiffScIdSrc(bt2._UserSourceComponent, message_iterator_class=_MsgIter):
 
 
 # Tests ordering of messages with different stream class names.
-class _DiffScNameSrc(bt2._UserSourceComponent, message_iterator_class=_MsgIter):
+class _DiffScNameSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
     def __init__(self, config, params, obj):
         def make_msgs(iter_id, tc, clk_cls, stream_class_name):
             def func(msg_iter):
@@ -178,7 +176,7 @@ class _DiffScNameSrc(bt2._UserSourceComponent, message_iterator_class=_MsgIter):
 
 # Tests ordering of messages where one stream class has a name and the
 # other doesn't.
-class _DiffScNoNameSrc(bt2._UserSourceComponent, message_iterator_class=_MsgIter):
+class _DiffScNoNameSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
     def __init__(self, config, params, obj):
         def make_msgs(iter_id, tc, clk_cls, stream_class_name):
             def func(msg_iter):
@@ -205,7 +203,7 @@ class _DiffScNoNameSrc(bt2._UserSourceComponent, message_iterator_class=_MsgIter
 
 
 # Tests ordering of messages with different stream IDs.
-class _DiffStreamIdSrc(bt2._UserSourceComponent, message_iterator_class=_MsgIter):
+class _DiffStreamIdSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
     def __init__(self, config, params, obj):
         def make_msgs(iter_id, tc, clk_cls, stream_id):
             def func(msg_iter):
@@ -229,7 +227,7 @@ class _DiffStreamIdSrc(bt2._UserSourceComponent, message_iterator_class=_MsgIter
 
 
 # Tests ordering of messages with different stream names.
-class _DiffStreamNameSrc(bt2._UserSourceComponent, message_iterator_class=_MsgIter):
+class _DiffStreamNameSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
     def __init__(self, config, params, obj):
         def make_msgs(iter_id, tc, clk_cls, stream_name):
             def func(msg_iter):
@@ -254,7 +252,7 @@ class _DiffStreamNameSrc(bt2._UserSourceComponent, message_iterator_class=_MsgIt
 
 # Tests ordering of messages where one stream has a name and the
 # other doesn't.
-class _DiffStreamNoNameSrc(bt2._UserSourceComponent, message_iterator_class=_MsgIter):
+class _DiffStreamNoNameSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
     def __init__(self, config, params, obj):
         def make_msgs(iter_id, tc, clk_cls, stream_name):
             def func(msg_iter):
@@ -278,7 +276,7 @@ class _DiffStreamNoNameSrc(bt2._UserSourceComponent, message_iterator_class=_Msg
 
 
 # Tests ordering of messages with different trace names.
-class _DiffTraceNameSrc(bt2._UserSourceComponent, message_iterator_class=_MsgIter):
+class _DiffTraceNameSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
     def __init__(self, config, params, obj):
         def make_msgs(iter_id, tc, clk_cls, trace_name):
             def func(msg_iter):
@@ -304,7 +302,7 @@ class _DiffTraceNameSrc(bt2._UserSourceComponent, message_iterator_class=_MsgIte
 # Tests ordering of messages from multiple iterators when they share the
 # same timestamp (deterministic tie-breaking).
 class _MultiMsgIterOrderingSrc(
-    bt2._UserSourceComponent, message_iterator_class=_MsgIter
+    bt2.UserSourceComponent, message_iterator_class=_MsgIter
 ):
     def __init__(self, config, params, obj):
         def make_msgs_1(msg_iter):

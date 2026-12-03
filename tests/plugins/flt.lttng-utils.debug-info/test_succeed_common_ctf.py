@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
-# pyright: strict, reportPrivateUsage=false
+# pyright: strict
 
 import pathlib
 
@@ -35,7 +35,7 @@ _COMMON_SKIPS = {
 def test_compare_common_ctf(
     trace_path: pathlib.Path,
     mip_version: int,
-    debug_info_comp_cls: bt2._FilterComponentClassConst,
+    debug_info_comp_cls: bt2.FilterComponentClassConst,
 ):
     details_params: "btu.DetailsParams" = {
         # The component doesn't copy trace identifiers

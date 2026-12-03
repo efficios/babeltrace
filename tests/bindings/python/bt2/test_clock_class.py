@@ -201,7 +201,7 @@ class TestClkClsAllMips:
             lambda comp_self: comp_self._create_clock_class(frequency=1000)
         )
 
-        with pytest.raises(bt2._OverflowError):
+        with pytest.raises(bt2.OverflowError):
             clk_cls.cycles_to_ns_from_origin(2**63)
 
     def test_create_user_attrs(self, run_in_comp_init):
@@ -374,4 +374,4 @@ def test_create_uuid_mip_1():
 def test_const_user_attrs(const_ev_msg):
     clk_cls = const_ev_msg.default_clock_snapshot.clock_class
     assert clk_cls.user_attributes == {"a-clock-class-attribute": 1}
-    assert type(clk_cls.user_attributes) is bt2._MapValueConst
+    assert type(clk_cls.user_attributes) is bt2.MapValueConst
