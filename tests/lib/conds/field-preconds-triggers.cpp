@@ -130,7 +130,8 @@ bt_field *firstMember(bt_field * const structField) noexcept
  * Returns a structure field class, created from `traceCls`, having:
  *
  * `sel`:
- *     An unsigned integer field class.
+ *     An unsigned or signed (depending on `SignednessV`) integer
+ *     field class.
  *
  * `f`:
  *     A variant field class selected by `sel` and having a single
@@ -140,59 +141,24 @@ bt_field *firstMember(bt_field * const structField) noexcept
  * With MIP 0, the variant field class refers to `sel` through its field
  * class. With MIP 1+, it refers to `sel` through a field location.
  */
-bt2::StructureFieldClass::Shared structFcWithUIntSelVariantFc(const bt2::TraceClass traceCls)
+template <bt2c::Signedness SignednessV>
+bt2::StructureFieldClass::Shared structFcWithIntSelVariantFc(const bt2::TraceClass traceCls)
 {
-    const auto selFc = traceCls.createUnsignedIntegerFieldClass();
+    using Funcs = SignednessFuncs<SignednessV>;
+
+    const auto selFc = Funcs::createFc(traceCls);
     const auto varFc = std::invoke([&] {
         if (traceCls.graphMipVersion() == 0) {
-            return traceCls.createVariantWithUnsignedIntegerSelectorFieldClass(*selFc);
+            return Funcs::createVarFc(traceCls, *selFc);
         }
 
         constexpr const char *items[] = {"sel"};
 
-        return traceCls.createVariantWithUnsignedIntegerSelectorFieldLocationFieldClass(
+        return Funcs::createVarFc(
+            traceCls,
             *traceCls.createFieldLocation(bt2::ConstFieldLocation::Scope::EventPayload, items));
     });
-    const auto ranges = bt2::UnsignedIntegerRangeSet::create();
-
-    ranges->addRange(0, 0);
-    varFc->appendOption("a", *traceCls.createUnsignedIntegerFieldClass(), *ranges);
-
-    const auto fc = traceCls.createStructureFieldClass();
-
-    fc->appendMember("sel", *selFc);
-    fc->appendMember("f", *varFc);
-    return fc;
-}
-
-/*
- * Returns a structure field class, created from `traceCls`, having:
- *
- * `sel`:
- *     A signed integer field class.
- *
- * `f`:
- *     A variant field class selected by `sel` and having a single
- *     option `a` (unsigned integer field class) for the selector
- *     value 0.
- *
- * With MIP 0, the variant field class refers to `sel` through its field
- * class. With MIP 1+, it refers to `sel` through a field location.
- */
-bt2::StructureFieldClass::Shared structFcWithSIntSelVariantFc(const bt2::TraceClass traceCls)
-{
-    const auto selFc = traceCls.createSignedIntegerFieldClass();
-    const auto varFc = std::invoke([&] {
-        if (traceCls.graphMipVersion() == 0) {
-            return traceCls.createVariantWithSignedIntegerSelectorFieldClass(*selFc);
-        }
-
-        constexpr const char *items[] = {"sel"};
-
-        return traceCls.createVariantWithSignedIntegerSelectorFieldLocationFieldClass(
-            *traceCls.createFieldLocation(bt2::ConstFieldLocation::Scope::EventPayload, items));
-    });
-    const auto ranges = bt2::SignedIntegerRangeSet::create();
+    const auto ranges = Funcs::RangeSet::create();
 
     ranges->addRange(0, 0);
     varFc->appendOption("a", *traceCls.createUnsignedIntegerFieldClass(), *ranges);
@@ -1565,7 +1531,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
     addEventPayloadFieldTrigger(
         triggers,
         [](const auto traceCls) {
-            return structFcWithUIntSelVariantFc(traceCls);
+            return structFcWithIntSelVariantFc<bt2c::Signedness::Unsigned>(traceCls);
         },
         [](const auto libStructFieldPtr) {
             bt_field_variant_with_selector_field_integer_unsigned_borrow_selected_option_class_const(
@@ -1576,7 +1542,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
     addEventPayloadFieldTrigger(
         triggers,
         [](const auto traceCls) {
-            return structFcWithSIntSelVariantFc(traceCls);
+            return structFcWithIntSelVariantFc<bt2c::Signedness::Signed>(traceCls);
         },
         [](const auto libStructFieldPtr) {
             const auto varField =

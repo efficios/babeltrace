@@ -12,6 +12,7 @@
 #include <memory>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -22,6 +23,7 @@
 #include "cpp-common/bt2/mip.hpp"
 #include "cpp-common/bt2/self-message-iterator.hpp"
 #include "cpp-common/bt2c/c-string-view.hpp"
+#include "cpp-common/bt2c/std-int.hpp"
 #include "cpp-common/bt2s/span.hpp"
 #include "cpp-common/vendor/fmt/core.h"
 
@@ -581,6 +583,80 @@ createSIntSelOptionFc(const bt2::TraceClass traceCls, const bt2::ConstSignedInte
     return traceCls.createOptionWithSignedIntegerSelectorFieldLocationFieldClass(
         *contentFc, *createDummyFieldLoc(traceCls), ranges);
 }
+
+/*
+ * Types and operations specific to the integer
+ * signedness `SignednessV`.
+ *
+ * This is meant to help write triggers which are identical for
+ * unsigned and signed integers, except for the signedness.
+ *
+ * Example:
+ *
+ *     template <bt2c::Signedness SignednessV>
+ *     bt2::FieldClass::Shared createFc(const bt2::TraceClass traceCls)
+ *     {
+ *         using Funcs = SignednessFuncs<SignednessV>;
+ *
+ *         const auto selFc = Funcs::createFc(traceCls);
+ *
+ *         return Funcs::createVarFc(traceCls, *selFc);
+ *     }
+ */
+template <bt2c::Signedness SignednessV>
+struct SignednessFuncs final
+{
+private:
+    static constexpr auto _isUnsigned = SignednessV == bt2c::Signedness::Unsigned;
+
+    using _IntFc = std::conditional_t<_isUnsigned, bt2::UnsignedIntegerFieldClass,
+                                      bt2::SignedIntegerFieldClass>;
+
+public:
+    /* Integer range set type */
+    using RangeSet =
+        std::conditional_t<_isUnsigned, bt2::UnsignedIntegerRangeSet, bt2::SignedIntegerRangeSet>;
+
+    /* Creates and returns an integer field class from `traceCls` */
+    static auto createFc(const bt2::TraceClass traceCls)
+    {
+        if constexpr (_isUnsigned) {
+            return traceCls.createUnsignedIntegerFieldClass();
+        } else {
+            return traceCls.createSignedIntegerFieldClass();
+        }
+    }
+
+    /*
+     * Creates and returns, from `traceCls`, a variant field class
+     * having the integer selector field class `selFc` (MIP 0).
+     */
+    static auto createVarFc(const bt2::TraceClass traceCls, const _IntFc selFc)
+    {
+        if constexpr (_isUnsigned) {
+            return traceCls.createVariantWithUnsignedIntegerSelectorFieldClass(selFc);
+        } else {
+            return traceCls.createVariantWithSignedIntegerSelectorFieldClass(selFc);
+        }
+    }
+
+    /*
+     * Creates and returns, from `traceCls`, a variant field class
+     * having the integer selector field location `selFieldLoc`
+     * (MIP 1+).
+     */
+    static auto createVarFc(const bt2::TraceClass traceCls,
+                            const bt2::ConstFieldLocation selFieldLoc)
+    {
+        if constexpr (_isUnsigned) {
+            return traceCls.createVariantWithUnsignedIntegerSelectorFieldLocationFieldClass(
+                selFieldLoc);
+        } else {
+            return traceCls.createVariantWithSignedIntegerSelectorFieldLocationFieldClass(
+                selFieldLoc);
+        }
+    }
+};
 
 /*
  * The entry point of a condition trigger program.
