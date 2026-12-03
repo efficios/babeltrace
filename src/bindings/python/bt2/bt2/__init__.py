@@ -125,8 +125,10 @@ from bt2.packet import Packet, PacketConst
 from bt2.plugin import (
     Plugin,
     PluginSet,
+    PluginVersion,
     PluginProvider,
     PluginProviderSet,
+    PluginProviderVersion,
     find_plugin,
     find_plugins,
     plugin_providers,

@@ -85,6 +85,7 @@ class TestProps:
     def test_version(self, provider_1):
         version = provider_1.version
         assert version is not None
+        assert type(version) is bt2.PluginProviderVersion
         assert version.major == 1
         assert version.minor == 2
         assert version.patch == 3

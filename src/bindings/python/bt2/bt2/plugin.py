@@ -12,8 +12,8 @@ from bt2 import component as bt2_component
 from bt2 import native_bt
 
 
-class _Version:
-    def __init__(self, major, minor, patch, extra):
+class _Version(bt2_object._NoPublicInit):
+    def _init(self, major, minor, patch, extra):
         self._major = major
         self._minor = minor
         self._patch = patch
@@ -39,11 +39,11 @@ class _Version:
         return f"{self._major}.{self._minor}.{self._patch}{self._extra if self._extra is not None else ''}"
 
 
-class _PluginVersion(_Version):
+class PluginVersion(_Version):
     pass
 
 
-class _PluginProviderVersion(_Version):
+class PluginProviderVersion(_Version):
     pass
 
 
@@ -73,13 +73,13 @@ class PluginProvider(bt2_object._BaseObject):
         return native_bt.plugin_provider_get_path(self._ptr)
 
     @property
-    def version(self) -> typing.Optional[_PluginProviderVersion]:
+    def version(self) -> typing.Optional[PluginProviderVersion]:
         version = native_bt.plugin_provider_get_version(self._ptr)
 
         if version is None:
             return
 
-        return _PluginProviderVersion(*version)
+        return PluginProviderVersion._create(*version)
 
 
 class PluginProviderSet(bt2_object._BaseObject, typing.Sequence[PluginProvider]):
@@ -247,13 +247,13 @@ class Plugin(bt2_object._SharedObject):
         return native_bt.plugin_get_path(self._ptr)
 
     @property
-    def version(self) -> typing.Optional[_PluginVersion]:
+    def version(self) -> typing.Optional[PluginVersion]:
         version = native_bt.plugin_get_version(self._ptr)
 
         if version is None:
             return
 
-        return _PluginVersion(*version)
+        return PluginVersion._create(*version)
 
     @property
     def provider(self) -> typing.Optional[PluginProvider]:

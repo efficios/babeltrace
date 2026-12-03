@@ -87,6 +87,7 @@ class TestProps:
 
     def test_version(self, ctf_plugin):
         assert ctf_plugin.version is not None
+        assert type(ctf_plugin.version) is bt2.PluginVersion
         assert ctf_plugin.version.major == 2
         assert ctf_plugin.version.minor == 1
         assert ctf_plugin.version.patch == 0
