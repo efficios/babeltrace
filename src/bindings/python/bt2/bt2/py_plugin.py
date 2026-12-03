@@ -12,8 +12,12 @@ from bt2 import component as bt2_component
 # Python plugin path to `_UserPlugin` (cache)
 _user_plugins = {}
 
+_UserComponentClsT = typing.TypeVar(
+    "_UserComponentClsT", bound=typing.Type[bt2_component.UserComponent]
+)
 
-def plugin_component_class(component_class: typing.Type[bt2_component.UserComponent]):
+
+def plugin_component_class(component_class: _UserComponentClsT) -> _UserComponentClsT:
     if not issubclass(component_class, bt2_component.UserComponent):
         raise TypeError("component class is not a subclass of a user component class")
 
