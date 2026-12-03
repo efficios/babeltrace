@@ -188,6 +188,206 @@ void addVariantWithIntSelAppendOptionTriggers(CondTriggers& triggers)
         condId("field-class-is-not-part-of-something"));
 }
 
+/*
+ * Adds the precondition triggers of
+ * bt_field_class_option_with_selector_field_integer_*_create(),
+ * where `*` is `unsigned` or `signed`, depending on `SignednessV`.
+ */
+template <bt2c::Signedness SignednessV>
+void addOptionWithIntSelCreateTriggers(CondTriggers& triggers)
+{
+    using Funcs = SignednessFuncs<SignednessV>;
+    using OppFuncs = typename Funcs::Opposite;
+
+    const auto condId = [](const std::string_view suffix) {
+        return fmt::format("field-class-option-with-selector-field-integer-{}-create:{}",
+                           Funcs::name, suffix);
+    };
+
+    addPreNoErrorTrigger(
+        triggers,
+        [] {
+            Funcs::optionFcCreate(nullptr, nullptr, nullptr, nullptr);
+        },
+        condId("no-error"));
+
+    addPreTrigger(
+        triggers,
+        [] {
+            Funcs::optionFcCreate(nullptr, nullptr, nullptr, nullptr);
+        },
+        condId("not-null:trace-class"));
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            Funcs::optionFcCreate(selfComp.createTraceClass()->libObjPtr(), nullptr, nullptr,
+                                  nullptr);
+        },
+        condId("mip-version-is-valid"), mip1AndUp);
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            Funcs::optionFcCreate(selfComp.createTraceClass()->libObjPtr(), nullptr, nullptr,
+                                  nullptr);
+        },
+        condId("not-null:selector-field-class"), mip0Only);
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            const auto traceCls = selfComp.createTraceClass();
+
+            Funcs::optionFcCreate(traceCls->libObjPtr(), nullptr,
+                                  OppFuncs::createFc(*traceCls)->libObjPtr(), nullptr);
+        },
+        condId(fmt::format("is-{}-integer-field-class:selector-field-class", Funcs::name)),
+        mip0Only);
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            const auto traceCls = selfComp.createTraceClass();
+
+            Funcs::optionFcCreate(traceCls->libObjPtr(), nullptr,
+                                  Funcs::createFc(*traceCls)->libObjPtr(), nullptr);
+        },
+        condId("not-null:integer-range-set"), mip0Only);
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            const auto traceCls = selfComp.createTraceClass();
+
+            Funcs::optionFcCreate(traceCls->libObjPtr(), nullptr,
+                                  Funcs::createFc(*traceCls)->libObjPtr(),
+                                  Funcs::RangeSet::create()->libObjPtr());
+        },
+        condId("integer-range-set-is-not-empty"), mip0Only);
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            const auto traceCls = selfComp.createTraceClass();
+            const auto ranges = Funcs::RangeSet::create();
+
+            ranges->addRange(0, 0);
+            Funcs::optionFcCreate(traceCls->libObjPtr(), nullptr,
+                                  Funcs::createFc(*traceCls)->libObjPtr(), ranges->libObjPtr());
+        },
+        condId("not-null:content-field-class"), mip0Only);
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            const auto traceCls = selfComp.createTraceClass();
+            const auto contentFc = Funcs::createFc(*traceCls);
+            const auto ranges = Funcs::RangeSet::create();
+            const auto structFc = traceCls->createStructureFieldClass();
+
+            ranges->addRange(0, 0);
+            structFc->appendMember("m", *contentFc);
+            Funcs::createOptionFc(*traceCls, *contentFc, *Funcs::createFc(*traceCls), *ranges);
+        },
+        condId("field-class-is-not-part-of-something"), mip0Only);
+}
+
+/*
+ * Adds the precondition triggers of
+ * bt_field_class_option_with_selector_field_location_integer_*_create(),
+ * where `*` is `unsigned` or `signed`, depending on `SignednessV`.
+ */
+template <bt2c::Signedness SignednessV>
+void addOptionWithIntSelFieldLocCreateTriggers(CondTriggers& triggers)
+{
+    using Funcs = SignednessFuncs<SignednessV>;
+
+    const auto condId = [](const std::string_view suffix) {
+        return fmt::format("field-class-option-with-selector-field-location-integer-{}-create:{}",
+                           Funcs::name, suffix);
+    };
+
+    addPreNoErrorTrigger(
+        triggers,
+        [] {
+            Funcs::optionFcWithFieldLocCreate(nullptr, nullptr, nullptr, nullptr);
+        },
+        condId("no-error"));
+
+    addPreTrigger(
+        triggers,
+        [] {
+            Funcs::optionFcWithFieldLocCreate(nullptr, nullptr, nullptr, nullptr);
+        },
+        condId("not-null:trace-class"));
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            Funcs::optionFcWithFieldLocCreate(selfComp.createTraceClass()->libObjPtr(), nullptr,
+                                              nullptr, nullptr);
+        },
+        condId("mip-version-is-valid"), mip0Only);
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            Funcs::optionFcWithFieldLocCreate(selfComp.createTraceClass()->libObjPtr(), nullptr,
+                                              nullptr, nullptr);
+        },
+        condId("not-null:selector-field-location"), mip1AndUp);
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            const auto traceCls = selfComp.createTraceClass();
+
+            Funcs::optionFcWithFieldLocCreate(traceCls->libObjPtr(), nullptr,
+                                              createDummyFieldLoc(*traceCls)->libObjPtr(), nullptr);
+        },
+        condId("not-null:integer-range-set"), mip1AndUp);
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            const auto traceCls = selfComp.createTraceClass();
+            const auto ranges = Funcs::RangeSet::create();
+
+            Funcs::optionFcWithFieldLocCreate(traceCls->libObjPtr(), nullptr,
+                                              createDummyFieldLoc(*traceCls)->libObjPtr(),
+                                              ranges->libObjPtr());
+        },
+        condId("integer-range-set-is-not-empty"), mip1AndUp);
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            const auto traceCls = selfComp.createTraceClass();
+            const auto ranges = Funcs::RangeSet::create();
+
+            ranges->addRange(0, 0);
+            Funcs::optionFcWithFieldLocCreate(traceCls->libObjPtr(), nullptr,
+                                              createDummyFieldLoc(*traceCls)->libObjPtr(),
+                                              ranges->libObjPtr());
+        },
+        condId("not-null:content-field-class"), mip1AndUp);
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            const auto traceCls = selfComp.createTraceClass();
+            const auto contentFc = Funcs::createFc(*traceCls);
+            const auto ranges = Funcs::RangeSet::create();
+            const auto structFc = traceCls->createStructureFieldClass();
+
+            ranges->addRange(0, 0);
+            structFc->appendMember("m", *contentFc);
+            Funcs::createOptionFc(*traceCls, *contentFc, *createDummyFieldLoc(*traceCls), *ranges);
+        },
+        condId("field-class-is-not-part-of-something"), mip1AndUp);
+}
+
 } /* namespace */
 
 /*
@@ -1460,385 +1660,11 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         "field-class-option-with-selector-field-location-bool-create:field-class-is-not-part-of-something",
         mip1AndUp);
 
-    addPreNoErrorTrigger(
-        triggers,
-        [] {
-            bt_field_class_option_with_selector_field_integer_unsigned_create(nullptr, nullptr,
-                                                                              nullptr, nullptr);
-        },
-        "field-class-option-with-selector-field-integer-unsigned-create:no-error");
+    addOptionWithIntSelCreateTriggers<bt2c::Signedness::Unsigned>(triggers);
+    addOptionWithIntSelFieldLocCreateTriggers<bt2c::Signedness::Unsigned>(triggers);
 
-    addPreTrigger(
-        triggers,
-        [] {
-            bt_field_class_option_with_selector_field_integer_unsigned_create(nullptr, nullptr,
-                                                                              nullptr, nullptr);
-        },
-        "field-class-option-with-selector-field-integer-unsigned-create:not-null:trace-class");
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            bt_field_class_option_with_selector_field_integer_unsigned_create(
-                selfComp.createTraceClass()->libObjPtr(), nullptr, nullptr, nullptr);
-        },
-        "field-class-option-with-selector-field-integer-unsigned-create:mip-version-is-valid",
-        mip1AndUp);
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            bt_field_class_option_with_selector_field_integer_unsigned_create(
-                selfComp.createTraceClass()->libObjPtr(), nullptr, nullptr, nullptr);
-        },
-        "field-class-option-with-selector-field-integer-unsigned-create:not-null:selector-field-class",
-        mip0Only);
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls = selfComp.createTraceClass();
-
-            bt_field_class_option_with_selector_field_integer_unsigned_create(
-                traceCls->libObjPtr(), nullptr,
-                traceCls->createSignedIntegerFieldClass()->libObjPtr(), nullptr);
-        },
-        "field-class-option-with-selector-field-integer-unsigned-create:is-unsigned-integer-field-class:selector-field-class",
-        mip0Only);
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls = selfComp.createTraceClass();
-
-            bt_field_class_option_with_selector_field_integer_unsigned_create(
-                traceCls->libObjPtr(), nullptr,
-                traceCls->createUnsignedIntegerFieldClass()->libObjPtr(), nullptr);
-        },
-        "field-class-option-with-selector-field-integer-unsigned-create:not-null:integer-range-set",
-        mip0Only);
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls = selfComp.createTraceClass();
-
-            bt_field_class_option_with_selector_field_integer_unsigned_create(
-                traceCls->libObjPtr(), nullptr,
-                traceCls->createUnsignedIntegerFieldClass()->libObjPtr(),
-                bt2::UnsignedIntegerRangeSet::create()->libObjPtr());
-        },
-        "field-class-option-with-selector-field-integer-unsigned-create:integer-range-set-is-not-empty",
-        mip0Only);
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls = selfComp.createTraceClass();
-            const auto ranges = bt2::UnsignedIntegerRangeSet::create();
-
-            ranges->addRange(0, 0);
-            bt_field_class_option_with_selector_field_integer_unsigned_create(
-                traceCls->libObjPtr(), nullptr,
-                traceCls->createUnsignedIntegerFieldClass()->libObjPtr(), ranges->libObjPtr());
-        },
-        "field-class-option-with-selector-field-integer-unsigned-create:not-null:content-field-class",
-        mip0Only);
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls = selfComp.createTraceClass();
-            const auto contentFc = traceCls->createUnsignedIntegerFieldClass();
-            const auto ranges = bt2::UnsignedIntegerRangeSet::create();
-            const auto structFc = traceCls->createStructureFieldClass();
-
-            ranges->addRange(0, 0);
-            structFc->appendMember("m", *contentFc);
-            traceCls->createOptionWithUnsignedIntegerSelectorFieldClass(
-                *contentFc, *traceCls->createUnsignedIntegerFieldClass(), *ranges);
-        },
-        "field-class-option-with-selector-field-integer-unsigned-create:field-class-is-not-part-of-something",
-        mip0Only);
-
-    addPreNoErrorTrigger(
-        triggers,
-        [] {
-            bt_field_class_option_with_selector_field_location_integer_unsigned_create(
-                nullptr, nullptr, nullptr, nullptr);
-        },
-        "field-class-option-with-selector-field-location-integer-unsigned-create:no-error");
-
-    addPreTrigger(
-        triggers,
-        [] {
-            bt_field_class_option_with_selector_field_location_integer_unsigned_create(
-                nullptr, nullptr, nullptr, nullptr);
-        },
-        "field-class-option-with-selector-field-location-integer-unsigned-create:not-null:trace-class");
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            bt_field_class_option_with_selector_field_location_integer_unsigned_create(
-                selfComp.createTraceClass()->libObjPtr(), nullptr, nullptr, nullptr);
-        },
-        "field-class-option-with-selector-field-location-integer-unsigned-create:mip-version-is-valid",
-        mip0Only);
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            bt_field_class_option_with_selector_field_location_integer_unsigned_create(
-                selfComp.createTraceClass()->libObjPtr(), nullptr, nullptr, nullptr);
-        },
-        "field-class-option-with-selector-field-location-integer-unsigned-create:not-null:selector-field-location",
-        mip1AndUp);
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls = selfComp.createTraceClass();
-
-            bt_field_class_option_with_selector_field_location_integer_unsigned_create(
-                traceCls->libObjPtr(), nullptr, createDummyFieldLoc(*traceCls)->libObjPtr(),
-                nullptr);
-        },
-        "field-class-option-with-selector-field-location-integer-unsigned-create:not-null:integer-range-set",
-        mip1AndUp);
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls = selfComp.createTraceClass();
-            const auto ranges = bt2::UnsignedIntegerRangeSet::create();
-
-            bt_field_class_option_with_selector_field_location_integer_unsigned_create(
-                traceCls->libObjPtr(), nullptr, createDummyFieldLoc(*traceCls)->libObjPtr(),
-                ranges->libObjPtr());
-        },
-        "field-class-option-with-selector-field-location-integer-unsigned-create:integer-range-set-is-not-empty",
-        mip1AndUp);
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls = selfComp.createTraceClass();
-            const auto ranges = bt2::UnsignedIntegerRangeSet::create();
-
-            ranges->addRange(0, 0);
-            bt_field_class_option_with_selector_field_location_integer_unsigned_create(
-                traceCls->libObjPtr(), nullptr, createDummyFieldLoc(*traceCls)->libObjPtr(),
-                ranges->libObjPtr());
-        },
-        "field-class-option-with-selector-field-location-integer-unsigned-create:not-null:content-field-class",
-        mip1AndUp);
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls = selfComp.createTraceClass();
-            const auto contentFc = traceCls->createUnsignedIntegerFieldClass();
-            const auto ranges = bt2::UnsignedIntegerRangeSet::create();
-            const auto structFc = traceCls->createStructureFieldClass();
-
-            ranges->addRange(0, 0);
-            structFc->appendMember("m", *contentFc);
-            traceCls->createOptionWithUnsignedIntegerSelectorFieldLocationFieldClass(
-                *contentFc, *createDummyFieldLoc(*traceCls), *ranges);
-        },
-        "field-class-option-with-selector-field-location-integer-unsigned-create:field-class-is-not-part-of-something",
-        mip1AndUp);
-
-    addPreNoErrorTrigger(
-        triggers,
-        [] {
-            bt_field_class_option_with_selector_field_integer_signed_create(nullptr, nullptr,
-                                                                            nullptr, nullptr);
-        },
-        "field-class-option-with-selector-field-integer-signed-create:no-error");
-
-    addPreTrigger(
-        triggers,
-        [] {
-            bt_field_class_option_with_selector_field_integer_signed_create(nullptr, nullptr,
-                                                                            nullptr, nullptr);
-        },
-        "field-class-option-with-selector-field-integer-signed-create:not-null:trace-class");
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            bt_field_class_option_with_selector_field_integer_signed_create(
-                selfComp.createTraceClass()->libObjPtr(), nullptr, nullptr, nullptr);
-        },
-        "field-class-option-with-selector-field-integer-signed-create:mip-version-is-valid",
-        mip1AndUp);
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            bt_field_class_option_with_selector_field_integer_signed_create(
-                selfComp.createTraceClass()->libObjPtr(), nullptr, nullptr, nullptr);
-        },
-        "field-class-option-with-selector-field-integer-signed-create:not-null:selector-field-class",
-        mip0Only);
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls = selfComp.createTraceClass();
-
-            bt_field_class_option_with_selector_field_integer_signed_create(
-                traceCls->libObjPtr(), nullptr,
-                traceCls->createUnsignedIntegerFieldClass()->libObjPtr(), nullptr);
-        },
-        "field-class-option-with-selector-field-integer-signed-create:is-signed-integer-field-class:selector-field-class",
-        mip0Only);
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls = selfComp.createTraceClass();
-
-            bt_field_class_option_with_selector_field_integer_signed_create(
-                traceCls->libObjPtr(), nullptr,
-                traceCls->createSignedIntegerFieldClass()->libObjPtr(), nullptr);
-        },
-        "field-class-option-with-selector-field-integer-signed-create:not-null:integer-range-set",
-        mip0Only);
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls = selfComp.createTraceClass();
-
-            bt_field_class_option_with_selector_field_integer_signed_create(
-                traceCls->libObjPtr(), nullptr,
-                traceCls->createSignedIntegerFieldClass()->libObjPtr(),
-                bt2::SignedIntegerRangeSet::create()->libObjPtr());
-        },
-        "field-class-option-with-selector-field-integer-signed-create:integer-range-set-is-not-empty",
-        mip0Only);
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls = selfComp.createTraceClass();
-            const auto ranges = bt2::SignedIntegerRangeSet::create();
-
-            ranges->addRange(0, 0);
-            bt_field_class_option_with_selector_field_integer_signed_create(
-                traceCls->libObjPtr(), nullptr,
-                traceCls->createSignedIntegerFieldClass()->libObjPtr(), ranges->libObjPtr());
-        },
-        "field-class-option-with-selector-field-integer-signed-create:not-null:content-field-class",
-        mip0Only);
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls = selfComp.createTraceClass();
-            const auto contentFc = traceCls->createSignedIntegerFieldClass();
-            const auto ranges = bt2::SignedIntegerRangeSet::create();
-            const auto structFc = traceCls->createStructureFieldClass();
-
-            ranges->addRange(0, 0);
-            structFc->appendMember("m", *contentFc);
-            traceCls->createOptionWithSignedIntegerSelectorFieldClass(
-                *contentFc, *traceCls->createSignedIntegerFieldClass(), *ranges);
-        },
-        "field-class-option-with-selector-field-integer-signed-create:field-class-is-not-part-of-something",
-        mip0Only);
-
-    addPreNoErrorTrigger(
-        triggers,
-        [] {
-            bt_field_class_option_with_selector_field_location_integer_signed_create(
-                nullptr, nullptr, nullptr, nullptr);
-        },
-        "field-class-option-with-selector-field-location-integer-signed-create:no-error");
-
-    addPreTrigger(
-        triggers,
-        [] {
-            bt_field_class_option_with_selector_field_location_integer_signed_create(
-                nullptr, nullptr, nullptr, nullptr);
-        },
-        "field-class-option-with-selector-field-location-integer-signed-create:not-null:trace-class");
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            bt_field_class_option_with_selector_field_location_integer_signed_create(
-                selfComp.createTraceClass()->libObjPtr(), nullptr, nullptr, nullptr);
-        },
-        "field-class-option-with-selector-field-location-integer-signed-create:mip-version-is-valid",
-        mip0Only);
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            bt_field_class_option_with_selector_field_location_integer_signed_create(
-                selfComp.createTraceClass()->libObjPtr(), nullptr, nullptr, nullptr);
-        },
-        "field-class-option-with-selector-field-location-integer-signed-create:not-null:selector-field-location",
-        mip1AndUp);
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls = selfComp.createTraceClass();
-
-            bt_field_class_option_with_selector_field_location_integer_signed_create(
-                traceCls->libObjPtr(), nullptr, createDummyFieldLoc(*traceCls)->libObjPtr(),
-                nullptr);
-        },
-        "field-class-option-with-selector-field-location-integer-signed-create:not-null:integer-range-set",
-        mip1AndUp);
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls = selfComp.createTraceClass();
-            const auto ranges = bt2::SignedIntegerRangeSet::create();
-
-            bt_field_class_option_with_selector_field_location_integer_signed_create(
-                traceCls->libObjPtr(), nullptr, createDummyFieldLoc(*traceCls)->libObjPtr(),
-                ranges->libObjPtr());
-        },
-        "field-class-option-with-selector-field-location-integer-signed-create:integer-range-set-is-not-empty",
-        mip1AndUp);
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls = selfComp.createTraceClass();
-            const auto ranges = bt2::SignedIntegerRangeSet::create();
-
-            ranges->addRange(0, 0);
-            bt_field_class_option_with_selector_field_location_integer_signed_create(
-                traceCls->libObjPtr(), nullptr, createDummyFieldLoc(*traceCls)->libObjPtr(),
-                ranges->libObjPtr());
-        },
-        "field-class-option-with-selector-field-location-integer-signed-create:not-null:content-field-class",
-        mip1AndUp);
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls = selfComp.createTraceClass();
-            const auto contentFc = traceCls->createSignedIntegerFieldClass();
-            const auto ranges = bt2::SignedIntegerRangeSet::create();
-            const auto structFc = traceCls->createStructureFieldClass();
-
-            ranges->addRange(0, 0);
-            structFc->appendMember("m", *contentFc);
-            traceCls->createOptionWithSignedIntegerSelectorFieldLocationFieldClass(
-                *contentFc, *createDummyFieldLoc(*traceCls), *ranges);
-        },
-        "field-class-option-with-selector-field-location-integer-signed-create:field-class-is-not-part-of-something",
-        mip1AndUp);
+    addOptionWithIntSelCreateTriggers<bt2c::Signedness::Signed>(triggers);
+    addOptionWithIntSelFieldLocCreateTriggers<bt2c::Signedness::Signed>(triggers);
 
     addPreTrigger(
         triggers,

@@ -534,6 +534,10 @@ private:
                                       bt2::SignedIntegerFieldClass>;
 
 public:
+    /* `SignednessFuncs` type for the other signedness */
+    using Opposite =
+        SignednessFuncs<_isUnsigned ? bt2c::Signedness::Signed : bt2c::Signedness::Unsigned>;
+
     /* Integer range set type */
     using RangeSet =
         std::conditional_t<_isUnsigned, bt2::UnsignedIntegerRangeSet, bt2::SignedIntegerRangeSet>;
@@ -557,6 +561,30 @@ public:
             return bt_field_class_variant_with_selector_field_integer_unsigned_append_option;
         } else {
             return bt_field_class_variant_with_selector_field_integer_signed_append_option;
+        }
+    });
+
+    /*
+     * Unsigned or signed (depending on `SignednessV`) version of
+     * bt_field_class_option_with_selector_field_integer_*_create().
+     */
+    static inline const auto optionFcCreate = std::invoke([] {
+        if constexpr (_isUnsigned) {
+            return bt_field_class_option_with_selector_field_integer_unsigned_create;
+        } else {
+            return bt_field_class_option_with_selector_field_integer_signed_create;
+        }
+    });
+
+    /*
+     * Unsigned or signed (depending on `SignednessV`) version of
+     * bt_field_class_option_with_selector_field_location_integer_*_create().
+     */
+    static inline const auto optionFcWithFieldLocCreate = std::invoke([] {
+        if constexpr (_isUnsigned) {
+            return bt_field_class_option_with_selector_field_location_integer_unsigned_create;
+        } else {
+            return bt_field_class_option_with_selector_field_location_integer_signed_create;
         }
     });
 
