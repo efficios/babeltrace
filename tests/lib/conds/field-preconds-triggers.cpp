@@ -6,6 +6,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <string_view>
 #include <utility>
 
 #include <babeltrace2/babeltrace.h>
@@ -14,6 +15,7 @@
 #include "cpp-common/bt2/field-location.hpp"
 #include "cpp-common/bt2/integer-range-set.hpp"
 #include "cpp-common/bt2/trace-ir.hpp"
+#include "cpp-common/vendor/fmt/core.h"
 
 #include "conds-triggers.hpp"
 #include "utils.hpp"
@@ -225,6 +227,53 @@ void addNotFrozenFieldTrigger(CondTriggers& triggers, CtxMemberFcFactoryFunc ctx
             tripFunc(firstMember(libCtxFieldPtr));
         },
         condId, mipVersions);
+}
+
+/*
+ * Adds the precondition triggers of
+ * bt_field_variant_with_selector_field_integer_*_borrow_selected_option_class_const(),
+ * where `*` is `unsigned` or `signed`, depending on `SignednessV`.
+ */
+template <bt2c::Signedness SignednessV>
+void addVariantWithIntSelBorrowSelectedOptionClassTriggers(CondTriggers& triggers)
+{
+    using Funcs = SignednessFuncs<SignednessV>;
+
+    const auto condId = [](const std::string_view suffix) {
+        return fmt::format(
+            "field-variant-with-selector-field-integer-{}-borrow-selected-option-class-const:{}",
+            Funcs::name, suffix);
+    };
+
+    addPreTrigger(
+        triggers,
+        [] {
+            Funcs::variantFieldBorrowSelectedOptionClassConst(nullptr);
+        },
+        condId("not-null:field"));
+
+    addWrongFieldTypeTrigger(
+        triggers,
+        [](const auto traceCls) {
+            return traceCls.createBoolFieldClass();
+        },
+        [](auto) {
+        },
+        [](const auto libFieldPtr) {
+            Funcs::variantFieldBorrowSelectedOptionClassConst(libFieldPtr);
+        },
+        condId(fmt::format("is-variant-field-with-{}-selector-field:field", Funcs::name)));
+
+    addEventPayloadFieldTrigger(
+        triggers,
+        [](const auto traceCls) {
+            return structFcWithIntSelVariantFc<SignednessV>(traceCls);
+        },
+        [](const auto libStructFieldPtr) {
+            Funcs::variantFieldBorrowSelectedOptionClassConst(
+                bt_field_structure_borrow_member_field_by_index(libStructFieldPtr, 1));
+        },
+        condId("has-selected-field"));
 }
 
 } /* namespace */
@@ -493,21 +542,8 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         },
         "field-variant-borrow-selected-option-class-const:not-null:field");
 
-    addPreTrigger(
-        triggers,
-        [] {
-            bt_field_variant_with_selector_field_integer_unsigned_borrow_selected_option_class_const(
-                nullptr);
-        },
-        "field-variant-with-selector-field-integer-unsigned-borrow-selected-option-class-const:not-null:field");
-
-    addPreTrigger(
-        triggers,
-        [] {
-            bt_field_variant_with_selector_field_integer_signed_borrow_selected_option_class_const(
-                nullptr);
-        },
-        "field-variant-with-selector-field-integer-signed-borrow-selected-option-class-const:not-null:field");
+    addVariantWithIntSelBorrowSelectedOptionClassTriggers<bt2c::Signedness::Unsigned>(triggers);
+    addVariantWithIntSelBorrowSelectedOptionClassTriggers<bt2c::Signedness::Signed>(triggers);
 
     addPreTrigger(
         triggers,
@@ -1316,32 +1352,6 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](auto) {
         },
         [](const auto libFieldPtr) {
-            bt_field_variant_with_selector_field_integer_unsigned_borrow_selected_option_class_const(
-                libFieldPtr);
-        },
-        "field-variant-with-selector-field-integer-unsigned-borrow-selected-option-class-const:is-variant-field-with-unsigned-selector-field:field");
-
-    addWrongFieldTypeTrigger(
-        triggers,
-        [](const auto traceCls) {
-            return traceCls.createBoolFieldClass();
-        },
-        [](auto) {
-        },
-        [](const auto libFieldPtr) {
-            bt_field_variant_with_selector_field_integer_signed_borrow_selected_option_class_const(
-                libFieldPtr);
-        },
-        "field-variant-with-selector-field-integer-signed-borrow-selected-option-class-const:is-variant-field-with-signed-selector-field:field");
-
-    addWrongFieldTypeTrigger(
-        triggers,
-        [](const auto traceCls) {
-            return traceCls.createBoolFieldClass();
-        },
-        [](auto) {
-        },
-        [](const auto libFieldPtr) {
             bt_field_variant_select_option_by_index(libFieldPtr, 0);
         },
         "field-variant-select-option-by-index:is-variant-field:field");
@@ -1527,31 +1537,6 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
             bt_field_variant_borrow_selected_option_class_const(firstMember(libStructFieldPtr));
         },
         "field-variant-borrow-selected-option-class-const:has-selected-field");
-
-    addEventPayloadFieldTrigger(
-        triggers,
-        [](const auto traceCls) {
-            return structFcWithIntSelVariantFc<bt2c::Signedness::Unsigned>(traceCls);
-        },
-        [](const auto libStructFieldPtr) {
-            bt_field_variant_with_selector_field_integer_unsigned_borrow_selected_option_class_const(
-                bt_field_structure_borrow_member_field_by_index(libStructFieldPtr, 1));
-        },
-        "field-variant-with-selector-field-integer-unsigned-borrow-selected-option-class-const:has-selected-field");
-
-    addEventPayloadFieldTrigger(
-        triggers,
-        [](const auto traceCls) {
-            return structFcWithIntSelVariantFc<bt2c::Signedness::Signed>(traceCls);
-        },
-        [](const auto libStructFieldPtr) {
-            const auto varField =
-                bt_field_structure_borrow_member_field_by_index(libStructFieldPtr, 1);
-
-            bt_field_variant_with_selector_field_integer_signed_borrow_selected_option_class_const(
-                varField);
-        },
-        "field-variant-with-selector-field-integer-signed-borrow-selected-option-class-const:has-selected-field");
 
     addEventPayloadFieldTrigger(
         triggers,

@@ -624,6 +624,18 @@ public:
         }
     });
 
+    /*
+     * Unsigned or signed (depending on `SignednessV`) version of
+     * bt_field_variant_with_selector_field_integer_*_borrow_selected_option_class_const().
+     */
+    static inline const auto variantFieldBorrowSelectedOptionClassConst = std::invoke([] {
+        if constexpr (_isUnsigned) {
+            return bt_field_variant_with_selector_field_integer_unsigned_borrow_selected_option_class_const;
+        } else {
+            return bt_field_variant_with_selector_field_integer_signed_borrow_selected_option_class_const;
+        }
+    });
+
     /* Creates and returns an integer field class from `traceCls` */
     static auto createFc(const bt2::TraceClass traceCls)
     {
