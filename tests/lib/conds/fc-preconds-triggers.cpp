@@ -432,6 +432,90 @@ void addVariantWithIntSelFieldLocCreateTriggers(CondTriggers& triggers)
         condId("not-null:selector-field-location"), mip1AndUp);
 }
 
+/*
+ * Adds the precondition triggers of
+ * bt_field_class_variant_with_selector_field_integer_*_borrow_option_by_name_const(),
+ * where `*` is `unsigned` or `signed`, depending on `SignednessV`.
+ */
+template <bt2c::Signedness SignednessV>
+void addVariantWithIntSelBorrowOptionByNameTriggers(CondTriggers& triggers)
+{
+    using Funcs = SignednessFuncs<SignednessV>;
+
+    const auto condId = [](const std::string_view suffix) {
+        return fmt::format(
+            "field-class-variant-with-selector-field-integer-{}-borrow-option-by-name-const:{}",
+            Funcs::name, suffix);
+    };
+
+    addPreTrigger(
+        triggers,
+        [] {
+            Funcs::variantFcBorrowOptionByNameConst(nullptr, "x");
+        },
+        condId("not-null:field-class"));
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            Funcs::variantFcBorrowOptionByNameConst(createUIntFc(selfComp)->libObjPtr(), "x");
+        },
+        condId(fmt::format("is-variant-field-class-with-{}-integer-selector-field:field-class",
+                           Funcs::name)));
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            const auto traceCls = selfComp.createTraceClass();
+
+            Funcs::variantFcBorrowOptionByNameConst(
+                createIntSelVariantFc<SignednessV>(*traceCls)->libObjPtr(), nullptr);
+        },
+        condId("not-null:name"));
+}
+
+/*
+ * Adds the precondition triggers of
+ * bt_field_class_variant_with_selector_field_integer_*_borrow_option_by_index_const(),
+ * where `*` is `unsigned` or `signed`, depending on `SignednessV`.
+ */
+template <bt2c::Signedness SignednessV>
+void addVariantWithIntSelBorrowOptionByIndexTriggers(CondTriggers& triggers)
+{
+    using Funcs = SignednessFuncs<SignednessV>;
+
+    const auto condId = [](const std::string_view suffix) {
+        return fmt::format(
+            "field-class-variant-with-selector-field-integer-{}-borrow-option-by-index-const:{}",
+            Funcs::name, suffix);
+    };
+
+    addPreTrigger(
+        triggers,
+        [] {
+            Funcs::variantFcBorrowOptionByIndexConst(nullptr, 0);
+        },
+        condId("not-null:field-class"));
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            Funcs::variantFcBorrowOptionByIndexConst(createUIntFc(selfComp)->libObjPtr(), 0);
+        },
+        condId(fmt::format("is-variant-field-class-with-{}-integer-selector-field:field-class",
+                           Funcs::name)));
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            const auto traceCls = selfComp.createTraceClass();
+
+            Funcs::variantFcBorrowOptionByIndexConst(
+                createIntSelVariantFc<SignednessV>(*traceCls)->libObjPtr(), 0);
+        },
+        condId("valid-index"));
+}
+
 } /* namespace */
 
 /*
@@ -2117,109 +2201,11 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-variant-borrow-option-by-index-const:valid-index");
 
-    addPreTrigger(
-        triggers,
-        [] {
-            bt_field_class_variant_with_selector_field_integer_unsigned_borrow_option_by_name_const(
-                nullptr, "x");
-        },
-        "field-class-variant-with-selector-field-integer-unsigned-borrow-option-by-name-const:not-null:field-class");
+    addVariantWithIntSelBorrowOptionByNameTriggers<bt2c::Signedness::Unsigned>(triggers);
+    addVariantWithIntSelBorrowOptionByIndexTriggers<bt2c::Signedness::Unsigned>(triggers);
 
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            bt_field_class_variant_with_selector_field_integer_unsigned_borrow_option_by_name_const(
-                createUIntFc(selfComp)->libObjPtr(), "x");
-        },
-        "field-class-variant-with-selector-field-integer-unsigned-borrow-option-by-name-const:is-variant-field-class-with-unsigned-integer-selector-field:field-class");
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls = selfComp.createTraceClass();
-
-            bt_field_class_variant_with_selector_field_integer_unsigned_borrow_option_by_name_const(
-                createUIntSelVariantFc(*traceCls)->libObjPtr(), nullptr);
-        },
-        "field-class-variant-with-selector-field-integer-unsigned-borrow-option-by-name-const:not-null:name");
-
-    addPreTrigger(
-        triggers,
-        [] {
-            bt_field_class_variant_with_selector_field_integer_unsigned_borrow_option_by_index_const(
-                nullptr, 0);
-        },
-        "field-class-variant-with-selector-field-integer-unsigned-borrow-option-by-index-const:not-null:field-class");
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            bt_field_class_variant_with_selector_field_integer_unsigned_borrow_option_by_index_const(
-                createUIntFc(selfComp)->libObjPtr(), 0);
-        },
-        "field-class-variant-with-selector-field-integer-unsigned-borrow-option-by-index-const:is-variant-field-class-with-unsigned-integer-selector-field:field-class");
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls = selfComp.createTraceClass();
-
-            bt_field_class_variant_with_selector_field_integer_unsigned_borrow_option_by_index_const(
-                createUIntSelVariantFc(*traceCls)->libObjPtr(), 0);
-        },
-        "field-class-variant-with-selector-field-integer-unsigned-borrow-option-by-index-const:valid-index");
-
-    addPreTrigger(
-        triggers,
-        [] {
-            bt_field_class_variant_with_selector_field_integer_signed_borrow_option_by_name_const(
-                nullptr, "x");
-        },
-        "field-class-variant-with-selector-field-integer-signed-borrow-option-by-name-const:not-null:field-class");
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            bt_field_class_variant_with_selector_field_integer_signed_borrow_option_by_name_const(
-                createUIntFc(selfComp)->libObjPtr(), "x");
-        },
-        "field-class-variant-with-selector-field-integer-signed-borrow-option-by-name-const:is-variant-field-class-with-signed-integer-selector-field:field-class");
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls = selfComp.createTraceClass();
-
-            bt_field_class_variant_with_selector_field_integer_signed_borrow_option_by_name_const(
-                createSIntSelVariantFc(*traceCls)->libObjPtr(), nullptr);
-        },
-        "field-class-variant-with-selector-field-integer-signed-borrow-option-by-name-const:not-null:name");
-
-    addPreTrigger(
-        triggers,
-        [] {
-            bt_field_class_variant_with_selector_field_integer_signed_borrow_option_by_index_const(
-                nullptr, 0);
-        },
-        "field-class-variant-with-selector-field-integer-signed-borrow-option-by-index-const:not-null:field-class");
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            bt_field_class_variant_with_selector_field_integer_signed_borrow_option_by_index_const(
-                createUIntFc(selfComp)->libObjPtr(), 0);
-        },
-        "field-class-variant-with-selector-field-integer-signed-borrow-option-by-index-const:is-variant-field-class-with-signed-integer-selector-field:field-class");
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls = selfComp.createTraceClass();
-
-            bt_field_class_variant_with_selector_field_integer_signed_borrow_option_by_index_const(
-                createSIntSelVariantFc(*traceCls)->libObjPtr(), 0);
-        },
-        "field-class-variant-with-selector-field-integer-signed-borrow-option-by-index-const:valid-index");
+    addVariantWithIntSelBorrowOptionByNameTriggers<bt2c::Signedness::Signed>(triggers);
+    addVariantWithIntSelBorrowOptionByIndexTriggers<bt2c::Signedness::Signed>(triggers);
 
     addPreTrigger(
         triggers,
