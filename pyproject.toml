@@ -25,9 +25,6 @@ extend_skip_glob = [
 ]
 length_sort = true
 
-[tool.pyright]
-reportPrivateUsage = false
-
 [tool.pytest.ini_options]
 python_files = [
     "test_*.py",
