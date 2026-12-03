@@ -566,6 +566,18 @@ public:
 
     /*
      * Unsigned or signed (depending on `SignednessV`) version of
+     * bt_field_class_variant_with_selector_field_location_integer_*_create().
+     */
+    static inline const auto variantFcWithFieldLocCreate = std::invoke([] {
+        if constexpr (_isUnsigned) {
+            return bt_field_class_variant_with_selector_field_location_integer_unsigned_create;
+        } else {
+            return bt_field_class_variant_with_selector_field_location_integer_signed_create;
+        }
+    });
+
+    /*
+     * Unsigned or signed (depending on `SignednessV`) version of
      * bt_field_class_option_with_selector_field_integer_*_create().
      */
     static inline const auto optionFcCreate = std::invoke([] {

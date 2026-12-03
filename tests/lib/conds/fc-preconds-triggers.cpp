@@ -388,6 +388,50 @@ void addOptionWithIntSelFieldLocCreateTriggers(CondTriggers& triggers)
         condId("field-class-is-not-part-of-something"), mip1AndUp);
 }
 
+/*
+ * Adds the precondition triggers of
+ * bt_field_class_variant_with_selector_field_location_integer_*_create(),
+ * where `*` is `unsigned` or `signed`, depending on `SignednessV`.
+ */
+template <bt2c::Signedness SignednessV>
+void addVariantWithIntSelFieldLocCreateTriggers(CondTriggers& triggers)
+{
+    using Funcs = SignednessFuncs<SignednessV>;
+
+    const auto condId = [](const std::string_view suffix) {
+        return fmt::format("field-class-variant-with-selector-field-location-integer-{}-create:{}",
+                           Funcs::name, suffix);
+    };
+
+    addPreNoErrorTrigger(
+        triggers,
+        [] {
+            Funcs::variantFcWithFieldLocCreate(nullptr, nullptr);
+        },
+        condId("no-error"));
+
+    addPreTrigger(
+        triggers,
+        [] {
+            Funcs::variantFcWithFieldLocCreate(nullptr, nullptr);
+        },
+        condId("not-null:trace-class"));
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            Funcs::variantFcWithFieldLocCreate(selfComp.createTraceClass()->libObjPtr(), nullptr);
+        },
+        condId("mip-version-is-valid"), mip0Only);
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            Funcs::variantFcWithFieldLocCreate(selfComp.createTraceClass()->libObjPtr(), nullptr);
+        },
+        condId("not-null:selector-field-location"), mip1AndUp);
+}
+
 } /* namespace */
 
 /*
@@ -1883,73 +1927,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         "field-class-variant-without-selector-field-location-create:mip-version-is-valid",
         mip0Only);
 
-    addPreNoErrorTrigger(
-        triggers,
-        [] {
-            bt_field_class_variant_with_selector_field_location_integer_unsigned_create(nullptr,
-                                                                                        nullptr);
-        },
-        "field-class-variant-with-selector-field-location-integer-unsigned-create:no-error");
+    addVariantWithIntSelFieldLocCreateTriggers<bt2c::Signedness::Unsigned>(triggers);
 
-    addPreTrigger(
-        triggers,
-        [] {
-            bt_field_class_variant_with_selector_field_location_integer_unsigned_create(nullptr,
-                                                                                        nullptr);
-        },
-        "field-class-variant-with-selector-field-location-integer-unsigned-create:not-null:trace-class");
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            bt_field_class_variant_with_selector_field_location_integer_unsigned_create(
-                selfComp.createTraceClass()->libObjPtr(), nullptr);
-        },
-        "field-class-variant-with-selector-field-location-integer-unsigned-create:mip-version-is-valid",
-        mip0Only);
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            bt_field_class_variant_with_selector_field_location_integer_unsigned_create(
-                selfComp.createTraceClass()->libObjPtr(), nullptr);
-        },
-        "field-class-variant-with-selector-field-location-integer-unsigned-create:not-null:selector-field-location",
-        mip1AndUp);
-
-    addPreNoErrorTrigger(
-        triggers,
-        [] {
-            bt_field_class_variant_with_selector_field_location_integer_signed_create(nullptr,
-                                                                                      nullptr);
-        },
-        "field-class-variant-with-selector-field-location-integer-signed-create:no-error");
-
-    addPreTrigger(
-        triggers,
-        [] {
-            bt_field_class_variant_with_selector_field_location_integer_signed_create(nullptr,
-                                                                                      nullptr);
-        },
-        "field-class-variant-with-selector-field-location-integer-signed-create:not-null:trace-class");
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            bt_field_class_variant_with_selector_field_location_integer_signed_create(
-                selfComp.createTraceClass()->libObjPtr(), nullptr);
-        },
-        "field-class-variant-with-selector-field-location-integer-signed-create:mip-version-is-valid",
-        mip0Only);
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            bt_field_class_variant_with_selector_field_location_integer_signed_create(
-                selfComp.createTraceClass()->libObjPtr(), nullptr);
-        },
-        "field-class-variant-with-selector-field-location-integer-signed-create:not-null:selector-field-location",
-        mip1AndUp);
+    addVariantWithIntSelFieldLocCreateTriggers<bt2c::Signedness::Signed>(triggers);
 
     addPreNoErrorTrigger(
         triggers,
