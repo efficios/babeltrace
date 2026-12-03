@@ -184,7 +184,7 @@ namespace internal {
  * a character type).
  */
 template <typename T>
-constexpr auto isLegalSafeIntValType =
+inline constexpr auto isLegalSafeIntValType =
     std::is_integral_v<T> && !std::is_same_v<T, bool> && !std::is_same_v<T, char> &&
     !std::is_same_v<T, wchar_t> && !std::is_same_v<T, char16_t> && !std::is_same_v<T, char32_t>;
 
@@ -193,10 +193,10 @@ constexpr auto isLegalSafeIntValType =
  * and policy).
  */
 template <typename T>
-constexpr auto isSafeInt = false;
+inline constexpr auto isSafeInt = false;
 
 template <typename ValT, SafeIntPolicy PolicyV>
-constexpr auto isSafeInt<SafeInt<ValT, PolicyV>> = true;
+inline constexpr auto isSafeInt<SafeInt<ValT, PolicyV>> = true;
 
 /*
  * Returns the plain integer `val` itself.
@@ -286,7 +286,7 @@ constexpr bool isLosslessConvFunc() noexcept
  * any value of `SrcValT` fits `DstValT`.
  */
 template <typename SrcValT, typename DstValT>
-constexpr auto isLosslessConv = isLosslessConvFunc<SrcValT, DstValT>();
+inline constexpr auto isLosslessConv = isLosslessConvFunc<SrcValT, DstValT>();
 
 /*
  * Description of the integer type `ValT` for a failure reason, like "a
@@ -304,7 +304,7 @@ std::string typeDescr()
  * `PolicyV` are `noexcept` (only `SafeIntPolicy::Throw` throws).
  */
 template <SafeIntPolicy PolicyV>
-constexpr auto isNoExcept = PolicyV == SafeIntPolicy::AssertDbg;
+inline constexpr auto isNoExcept = PolicyV == SafeIntPolicy::AssertDbg;
 
 /*
  * Fails, according to `PolicyV`, if `ok` is false.
@@ -339,7 +339,7 @@ constexpr void check([[maybe_unused]] const bool ok,
  * width: whether `std::int64_t` is one or the other varies.
  */
 template <typename ValAT, typename ValBT>
-constexpr auto areCompatValTypes =
+inline constexpr auto areCompatValTypes =
     std::is_signed_v<ValAT> == std::is_signed_v<ValBT> && sizeof(ValAT) == sizeof(ValBT);
 
 /*
