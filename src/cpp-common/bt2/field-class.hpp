@@ -43,6 +43,12 @@ template <typename LibObjT>
 class CommonIntegerFieldClass;
 
 template <typename LibObjT>
+class CommonUnsignedIntegerFieldClass;
+
+template <typename LibObjT>
+class CommonSignedIntegerFieldClass;
+
+template <typename LibObjT>
 class ConstEnumerationFieldClassMapping;
 
 using ConstUnsignedEnumerationFieldClassMapping =
@@ -404,6 +410,16 @@ public:
         return CommonIntegerFieldClass<LibObjT> {this->libObjPtr()};
     }
 
+    CommonUnsignedIntegerFieldClass<LibObjT> asUnsignedInteger() const noexcept
+    {
+        return CommonUnsignedIntegerFieldClass<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonSignedIntegerFieldClass<LibObjT> asSignedInteger() const noexcept
+    {
+        return CommonSignedIntegerFieldClass<LibObjT> {this->libObjPtr()};
+    }
+
     CommonEnumerationFieldClass<LibObjT> asEnumeration() const noexcept
     {
         return CommonEnumerationFieldClass<LibObjT> {this->libObjPtr()};
@@ -684,7 +700,11 @@ WISE_ENUM_CLASS(DisplayBase,
  * • `IntegerFieldClass`
  * • `ConstIntegerFieldClass`
  *
- * Base of `CommonEnumerationFieldClass`.
+ * Base of:
+ *
+ * • `CommonUnsignedIntegerFieldClass`
+ * • `CommonSignedIntegerFieldClass`
+ * • `CommonEnumerationFieldClass`
  */
 template <typename LibObjT>
 class CommonIntegerFieldClass : public CommonFieldClass<LibObjT>
@@ -767,6 +787,80 @@ using IntegerFieldClass = CommonIntegerFieldClass<bt_field_class>;
 using ConstIntegerFieldClass = CommonIntegerFieldClass<const bt_field_class>;
 
 /*
+ * Wraps a field class of type
+ * `BT_FIELD_CLASS_TYPE_UNSIGNED_INTEGER`.
+ *
+ * Template for:
+ *
+ * • `UnsignedIntegerFieldClass`
+ * • `ConstUnsignedIntegerFieldClass`
+ *
+ * Base of `CommonSpecificEnumerationFieldClass` for an unsigned
+ * enumeration field class.
+ */
+template <typename LibObjT>
+class CommonUnsignedIntegerFieldClass : public CommonIntegerFieldClass<LibObjT>
+{
+public:
+    using Shared = SharedFieldClass<CommonUnsignedIntegerFieldClass, LibObjT>;
+
+    explicit CommonUnsignedIntegerFieldClass(LibObjT * const libObjPtr) noexcept
+        : CommonIntegerFieldClass<LibObjT> {libObjPtr}
+    {
+        BT_ASSERT_DBG(this->isUnsignedInteger());
+    }
+
+    /*
+     * Builds a `ConstUnsignedIntegerFieldClass` from an
+     * `UnsignedIntegerFieldClass`.
+     */
+    template <typename OtherLibObjT>
+    CommonUnsignedIntegerFieldClass(const CommonUnsignedIntegerFieldClass<OtherLibObjT> fc) noexcept
+        : CommonIntegerFieldClass<LibObjT> {fc}
+    {
+    }
+};
+
+/*
+ * Wraps a field class of type `BT_FIELD_CLASS_TYPE_SIGNED_INTEGER`.
+ *
+ * Template for:
+ *
+ * • `SignedIntegerFieldClass`
+ * • `ConstSignedIntegerFieldClass`
+ *
+ * Base of `CommonSpecificEnumerationFieldClass` for a signed
+ * enumeration field class.
+ */
+template <typename LibObjT>
+class CommonSignedIntegerFieldClass : public CommonIntegerFieldClass<LibObjT>
+{
+public:
+    using Shared = SharedFieldClass<CommonSignedIntegerFieldClass, LibObjT>;
+
+    explicit CommonSignedIntegerFieldClass(LibObjT * const libObjPtr) noexcept
+        : CommonIntegerFieldClass<LibObjT> {libObjPtr}
+    {
+        BT_ASSERT_DBG(this->isSignedInteger());
+    }
+
+    /*
+     * Builds a `ConstSignedIntegerFieldClass` from a
+     * `SignedIntegerFieldClass`.
+     */
+    template <typename OtherLibObjT>
+    CommonSignedIntegerFieldClass(const CommonSignedIntegerFieldClass<OtherLibObjT> fc) noexcept
+        : CommonIntegerFieldClass<LibObjT> {fc}
+    {
+    }
+};
+
+using UnsignedIntegerFieldClass = CommonUnsignedIntegerFieldClass<bt_field_class>;
+using ConstUnsignedIntegerFieldClass = CommonUnsignedIntegerFieldClass<const bt_field_class>;
+using SignedIntegerFieldClass = CommonSignedIntegerFieldClass<bt_field_class>;
+using ConstSignedIntegerFieldClass = CommonSignedIntegerFieldClass<const bt_field_class>;
+
+/*
  * Wraps an enumeration field class mapping (unsigned or signed).
  *
  * Template for:
@@ -820,8 +914,6 @@ public:
  *
  * • `EnumerationFieldClass`
  * • `ConstEnumerationFieldClass`
- *
- * Base of `CommonSpecificEnumerationFieldClass`.
  */
 template <typename LibObjT>
 class CommonEnumerationFieldClass : public CommonIntegerFieldClass<LibObjT>
@@ -841,6 +933,23 @@ public:
      */
     template <typename OtherLibObjT>
     CommonEnumerationFieldClass(const CommonEnumerationFieldClass<OtherLibObjT> fc) noexcept
+        : CommonIntegerFieldClass<LibObjT> {fc}
+    {
+    }
+
+    /*
+     * Builds one of:
+     *
+     * • An `EnumerationFieldClass` from an
+     *   `UnsignedEnumerationFieldClass` or a
+     *   `SignedEnumerationFieldClass`.
+     *
+     * • A `ConstEnumerationFieldClass` from any of those or their const
+     *   versions.
+     */
+    template <typename OtherLibObjT, typename MappingT>
+    CommonEnumerationFieldClass(
+        const CommonSpecificEnumerationFieldClass<OtherLibObjT, MappingT> fc) noexcept
         : CommonIntegerFieldClass<LibObjT> {fc}
     {
     }
@@ -869,11 +978,18 @@ public:
  * • `ConstSignedEnumerationFieldClassMapping`
  */
 template <typename LibObjT, typename MappingT>
-class CommonSpecificEnumerationFieldClass final : public CommonEnumerationFieldClass<LibObjT>
+class CommonSpecificEnumerationFieldClass final :
+    public std::conditional_t<std::is_same_v<MappingT, ConstUnsignedEnumerationFieldClassMapping>,
+                              CommonUnsignedIntegerFieldClass<LibObjT>,
+                              CommonSignedIntegerFieldClass<LibObjT>>
 {
 private:
     static constexpr auto _isUnsigned =
         std::is_same_v<MappingT, ConstUnsignedEnumerationFieldClassMapping>;
+
+    using _ThisSpecificIntegerFieldClass =
+        std::conditional_t<_isUnsigned, CommonUnsignedIntegerFieldClass<LibObjT>,
+                           CommonSignedIntegerFieldClass<LibObjT>>;
 
 public:
     using Shared = SharedFieldClass<CommonSpecificEnumerationFieldClass, LibObjT>;
@@ -881,7 +997,7 @@ public:
     using Mapping = MappingT;
 
     explicit CommonSpecificEnumerationFieldClass(LibObjT * const libObjPtr) noexcept
-        : CommonEnumerationFieldClass<LibObjT> {libObjPtr}
+        : _ThisSpecificIntegerFieldClass {libObjPtr}
     {
         BT_ASSERT_DBG(this->isEnumeration());
     }
@@ -898,8 +1014,13 @@ public:
     template <typename OtherLibObjT>
     CommonSpecificEnumerationFieldClass(
         const CommonSpecificEnumerationFieldClass<OtherLibObjT, MappingT> fc) noexcept
-        : CommonEnumerationFieldClass<LibObjT> {fc}
+        : _ThisSpecificIntegerFieldClass {fc}
     {
+    }
+
+    std::uint64_t length() const noexcept
+    {
+        return bt_field_class_enumeration_get_mapping_count(this->libObjPtr());
     }
 
     Mapping operator[](const std::uint64_t index) const noexcept

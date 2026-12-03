@@ -465,7 +465,8 @@ class CommonUnsignedIntegerField : public CommonField<LibObjT>
 {
 public:
     using Value = std::uint64_t;
-    using Class = internal::DepType<LibObjT, IntegerFieldClass, ConstIntegerFieldClass>;
+    using Class =
+        internal::DepType<LibObjT, UnsignedIntegerFieldClass, ConstUnsignedIntegerFieldClass>;
 
     explicit CommonUnsignedIntegerField(LibObjT * const libObjPtr) noexcept
         : CommonField<LibObjT> {libObjPtr}
@@ -527,7 +528,7 @@ class CommonSignedIntegerField : public CommonField<LibObjT>
 {
 public:
     using Value = std::int64_t;
-    using Class = internal::DepType<LibObjT, IntegerFieldClass, ConstIntegerFieldClass>;
+    using Class = internal::DepType<LibObjT, SignedIntegerFieldClass, ConstSignedIntegerFieldClass>;
 
     explicit CommonSignedIntegerField(LibObjT * const libObjPtr) noexcept
         : CommonField<LibObjT> {libObjPtr}

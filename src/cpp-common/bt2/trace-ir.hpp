@@ -1220,19 +1220,19 @@ public:
             bt_field_class_bit_array_create(this->libObjPtr(), length));
     }
 
-    IntegerFieldClass::Shared createUnsignedIntegerFieldClass() const
+    UnsignedIntegerFieldClass::Shared createUnsignedIntegerFieldClass() const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        return internal::sharedFromCreatedObjPtr<IntegerFieldClass>(
+        return internal::sharedFromCreatedObjPtr<UnsignedIntegerFieldClass>(
             bt_field_class_integer_unsigned_create(this->libObjPtr()));
     }
 
-    IntegerFieldClass::Shared createSignedIntegerFieldClass() const
+    SignedIntegerFieldClass::Shared createSignedIntegerFieldClass() const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        return internal::sharedFromCreatedObjPtr<IntegerFieldClass>(
+        return internal::sharedFromCreatedObjPtr<SignedIntegerFieldClass>(
             bt_field_class_integer_signed_create(this->libObjPtr()));
     }
 
