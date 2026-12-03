@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # Copyright (C) 2019-2026 EfficiOS Inc.
 
+import types
+
 import bt2
 import pytest
 import bt_tests_utils as btu
@@ -58,6 +60,42 @@ class TestClassDef:
 
             class MySink(bt2.UserSinkComponent):
                 pass
+
+    # A user class having the same name as a base class of `bt2` must
+    # still be checked.
+    def test_incomplete_src_named_like_base(self):
+        with pytest.raises(bt2.IncompleteUserClass):
+
+            class UserSourceComponent(bt2.UserSourceComponent):
+                pass
+
+    def test_incomplete_flt_named_like_base(self):
+        with pytest.raises(bt2.IncompleteUserClass):
+
+            class UserFilterComponent(bt2.UserFilterComponent):
+                pass
+
+    def test_incomplete_sink_named_like_base(self):
+        with pytest.raises(bt2.IncompleteUserClass):
+
+            class UserSinkComponent(bt2.UserSinkComponent):
+                pass
+
+    def test_incomplete_named_like_common_base(self):
+        with pytest.raises(bt2.IncompleteUserClass):
+
+            class UserComponent(bt2.UserComponent):
+                pass
+
+    # A class which types.new_class() creates doesn't have a `__module__`
+    # entry in its namespace, but it's still a user class.
+    def test_minimal_sink_new_class(self):
+        def exec_body(ns: dict):
+            ns["_user_consume"] = lambda self: None
+
+        sink_cls = types.new_class("MySink", (bt2.UserSinkComponent,), {}, exec_body)
+        graph = bt2.Graph()
+        graph.add_component(sink_cls, "sink")
 
     def test_minimal_src(self):
         class MySrc(

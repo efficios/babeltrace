@@ -488,16 +488,9 @@ class _UserComponentType(type):
     def __init__(cls, class_name, bases, namespace, **kwargs):
         super().__init__(class_name, bases, namespace)
 
-        # skip our own bases; they are never directly instantiated by the user
-        own_bases = (
-            "UserComponent",
-            "_UserFilterSinkComponent",
-            "UserSourceComponent",
-            "UserFilterComponent",
-            "UserSinkComponent",
-        )
-
-        if class_name in own_bases:
+        # Skip our own bases, which the class statements of this module
+        # define: they're never directly instantiated by the user.
+        if namespace.get("__module__") == __name__:
             return
 
         comp_cls_name = kwargs.get("name", class_name)
