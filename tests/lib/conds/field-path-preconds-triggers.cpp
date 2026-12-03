@@ -39,7 +39,8 @@ void addFieldPathPreCondsTriggers(CondTriggers& triggers)
         },
         "field-path-borrow-item-by-index-const:not-null:field-path");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
             const auto streamCls = traceCls->createStreamClass();
@@ -58,7 +59,7 @@ void addFieldPathPreCondsTriggers(CondTriggers& triggers)
 
             bt_field_path_borrow_item_by_index_const(fieldPath, 1);
         },
-        CondTrigger::Type::Pre, "field-path-borrow-item-by-index-const:valid-index", 0));
+        "field-path-borrow-item-by-index-const:valid-index", mip0Only);
 
     addPreTrigger(
         triggers,
@@ -74,7 +75,8 @@ void addFieldPathPreCondsTriggers(CondTriggers& triggers)
         },
         "field-path-item-index-get-index:not-null:field-path-item");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
             const auto payloadFc = traceCls->createStructureFieldClass();
@@ -98,5 +100,5 @@ void addFieldPathPreCondsTriggers(CondTriggers& triggers)
             bt_field_path_item_index_get_index(
                 bt_field_path_borrow_item_by_index_const(fieldPath, 1));
         },
-        CondTrigger::Type::Pre, "field-path-item-index-get-index:is-index-field-path-item", 0));
+        "field-path-item-index-get-index:is-index-field-path-item", mip0Only);
 }

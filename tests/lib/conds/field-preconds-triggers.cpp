@@ -23,7 +23,8 @@ using BuildFcFunc = std::function<bt2::StructureFieldClass::Shared(bt2::TraceCla
 using FieldTripFunc = std::function<void(bt_field *)>;
 
 /*
- * Adds an event payload field trigger.
+ * Adds an event payload field trigger for each MIP version of
+ * `mipVersions` (see addRunInMsgIterInitTrigger()).
  *
  * Builds a trace IR with a single event class whose payload field class
  * is produced by `buildPayloadFcFunc`, instantiates an event message
@@ -32,9 +33,10 @@ using FieldTripFunc = std::function<void(bt_field *)>;
  */
 void addEventPayloadFieldTrigger(CondTriggers& triggers, BuildFcFunc buildPayloadFcFunc,
                                  FieldTripFunc tripFunc, const std::string& condId,
-                                 const std::uint64_t mipVersion = 0)
+                                 const MipVersionRange mipVersions = allMipVersions)
 {
-    triggers.emplace_back(makeRunInMsgIterInitTrigger(
+    addRunInMsgIterInitTrigger(
+        triggers,
         [buildPayloadFcFunc = std::move(buildPayloadFcFunc),
          tripFunc = std::move(tripFunc)](const auto selfMsgIter) {
             const auto traceCls = selfMsgIter.component().createTraceClass();
@@ -53,13 +55,14 @@ void addEventPayloadFieldTrigger(CondTriggers& triggers, BuildFcFunc buildPayloa
 
             tripFunc(field);
         },
-        CondTrigger::Type::Pre, condId, mipVersion));
+        condId, mipVersions);
 }
 
 /*
- * Adds a frozen packet context field trigger.
+ * Adds a frozen packet context field trigger for each MIP version of
+ * `mipVersions` (see addRunInMsgIterInitTrigger()).
  *
- * Builds a trace IR (MIP 0) where the stream class supports packets and
+ * Builds a trace IR where the stream class supports packets and
  * its packet context field class is produced by `buildPacketCtxFc`,
  * creates a packet beginning message (which freezes the packet and its
  * context field), then calls `tripFunc` with the raw `bt_field` pointer
@@ -67,9 +70,10 @@ void addEventPayloadFieldTrigger(CondTriggers& triggers, BuildFcFunc buildPayloa
  */
 void addFrozenPacketCtxFieldTrigger(CondTriggers& triggers, BuildFcFunc buildPacketCtxFc,
                                     FieldTripFunc tripFunc, const std::string& condId,
-                                    const std::uint64_t mipVersion = 0)
+                                    const MipVersionRange mipVersions = allMipVersions)
 {
-    triggers.emplace_back(makeRunInMsgIterInitTrigger(
+    addRunInMsgIterInitTrigger(
+        triggers,
         [buildPacketCtxFc = std::move(buildPacketCtxFc),
          tripFunc = std::move(tripFunc)](const auto selfMsgIter) {
             const auto traceCls = selfMsgIter.component().createTraceClass();
@@ -96,7 +100,7 @@ void addFrozenPacketCtxFieldTrigger(CondTriggers& triggers, BuildFcFunc buildPac
             /* Run the test against the now-frozen context field */
             tripFunc(ctxField);
         },
-        CondTrigger::Type::Pre, condId, mipVersion));
+        condId, mipVersions);
 }
 
 /*
@@ -122,7 +126,8 @@ bt_field *firstMember(bt_field * const structField) noexcept
 }
 
 /*
- * Adds an `is-*-field:field` trigger.
+ * Adds an `is-*-field:field` trigger for each MIP version of
+ * `mipVersions` (see addEventPayloadFieldTrigger()).
  *
  * Builds a structure field with a single member of the wrong field
  * class produced by `wrongMemberFcFactoryFunc`, calls
@@ -134,7 +139,8 @@ template <typename WrongMemberFcFactoryFunc, typename PreSetFunc, typename TripF
 void addWrongFieldTypeTrigger(CondTriggers& triggers,
                               WrongMemberFcFactoryFunc wrongMemberFcFactoryFunc,
                               PreSetFunc preSetMemberFunc, TripFunc tripFunc,
-                              const std::string& condId, const std::uint64_t mipVersion = 0)
+                              const std::string& condId,
+                              const MipVersionRange mipVersions = allMipVersions)
 {
     addEventPayloadFieldTrigger(
         triggers,
@@ -148,11 +154,12 @@ void addWrongFieldTypeTrigger(CondTriggers& triggers,
             preSetFunc(field);
             call(field);
         },
-        condId, mipVersion);
+        condId, mipVersions);
 }
 
 /*
- * Adds a `not-frozen:field` trigger.
+ * Adds a `not-frozen:field` trigger for each MIP version of
+ * `mipVersions` (see addFrozenPacketCtxFieldTrigger()).
  *
  * Builds a packet context whose single member field class is produced
  * by `ctxMemberFcFactoryFunc` (so creating the packet beginning message
@@ -162,7 +169,7 @@ void addWrongFieldTypeTrigger(CondTriggers& triggers,
 template <typename CtxMemberFcFactoryFunc, typename TripFunc>
 void addNotFrozenFieldTrigger(CondTriggers& triggers, CtxMemberFcFactoryFunc ctxMemberFcFactoryFunc,
                               TripFunc tripFunc, const std::string& condId,
-                              const std::uint64_t mipVersion = 0)
+                              const MipVersionRange mipVersions = allMipVersions)
 {
     addFrozenPacketCtxFieldTrigger(
         triggers,
@@ -172,7 +179,7 @@ void addNotFrozenFieldTrigger(CondTriggers& triggers, CtxMemberFcFactoryFunc ctx
         [tripFunc = std::move(tripFunc)](const auto libCtxFieldPtr) {
             tripFunc(firstMember(libCtxFieldPtr));
         },
-        condId, mipVersion);
+        condId, mipVersions);
 }
 
 } /* namespace */
@@ -565,7 +572,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
                 bt_field_string_append(firstMember(libStructFieldPtr), "x");
             });
         },
-        "field-string-append:no-error");
+        "field-string-append:no-error", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -581,7 +588,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
 
             bt_field_bit_array_get_active_flag_labels(bitArrayField, nullptr, &count);
         },
-        "field-bit-array-get-active-flag-labels:not-null:label-array-output", 1);
+        "field-bit-array-get-active-flag-labels:not-null:label-array-output", mip1AndUp);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -597,7 +604,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
 
             bt_field_bit_array_get_active_flag_labels(bitArrayField, &labels, nullptr);
         },
-        "field-bit-array-get-active-flag-labels:not-null:count-output", 1);
+        "field-bit-array-get-active-flag-labels:not-null:count-output", mip1AndUp);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -614,7 +621,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
 
             bt_field_bit_array_get_active_flag_labels(bitArrayField, &labels, &count);
         },
-        "field-bit-array-get-active-flag-labels:mip-version-is-valid");
+        "field-bit-array-get-active-flag-labels:mip-version-is-valid", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -627,7 +634,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
             bt_field_enumeration_unsigned_get_mapping_labels(firstMember(libStructFieldPtr),
                                                              nullptr, &count);
         },
-        "field-enumeration-unsigned-get-mapping-labels:not-null:label-array-output");
+        "field-enumeration-unsigned-get-mapping-labels:not-null:label-array-output", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -640,7 +647,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
             bt_field_enumeration_unsigned_get_mapping_labels(firstMember(libStructFieldPtr),
                                                              &labels, nullptr);
         },
-        "field-enumeration-unsigned-get-mapping-labels:not-null:count-output");
+        "field-enumeration-unsigned-get-mapping-labels:not-null:count-output", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -653,7 +660,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
             bt_field_enumeration_signed_get_mapping_labels(firstMember(libStructFieldPtr), nullptr,
                                                            &count);
         },
-        "field-enumeration-signed-get-mapping-labels:not-null:label-array-output");
+        "field-enumeration-signed-get-mapping-labels:not-null:label-array-output", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -666,7 +673,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
             bt_field_enumeration_signed_get_mapping_labels(firstMember(libStructFieldPtr), &labels,
                                                            nullptr);
         },
-        "field-enumeration-signed-get-mapping-labels:not-null:count-output");
+        "field-enumeration-signed-get-mapping-labels:not-null:count-output", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -676,7 +683,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libStructFieldPtr) {
             bt_field_string_set_value(firstMember(libStructFieldPtr), nullptr);
         },
-        "field-string-set-value:not-null:value");
+        "field-string-set-value:not-null:value", mip0Only);
 
     addPreTrigger(
         triggers,
@@ -693,7 +700,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libStructFieldPtr) {
             bt_field_structure_borrow_member_field_by_name(libStructFieldPtr, nullptr);
         },
-        "field-structure-borrow-member-field-by-name:not-null:member-name");
+        "field-structure-borrow-member-field-by-name:not-null:member-name", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -703,7 +710,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libStructFieldPtr) {
             bt_field_structure_borrow_member_field_by_name_const(libStructFieldPtr, nullptr);
         },
-        "field-structure-borrow-member-field-by-name-const:not-null:member-name");
+        "field-structure-borrow-member-field-by-name-const:not-null:member-name", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -713,7 +720,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libStructFieldPtr) {
             bt_field_bool_get_value(firstMember(libStructFieldPtr));
         },
-        "field-bool-get-value:is-field-set:field");
+        "field-bool-get-value:is-field-set:field", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -723,7 +730,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libStructFieldPtr) {
             bt_field_bit_array_get_value_as_integer(firstMember(libStructFieldPtr));
         },
-        "field-bit-array-get-value-as-integer:is-field-set:field");
+        "field-bit-array-get-value-as-integer:is-field-set:field", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -737,7 +744,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
             bt_field_bit_array_get_active_flag_labels(firstMember(libStructFieldPtr), &labels,
                                                       &count);
         },
-        "field-bit-array-get-active-flag-labels:is-field-set:field", 1);
+        "field-bit-array-get-active-flag-labels:is-field-set:field", mip1AndUp);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -747,7 +754,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libStructFieldPtr) {
             bt_field_integer_signed_get_value(firstMember(libStructFieldPtr));
         },
-        "field-integer-signed-get-value:is-field-set:field");
+        "field-integer-signed-get-value:is-field-set:field", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -757,7 +764,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libStructFieldPtr) {
             bt_field_integer_unsigned_get_value(firstMember(libStructFieldPtr));
         },
-        "field-integer-unsigned-get-value:is-field-set:field");
+        "field-integer-unsigned-get-value:is-field-set:field", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -767,7 +774,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libStructFieldPtr) {
             bt_field_real_single_precision_get_value(firstMember(libStructFieldPtr));
         },
-        "field-real-single-precision-get-value:is-field-set:field");
+        "field-real-single-precision-get-value:is-field-set:field", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -777,7 +784,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libStructFieldPtr) {
             bt_field_real_double_precision_get_value(firstMember(libStructFieldPtr));
         },
-        "field-real-double-precision-get-value:is-field-set:field");
+        "field-real-double-precision-get-value:is-field-set:field", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -791,7 +798,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
             bt_field_enumeration_unsigned_get_mapping_labels(firstMember(libStructFieldPtr),
                                                              &labels, &count);
         },
-        "field-enumeration-unsigned-get-mapping-labels:is-field-set:field");
+        "field-enumeration-unsigned-get-mapping-labels:is-field-set:field", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -805,7 +812,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
             bt_field_enumeration_signed_get_mapping_labels(firstMember(libStructFieldPtr), &labels,
                                                            &count);
         },
-        "field-enumeration-signed-get-mapping-labels:is-field-set:field");
+        "field-enumeration-signed-get-mapping-labels:is-field-set:field", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -815,7 +822,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libStructFieldPtr) {
             bt_field_string_get_value(firstMember(libStructFieldPtr));
         },
-        "field-string-get-value:is-field-set:field");
+        "field-string-get-value:is-field-set:field", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -825,7 +832,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libStructFieldPtr) {
             bt_field_string_get_length(firstMember(libStructFieldPtr));
         },
-        "field-string-get-length:is-field-set:field");
+        "field-string-get-length:is-field-set:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -838,7 +845,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_bool_get_value(libFieldPtr);
         },
-        "field-bool-get-value:is-boolean-field:field");
+        "field-bool-get-value:is-boolean-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -850,7 +857,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_bool_set_value(libFieldPtr, BT_TRUE);
         },
-        "field-bool-set-value:is-boolean-field:field");
+        "field-bool-set-value:is-boolean-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -863,7 +870,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_bit_array_get_value_as_integer(libFieldPtr);
         },
-        "field-bit-array-get-value-as-integer:is-bit-array-field:field");
+        "field-bit-array-get-value-as-integer:is-bit-array-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -875,7 +882,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_bit_array_set_value_as_integer(libFieldPtr, 0);
         },
-        "field-bit-array-set-value-as-integer:is-bit-array-field:field");
+        "field-bit-array-set-value-as-integer:is-bit-array-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -891,7 +898,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
 
             bt_field_bit_array_get_active_flag_labels(libFieldPtr, &labels, &count);
         },
-        "field-bit-array-get-active-flag-labels:is-bit-array-field:field", 1);
+        "field-bit-array-get-active-flag-labels:is-bit-array-field:field", mip1AndUp);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -904,7 +911,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_integer_signed_get_value(libFieldPtr);
         },
-        "field-integer-signed-get-value:is-signed-integer-field:field");
+        "field-integer-signed-get-value:is-signed-integer-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -916,7 +923,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_integer_signed_set_value(libFieldPtr, 0);
         },
-        "field-integer-signed-set-value:is-signed-integer-field:field");
+        "field-integer-signed-set-value:is-signed-integer-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -929,7 +936,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_integer_unsigned_get_value(libFieldPtr);
         },
-        "field-integer-unsigned-get-value:is-unsigned-integer-field:field");
+        "field-integer-unsigned-get-value:is-unsigned-integer-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -941,7 +948,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_integer_unsigned_set_value(libFieldPtr, 0);
         },
-        "field-integer-unsigned-set-value:is-unsigned-integer-field:field");
+        "field-integer-unsigned-set-value:is-unsigned-integer-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -954,7 +961,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_real_single_precision_get_value(libFieldPtr);
         },
-        "field-real-single-precision-get-value:is-single-precision-real-field:field");
+        "field-real-single-precision-get-value:is-single-precision-real-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -967,7 +974,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_real_double_precision_get_value(libFieldPtr);
         },
-        "field-real-double-precision-get-value:is-double-precision-real-field:field");
+        "field-real-double-precision-get-value:is-double-precision-real-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -979,7 +986,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_real_single_precision_set_value(libFieldPtr, 0.0f);
         },
-        "field-real-single-precision-set-value:is-single-precision-real-field:field");
+        "field-real-single-precision-set-value:is-single-precision-real-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -991,7 +998,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_real_double_precision_set_value(libFieldPtr, 0.0);
         },
-        "field-real-double-precision-set-value:is-double-precision-real-field:field");
+        "field-real-double-precision-set-value:is-double-precision-real-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1007,7 +1014,8 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
 
             bt_field_enumeration_unsigned_get_mapping_labels(libFieldPtr, &labels, &count);
         },
-        "field-enumeration-unsigned-get-mapping-labels:is-unsigned-enumeration-field:field");
+        "field-enumeration-unsigned-get-mapping-labels:is-unsigned-enumeration-field:field",
+        mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1023,7 +1031,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
 
             bt_field_enumeration_signed_get_mapping_labels(libFieldPtr, &labels, &count);
         },
-        "field-enumeration-signed-get-mapping-labels:is-signed-enumeration-field:field");
+        "field-enumeration-signed-get-mapping-labels:is-signed-enumeration-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1036,7 +1044,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_string_get_value(libFieldPtr);
         },
-        "field-string-get-value:is-string-field:field");
+        "field-string-get-value:is-string-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1049,7 +1057,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_string_get_length(libFieldPtr);
         },
-        "field-string-get-length:is-string-field:field");
+        "field-string-get-length:is-string-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1061,7 +1069,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_string_set_value(libFieldPtr, "x");
         },
-        "field-string-set-value:is-string-field:field");
+        "field-string-set-value:is-string-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1073,7 +1081,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_string_append_with_length(libFieldPtr, "x", 1);
         },
-        "field-string-append-with-length:is-string-field:field");
+        "field-string-append-with-length:is-string-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1085,7 +1093,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_string_append(libFieldPtr, "x");
         },
-        "field-string-append:is-string-field:field");
+        "field-string-append:is-string-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1097,7 +1105,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_string_clear(libFieldPtr);
         },
-        "field-string-clear:is-string-field:field");
+        "field-string-clear:is-string-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1109,7 +1117,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_array_get_length(libFieldPtr);
         },
-        "field-array-get-length:is-array-field:field");
+        "field-array-get-length:is-array-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1122,7 +1130,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_array_dynamic_set_length(libFieldPtr, 0);
         },
-        "field-array-dynamic-set-length:is-dynamic-array-field:field");
+        "field-array-dynamic-set-length:is-dynamic-array-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1134,7 +1142,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_array_borrow_element_field_by_index(libFieldPtr, 0);
         },
-        "field-array-borrow-element-field-by-index:is-array-field:field");
+        "field-array-borrow-element-field-by-index:is-array-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1146,7 +1154,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_array_borrow_element_field_by_index_const(libFieldPtr, 0);
         },
-        "field-array-borrow-element-field-by-index-const:is-array-field:field");
+        "field-array-borrow-element-field-by-index-const:is-array-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1158,7 +1166,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_structure_borrow_member_field_by_index(libFieldPtr, 0);
         },
-        "field-structure-borrow-member-field-by-index:is-structure-field:field");
+        "field-structure-borrow-member-field-by-index:is-structure-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1170,7 +1178,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_structure_borrow_member_field_by_index_const(libFieldPtr, 0);
         },
-        "field-structure-borrow-member-field-by-index-const:is-structure-field:field");
+        "field-structure-borrow-member-field-by-index-const:is-structure-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1182,7 +1190,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_structure_borrow_member_field_by_name(libFieldPtr, "x");
         },
-        "field-structure-borrow-member-field-by-name:is-structure-field:field");
+        "field-structure-borrow-member-field-by-name:is-structure-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1194,7 +1202,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_structure_borrow_member_field_by_name_const(libFieldPtr, "x");
         },
-        "field-structure-borrow-member-field-by-name-const:is-structure-field:field");
+        "field-structure-borrow-member-field-by-name-const:is-structure-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1206,7 +1214,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_option_set_has_field(libFieldPtr, BT_FALSE);
         },
-        "field-option-set-has-field:is-option-field:field");
+        "field-option-set-has-field:is-option-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1218,7 +1226,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_option_borrow_field(libFieldPtr);
         },
-        "field-option-borrow-field:is-option-field:field");
+        "field-option-borrow-field:is-option-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1230,7 +1238,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_variant_borrow_selected_option_field(libFieldPtr);
         },
-        "field-variant-borrow-selected-option-field:is-variant-field:field");
+        "field-variant-borrow-selected-option-field:is-variant-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1242,7 +1250,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_variant_borrow_selected_option_field_const(libFieldPtr);
         },
-        "field-variant-borrow-selected-option-field-const:is-variant-field:field");
+        "field-variant-borrow-selected-option-field-const:is-variant-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1254,7 +1262,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_variant_borrow_selected_option_class_const(libFieldPtr);
         },
-        "field-variant-borrow-selected-option-class-const:is-variant-field:field");
+        "field-variant-borrow-selected-option-class-const:is-variant-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1267,7 +1275,8 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
             bt_field_variant_with_selector_field_integer_unsigned_borrow_selected_option_class_const(
                 libFieldPtr);
         },
-        "field-variant-with-selector-field-integer-unsigned-borrow-selected-option-class-const:is-variant-field-with-unsigned-selector-field:field");
+        "field-variant-with-selector-field-integer-unsigned-borrow-selected-option-class-const:is-variant-field-with-unsigned-selector-field:field",
+        mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1280,7 +1289,8 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
             bt_field_variant_with_selector_field_integer_signed_borrow_selected_option_class_const(
                 libFieldPtr);
         },
-        "field-variant-with-selector-field-integer-signed-borrow-selected-option-class-const:is-variant-field-with-signed-selector-field:field");
+        "field-variant-with-selector-field-integer-signed-borrow-selected-option-class-const:is-variant-field-with-signed-selector-field:field",
+        mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1292,7 +1302,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_variant_select_option_by_index(libFieldPtr, 0);
         },
-        "field-variant-select-option-by-index:is-variant-field:field");
+        "field-variant-select-option-by-index:is-variant-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1304,7 +1314,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_variant_get_selected_option_index(libFieldPtr);
         },
-        "field-variant-get-selected-option-index:is-variant-field:field");
+        "field-variant-get-selected-option-index:is-variant-field:field", mip0Only);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1316,7 +1326,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_blob_get_data(libFieldPtr);
         },
-        "field-blob-get-data:is-blob-field:field", 1);
+        "field-blob-get-data:is-blob-field:field", mip1AndUp);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1328,7 +1338,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_blob_get_data_const(libFieldPtr);
         },
-        "field-blob-get-data-const:is-blob-field:field", 1);
+        "field-blob-get-data-const:is-blob-field:field", mip1AndUp);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1340,7 +1350,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_blob_dynamic_set_length(libFieldPtr, 0);
         },
-        "field-blob-dynamic-set-length:is-dynamic-blob-field:field", 1);
+        "field-blob-dynamic-set-length:is-dynamic-blob-field:field", mip1AndUp);
 
     addWrongFieldTypeTrigger(
         triggers,
@@ -1352,7 +1362,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_blob_get_length(libFieldPtr);
         },
-        "field-blob-get-length:is-blob-field:field", 1);
+        "field-blob-get-length:is-blob-field:field", mip1AndUp);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -1365,7 +1375,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libStructFieldPtr) {
             bt_field_integer_signed_set_value(firstMember(libStructFieldPtr), 1000);
         },
-        "field-integer-signed-set-value:valid-value-for-field-class-field-value-range");
+        "field-integer-signed-set-value:valid-value-for-field-class-field-value-range", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -1378,7 +1388,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libStructFieldPtr) {
             bt_field_integer_unsigned_set_value(firstMember(libStructFieldPtr), 1000);
         },
-        "field-integer-unsigned-set-value:valid-value-for-field-class-field-value-range");
+        "field-integer-unsigned-set-value:valid-value-for-field-class-field-value-range", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -1390,7 +1400,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libStructFieldPtr) {
             bt_field_array_borrow_element_field_by_index(firstMember(libStructFieldPtr), 99);
         },
-        "field-array-borrow-element-field-by-index:valid-index");
+        "field-array-borrow-element-field-by-index:valid-index", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -1402,7 +1412,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libStructFieldPtr) {
             bt_field_array_borrow_element_field_by_index_const(firstMember(libStructFieldPtr), 99);
         },
-        "field-array-borrow-element-field-by-index-const:valid-index");
+        "field-array-borrow-element-field-by-index-const:valid-index", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -1412,7 +1422,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libStructFieldPtr) {
             bt_field_structure_borrow_member_field_by_index(libStructFieldPtr, 99);
         },
-        "field-structure-borrow-member-field-by-index:valid-index");
+        "field-structure-borrow-member-field-by-index:valid-index", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -1422,7 +1432,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libStructFieldPtr) {
             bt_field_structure_borrow_member_field_by_index_const(libStructFieldPtr, 99);
         },
-        "field-structure-borrow-member-field-by-index-const:valid-index");
+        "field-structure-borrow-member-field-by-index-const:valid-index", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -1435,7 +1445,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libStructFieldPtr) {
             bt_field_variant_select_option_by_index(firstMember(libStructFieldPtr), 99);
         },
-        "field-variant-select-option-by-index:valid-index");
+        "field-variant-select-option-by-index:valid-index", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -1448,7 +1458,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libStructFieldPtr) {
             bt_field_variant_borrow_selected_option_field(firstMember(libStructFieldPtr));
         },
-        "field-variant-borrow-selected-option-field:has-selected-field");
+        "field-variant-borrow-selected-option-field:has-selected-field", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -1461,7 +1471,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libStructFieldPtr) {
             bt_field_variant_borrow_selected_option_field_const(firstMember(libStructFieldPtr));
         },
-        "field-variant-borrow-selected-option-field-const:has-selected-field");
+        "field-variant-borrow-selected-option-field-const:has-selected-field", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -1474,7 +1484,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libStructFieldPtr) {
             bt_field_variant_borrow_selected_option_class_const(firstMember(libStructFieldPtr));
         },
-        "field-variant-borrow-selected-option-class-const:has-selected-field");
+        "field-variant-borrow-selected-option-class-const:has-selected-field", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -1496,7 +1506,8 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
             bt_field_variant_with_selector_field_integer_unsigned_borrow_selected_option_class_const(
                 bt_field_structure_borrow_member_field_by_index(libStructFieldPtr, 1));
         },
-        "field-variant-with-selector-field-integer-unsigned-borrow-selected-option-class-const:has-selected-field");
+        "field-variant-with-selector-field-integer-unsigned-borrow-selected-option-class-const:has-selected-field",
+        mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -1521,7 +1532,8 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
             bt_field_variant_with_selector_field_integer_signed_borrow_selected_option_class_const(
                 varField);
         },
-        "field-variant-with-selector-field-integer-signed-borrow-selected-option-class-const:has-selected-field");
+        "field-variant-with-selector-field-integer-signed-borrow-selected-option-class-const:has-selected-field",
+        mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -1534,7 +1546,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libStructFieldPtr) {
             bt_field_variant_get_selected_option_index(firstMember(libStructFieldPtr));
         },
-        "field-variant-get-selected-option-index:has-selected-field");
+        "field-variant-get-selected-option-index:has-selected-field", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -1544,7 +1556,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libStructFieldPtr) {
             bt_field_string_append_with_length(firstMember(libStructFieldPtr), nullptr, 5);
         },
-        "field-string-append-with-length:value-non-null-when-length-non-zero");
+        "field-string-append-with-length:value-non-null-when-length-non-zero", mip0Only);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -1557,7 +1569,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
             bt_field_string_append_with_length(firstMember(libStructFieldPtr), value,
                                                sizeof(value));
         },
-        "field-string-append-with-length:value-has-no-null-byte");
+        "field-string-append-with-length:value-has-no-null-byte", mip0Only);
 
     addNotFrozenFieldTrigger(
         triggers,
@@ -1567,7 +1579,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_bool_set_value(libFieldPtr, BT_TRUE);
         },
-        "field-bool-set-value:not-frozen:field");
+        "field-bool-set-value:not-frozen:field", mip0Only);
 
     addNotFrozenFieldTrigger(
         triggers,
@@ -1577,7 +1589,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_bit_array_set_value_as_integer(libFieldPtr, 0);
         },
-        "field-bit-array-set-value-as-integer:not-frozen:field");
+        "field-bit-array-set-value-as-integer:not-frozen:field", mip0Only);
 
     addNotFrozenFieldTrigger(
         triggers,
@@ -1587,7 +1599,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_integer_signed_set_value(libFieldPtr, 0);
         },
-        "field-integer-signed-set-value:not-frozen:field");
+        "field-integer-signed-set-value:not-frozen:field", mip0Only);
 
     addNotFrozenFieldTrigger(
         triggers,
@@ -1597,7 +1609,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_integer_unsigned_set_value(libFieldPtr, 0);
         },
-        "field-integer-unsigned-set-value:not-frozen:field");
+        "field-integer-unsigned-set-value:not-frozen:field", mip0Only);
 
     addNotFrozenFieldTrigger(
         triggers,
@@ -1607,7 +1619,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_real_single_precision_set_value(libFieldPtr, 0.0f);
         },
-        "field-real-single-precision-set-value:not-frozen:field");
+        "field-real-single-precision-set-value:not-frozen:field", mip0Only);
 
     addNotFrozenFieldTrigger(
         triggers,
@@ -1617,7 +1629,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_real_double_precision_set_value(libFieldPtr, 0.0);
         },
-        "field-real-double-precision-set-value:not-frozen:field");
+        "field-real-double-precision-set-value:not-frozen:field", mip0Only);
 
     addNotFrozenFieldTrigger(
         triggers,
@@ -1627,7 +1639,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_string_set_value(libFieldPtr, "x");
         },
-        "field-string-set-value:not-frozen:field");
+        "field-string-set-value:not-frozen:field", mip0Only);
 
     addNotFrozenFieldTrigger(
         triggers,
@@ -1637,7 +1649,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_string_append_with_length(libFieldPtr, "x", 1);
         },
-        "field-string-append-with-length:not-frozen:field");
+        "field-string-append-with-length:not-frozen:field", mip0Only);
 
     addNotFrozenFieldTrigger(
         triggers,
@@ -1647,7 +1659,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_string_append(libFieldPtr, "x");
         },
-        "field-string-append:not-frozen:field");
+        "field-string-append:not-frozen:field", mip0Only);
 
     addNotFrozenFieldTrigger(
         triggers,
@@ -1657,7 +1669,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_string_clear(libFieldPtr);
         },
-        "field-string-clear:not-frozen:field");
+        "field-string-clear:not-frozen:field", mip0Only);
 
     addNotFrozenFieldTrigger(
         triggers,
@@ -1668,7 +1680,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_array_dynamic_set_length(libFieldPtr, 0);
         },
-        "field-array-dynamic-set-length:not-frozen:field");
+        "field-array-dynamic-set-length:not-frozen:field", mip0Only);
 
     addNotFrozenFieldTrigger(
         triggers,
@@ -1678,7 +1690,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_option_set_has_field(libFieldPtr, BT_FALSE);
         },
-        "field-option-set-has-field:not-frozen:field");
+        "field-option-set-has-field:not-frozen:field", mip0Only);
 
     addNotFrozenFieldTrigger(
         triggers,
@@ -1691,7 +1703,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_variant_select_option_by_index(libFieldPtr, 0);
         },
-        "field-variant-select-option-by-index:not-frozen:field");
+        "field-variant-select-option-by-index:not-frozen:field", mip0Only);
 
     addNotFrozenFieldTrigger(
         triggers,
@@ -1701,7 +1713,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_blob_dynamic_set_length(libFieldPtr, 0);
         },
-        "field-blob-dynamic-set-length:not-frozen:field", 1);
+        "field-blob-dynamic-set-length:not-frozen:field", mip1AndUp);
 
     addNotFrozenFieldTrigger(
         triggers,
@@ -1711,7 +1723,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libFieldPtr) {
             bt_field_blob_get_data(libFieldPtr);
         },
-        "field-blob-get-data:not-frozen:field", 1);
+        "field-blob-get-data:not-frozen:field", mip1AndUp);
 
     addEventPayloadFieldTrigger(
         triggers,
@@ -1721,5 +1733,5 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
         [](const auto libStructFieldPtr) {
             bt_field_blob_get_data(firstMember(libStructFieldPtr));
         },
-        "field-blob-get-data:blob-field-length-is-set", 1);
+        "field-blob-get-data:blob-field-length-is-set", mip1AndUp);
 }

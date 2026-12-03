@@ -45,7 +45,7 @@ void addPktPreCondsTriggers(CondTriggers& triggers)
         },
         "packet-create:not-null:stream");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -57,5 +57,5 @@ void addPktPreCondsTriggers(CondTriggers& triggers)
              */
             traceCls->createStreamClass()->instantiate(*traceCls->instantiate())->createPacket();
         },
-        "packet-create:stream-class-supports-packets", 0);
+        "packet-create:stream-class-supports-packets");
 }

@@ -5,14 +5,11 @@
 
 #include <cstdint>
 #include <functional>
-#include <string_view>
 #include <utility>
 
 #include <babeltrace2/babeltrace.h>
 
-#include "cpp-common/bt2/mip.hpp"
 #include "cpp-common/bt2/value.hpp"
-#include "cpp-common/vendor/fmt/core.h"
 
 #include "conds-triggers.hpp"
 #include "utils.hpp"
@@ -28,10 +25,11 @@ using FrozenStreamTripFunc = std::function<void(bt_stream *)>;
  * it, then calls `tripFunc` on the frozen stream.
  */
 void addFrozenStreamTrigger(CondTriggers& triggers, FrozenStreamTripFunc tripFunc,
-                            const std::string& condId, const std::uint64_t mipVersion,
-                            const std::string_view nameSuffix = {})
+                            const std::string& condId,
+                            const MipVersionRange mipVersions = allMipVersions)
 {
-    triggers.emplace_back(makeRunInMsgIterNextTrigger(
+    addRunInMsgIterNextTrigger(
+        triggers,
         [tripFunc = std::move(tripFunc)](const auto selfMsgIter, auto& msgs) {
             const auto traceCls = selfMsgIter.component().createTraceClass();
             const auto streamCls = traceCls->createStreamClass();
@@ -52,7 +50,7 @@ void addFrozenStreamTrigger(CondTriggers& triggers, FrozenStreamTripFunc tripFun
              */
             msgs.append(bt2::toShared(*evMsg));
         },
-        CondTrigger::Type::Pre, condId, mipVersion, nameSuffix));
+        condId, mipVersions);
 }
 
 } /* namespace */
@@ -146,15 +144,15 @@ void addStreamPreCondsTriggers(CondTriggers& triggers)
         },
         "stream-set-user-attributes:not-null:stream");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_create(selfComp.createTraceClass()->createStreamClass()->libObjPtr(),
                              nullptr);
         },
-        "stream-create:not-null:trace", 0);
+        "stream-create:not-null:trace");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -163,25 +161,25 @@ void addStreamPreCondsTriggers(CondTriggers& triggers)
             streamCls->assignsAutomaticStreamId(false);
             bt_stream_create(streamCls->libObjPtr(), traceCls->instantiate()->libObjPtr());
         },
-        "stream-create:stream-class-automatically-assigns-stream-ids", 0);
+        "stream-create:stream-class-automatically-assigns-stream-ids");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_create(selfComp.createTraceClass()->createStreamClass()->libObjPtr(),
                              selfComp.createTraceClass()->instantiate()->libObjPtr());
         },
-        "stream-create:trace-class-is-stream-class-trace-class", 0);
+        "stream-create:trace-class-is-stream-class-trace-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_create_with_id(selfComp.createTraceClass()->createStreamClass()->libObjPtr(),
                                      nullptr, 0);
         },
-        "stream-create-with-id:not-null:trace", 0);
+        "stream-create-with-id:not-null:trace");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -190,9 +188,9 @@ void addStreamPreCondsTriggers(CondTriggers& triggers)
             bt_stream_create_with_id(traceCls->createStreamClass()->libObjPtr(),
                                      traceCls->instantiate()->libObjPtr(), 0);
         },
-        "stream-create-with-id:stream-class-does-not-automatically-assigns-stream-ids", 0);
+        "stream-create-with-id:stream-class-does-not-automatically-assigns-stream-ids");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto streamCls = selfComp.createTraceClass()->createStreamClass();
@@ -201,9 +199,9 @@ void addStreamPreCondsTriggers(CondTriggers& triggers)
             bt_stream_create_with_id(streamCls->libObjPtr(),
                                      selfComp.createTraceClass()->instantiate()->libObjPtr(), 0);
         },
-        "stream-create-with-id:trace-class-is-stream-class-trace-class", 0);
+        "stream-create-with-id:trace-class-is-stream-class-trace-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -219,9 +217,9 @@ void addStreamPreCondsTriggers(CondTriggers& triggers)
             /* Second stream: same id (must trip `stream-id-is-unique`) */
             bt_stream_create_with_id(streamCls->libObjPtr(), trace->libObjPtr(), 0);
         },
-        "stream-create-with-id:stream-id-is-unique", 0);
+        "stream-create-with-id:stream-id-is-unique");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -230,9 +228,9 @@ void addStreamPreCondsTriggers(CondTriggers& triggers)
                 traceCls->createStreamClass()->instantiate(*traceCls->instantiate())->libObjPtr(),
                 nullptr);
         },
-        "stream-set-name:not-null:name", 0);
+        "stream-set-name:not-null:name");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -241,9 +239,9 @@ void addStreamPreCondsTriggers(CondTriggers& triggers)
                 traceCls->createStreamClass()->instantiate(*traceCls->instantiate())->libObjPtr(),
                 nullptr);
         },
-        "stream-set-user-attributes:not-null:user-attributes-value-object", 0);
+        "stream-set-user-attributes:not-null:user-attributes-value-object");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -252,23 +250,19 @@ void addStreamPreCondsTriggers(CondTriggers& triggers)
                 traceCls->createStreamClass()->instantiate(*traceCls->instantiate())->libObjPtr(),
                 bt2::BoolValue::create()->libObjPtr());
         },
-        "stream-set-user-attributes:is-map-value:user-attributes", 0);
+        "stream-set-user-attributes:is-map-value:user-attributes");
 
-    for (std::uint64_t mipVersion = 0; mipVersion <= bt2::getMaximalMipVersion(); ++mipVersion) {
-        const auto suffix = fmt::format("mip{}", mipVersion);
+    addFrozenStreamTrigger(
+        triggers,
+        [](const auto libStreamPtr) {
+            bt_stream_set_name(libStreamPtr, "new-name");
+        },
+        "stream-set-name:not-frozen:stream");
 
-        addFrozenStreamTrigger(
-            triggers,
-            [](const auto libStreamPtr) {
-                bt_stream_set_name(libStreamPtr, "new-name");
-            },
-            "stream-set-name:not-frozen:stream", mipVersion, suffix);
-
-        addFrozenStreamTrigger(
-            triggers,
-            [](const auto libStreamPtr) {
-                bt_stream_set_user_attributes(libStreamPtr, bt2::MapValue::create()->libObjPtr());
-            },
-            "stream-set-user-attributes:not-frozen:stream", mipVersion, suffix);
-    }
+    addFrozenStreamTrigger(
+        triggers,
+        [](const auto libStreamPtr) {
+            bt_stream_set_user_attributes(libStreamPtr, bt2::MapValue::create()->libObjPtr());
+        },
+        "stream-set-user-attributes:not-frozen:stream");
 }

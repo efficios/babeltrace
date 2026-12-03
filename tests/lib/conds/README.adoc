@@ -83,12 +83,18 @@ header, so the declarations stay in one place.
   (use these when the violation needs a built
   trace IR, a freshly created event message, or a frozen object such as
   a frozen event class, stream, or packet context field).
-* The `addRunInCompInitTriggerPerMipVersion()` helper which adds one
-  such trigger per supported MIP version, with a `mip__N__` name suffix.
+* The following helpers which add one trigger of the corresponding
+  kind per MIP version of a MIP version range (`MipVersionRange`; all
+  the supported MIP versions by default), with a `mip__N__` name
+  suffix:
+** `addRunInCompInitTrigger()`
+** `addRunInMsgIterInitTrigger()`
+** `addRunInMsgIterNextTrigger()`
+** `addRunInMsgIterNextPostTrigger()`
 * The `withCurrentThreadError()` helper which appends an error to the
   current thread and then invokes the given function, used to trip
   `no-error` preconditions from contexts other than a bare process
-  (typically inside an `addRunInCompInitTriggerPerMipVersion()`
+  (typically inside an `addRunInCompInitTrigger()`
   callback; for plain process-context cases prefer
   `addPreNoErrorTrigger()`).
 * `condMain()`.
@@ -146,7 +152,7 @@ thread error before calling the lambda.
 Both are thin wrappers over `makeSimpleTrigger()`; reach for the raw
 factory only if you need a `Post` trigger or a custom shape.
 
-`makeRunInCompInitTrigger()`::
+`addRunInCompInitTrigger()`::
     For conditions on APIs which require a component context, most
     notably anything that uses a `bt2::SelfComponent`, such as
     creating trace classes, field classes, or messages.
@@ -154,29 +160,46 @@ factory only if you need a `Post` trigger or a custom shape.
 The trigger lambda receives the `bt2::SelfComponent` of a freshly
 initialized source component.
 +
-Pass the target MIP version as the `graphMipVersion` argument so that
-the condition is exercised under the right graph mode. If the
-condition exists at every MIP version, use
-`addRunInCompInitTriggerPerMipVersion()` instead: it emits one trigger
-per supported MIP version, with the right `mip__N__` name suffix on
-each.
+The helper adds one trigger per MIP version of the `mipVersions`
+argument, with the name suffix `mip__N__`, where `__N__` is the MIP
+version. By default, `mipVersions` is `allMipVersions`; pass
+`mip0Only`, `mip1AndUp`, or another `MipVersionRange` when the
+condition only exists for some MIP versions. Pass `extraNameSuffix`
+when more than one trigger shares the same condition ID: the name
+suffix then becomes `mip__N__-__EXTRA__`. An overload takes
+`extraNameSuffix` without `mipVersions`, for all the supported MIP
+versions.
++
+Use the raw `makeRunInCompInitTrigger()` factory only if you need a
+`Post` trigger or a custom shape.
 
-`makeRunInMsgIterInitTrigger()`::
-`makeRunInMsgIterNextTrigger()`::
+`addRunInMsgIterInitTrigger()`::
+`addRunInMsgIterNextTrigger()`::
+`addRunInMsgIterNextPostTrigger()`::
     For conditions you can only trip from inside a running message
     iterator, typically because the violation needs a built trace IR
     plus a freshly created or frozen object.
 +
-`makeRunInMsgIterInitTrigger()` runs the lambda once when the
+`addRunInMsgIterInitTrigger()` runs the lambda once when the
 message iterator initializes, receiving the
 `bt2::SelfMessageIterator` instance.
 +
-`makeRunInMsgIterNextTrigger()` runs it during
+`addRunInMsgIterNextTrigger()` runs it during
 a "`next`" call and additionally receives the `bt2::ConstMessageArray`
 instance to append created messages to (necessary when freezing requires
 that a message stays alive past the violating call).
 +
-Use these instead of writing a one-off `RunIn` subclass.
+`addRunInMsgIterNextPostTrigger()` is the postcondition version of
+`addRunInMsgIterNextTrigger()`.
++
+Those helpers take the same `mipVersions` and `extraNameSuffix`
+parameters as `addRunInCompInitTrigger()` and add one trigger per MIP
+version in the same way.
++
+Use the raw `makeRunInMsgIterInitTrigger()` and
+`makeRunInMsgIterNextTrigger()` factories only if you need a custom
+shape. In any case, use those helpers or factories instead of writing a
+one-off `RunIn` subclass.
 --
 
 . Write the trigger function so that it _violates exactly one
@@ -188,18 +211,24 @@ Don't pile unrelated bad inputs into one trigger:
 when the test fails, you want to know precisely which check
 regressed.
 
-. Pass the matching `CondTrigger::Type` (`Pre` or `Post`) and the
-  condition ID (_without_ the `pre:`/`post:` prefix, which the
-  `CondTrigger` constructor adds itself). The condition ID must match
-  exactly what libbabeltrace2 logs, since `conftest.py` tries to
+. Pass the condition ID (_without_ the `pre:`/`post:` prefix, which
+  the `CondTrigger` constructor adds itself). The condition ID must
+  match exactly what libbabeltrace2 logs, since `conftest.py` tries to
   find it verbatim.
++
+The helpers above imply the condition type (`Pre`, or `Post` for
+`addRunInMsgIterNextPostTrigger()`). When you use a raw factory, also
+pass the matching `CondTrigger::Type` (`Pre` or `Post`).
 
 . Add a name suffix when more than one trigger shares the same
-  condition ID (for example, the same precondition checked under
-  several MIP versions, or the `opt-different-tc` vs.
+  condition ID (for example, the `opt-different-tc` vs.
   `sel-different-tc` variants of a "`same trace class`"
   precondition). The suffix is what disambiguates the resulting
   pytest test name.
++
+The `addRunIn*Trigger()` helpers already add a `mip__N__` name suffix
+to the trigger of each MIP version: pass the additional suffix as their
+`extraNameSuffix` parameter.
 
 After you rebuild `conds-triggers.bin`, you can run your new test with
 pytest. The test name is the trigger name with every non-word

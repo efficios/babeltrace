@@ -57,8 +57,6 @@ bt2::IntegerFieldClass::Shared createFrozenUIntFc(const bt2::SelfComponent selfC
  */
 void addFcPreCondsTriggers(CondTriggers& triggers)
 {
-    const std::uint64_t maxMip = bt2::getMaximalMipVersion();
-
     addPreTrigger(
         triggers,
         [] {
@@ -80,21 +78,19 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-bit-array-create:not-null:trace-class");
 
-    for (std::uint64_t mipVersion = 0; mipVersion <= maxMip; ++mipVersion) {
-        triggers.emplace_back(makeRunInCompInitTrigger(
-            [](const auto selfComp) {
-                selfComp.createTraceClass()->createBitArrayFieldClass(0);
-            },
-            CondTrigger::Type::Pre, "field-class-bit-array-create:valid-length", mipVersion,
-            fmt::format("mip{}-0", mipVersion)));
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            selfComp.createTraceClass()->createBitArrayFieldClass(0);
+        },
+        "field-class-bit-array-create:valid-length", "0");
 
-        triggers.emplace_back(makeRunInCompInitTrigger(
-            [](const auto selfComp) {
-                selfComp.createTraceClass()->createBitArrayFieldClass(65);
-            },
-            CondTrigger::Type::Pre, "field-class-bit-array-create:valid-length", mipVersion,
-            fmt::format("mip{}-gt-64", mipVersion)));
-    }
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            selfComp.createTraceClass()->createBitArrayFieldClass(65);
+        },
+        "field-class-bit-array-create:valid-length", "gt-64");
 
     addPreTrigger(
         triggers,
@@ -103,12 +99,12 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-bit-array-get-length:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_bit_array_get_length(createUIntFc(selfComp)->libObjPtr());
         },
-        "field-class-bit-array-get-length:is-bit-array:field-class", 0);
+        "field-class-bit-array-get-length:is-bit-array:field-class");
 
     addPreTrigger(
         triggers,
@@ -117,19 +113,20 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-bit-array-get-flag-count:not-null:field-class");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_field_class_bit_array_get_flag_count(
                 selfComp.createTraceClass()->createBitArrayFieldClass(8)->libObjPtr());
         },
-        CondTrigger::Type::Pre, "field-class-bit-array-get-flag-count:mip-version-is-valid", 0));
+        "field-class-bit-array-get-flag-count:mip-version-is-valid", mip0Only);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_bit_array_get_flag_count(createUIntFc(selfComp)->libObjPtr());
         },
-        "field-class-bit-array-get-flag-count:is-bit-array:field-class");
+        "field-class-bit-array-get-flag-count:is-bit-array:field-class", mip1AndUp);
 
     addPreNoErrorTrigger(
         triggers,
@@ -145,31 +142,32 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-bit-array-add-flag:not-null:field-class");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_field_class_bit_array_add_flag(
                 selfComp.createTraceClass()->createBitArrayFieldClass(8)->libObjPtr(), "f",
                 nullptr);
         },
-        CondTrigger::Type::Pre, "field-class-bit-array-add-flag:mip-version-is-valid", 0));
+        "field-class-bit-array-add-flag:mip-version-is-valid", mip0Only);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_bit_array_add_flag(createUIntFc(selfComp)->libObjPtr(), "f", nullptr);
         },
-        "field-class-bit-array-add-flag:is-bit-array:field-class");
+        "field-class-bit-array-add-flag:is-bit-array:field-class", mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_bit_array_add_flag(
                 selfComp.createTraceClass()->createBitArrayFieldClass(8)->libObjPtr(), nullptr,
                 nullptr);
         },
-        "field-class-bit-array-add-flag:not-null:label");
+        "field-class-bit-array-add-flag:not-null:label", mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto fc = selfComp.createTraceClass()->createBitArrayFieldClass(8);
@@ -179,18 +177,18 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             fc->addFlag("dup", *ranges);
             fc->addFlag("dup", *ranges);
         },
-        "field-class-bit-array-add-flag:bit-array-field-class-flag-label-is-unique");
+        "field-class-bit-array-add-flag:bit-array-field-class-flag-label-is-unique", mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_bit_array_add_flag(
                 selfComp.createTraceClass()->createBitArrayFieldClass(8)->libObjPtr(), "f",
                 nullptr);
         },
-        "field-class-bit-array-add-flag:not-null:integer-range-set");
+        "field-class-bit-array-add-flag:not-null:integer-range-set", mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto ranges = bt2::UnsignedIntegerRangeSet::create();
@@ -199,7 +197,8 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             ranges->addRange(4, 4);
             selfComp.createTraceClass()->createBitArrayFieldClass(4)->addFlag("f", *ranges);
         },
-        "field-class-bit-array-add-flag:bit-array-field-class-flag-bit-index-is-less-than-field-class-length");
+        "field-class-bit-array-add-flag:bit-array-field-class-flag-bit-index-is-less-than-field-class-length",
+        mip1AndUp);
 
     addPreTrigger(
         triggers,
@@ -208,30 +207,30 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-bit-array-borrow-flag-by-index-const:not-null:field-class");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_field_class_bit_array_borrow_flag_by_index_const(
                 selfComp.createTraceClass()->createBitArrayFieldClass(8)->libObjPtr(), 0);
         },
-        CondTrigger::Type::Pre,
-        "field-class-bit-array-borrow-flag-by-index-const:mip-version-is-valid", 0));
+        "field-class-bit-array-borrow-flag-by-index-const:mip-version-is-valid", mip0Only);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_bit_array_borrow_flag_by_index_const(createUIntFc(selfComp)->libObjPtr(),
                                                                 0);
         },
-        "field-class-bit-array-borrow-flag-by-index-const:is-bit-array:field-class");
+        "field-class-bit-array-borrow-flag-by-index-const:is-bit-array:field-class", mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             /* No flags added: index 0 is out of bounds. */
             bt_field_class_bit_array_borrow_flag_by_index_const(
                 selfComp.createTraceClass()->createBitArrayFieldClass(8)->libObjPtr(), 0);
         },
-        "field-class-bit-array-borrow-flag-by-index-const:valid-index");
+        "field-class-bit-array-borrow-flag-by-index-const:valid-index", mip1AndUp);
 
     addPreTrigger(
         triggers,
@@ -240,29 +239,29 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-bit-array-borrow-flag-by-label-const:not-null:field-class");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_field_class_bit_array_borrow_flag_by_label_const(
                 selfComp.createTraceClass()->createBitArrayFieldClass(8)->libObjPtr(), "x");
         },
-        CondTrigger::Type::Pre,
-        "field-class-bit-array-borrow-flag-by-label-const:mip-version-is-valid", 0));
+        "field-class-bit-array-borrow-flag-by-label-const:mip-version-is-valid", mip0Only);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_bit_array_borrow_flag_by_label_const(createUIntFc(selfComp)->libObjPtr(),
                                                                 "x");
         },
-        "field-class-bit-array-borrow-flag-by-label-const:is-bit-array:field-class");
+        "field-class-bit-array-borrow-flag-by-label-const:is-bit-array:field-class", mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_bit_array_borrow_flag_by_label_const(
                 selfComp.createTraceClass()->createBitArrayFieldClass(8)->libObjPtr(), nullptr);
         },
-        "field-class-bit-array-borrow-flag-by-label-const:not-null:label");
+        "field-class-bit-array-borrow-flag-by-label-const:not-null:label", mip1AndUp);
 
     addPreNoErrorTrigger(
         triggers,
@@ -280,7 +279,8 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-bit-array-get-active-flag-labels-for-value-as-integer:not-null:field-class");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_field_class_bit_array_flag_label_array labels;
             std::uint64_t count;
@@ -289,11 +289,10 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 selfComp.createTraceClass()->createBitArrayFieldClass(8)->libObjPtr(), 0, &labels,
                 &count);
         },
-        CondTrigger::Type::Pre,
         "field-class-bit-array-get-active-flag-labels-for-value-as-integer:mip-version-is-valid",
-        0));
+        mip0Only);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_bit_array_flag_label_array labels;
@@ -302,9 +301,10 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             bt_field_class_bit_array_get_active_flag_labels_for_value_as_integer(
                 createUIntFc(selfComp)->libObjPtr(), 0, &labels, &count);
         },
-        "field-class-bit-array-get-active-flag-labels-for-value-as-integer:is-bit-array:field-class");
+        "field-class-bit-array-get-active-flag-labels-for-value-as-integer:is-bit-array:field-class",
+        mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             std::uint64_t count;
@@ -313,9 +313,10 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 selfComp.createTraceClass()->createBitArrayFieldClass(8)->libObjPtr(), 0, nullptr,
                 &count);
         },
-        "field-class-bit-array-get-active-flag-labels-for-value-as-integer:not-null:label-array-output");
+        "field-class-bit-array-get-active-flag-labels-for-value-as-integer:not-null:label-array-output",
+        mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_bit_array_flag_label_array labels;
@@ -324,7 +325,8 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 selfComp.createTraceClass()->createBitArrayFieldClass(8)->libObjPtr(), 0, &labels,
                 nullptr);
         },
-        "field-class-bit-array-get-active-flag-labels-for-value-as-integer:not-null:count-output");
+        "field-class-bit-array-get-active-flag-labels-for-value-as-integer:not-null:count-output",
+        mip1AndUp);
 
     addPreTrigger(
         triggers,
@@ -375,13 +377,13 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-integer-get-field-value-range:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_integer_get_field_value_range(
                 selfComp.createTraceClass()->createBoolFieldClass()->libObjPtr());
         },
-        "field-class-integer-get-field-value-range:is-int-field-class:field-class", 0);
+        "field-class-integer-get-field-value-range:is-int-field-class:field-class");
 
     addPreTrigger(
         triggers,
@@ -390,37 +392,35 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-integer-set-field-value-range:not-null:field-class");
 
-    for (std::uint64_t mipVersion = 0; mipVersion <= maxMip; ++mipVersion) {
-        triggers.emplace_back(makeRunInCompInitTrigger(
-            [](const auto selfComp) {
-                createUIntFc(selfComp)->fieldValueRange(0);
-            },
-            CondTrigger::Type::Pre, "field-class-integer-set-field-value-range:valid-n", mipVersion,
-            fmt::format("mip{}-0", mipVersion)));
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            createUIntFc(selfComp)->fieldValueRange(0);
+        },
+        "field-class-integer-set-field-value-range:valid-n", "0");
 
-        triggers.emplace_back(makeRunInCompInitTrigger(
-            [](const auto selfComp) {
-                createUIntFc(selfComp)->fieldValueRange(65);
-            },
-            CondTrigger::Type::Pre, "field-class-integer-set-field-value-range:valid-n", mipVersion,
-            fmt::format("mip{}-gt-64", mipVersion)));
-    }
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            createUIntFc(selfComp)->fieldValueRange(65);
+        },
+        "field-class-integer-set-field-value-range:valid-n", "gt-64");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_integer_set_field_value_range(
                 selfComp.createTraceClass()->createBoolFieldClass()->libObjPtr(), 32);
         },
-        "field-class-integer-set-field-value-range:is-int-field-class:field-class", 0);
+        "field-class-integer-set-field-value-range:is-int-field-class:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_integer_set_field_value_range(createFrozenUIntFc(selfComp)->libObjPtr(),
                                                          32);
         },
-        "field-class-integer-set-field-value-range:not-frozen:field-class", 0);
+        "field-class-integer-set-field-value-range:not-frozen:field-class");
 
     addPreTrigger(
         triggers,
@@ -429,35 +429,35 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-integer-set-field-value-hints:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_integer_set_field_value_hints(
                 selfComp.createTraceClass()->createBoolFieldClass()->libObjPtr(), 0);
         },
-        "field-class-integer-set-field-value-hints:is-int-field-class:field-class", 0);
+        "field-class-integer-set-field-value-hints:is-int-field-class:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_integer_set_field_value_hints(createFrozenUIntFc(selfComp)->libObjPtr(),
                                                          0);
         },
-        "field-class-integer-set-field-value-hints:not-frozen:field-class", 0);
+        "field-class-integer-set-field-value-hints:not-frozen:field-class");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_field_class_integer_set_field_value_hints(createUIntFc(selfComp)->libObjPtr(), 0);
         },
-        CondTrigger::Type::Pre, "field-class-integer-set-field-value-hints:mip-version-is-valid",
-        0));
+        "field-class-integer-set-field-value-hints:mip-version-is-valid", mip0Only);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_integer_set_field_value_hints(createUIntFc(selfComp)->libObjPtr(), 0xff);
         },
-        "field-class-integer-set-field-value-hints:hint-exists");
+        "field-class-integer-set-field-value-hints:hint-exists", mip1AndUp);
 
     addPreTrigger(
         triggers,
@@ -466,20 +466,20 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-integer-get-field-value-hints:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_integer_get_field_value_hints(
                 selfComp.createTraceClass()->createBoolFieldClass()->libObjPtr());
         },
-        "field-class-integer-get-field-value-hints:is-int-field-class:field-class", 0);
+        "field-class-integer-get-field-value-hints:is-int-field-class:field-class");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_field_class_integer_get_field_value_hints(createUIntFc(selfComp)->libObjPtr());
         },
-        CondTrigger::Type::Pre, "field-class-integer-get-field-value-hints:mip-version-is-valid",
-        0));
+        "field-class-integer-get-field-value-hints:mip-version-is-valid", mip0Only);
 
     addPreTrigger(
         triggers,
@@ -488,13 +488,13 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-integer-get-preferred-display-base:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_integer_get_preferred_display_base(
                 selfComp.createTraceClass()->createBoolFieldClass()->libObjPtr());
         },
-        "field-class-integer-get-preferred-display-base:is-int-field-class:field-class", 0);
+        "field-class-integer-get-preferred-display-base:is-int-field-class:field-class");
 
     addPreTrigger(
         triggers,
@@ -504,23 +504,23 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-integer-set-preferred-display-base:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_integer_set_preferred_display_base(
                 selfComp.createTraceClass()->createBoolFieldClass()->libObjPtr(),
                 BT_FIELD_CLASS_INTEGER_PREFERRED_DISPLAY_BASE_DECIMAL);
         },
-        "field-class-integer-set-preferred-display-base:is-int-field-class:field-class", 0);
+        "field-class-integer-set-preferred-display-base:is-int-field-class:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_integer_set_preferred_display_base(
                 createFrozenUIntFc(selfComp)->libObjPtr(),
                 BT_FIELD_CLASS_INTEGER_PREFERRED_DISPLAY_BASE_DECIMAL);
         },
-        "field-class-integer-set-preferred-display-base:not-frozen:field-class", 0);
+        "field-class-integer-set-preferred-display-base:not-frozen:field-class");
 
     addPreNoErrorTrigger(
         triggers,
@@ -543,12 +543,12 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-enumeration-get-mapping-count:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_enumeration_get_mapping_count(createUIntFc(selfComp)->libObjPtr());
         },
-        "field-class-enumeration-get-mapping-count:is-enumeration-field-class:field-class", 0);
+        "field-class-enumeration-get-mapping-count:is-enumeration-field-class:field-class");
 
     addPreTrigger(
         triggers,
@@ -557,15 +557,15 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-enumeration-unsigned-borrow-mapping-by-index-const:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_enumeration_unsigned_borrow_mapping_by_index_const(
                 selfComp.createTraceClass()->createUnsignedEnumerationFieldClass()->libObjPtr(), 0);
         },
-        "field-class-enumeration-unsigned-borrow-mapping-by-index-const:valid-index", 0);
+        "field-class-enumeration-unsigned-borrow-mapping-by-index-const:valid-index");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto fc = selfComp.createTraceClass()->createSignedEnumerationFieldClass();
@@ -575,8 +575,7 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             fc->addMapping("m", *ranges);
             bt_field_class_enumeration_unsigned_borrow_mapping_by_index_const(fc->libObjPtr(), 0);
         },
-        "field-class-enumeration-unsigned-borrow-mapping-by-index-const:is-unsigned-enumeration:field-class",
-        0);
+        "field-class-enumeration-unsigned-borrow-mapping-by-index-const:is-unsigned-enumeration:field-class");
 
     addPreTrigger(
         triggers,
@@ -585,15 +584,15 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-enumeration-signed-borrow-mapping-by-index-const:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_enumeration_signed_borrow_mapping_by_index_const(
                 selfComp.createTraceClass()->createSignedEnumerationFieldClass()->libObjPtr(), 0);
         },
-        "field-class-enumeration-signed-borrow-mapping-by-index-const:valid-index", 0);
+        "field-class-enumeration-signed-borrow-mapping-by-index-const:valid-index");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto fc = selfComp.createTraceClass()->createUnsignedEnumerationFieldClass();
@@ -603,8 +602,7 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             fc->addMapping("m", *ranges);
             bt_field_class_enumeration_signed_borrow_mapping_by_index_const(fc->libObjPtr(), 0);
         },
-        "field-class-enumeration-signed-borrow-mapping-by-index-const:is-signed-enumeration:field-class",
-        0);
+        "field-class-enumeration-signed-borrow-mapping-by-index-const:is-signed-enumeration:field-class");
 
     addPreTrigger(
         triggers,
@@ -613,24 +611,23 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-enumeration-signed-borrow-mapping-by-label-const:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_enumeration_signed_borrow_mapping_by_label_const(
                 selfComp.createTraceClass()->createUnsignedEnumerationFieldClass()->libObjPtr(),
                 "x");
         },
-        "field-class-enumeration-signed-borrow-mapping-by-label-const:is-signed-enumeration:field-class",
-        0);
+        "field-class-enumeration-signed-borrow-mapping-by-label-const:is-signed-enumeration:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_enumeration_signed_borrow_mapping_by_label_const(
                 selfComp.createTraceClass()->createSignedEnumerationFieldClass()->libObjPtr(),
                 nullptr);
         },
-        "field-class-enumeration-signed-borrow-mapping-by-label-const:not-null:label", 0);
+        "field-class-enumeration-signed-borrow-mapping-by-label-const:not-null:label");
 
     addPreTrigger(
         triggers,
@@ -639,23 +636,22 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-enumeration-unsigned-borrow-mapping-by-label-const:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_enumeration_unsigned_borrow_mapping_by_label_const(
                 selfComp.createTraceClass()->createSignedEnumerationFieldClass()->libObjPtr(), "x");
         },
-        "field-class-enumeration-unsigned-borrow-mapping-by-label-const:is-unsigned-enumeration:field-class",
-        0);
+        "field-class-enumeration-unsigned-borrow-mapping-by-label-const:is-unsigned-enumeration:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_enumeration_unsigned_borrow_mapping_by_label_const(
                 selfComp.createTraceClass()->createUnsignedEnumerationFieldClass()->libObjPtr(),
                 nullptr);
         },
-        "field-class-enumeration-unsigned-borrow-mapping-by-label-const:not-null:label", 0);
+        "field-class-enumeration-unsigned-borrow-mapping-by-label-const:not-null:label");
 
     addPreTrigger(
         triggers,
@@ -694,7 +690,7 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-enumeration-unsigned-get-mapping-labels-for-value:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             std::uint64_t count;
@@ -703,10 +699,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 selfComp.createTraceClass()->createUnsignedEnumerationFieldClass()->libObjPtr(), 0,
                 nullptr, &count);
         },
-        "field-class-enumeration-unsigned-get-mapping-labels-for-value:not-null:label-array-output",
-        0);
+        "field-class-enumeration-unsigned-get-mapping-labels-for-value:not-null:label-array-output");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_enumeration_mapping_label_array labels;
@@ -715,9 +710,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 selfComp.createTraceClass()->createUnsignedEnumerationFieldClass()->libObjPtr(), 0,
                 &labels, nullptr);
         },
-        "field-class-enumeration-unsigned-get-mapping-labels-for-value:not-null:count-output", 0);
+        "field-class-enumeration-unsigned-get-mapping-labels-for-value:not-null:count-output");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_enumeration_mapping_label_array labels;
@@ -727,8 +722,7 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 selfComp.createTraceClass()->createSignedEnumerationFieldClass()->libObjPtr(), 0,
                 &labels, &count);
         },
-        "field-class-enumeration-unsigned-get-mapping-labels-for-value:is-unsigned-enumeration:field-class",
-        0);
+        "field-class-enumeration-unsigned-get-mapping-labels-for-value:is-unsigned-enumeration:field-class");
 
     addPreNoErrorTrigger(
         triggers,
@@ -746,7 +740,7 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-enumeration-signed-get-mapping-labels-for-value:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             std::uint64_t count;
@@ -755,10 +749,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 selfComp.createTraceClass()->createSignedEnumerationFieldClass()->libObjPtr(), 0,
                 nullptr, &count);
         },
-        "field-class-enumeration-signed-get-mapping-labels-for-value:not-null:label-array-output",
-        0);
+        "field-class-enumeration-signed-get-mapping-labels-for-value:not-null:label-array-output");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_enumeration_mapping_label_array labels;
@@ -767,9 +760,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 selfComp.createTraceClass()->createSignedEnumerationFieldClass()->libObjPtr(), 0,
                 &labels, nullptr);
         },
-        "field-class-enumeration-signed-get-mapping-labels-for-value:not-null:count-output", 0);
+        "field-class-enumeration-signed-get-mapping-labels-for-value:not-null:count-output");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_enumeration_mapping_label_array labels;
@@ -779,8 +772,7 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 selfComp.createTraceClass()->createUnsignedEnumerationFieldClass()->libObjPtr(), 0,
                 &labels, &count);
         },
-        "field-class-enumeration-signed-get-mapping-labels-for-value:is-signed-enumeration:field-class",
-        0);
+        "field-class-enumeration-signed-get-mapping-labels-for-value:is-signed-enumeration:field-class");
 
     addPreNoErrorTrigger(
         triggers,
@@ -796,34 +788,33 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-enumeration-unsigned-add-mapping:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_enumeration_unsigned_add_mapping(createUIntFc(selfComp)->libObjPtr(),
                                                             "x", nullptr);
         },
-        "field-class-enumeration-unsigned-add-mapping:is-unsigned-enumeration-field-class:field-class",
-        0);
+        "field-class-enumeration-unsigned-add-mapping:is-unsigned-enumeration-field-class:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_enumeration_unsigned_add_mapping(
                 selfComp.createTraceClass()->createUnsignedEnumerationFieldClass()->libObjPtr(),
                 nullptr, nullptr);
         },
-        "field-class-enumeration-unsigned-add-mapping:not-null:label", 0);
+        "field-class-enumeration-unsigned-add-mapping:not-null:label");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_enumeration_unsigned_add_mapping(
                 selfComp.createTraceClass()->createUnsignedEnumerationFieldClass()->libObjPtr(),
                 "x", nullptr);
         },
-        "field-class-enumeration-unsigned-add-mapping:not-null:integer-range-set", 0);
+        "field-class-enumeration-unsigned-add-mapping:not-null:integer-range-set");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto fc = selfComp.createTraceClass()->createUnsignedEnumerationFieldClass();
@@ -833,8 +824,7 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             fc->addMapping("dup", *ranges);
             fc->addMapping("dup", *ranges);
         },
-        "field-class-enumeration-unsigned-add-mapping:enumeration-field-class-mapping-label-is-unique",
-        0);
+        "field-class-enumeration-unsigned-add-mapping:enumeration-field-class-mapping-label-is-unique");
 
     addPreNoErrorTrigger(
         triggers,
@@ -850,34 +840,33 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-enumeration-signed-add-mapping:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_enumeration_signed_add_mapping(createUIntFc(selfComp)->libObjPtr(), "x",
                                                           nullptr);
         },
-        "field-class-enumeration-signed-add-mapping:is-signed-enumeration-field-class:field-class",
-        0);
+        "field-class-enumeration-signed-add-mapping:is-signed-enumeration-field-class:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_enumeration_signed_add_mapping(
                 selfComp.createTraceClass()->createSignedEnumerationFieldClass()->libObjPtr(),
                 nullptr, nullptr);
         },
-        "field-class-enumeration-signed-add-mapping:not-null:label", 0);
+        "field-class-enumeration-signed-add-mapping:not-null:label");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_enumeration_signed_add_mapping(
                 selfComp.createTraceClass()->createSignedEnumerationFieldClass()->libObjPtr(), "x",
                 nullptr);
         },
-        "field-class-enumeration-signed-add-mapping:not-null:integer-range-set", 0);
+        "field-class-enumeration-signed-add-mapping:not-null:integer-range-set");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto fc = selfComp.createTraceClass()->createSignedEnumerationFieldClass();
@@ -887,8 +876,7 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             fc->addMapping("dup", *ranges);
             fc->addMapping("dup", *ranges);
         },
-        "field-class-enumeration-signed-add-mapping:enumeration-field-class-mapping-label-is-unique",
-        0);
+        "field-class-enumeration-signed-add-mapping:enumeration-field-class-mapping-label-is-unique");
 
     addPreNoErrorTrigger(
         triggers,
@@ -932,33 +920,33 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-structure-append-member:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_structure_append_member(createUIntFc(selfComp)->libObjPtr(), "x",
                                                    nullptr);
         },
-        "field-class-structure-append-member:is-structure-field-class:field-class", 0);
+        "field-class-structure-append-member:is-structure-field-class:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_structure_append_member(
                 selfComp.createTraceClass()->createStructureFieldClass()->libObjPtr(), nullptr,
                 nullptr);
         },
-        "field-class-structure-append-member:not-null:name", 0);
+        "field-class-structure-append-member:not-null:name");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_structure_append_member(
                 selfComp.createTraceClass()->createStructureFieldClass()->libObjPtr(), "x",
                 nullptr);
         },
-        "field-class-structure-append-member:not-null:member-field-class", 0);
+        "field-class-structure-append-member:not-null:member-field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -967,9 +955,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             traceCls->createStructureFieldClass()->appendMember("inner", *structFc);
             structFc->appendMember("m", *traceCls->createUnsignedIntegerFieldClass());
         },
-        "field-class-structure-append-member:not-frozen:field-class", 0);
+        "field-class-structure-append-member:not-frozen:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -978,9 +966,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             structFc->appendMember("dup", *traceCls->createUnsignedIntegerFieldClass());
             structFc->appendMember("dup", *traceCls->createUnsignedIntegerFieldClass());
         },
-        "field-class-structure-append-member:structure-field-class-member-name-is-unique", 0);
+        "field-class-structure-append-member:structure-field-class-member-name-is-unique");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -990,7 +978,7 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             outerStructFc->appendMember("first", *memberFc);
             outerStructFc->appendMember("second", *memberFc);
         },
-        "field-class-structure-append-member:field-class-is-not-part-of-something", 0);
+        "field-class-structure-append-member:field-class-is-not-part-of-something");
 
     addPreTrigger(
         triggers,
@@ -999,12 +987,12 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-structure-get-member-count:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_structure_get_member_count(createUIntFc(selfComp)->libObjPtr());
         },
-        "field-class-structure-get-member-count:is-structure-field-class:field-class", 0);
+        "field-class-structure-get-member-count:is-structure-field-class:field-class");
 
     addPreTrigger(
         triggers,
@@ -1020,37 +1008,36 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-structure-borrow-member-by-index-const:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_structure_borrow_member_by_index(createUIntFc(selfComp)->libObjPtr(), 0);
         },
-        "field-class-structure-borrow-member-by-index:is-structure-field-class:field-class", 0);
+        "field-class-structure-borrow-member-by-index:is-structure-field-class:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_structure_borrow_member_by_index_const(
                 createUIntFc(selfComp)->libObjPtr(), 0);
         },
-        "field-class-structure-borrow-member-by-index-const:is-structure-field-class:field-class",
-        0);
+        "field-class-structure-borrow-member-by-index-const:is-structure-field-class:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_structure_borrow_member_by_index(
                 selfComp.createTraceClass()->createStructureFieldClass()->libObjPtr(), 0);
         },
-        "field-class-structure-borrow-member-by-index:valid-index", 0);
+        "field-class-structure-borrow-member-by-index:valid-index");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_structure_borrow_member_by_index_const(
                 selfComp.createTraceClass()->createStructureFieldClass()->libObjPtr(), 0);
         },
-        "field-class-structure-borrow-member-by-index-const:valid-index", 0);
+        "field-class-structure-borrow-member-by-index-const:valid-index");
 
     addPreTrigger(
         triggers,
@@ -1066,38 +1053,37 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-structure-borrow-member-by-name-const:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_structure_borrow_member_by_name(createUIntFc(selfComp)->libObjPtr(),
                                                            "x");
         },
-        "field-class-structure-borrow-member-by-name:is-structure-field-class:field-class", 0);
+        "field-class-structure-borrow-member-by-name:is-structure-field-class:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_structure_borrow_member_by_name_const(
                 createUIntFc(selfComp)->libObjPtr(), "x");
         },
-        "field-class-structure-borrow-member-by-name-const:is-structure-field-class:field-class",
-        0);
+        "field-class-structure-borrow-member-by-name-const:is-structure-field-class:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_structure_borrow_member_by_name(
                 selfComp.createTraceClass()->createStructureFieldClass()->libObjPtr(), nullptr);
         },
-        "field-class-structure-borrow-member-by-name:not-null:name", 0);
+        "field-class-structure-borrow-member-by-name:not-null:name");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_structure_borrow_member_by_name_const(
                 selfComp.createTraceClass()->createStructureFieldClass()->libObjPtr(), nullptr);
         },
-        "field-class-structure-borrow-member-by-name-const:not-null:name", 0);
+        "field-class-structure-borrow-member-by-name-const:not-null:name");
 
     addPreTrigger(
         triggers,
@@ -1135,23 +1121,24 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         "field-class-option-without-selector-create:not-null:trace-class");
 
     /* `mip-version-is-valid`: this MIP-0-only API in MIP 1+ */
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_option_without_selector_create(selfComp.createTraceClass()->libObjPtr(),
                                                           nullptr);
         },
-        "field-class-option-without-selector-create:mip-version-is-valid");
+        "field-class-option-without-selector-create:mip-version-is-valid", mip1AndUp);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_field_class_option_without_selector_create(selfComp.createTraceClass()->libObjPtr(),
                                                           nullptr);
         },
-        CondTrigger::Type::Pre,
-        "field-class-option-without-selector-create:not-null:content-field-class", 0));
+        "field-class-option-without-selector-create:not-null:content-field-class", mip0Only);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
             const auto contentFc = traceCls->createUnsignedIntegerFieldClass();
@@ -1160,8 +1147,8 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             structFc->appendMember("m", *contentFc);
             traceCls->createOptionFieldClass(*contentFc);
         },
-        CondTrigger::Type::Pre,
-        "field-class-option-without-selector-create:field-class-is-not-part-of-something", 0));
+        "field-class-option-without-selector-create:field-class-is-not-part-of-something",
+        mip0Only);
 
     addPreNoErrorTrigger(
         triggers,
@@ -1178,23 +1165,24 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         "field-class-option-without-selector-field-location-create:not-null:trace-class");
 
     /* `mip-version-is-valid`: this MIP-1+ API in MIP 0 */
-    triggers.emplace_back(makeRunInCompInitTrigger(
-        [](const auto selfComp) {
-            bt_field_class_option_without_selector_field_location_create(
-                selfComp.createTraceClass()->libObjPtr(), nullptr);
-        },
-        CondTrigger::Type::Pre,
-        "field-class-option-without-selector-field-location-create:mip-version-is-valid", 0));
-
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_option_without_selector_field_location_create(
                 selfComp.createTraceClass()->libObjPtr(), nullptr);
         },
-        "field-class-option-without-selector-field-location-create:not-null:content-field-class");
+        "field-class-option-without-selector-field-location-create:mip-version-is-valid", mip0Only);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            bt_field_class_option_without_selector_field_location_create(
+                selfComp.createTraceClass()->libObjPtr(), nullptr);
+        },
+        "field-class-option-without-selector-field-location-create:not-null:content-field-class",
+        mip1AndUp);
+
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -1204,7 +1192,8 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             structFc->appendMember("m", *contentFc);
             traceCls->createOptionWithoutSelectorFieldLocationFieldClass(*contentFc);
         },
-        "field-class-option-without-selector-field-location-create:field-class-is-not-part-of-something");
+        "field-class-option-without-selector-field-location-create:field-class-is-not-part-of-something",
+        mip1AndUp);
 
     addPreNoErrorTrigger(
         triggers,
@@ -1220,23 +1209,25 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-option-with-selector-field-bool-create:not-null:trace-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_option_with_selector_field_bool_create(
                 selfComp.createTraceClass()->libObjPtr(), nullptr, nullptr);
         },
-        "field-class-option-with-selector-field-bool-create:mip-version-is-valid");
+        "field-class-option-with-selector-field-bool-create:mip-version-is-valid", mip1AndUp);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_field_class_option_with_selector_field_bool_create(
                 selfComp.createTraceClass()->libObjPtr(), nullptr, nullptr);
         },
-        CondTrigger::Type::Pre,
-        "field-class-option-with-selector-field-bool-create:not-null:selector-field-class", 0));
+        "field-class-option-with-selector-field-bool-create:not-null:selector-field-class",
+        mip0Only);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
 
@@ -1244,21 +1235,22 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 traceCls->libObjPtr(), traceCls->createUnsignedIntegerFieldClass()->libObjPtr(),
                 traceCls->createUnsignedIntegerFieldClass()->libObjPtr());
         },
-        CondTrigger::Type::Pre,
         "field-class-option-with-selector-field-bool-create:is-boolean-field-class:selector-field-class",
-        0));
+        mip0Only);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
 
             bt_field_class_option_with_selector_field_bool_create(
                 traceCls->libObjPtr(), nullptr, traceCls->createBoolFieldClass()->libObjPtr());
         },
-        CondTrigger::Type::Pre,
-        "field-class-option-with-selector-field-bool-create:not-null:content-field-class", 0));
+        "field-class-option-with-selector-field-bool-create:not-null:content-field-class",
+        mip0Only);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
             const auto contentFc = traceCls->createUnsignedIntegerFieldClass();
@@ -1268,9 +1260,8 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             traceCls->createOptionWithBoolSelectorFieldClass(*contentFc,
                                                              *traceCls->createBoolFieldClass());
         },
-        CondTrigger::Type::Pre,
         "field-class-option-with-selector-field-bool-create:field-class-is-not-part-of-something",
-        0));
+        mip0Only);
 
     addPreNoErrorTrigger(
         triggers,
@@ -1288,23 +1279,25 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-option-with-selector-field-location-bool-create:not-null:trace-class");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
-        [](const auto selfComp) {
-            bt_field_class_option_with_selector_field_location_bool_create(
-                selfComp.createTraceClass()->libObjPtr(), nullptr, nullptr);
-        },
-        CondTrigger::Type::Pre,
-        "field-class-option-with-selector-field-location-bool-create:mip-version-is-valid", 0));
-
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_option_with_selector_field_location_bool_create(
                 selfComp.createTraceClass()->libObjPtr(), nullptr, nullptr);
         },
-        "field-class-option-with-selector-field-location-bool-create:not-null:selector-field-location");
+        "field-class-option-with-selector-field-location-bool-create:mip-version-is-valid",
+        mip0Only);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            bt_field_class_option_with_selector_field_location_bool_create(
+                selfComp.createTraceClass()->libObjPtr(), nullptr, nullptr);
+        },
+        "field-class-option-with-selector-field-location-bool-create:not-null:selector-field-location",
+        mip1AndUp);
+
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -1316,9 +1309,10 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             bt_field_class_option_with_selector_field_location_bool_create(
                 traceCls->libObjPtr(), nullptr, fieldLoc->libObjPtr());
         },
-        "field-class-option-with-selector-field-location-bool-create:not-null:content-field-class");
+        "field-class-option-with-selector-field-location-bool-create:not-null:content-field-class",
+        mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -1332,7 +1326,8 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             structFc->appendMember("m", *contentFc);
             traceCls->createOptionWithBoolSelectorFieldLocationFieldClass(*contentFc, *fieldLoc);
         },
-        "field-class-option-with-selector-field-location-bool-create:field-class-is-not-part-of-something");
+        "field-class-option-with-selector-field-location-bool-create:field-class-is-not-part-of-something",
+        mip1AndUp);
 
     addPreNoErrorTrigger(
         triggers,
@@ -1350,24 +1345,26 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-option-with-selector-field-integer-unsigned-create:not-null:trace-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_option_with_selector_field_integer_unsigned_create(
                 selfComp.createTraceClass()->libObjPtr(), nullptr, nullptr, nullptr);
         },
-        "field-class-option-with-selector-field-integer-unsigned-create:mip-version-is-valid");
+        "field-class-option-with-selector-field-integer-unsigned-create:mip-version-is-valid",
+        mip1AndUp);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_field_class_option_with_selector_field_integer_unsigned_create(
                 selfComp.createTraceClass()->libObjPtr(), nullptr, nullptr, nullptr);
         },
-        CondTrigger::Type::Pre,
         "field-class-option-with-selector-field-integer-unsigned-create:not-null:selector-field-class",
-        0));
+        mip0Only);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
 
@@ -1375,11 +1372,11 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 traceCls->libObjPtr(), nullptr,
                 traceCls->createSignedIntegerFieldClass()->libObjPtr(), nullptr);
         },
-        CondTrigger::Type::Pre,
         "field-class-option-with-selector-field-integer-unsigned-create:is-unsigned-integer-field-class:selector-field-class",
-        0));
+        mip0Only);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
 
@@ -1387,11 +1384,11 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 traceCls->libObjPtr(), nullptr,
                 traceCls->createUnsignedIntegerFieldClass()->libObjPtr(), nullptr);
         },
-        CondTrigger::Type::Pre,
         "field-class-option-with-selector-field-integer-unsigned-create:not-null:integer-range-set",
-        0));
+        mip0Only);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
 
@@ -1400,11 +1397,11 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 traceCls->createUnsignedIntegerFieldClass()->libObjPtr(),
                 bt2::UnsignedIntegerRangeSet::create()->libObjPtr());
         },
-        CondTrigger::Type::Pre,
         "field-class-option-with-selector-field-integer-unsigned-create:integer-range-set-is-not-empty",
-        0));
+        mip0Only);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
             const auto ranges = bt2::UnsignedIntegerRangeSet::create();
@@ -1414,11 +1411,11 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 traceCls->libObjPtr(), nullptr,
                 traceCls->createUnsignedIntegerFieldClass()->libObjPtr(), ranges->libObjPtr());
         },
-        CondTrigger::Type::Pre,
         "field-class-option-with-selector-field-integer-unsigned-create:not-null:content-field-class",
-        0));
+        mip0Only);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
             const auto contentFc = traceCls->createUnsignedIntegerFieldClass();
@@ -1430,9 +1427,8 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             traceCls->createOptionWithUnsignedIntegerSelectorFieldClass(
                 *contentFc, *traceCls->createUnsignedIntegerFieldClass(), *ranges);
         },
-        CondTrigger::Type::Pre,
         "field-class-option-with-selector-field-integer-unsigned-create:field-class-is-not-part-of-something",
-        0));
+        mip0Only);
 
     addPreNoErrorTrigger(
         triggers,
@@ -1450,24 +1446,25 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-option-with-selector-field-location-integer-unsigned-create:not-null:trace-class");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
-        [](const auto selfComp) {
-            bt_field_class_option_with_selector_field_location_integer_unsigned_create(
-                selfComp.createTraceClass()->libObjPtr(), nullptr, nullptr, nullptr);
-        },
-        CondTrigger::Type::Pre,
-        "field-class-option-with-selector-field-location-integer-unsigned-create:mip-version-is-valid",
-        0));
-
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_option_with_selector_field_location_integer_unsigned_create(
                 selfComp.createTraceClass()->libObjPtr(), nullptr, nullptr, nullptr);
         },
-        "field-class-option-with-selector-field-location-integer-unsigned-create:not-null:selector-field-location");
+        "field-class-option-with-selector-field-location-integer-unsigned-create:mip-version-is-valid",
+        mip0Only);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            bt_field_class_option_with_selector_field_location_integer_unsigned_create(
+                selfComp.createTraceClass()->libObjPtr(), nullptr, nullptr, nullptr);
+        },
+        "field-class-option-with-selector-field-location-integer-unsigned-create:not-null:selector-field-location",
+        mip1AndUp);
+
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -1479,9 +1476,10 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             bt_field_class_option_with_selector_field_location_integer_unsigned_create(
                 traceCls->libObjPtr(), nullptr, fieldLoc->libObjPtr(), nullptr);
         },
-        "field-class-option-with-selector-field-location-integer-unsigned-create:not-null:integer-range-set");
+        "field-class-option-with-selector-field-location-integer-unsigned-create:not-null:integer-range-set",
+        mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -1494,9 +1492,10 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             bt_field_class_option_with_selector_field_location_integer_unsigned_create(
                 traceCls->libObjPtr(), nullptr, fieldLoc->libObjPtr(), ranges->libObjPtr());
         },
-        "field-class-option-with-selector-field-location-integer-unsigned-create:integer-range-set-is-not-empty");
+        "field-class-option-with-selector-field-location-integer-unsigned-create:integer-range-set-is-not-empty",
+        mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -1510,9 +1509,10 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             bt_field_class_option_with_selector_field_location_integer_unsigned_create(
                 traceCls->libObjPtr(), nullptr, fieldLoc->libObjPtr(), ranges->libObjPtr());
         },
-        "field-class-option-with-selector-field-location-integer-unsigned-create:not-null:content-field-class");
+        "field-class-option-with-selector-field-location-integer-unsigned-create:not-null:content-field-class",
+        mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -1529,7 +1529,8 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             traceCls->createOptionWithUnsignedIntegerSelectorFieldLocationFieldClass(
                 *contentFc, *fieldLoc, *ranges);
         },
-        "field-class-option-with-selector-field-location-integer-unsigned-create:field-class-is-not-part-of-something");
+        "field-class-option-with-selector-field-location-integer-unsigned-create:field-class-is-not-part-of-something",
+        mip1AndUp);
 
     addPreNoErrorTrigger(
         triggers,
@@ -1547,24 +1548,26 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-option-with-selector-field-integer-signed-create:not-null:trace-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_option_with_selector_field_integer_signed_create(
                 selfComp.createTraceClass()->libObjPtr(), nullptr, nullptr, nullptr);
         },
-        "field-class-option-with-selector-field-integer-signed-create:mip-version-is-valid");
+        "field-class-option-with-selector-field-integer-signed-create:mip-version-is-valid",
+        mip1AndUp);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_field_class_option_with_selector_field_integer_signed_create(
                 selfComp.createTraceClass()->libObjPtr(), nullptr, nullptr, nullptr);
         },
-        CondTrigger::Type::Pre,
         "field-class-option-with-selector-field-integer-signed-create:not-null:selector-field-class",
-        0));
+        mip0Only);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
 
@@ -1572,11 +1575,11 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 traceCls->libObjPtr(), nullptr,
                 traceCls->createUnsignedIntegerFieldClass()->libObjPtr(), nullptr);
         },
-        CondTrigger::Type::Pre,
         "field-class-option-with-selector-field-integer-signed-create:is-signed-integer-field-class:selector-field-class",
-        0));
+        mip0Only);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
 
@@ -1584,11 +1587,11 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 traceCls->libObjPtr(), nullptr,
                 traceCls->createSignedIntegerFieldClass()->libObjPtr(), nullptr);
         },
-        CondTrigger::Type::Pre,
         "field-class-option-with-selector-field-integer-signed-create:not-null:integer-range-set",
-        0));
+        mip0Only);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
 
@@ -1597,11 +1600,11 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 traceCls->createSignedIntegerFieldClass()->libObjPtr(),
                 bt2::SignedIntegerRangeSet::create()->libObjPtr());
         },
-        CondTrigger::Type::Pre,
         "field-class-option-with-selector-field-integer-signed-create:integer-range-set-is-not-empty",
-        0));
+        mip0Only);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
             const auto ranges = bt2::SignedIntegerRangeSet::create();
@@ -1611,11 +1614,11 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 traceCls->libObjPtr(), nullptr,
                 traceCls->createSignedIntegerFieldClass()->libObjPtr(), ranges->libObjPtr());
         },
-        CondTrigger::Type::Pre,
         "field-class-option-with-selector-field-integer-signed-create:not-null:content-field-class",
-        0));
+        mip0Only);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
             const auto contentFc = traceCls->createSignedIntegerFieldClass();
@@ -1627,9 +1630,8 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             traceCls->createOptionWithSignedIntegerSelectorFieldClass(
                 *contentFc, *traceCls->createSignedIntegerFieldClass(), *ranges);
         },
-        CondTrigger::Type::Pre,
         "field-class-option-with-selector-field-integer-signed-create:field-class-is-not-part-of-something",
-        0));
+        mip0Only);
 
     addPreNoErrorTrigger(
         triggers,
@@ -1647,24 +1649,25 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-option-with-selector-field-location-integer-signed-create:not-null:trace-class");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
-        [](const auto selfComp) {
-            bt_field_class_option_with_selector_field_location_integer_signed_create(
-                selfComp.createTraceClass()->libObjPtr(), nullptr, nullptr, nullptr);
-        },
-        CondTrigger::Type::Pre,
-        "field-class-option-with-selector-field-location-integer-signed-create:mip-version-is-valid",
-        0));
-
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_option_with_selector_field_location_integer_signed_create(
                 selfComp.createTraceClass()->libObjPtr(), nullptr, nullptr, nullptr);
         },
-        "field-class-option-with-selector-field-location-integer-signed-create:not-null:selector-field-location");
+        "field-class-option-with-selector-field-location-integer-signed-create:mip-version-is-valid",
+        mip0Only);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            bt_field_class_option_with_selector_field_location_integer_signed_create(
+                selfComp.createTraceClass()->libObjPtr(), nullptr, nullptr, nullptr);
+        },
+        "field-class-option-with-selector-field-location-integer-signed-create:not-null:selector-field-location",
+        mip1AndUp);
+
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -1676,9 +1679,10 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             bt_field_class_option_with_selector_field_location_integer_signed_create(
                 traceCls->libObjPtr(), nullptr, fieldLoc->libObjPtr(), nullptr);
         },
-        "field-class-option-with-selector-field-location-integer-signed-create:not-null:integer-range-set");
+        "field-class-option-with-selector-field-location-integer-signed-create:not-null:integer-range-set",
+        mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -1691,9 +1695,10 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             bt_field_class_option_with_selector_field_location_integer_signed_create(
                 traceCls->libObjPtr(), nullptr, fieldLoc->libObjPtr(), ranges->libObjPtr());
         },
-        "field-class-option-with-selector-field-location-integer-signed-create:integer-range-set-is-not-empty");
+        "field-class-option-with-selector-field-location-integer-signed-create:integer-range-set-is-not-empty",
+        mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -1707,9 +1712,10 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             bt_field_class_option_with_selector_field_location_integer_signed_create(
                 traceCls->libObjPtr(), nullptr, fieldLoc->libObjPtr(), ranges->libObjPtr());
         },
-        "field-class-option-with-selector-field-location-integer-signed-create:not-null:content-field-class");
+        "field-class-option-with-selector-field-location-integer-signed-create:not-null:content-field-class",
+        mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -1726,7 +1732,8 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             traceCls->createOptionWithSignedIntegerSelectorFieldLocationFieldClass(
                 *contentFc, *fieldLoc, *ranges);
         },
-        "field-class-option-with-selector-field-location-integer-signed-create:field-class-is-not-part-of-something");
+        "field-class-option-with-selector-field-location-integer-signed-create:field-class-is-not-part-of-something",
+        mip1AndUp);
 
     addPreTrigger(
         triggers,
@@ -1742,19 +1749,19 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-option-borrow-field-class-const:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_option_borrow_field_class(createUIntFc(selfComp)->libObjPtr());
         },
-        "field-class-option-borrow-field-class:is-option-field-class:field-class", 0);
+        "field-class-option-borrow-field-class:is-option-field-class:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_option_borrow_field_class_const(createUIntFc(selfComp)->libObjPtr());
         },
-        "field-class-option-borrow-field-class-const:is-option-field-class:field-class", 0);
+        "field-class-option-borrow-field-class-const:is-option-field-class:field-class");
 
     addPreTrigger(
         triggers,
@@ -1763,16 +1770,15 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-option-with-selector-field-borrow-selector-field-path-const:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_option_with_selector_field_borrow_selector_field_path_const(
                 createUIntFc(selfComp)->libObjPtr());
         },
-        "field-class-option-with-selector-field-borrow-selector-field-path-const:is-option-field-class-with-selector:field-class",
-        0);
+        "field-class-option-with-selector-field-borrow-selector-field-path-const:is-option-field-class-with-selector:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -1786,7 +1792,8 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 traceCls->createOptionWithBoolSelectorFieldLocationFieldClass(*contentFc, *fieldLoc)
                     ->libObjPtr());
         },
-        "field-class-option-with-selector-field-borrow-selector-field-path-const:mip-version-is-valid");
+        "field-class-option-with-selector-field-borrow-selector-field-path-const:mip-version-is-valid",
+        mip1AndUp);
 
     addPreTrigger(
         triggers,
@@ -1795,16 +1802,16 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-option-with-selector-field-borrow-selector-field-location-const:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_option_with_selector_field_borrow_selector_field_location_const(
                 createUIntFc(selfComp)->libObjPtr());
         },
-        "field-class-option-with-selector-field-borrow-selector-field-location-const:is-option-field-class-with-selector:field-class",
-        0);
+        "field-class-option-with-selector-field-borrow-selector-field-location-const:is-option-field-class-with-selector:field-class");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
 
@@ -1815,9 +1822,8 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                         *traceCls->createBoolFieldClass())
                     ->libObjPtr());
         },
-        CondTrigger::Type::Pre,
         "field-class-option-with-selector-field-borrow-selector-field-location-const:mip-version-is-valid",
-        0));
+        mip0Only);
 
     addPreTrigger(
         triggers,
@@ -1827,16 +1833,15 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-option-with-selector-field-bool-set-selector-is-reversed:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_option_with_selector_field_bool_set_selector_is_reversed(
                 createUIntFc(selfComp)->libObjPtr(), BT_TRUE);
         },
-        "field-class-option-with-selector-field-bool-set-selector-is-reversed:is-option-field-class-with-boolean-selector-field:field-class",
-        0);
+        "field-class-option-with-selector-field-bool-set-selector-is-reversed:is-option-field-class-with-boolean-selector-field:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -1846,8 +1851,7 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             bt_field_class_option_with_selector_field_bool_set_selector_is_reversed(
                 optFc->libObjPtr(), BT_TRUE);
         },
-        "field-class-option-with-selector-field-bool-set-selector-is-reversed:not-frozen:field-class",
-        0);
+        "field-class-option-with-selector-field-bool-set-selector-is-reversed:not-frozen:field-class");
 
     addPreTrigger(
         triggers,
@@ -1856,14 +1860,13 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-option-with-selector-field-bool-selector-is-reversed:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_option_with_selector_field_bool_selector_is_reversed(
                 createUIntFc(selfComp)->libObjPtr());
         },
-        "field-class-option-with-selector-field-bool-selector-is-reversed:is-option-field-class-with-boolean-selector-field:field-class",
-        0);
+        "field-class-option-with-selector-field-bool-selector-is-reversed:is-option-field-class-with-boolean-selector-field:field-class");
 
     addPreTrigger(
         triggers,
@@ -1873,14 +1876,13 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-option-with-selector-field-integer-unsigned-borrow-selector-ranges-const:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_option_with_selector_field_integer_unsigned_borrow_selector_ranges_const(
                 createUIntFc(selfComp)->libObjPtr());
         },
-        "field-class-option-with-selector-field-integer-unsigned-borrow-selector-ranges-const:is-option-field-class-with-integer-selector:field-class",
-        0);
+        "field-class-option-with-selector-field-integer-unsigned-borrow-selector-ranges-const:is-option-field-class-with-integer-selector:field-class");
 
     addPreTrigger(
         triggers,
@@ -1890,14 +1892,13 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-option-with-selector-field-integer-signed-borrow-selector-ranges-const:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_option_with_selector_field_integer_signed_borrow_selector_ranges_const(
                 createUIntFc(selfComp)->libObjPtr());
         },
-        "field-class-option-with-selector-field-integer-signed-borrow-selector-ranges-const:is-option-field-class-with-integer-selector:field-class",
-        0);
+        "field-class-option-with-selector-field-integer-signed-borrow-selector-ranges-const:is-option-field-class-with-integer-selector:field-class");
 
     addPreNoErrorTrigger(
         triggers,
@@ -1913,22 +1914,22 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-variant-create:not-null:trace-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_variant_create(selfComp.createTraceClass()->libObjPtr(), nullptr);
         },
-        "field-class-variant-create:mip-version-is-valid");
+        "field-class-variant-create:mip-version-is-valid", mip1AndUp);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
 
             bt_field_class_variant_create(traceCls->libObjPtr(),
                                           traceCls->createBoolFieldClass()->libObjPtr());
         },
-        CondTrigger::Type::Pre,
-        "field-class-variant-create:is-int-field-class:selector-field-class", 0));
+        "field-class-variant-create:is-int-field-class:selector-field-class", mip0Only);
 
     addPreNoErrorTrigger(
         triggers,
@@ -1944,13 +1945,14 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-variant-without-selector-field-location-create:not-null:trace-class");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_field_class_variant_without_selector_field_location_create(
                 selfComp.createTraceClass()->libObjPtr());
         },
-        CondTrigger::Type::Pre,
-        "field-class-variant-without-selector-field-location-create:mip-version-is-valid", 0));
+        "field-class-variant-without-selector-field-location-create:mip-version-is-valid",
+        mip0Only);
 
     addPreNoErrorTrigger(
         triggers,
@@ -1968,22 +1970,23 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-variant-with-selector-field-location-integer-unsigned-create:not-null:trace-class");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
-        [](const auto selfComp) {
-            bt_field_class_variant_with_selector_field_location_integer_unsigned_create(
-                selfComp.createTraceClass()->libObjPtr(), nullptr);
-        },
-        CondTrigger::Type::Pre,
-        "field-class-variant-with-selector-field-location-integer-unsigned-create:mip-version-is-valid",
-        0));
-
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_variant_with_selector_field_location_integer_unsigned_create(
                 selfComp.createTraceClass()->libObjPtr(), nullptr);
         },
-        "field-class-variant-with-selector-field-location-integer-unsigned-create:not-null:selector-field-location");
+        "field-class-variant-with-selector-field-location-integer-unsigned-create:mip-version-is-valid",
+        mip0Only);
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            bt_field_class_variant_with_selector_field_location_integer_unsigned_create(
+                selfComp.createTraceClass()->libObjPtr(), nullptr);
+        },
+        "field-class-variant-with-selector-field-location-integer-unsigned-create:not-null:selector-field-location",
+        mip1AndUp);
 
     addPreNoErrorTrigger(
         triggers,
@@ -2001,22 +2004,23 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-variant-with-selector-field-location-integer-signed-create:not-null:trace-class");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
-        [](const auto selfComp) {
-            bt_field_class_variant_with_selector_field_location_integer_signed_create(
-                selfComp.createTraceClass()->libObjPtr(), nullptr);
-        },
-        CondTrigger::Type::Pre,
-        "field-class-variant-with-selector-field-location-integer-signed-create:mip-version-is-valid",
-        0));
-
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_variant_with_selector_field_location_integer_signed_create(
                 selfComp.createTraceClass()->libObjPtr(), nullptr);
         },
-        "field-class-variant-with-selector-field-location-integer-signed-create:not-null:selector-field-location");
+        "field-class-variant-with-selector-field-location-integer-signed-create:mip-version-is-valid",
+        mip0Only);
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            bt_field_class_variant_with_selector_field_location_integer_signed_create(
+                selfComp.createTraceClass()->libObjPtr(), nullptr);
+        },
+        "field-class-variant-with-selector-field-location-integer-signed-create:not-null:selector-field-location",
+        mip1AndUp);
 
     addPreNoErrorTrigger(
         triggers,
@@ -2033,24 +2037,24 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         "field-class-variant-without-selector-append-option:not-null:field-class");
 
     /* The name is optional starting at MIP 1. */
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_field_class_variant_without_selector_append_option(
                 selfComp.createTraceClass()->createVariantFieldClass()->libObjPtr(), nullptr,
                 nullptr);
         },
-        CondTrigger::Type::Pre, "field-class-variant-without-selector-append-option:not-null:name",
-        0));
+        "field-class-variant-without-selector-append-option:not-null:name", mip0Only);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_variant_without_selector_append_option(
                 createVariantFc(*selfComp.createTraceClass())->libObjPtr(), "x", nullptr);
         },
-        "field-class-variant-without-selector-append-option:not-null:option-field-class", 0);
+        "field-class-variant-without-selector-append-option:not-null:option-field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2059,10 +2063,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 traceCls->createStructureFieldClass()->libObjPtr(), "x",
                 traceCls->createUnsignedIntegerFieldClass()->libObjPtr());
         },
-        "field-class-variant-without-selector-append-option:is-variant-field-class-without-selector-field:field-class",
-        0);
+        "field-class-variant-without-selector-append-option:is-variant-field-class-without-selector-field:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2073,9 +2076,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             bt_field_class_variant_without_selector_append_option(
                 varFc->libObjPtr(), "x", traceCls->createUnsignedIntegerFieldClass()->libObjPtr());
         },
-        "field-class-variant-without-selector-append-option:not-frozen:field-class", 0);
+        "field-class-variant-without-selector-append-option:not-frozen:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2084,10 +2087,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             varFc->appendOption("dup", *traceCls->createUnsignedIntegerFieldClass());
             varFc->appendOption("dup", *traceCls->createUnsignedIntegerFieldClass());
         },
-        "field-class-variant-without-selector-append-option:variant-field-class-option-name-is-unique",
-        0);
+        "field-class-variant-without-selector-append-option:variant-field-class-option-name-is-unique");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2097,8 +2099,7 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             structFc->appendMember("m", *memberFc);
             createVariantFc(*traceCls)->appendOption("opt", *memberFc);
         },
-        "field-class-variant-without-selector-append-option:field-class-is-not-part-of-something",
-        0);
+        "field-class-variant-without-selector-append-option:field-class-is-not-part-of-something");
 
     addPreNoErrorTrigger(
         triggers,
@@ -2116,27 +2117,27 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-variant-with-selector-field-integer-unsigned-append-option:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_variant_with_selector_field_integer_unsigned_append_option(
                 createUIntFc(selfComp)->libObjPtr(), "x", nullptr, nullptr);
         },
-        "field-class-variant-with-selector-field-integer-unsigned-append-option:is-variant-field-class-with-unsigned-integer-selector-field:field-class",
-        0);
+        "field-class-variant-with-selector-field-integer-unsigned-append-option:is-variant-field-class-with-unsigned-integer-selector-field:field-class");
 
     /* The name is optional starting at MIP 1. */
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
 
             bt_field_class_variant_with_selector_field_integer_unsigned_append_option(
                 createUIntSelVariantFc(*traceCls)->libObjPtr(), nullptr, nullptr, nullptr);
         },
-        CondTrigger::Type::Pre,
-        "field-class-variant-with-selector-field-integer-unsigned-append-option:not-null:name", 0));
+        "field-class-variant-with-selector-field-integer-unsigned-append-option:not-null:name",
+        mip0Only);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2144,10 +2145,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             bt_field_class_variant_with_selector_field_integer_unsigned_append_option(
                 createUIntSelVariantFc(*traceCls)->libObjPtr(), "x", nullptr, nullptr);
         },
-        "field-class-variant-with-selector-field-integer-unsigned-append-option:not-null:option-field-class",
-        0);
+        "field-class-variant-with-selector-field-integer-unsigned-append-option:not-null:option-field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2156,10 +2156,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 createUIntSelVariantFc(*traceCls)->libObjPtr(), "x",
                 traceCls->createUnsignedIntegerFieldClass()->libObjPtr(), nullptr);
         },
-        "field-class-variant-with-selector-field-integer-unsigned-append-option:not-null:integer-range-set",
-        0);
+        "field-class-variant-with-selector-field-integer-unsigned-append-option:not-null:integer-range-set");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2169,10 +2168,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 traceCls->createUnsignedIntegerFieldClass()->libObjPtr(),
                 bt2::UnsignedIntegerRangeSet::create()->libObjPtr());
         },
-        "field-class-variant-with-selector-field-integer-unsigned-append-option:integer-range-set-is-not-empty",
-        0);
+        "field-class-variant-with-selector-field-integer-unsigned-append-option:integer-range-set-is-not-empty");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2185,10 +2183,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             varFc->appendOption("a", *traceCls->createUnsignedIntegerFieldClass(), *ranges1);
             varFc->appendOption("b", *traceCls->createUnsignedIntegerFieldClass(), *ranges2);
         },
-        "field-class-variant-with-selector-field-integer-unsigned-append-option:ranges-do-not-overlap",
-        0);
+        "field-class-variant-with-selector-field-integer-unsigned-append-option:ranges-do-not-overlap");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2199,10 +2196,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             traceCls->createStructureFieldClass()->appendMember("v", *varFc);
             varFc->appendOption("x", *traceCls->createUnsignedIntegerFieldClass(), *ranges);
         },
-        "field-class-variant-with-selector-field-integer-unsigned-append-option:not-frozen:field-class",
-        0);
+        "field-class-variant-with-selector-field-integer-unsigned-append-option:not-frozen:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2215,10 +2211,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             varFc->appendOption("dup", *traceCls->createUnsignedIntegerFieldClass(), *ranges1);
             varFc->appendOption("dup", *traceCls->createUnsignedIntegerFieldClass(), *ranges2);
         },
-        "field-class-variant-with-selector-field-integer-unsigned-append-option:variant-field-class-option-name-is-unique",
-        0);
+        "field-class-variant-with-selector-field-integer-unsigned-append-option:variant-field-class-option-name-is-unique");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2230,8 +2225,7 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             structFc->appendMember("m", *memberFc);
             createUIntSelVariantFc(*traceCls)->appendOption("x", *memberFc, *ranges);
         },
-        "field-class-variant-with-selector-field-integer-unsigned-append-option:field-class-is-not-part-of-something",
-        0);
+        "field-class-variant-with-selector-field-integer-unsigned-append-option:field-class-is-not-part-of-something");
 
     addPreNoErrorTrigger(
         triggers,
@@ -2249,27 +2243,27 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-variant-with-selector-field-integer-signed-append-option:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_variant_with_selector_field_integer_signed_append_option(
                 createUIntFc(selfComp)->libObjPtr(), "x", nullptr, nullptr);
         },
-        "field-class-variant-with-selector-field-integer-signed-append-option:is-variant-field-class-with-signed-integer-selector-field:field-class",
-        0);
+        "field-class-variant-with-selector-field-integer-signed-append-option:is-variant-field-class-with-signed-integer-selector-field:field-class");
 
     /* The name is optional starting at MIP 1. */
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
 
             bt_field_class_variant_with_selector_field_integer_signed_append_option(
                 createSIntSelVariantFc(*traceCls)->libObjPtr(), nullptr, nullptr, nullptr);
         },
-        CondTrigger::Type::Pre,
-        "field-class-variant-with-selector-field-integer-signed-append-option:not-null:name", 0));
+        "field-class-variant-with-selector-field-integer-signed-append-option:not-null:name",
+        mip0Only);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2277,10 +2271,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             bt_field_class_variant_with_selector_field_integer_signed_append_option(
                 createSIntSelVariantFc(*traceCls)->libObjPtr(), "x", nullptr, nullptr);
         },
-        "field-class-variant-with-selector-field-integer-signed-append-option:not-null:option-field-class",
-        0);
+        "field-class-variant-with-selector-field-integer-signed-append-option:not-null:option-field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2289,10 +2282,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 createSIntSelVariantFc(*traceCls)->libObjPtr(), "x",
                 traceCls->createSignedIntegerFieldClass()->libObjPtr(), nullptr);
         },
-        "field-class-variant-with-selector-field-integer-signed-append-option:not-null:integer-range-set",
-        0);
+        "field-class-variant-with-selector-field-integer-signed-append-option:not-null:integer-range-set");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2302,10 +2294,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 traceCls->createSignedIntegerFieldClass()->libObjPtr(),
                 bt2::SignedIntegerRangeSet::create()->libObjPtr());
         },
-        "field-class-variant-with-selector-field-integer-signed-append-option:integer-range-set-is-not-empty",
-        0);
+        "field-class-variant-with-selector-field-integer-signed-append-option:integer-range-set-is-not-empty");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2318,10 +2309,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             varFc->appendOption("a", *traceCls->createSignedIntegerFieldClass(), *ranges1);
             varFc->appendOption("b", *traceCls->createSignedIntegerFieldClass(), *ranges2);
         },
-        "field-class-variant-with-selector-field-integer-signed-append-option:ranges-do-not-overlap",
-        0);
+        "field-class-variant-with-selector-field-integer-signed-append-option:ranges-do-not-overlap");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2332,10 +2322,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             traceCls->createStructureFieldClass()->appendMember("v", *varFc);
             varFc->appendOption("x", *traceCls->createSignedIntegerFieldClass(), *ranges);
         },
-        "field-class-variant-with-selector-field-integer-signed-append-option:not-frozen:field-class",
-        0);
+        "field-class-variant-with-selector-field-integer-signed-append-option:not-frozen:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2348,10 +2337,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             varFc->appendOption("dup", *traceCls->createSignedIntegerFieldClass(), *ranges1);
             varFc->appendOption("dup", *traceCls->createSignedIntegerFieldClass(), *ranges2);
         },
-        "field-class-variant-with-selector-field-integer-signed-append-option:variant-field-class-option-name-is-unique",
-        0);
+        "field-class-variant-with-selector-field-integer-signed-append-option:variant-field-class-option-name-is-unique");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2363,8 +2351,7 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             structFc->appendMember("m", *memberFc);
             createSIntSelVariantFc(*traceCls)->appendOption("x", *memberFc, *ranges);
         },
-        "field-class-variant-with-selector-field-integer-signed-append-option:field-class-is-not-part-of-something",
-        0);
+        "field-class-variant-with-selector-field-integer-signed-append-option:field-class-is-not-part-of-something");
 
     addPreTrigger(
         triggers,
@@ -2373,12 +2360,12 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-variant-get-option-count:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_variant_get_option_count(createUIntFc(selfComp)->libObjPtr());
         },
-        "field-class-variant-get-option-count:is-variant-field-class:field-class", 0);
+        "field-class-variant-get-option-count:is-variant-field-class:field-class");
 
     addPreTrigger(
         triggers,
@@ -2394,36 +2381,36 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-variant-borrow-option-by-name-const:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_variant_borrow_option_by_name(createUIntFc(selfComp)->libObjPtr(), "x");
         },
-        "field-class-variant-borrow-option-by-name:is-variant-field-class:field-class", 0);
+        "field-class-variant-borrow-option-by-name:is-variant-field-class:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_variant_borrow_option_by_name_const(createUIntFc(selfComp)->libObjPtr(),
                                                                "x");
         },
-        "field-class-variant-borrow-option-by-name-const:is-variant-field-class:field-class", 0);
+        "field-class-variant-borrow-option-by-name-const:is-variant-field-class:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_variant_borrow_option_by_name(
                 createVariantFc(*selfComp.createTraceClass())->libObjPtr(), nullptr);
         },
-        "field-class-variant-borrow-option-by-name:not-null:name", 0);
+        "field-class-variant-borrow-option-by-name:not-null:name");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_variant_borrow_option_by_name_const(
                 createVariantFc(*selfComp.createTraceClass())->libObjPtr(), nullptr);
         },
-        "field-class-variant-borrow-option-by-name-const:not-null:name", 0);
+        "field-class-variant-borrow-option-by-name-const:not-null:name");
 
     addPreTrigger(
         triggers,
@@ -2439,36 +2426,36 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-variant-borrow-option-by-index-const:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_variant_borrow_option_by_index(createUIntFc(selfComp)->libObjPtr(), 0);
         },
-        "field-class-variant-borrow-option-by-index:is-variant-field-class:field-class", 0);
+        "field-class-variant-borrow-option-by-index:is-variant-field-class:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_variant_borrow_option_by_index_const(createUIntFc(selfComp)->libObjPtr(),
                                                                 0);
         },
-        "field-class-variant-borrow-option-by-index-const:is-variant-field-class:field-class", 0);
+        "field-class-variant-borrow-option-by-index-const:is-variant-field-class:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_variant_borrow_option_by_index(
                 createVariantFc(*selfComp.createTraceClass())->libObjPtr(), 0);
         },
-        "field-class-variant-borrow-option-by-index:valid-index", 0);
+        "field-class-variant-borrow-option-by-index:valid-index");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_variant_borrow_option_by_index_const(
                 createVariantFc(*selfComp.createTraceClass())->libObjPtr(), 0);
         },
-        "field-class-variant-borrow-option-by-index-const:valid-index", 0);
+        "field-class-variant-borrow-option-by-index-const:valid-index");
 
     addPreTrigger(
         triggers,
@@ -2478,16 +2465,15 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-variant-with-selector-field-integer-unsigned-borrow-option-by-name-const:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_variant_with_selector_field_integer_unsigned_borrow_option_by_name_const(
                 createUIntFc(selfComp)->libObjPtr(), "x");
         },
-        "field-class-variant-with-selector-field-integer-unsigned-borrow-option-by-name-const:is-variant-field-class-with-unsigned-integer-selector-field:field-class",
-        0);
+        "field-class-variant-with-selector-field-integer-unsigned-borrow-option-by-name-const:is-variant-field-class-with-unsigned-integer-selector-field:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2495,8 +2481,7 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             bt_field_class_variant_with_selector_field_integer_unsigned_borrow_option_by_name_const(
                 createUIntSelVariantFc(*traceCls)->libObjPtr(), nullptr);
         },
-        "field-class-variant-with-selector-field-integer-unsigned-borrow-option-by-name-const:not-null:name",
-        0);
+        "field-class-variant-with-selector-field-integer-unsigned-borrow-option-by-name-const:not-null:name");
 
     addPreTrigger(
         triggers,
@@ -2506,16 +2491,15 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-variant-with-selector-field-integer-unsigned-borrow-option-by-index-const:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_variant_with_selector_field_integer_unsigned_borrow_option_by_index_const(
                 createUIntFc(selfComp)->libObjPtr(), 0);
         },
-        "field-class-variant-with-selector-field-integer-unsigned-borrow-option-by-index-const:is-variant-field-class-with-unsigned-integer-selector-field:field-class",
-        0);
+        "field-class-variant-with-selector-field-integer-unsigned-borrow-option-by-index-const:is-variant-field-class-with-unsigned-integer-selector-field:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2523,8 +2507,7 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             bt_field_class_variant_with_selector_field_integer_unsigned_borrow_option_by_index_const(
                 createUIntSelVariantFc(*traceCls)->libObjPtr(), 0);
         },
-        "field-class-variant-with-selector-field-integer-unsigned-borrow-option-by-index-const:valid-index",
-        0);
+        "field-class-variant-with-selector-field-integer-unsigned-borrow-option-by-index-const:valid-index");
 
     addPreTrigger(
         triggers,
@@ -2534,16 +2517,15 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-variant-with-selector-field-integer-signed-borrow-option-by-name-const:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_variant_with_selector_field_integer_signed_borrow_option_by_name_const(
                 createUIntFc(selfComp)->libObjPtr(), "x");
         },
-        "field-class-variant-with-selector-field-integer-signed-borrow-option-by-name-const:is-variant-field-class-with-signed-integer-selector-field:field-class",
-        0);
+        "field-class-variant-with-selector-field-integer-signed-borrow-option-by-name-const:is-variant-field-class-with-signed-integer-selector-field:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2551,8 +2533,7 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             bt_field_class_variant_with_selector_field_integer_signed_borrow_option_by_name_const(
                 createSIntSelVariantFc(*traceCls)->libObjPtr(), nullptr);
         },
-        "field-class-variant-with-selector-field-integer-signed-borrow-option-by-name-const:not-null:name",
-        0);
+        "field-class-variant-with-selector-field-integer-signed-borrow-option-by-name-const:not-null:name");
 
     addPreTrigger(
         triggers,
@@ -2562,16 +2543,15 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-variant-with-selector-field-integer-signed-borrow-option-by-index-const:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_variant_with_selector_field_integer_signed_borrow_option_by_index_const(
                 createUIntFc(selfComp)->libObjPtr(), 0);
         },
-        "field-class-variant-with-selector-field-integer-signed-borrow-option-by-index-const:is-variant-field-class-with-signed-integer-selector-field:field-class",
-        0);
+        "field-class-variant-with-selector-field-integer-signed-borrow-option-by-index-const:is-variant-field-class-with-signed-integer-selector-field:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2579,8 +2559,7 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             bt_field_class_variant_with_selector_field_integer_signed_borrow_option_by_index_const(
                 createSIntSelVariantFc(*traceCls)->libObjPtr(), 0);
         },
-        "field-class-variant-with-selector-field-integer-signed-borrow-option-by-index-const:valid-index",
-        0);
+        "field-class-variant-with-selector-field-integer-signed-borrow-option-by-index-const:valid-index");
 
     addPreTrigger(
         triggers,
@@ -2626,16 +2605,15 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-variant-with-selector-field-borrow-selector-field-path-const:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_variant_with_selector_field_borrow_selector_field_path_const(
                 createUIntFc(selfComp)->libObjPtr());
         },
-        "field-class-variant-with-selector-field-borrow-selector-field-path-const:is-variant-field-class-with-selector:field-class",
-        0);
+        "field-class-variant-with-selector-field-borrow-selector-field-path-const:is-variant-field-class-with-selector:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2648,7 +2626,8 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 traceCls->createVariantWithUnsignedIntegerSelectorFieldLocationFieldClass(*fieldLoc)
                     ->libObjPtr());
         },
-        "field-class-variant-with-selector-field-borrow-selector-field-path-const:mip-version-is-valid");
+        "field-class-variant-with-selector-field-borrow-selector-field-path-const:mip-version-is-valid",
+        mip1AndUp);
 
     addPreTrigger(
         triggers,
@@ -2658,16 +2637,16 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-variant-with-selector-field-borrow-selector-field-location-const:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_variant_with_selector_field_borrow_selector_field_location_const(
                 createUIntFc(selfComp)->libObjPtr());
         },
-        "field-class-variant-with-selector-field-borrow-selector-field-location-const:is-variant-field-class-with-selector:field-class",
-        0);
+        "field-class-variant-with-selector-field-borrow-selector-field-location-const:is-variant-field-class-with-selector:field-class");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
 
@@ -2677,9 +2656,8 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                         *traceCls->createUnsignedIntegerFieldClass())
                     ->libObjPtr());
         },
-        CondTrigger::Type::Pre,
         "field-class-variant-with-selector-field-borrow-selector-field-location-const:mip-version-is-valid",
-        0));
+        mip0Only);
 
     addPreNoErrorTrigger(
         triggers,
@@ -2695,15 +2673,15 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-array-static-create:not-null:trace-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_array_static_create(selfComp.createTraceClass()->libObjPtr(), nullptr,
                                                0);
         },
-        "field-class-array-static-create:not-null:element-field-class", 0);
+        "field-class-array-static-create:not-null:element-field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2713,7 +2691,7 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             structFc->appendMember("m", *elemFc);
             traceCls->createStaticArrayFieldClass(*elemFc, 4);
         },
-        "field-class-array-static-create:field-class-is-not-part-of-something", 0);
+        "field-class-array-static-create:field-class-is-not-part-of-something");
 
     addPreTrigger(
         triggers,
@@ -2729,20 +2707,20 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-array-borrow-element-field-class-const:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_array_borrow_element_field_class(createUIntFc(selfComp)->libObjPtr());
         },
-        "field-class-array-borrow-element-field-class:is-array-field-class:field-class", 0);
+        "field-class-array-borrow-element-field-class:is-array-field-class:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_array_borrow_element_field_class_const(
                 createUIntFc(selfComp)->libObjPtr());
         },
-        "field-class-array-borrow-element-field-class-const:is-array-field-class:field-class", 0);
+        "field-class-array-borrow-element-field-class-const:is-array-field-class:field-class");
 
     addPreTrigger(
         triggers,
@@ -2751,12 +2729,12 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-array-static-get-length:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_array_static_get_length(createUIntFc(selfComp)->libObjPtr());
         },
-        "field-class-array-static-get-length:is-static-array-field-class:field-class", 0);
+        "field-class-array-static-get-length:is-static-array-field-class:field-class");
 
     addPreNoErrorTrigger(
         triggers,
@@ -2772,23 +2750,24 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-array-dynamic-create:not-null:trace-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_array_dynamic_create(selfComp.createTraceClass()->libObjPtr(), nullptr,
                                                 nullptr);
         },
-        "field-class-array-dynamic-create:mip-version-is-valid");
+        "field-class-array-dynamic-create:mip-version-is-valid", mip1AndUp);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_field_class_array_dynamic_create(selfComp.createTraceClass()->libObjPtr(), nullptr,
                                                 nullptr);
         },
-        CondTrigger::Type::Pre, "field-class-array-dynamic-create:not-null:element-field-class",
-        0));
+        "field-class-array-dynamic-create:not-null:element-field-class", mip0Only);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
             const auto elemFc = traceCls->createUnsignedIntegerFieldClass();
@@ -2797,10 +2776,10 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             structFc->appendMember("m", *elemFc);
             traceCls->createDynamicArrayFieldClass(*elemFc);
         },
-        CondTrigger::Type::Pre,
-        "field-class-array-dynamic-create:field-class-is-not-part-of-something", 0));
+        "field-class-array-dynamic-create:field-class-is-not-part-of-something", mip0Only);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
 
@@ -2808,8 +2787,8 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 traceCls->libObjPtr(), traceCls->createUnsignedIntegerFieldClass()->libObjPtr(),
                 traceCls->createSignedIntegerFieldClass()->libObjPtr());
         },
-        CondTrigger::Type::Pre,
-        "field-class-array-dynamic-create:is-unsigned-integer-field-class:length-field-class", 0));
+        "field-class-array-dynamic-create:is-unsigned-integer-field-class:length-field-class",
+        mip0Only);
 
     addPreNoErrorTrigger(
         triggers,
@@ -2825,23 +2804,25 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-array-dynamic-without-length-field-location-create:not-null:trace-class");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
-        [](const auto selfComp) {
-            bt_field_class_array_dynamic_without_length_field_location_create(
-                selfComp.createTraceClass()->libObjPtr(), nullptr);
-        },
-        CondTrigger::Type::Pre,
-        "field-class-array-dynamic-without-length-field-location-create:mip-version-is-valid", 0));
-
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_array_dynamic_without_length_field_location_create(
                 selfComp.createTraceClass()->libObjPtr(), nullptr);
         },
-        "field-class-array-dynamic-without-length-field-location-create:not-null:element-field-class");
+        "field-class-array-dynamic-without-length-field-location-create:mip-version-is-valid",
+        mip0Only);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            bt_field_class_array_dynamic_without_length_field_location_create(
+                selfComp.createTraceClass()->libObjPtr(), nullptr);
+        },
+        "field-class-array-dynamic-without-length-field-location-create:not-null:element-field-class",
+        mip1AndUp);
+
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2851,7 +2832,8 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             structFc->appendMember("m", *elemFc);
             traceCls->createDynamicArrayWithoutLengthFieldLocationFieldClass(*elemFc);
         },
-        "field-class-array-dynamic-without-length-field-location-create:field-class-is-not-part-of-something");
+        "field-class-array-dynamic-without-length-field-location-create:field-class-is-not-part-of-something",
+        mip1AndUp);
 
     addPreNoErrorTrigger(
         triggers,
@@ -2869,15 +2851,16 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-array-dynamic-with-length-field-location-create:not-null:trace-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_array_dynamic_with_length_field_location_create(
                 selfComp.createTraceClass()->libObjPtr(), nullptr, nullptr);
         },
-        "field-class-array-dynamic-with-length-field-location-create:not-null:field-location", 0);
+        "field-class-array-dynamic-with-length-field-location-create:not-null:field-location");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
 
@@ -2900,10 +2883,10 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 traceCls->libObjPtr(), nullptr,
                 reinterpret_cast<bt_field_location *>(std::uintptr_t {1}));
         },
-        CondTrigger::Type::Pre,
-        "field-class-array-dynamic-with-length-field-location-create:mip-version-is-valid", 0));
+        "field-class-array-dynamic-with-length-field-location-create:mip-version-is-valid",
+        mip0Only);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2915,9 +2898,10 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             bt_field_class_array_dynamic_with_length_field_location_create(
                 traceCls->libObjPtr(), nullptr, fieldLoc->libObjPtr());
         },
-        "field-class-array-dynamic-with-length-field-location-create:not-null:element-field-class");
+        "field-class-array-dynamic-with-length-field-location-create:not-null:element-field-class",
+        mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2931,7 +2915,8 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             structFc->appendMember("m", *elemFc);
             traceCls->createDynamicArrayWithLengthFieldLocationFieldClass(*elemFc, *fieldLoc);
         },
-        "field-class-array-dynamic-with-length-field-location-create:field-class-is-not-part-of-something");
+        "field-class-array-dynamic-with-length-field-location-create:field-class-is-not-part-of-something",
+        mip1AndUp);
 
     addPreNoErrorTrigger(
         triggers,
@@ -2947,16 +2932,15 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-array-dynamic-with-length-field-borrow-length-field-path-const:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_array_dynamic_with_length_field_borrow_length_field_path_const(
                 createUIntFc(selfComp)->libObjPtr());
         },
-        "field-class-array-dynamic-with-length-field-borrow-length-field-path-const:is-dynamic-array-field-class-with-length-field:field-class",
-        0);
+        "field-class-array-dynamic-with-length-field-borrow-length-field-path-const:is-dynamic-array-field-class-with-length-field:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -2971,7 +2955,8 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                         *traceCls->createUnsignedIntegerFieldClass(), *fieldLoc)
                     ->libObjPtr());
         },
-        "field-class-array-dynamic-with-length-field-borrow-length-field-path-const:mip-version-is-valid");
+        "field-class-array-dynamic-with-length-field-borrow-length-field-path-const:mip-version-is-valid",
+        mip1AndUp);
 
     addPreNoErrorTrigger(
         triggers,
@@ -2989,16 +2974,16 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-array-dynamic-with-length-field-borrow-length-field-location-const:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_array_dynamic_with_length_field_borrow_length_field_location_const(
                 createUIntFc(selfComp)->libObjPtr());
         },
-        "field-class-array-dynamic-with-length-field-borrow-length-field-location-const:is-dynamic-array-field-class-with-length-field:field-class",
-        0);
+        "field-class-array-dynamic-with-length-field-borrow-length-field-location-const:is-dynamic-array-field-class-with-length-field:field-class");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
 
@@ -3008,9 +2993,8 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                                                    *traceCls->createUnsignedIntegerFieldClass())
                     ->libObjPtr());
         },
-        CondTrigger::Type::Pre,
         "field-class-array-dynamic-with-length-field-borrow-length-field-location-const:mip-version-is-valid",
-        0));
+        mip0Only);
 
     addPreNoErrorTrigger(
         triggers,
@@ -3047,14 +3031,14 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-set-user-attributes:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_set_user_attributes(createUIntFc(selfComp)->libObjPtr(), nullptr);
         },
-        "field-class-set-user-attributes:not-null:user-attributes-value-object", 0);
+        "field-class-set-user-attributes:not-null:user-attributes-value-object");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto val = bt_value_bool_create();
@@ -3062,9 +3046,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             bt_field_class_set_user_attributes(createUIntFc(selfComp)->libObjPtr(), val);
             bt_value_put_ref(val);
         },
-        "field-class-set-user-attributes:is-map-value:user-attributes", 0);
+        "field-class-set-user-attributes:is-map-value:user-attributes");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto val = bt_value_map_create();
@@ -3072,7 +3056,7 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             bt_field_class_set_user_attributes(createFrozenUIntFc(selfComp)->libObjPtr(), val);
             bt_value_put_ref(val);
         },
-        "field-class-set-user-attributes:not-frozen:field-class", 0);
+        "field-class-set-user-attributes:not-frozen:field-class");
 
     addPreTrigger(
         triggers,
@@ -3099,7 +3083,7 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
      * `not-frozen:structure-field-class-member`: freeze the parent
      * structure field class so the member's `frozen` fieldLocag becomes set.
      */
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -3113,10 +3097,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 bt_field_class_structure_borrow_member_by_index(structFc->libObjPtr(), 0), val);
             bt_value_put_ref(val);
         },
-        "field-class-structure-member-set-user-attributes:not-frozen:structure-field-class-member",
-        0);
+        "field-class-structure-member-set-user-attributes:not-frozen:structure-field-class-member");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -3126,10 +3109,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             bt_field_class_structure_member_set_user_attributes(
                 bt_field_class_structure_borrow_member_by_index(structFc->libObjPtr(), 0), nullptr);
         },
-        "field-class-structure-member-set-user-attributes:not-null:user-attributes-value-object",
-        0);
+        "field-class-structure-member-set-user-attributes:not-null:user-attributes-value-object");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -3141,7 +3123,7 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 bt_field_class_structure_borrow_member_by_index(structFc->libObjPtr(), 0), val);
             bt_value_put_ref(val);
         },
-        "field-class-structure-member-set-user-attributes:is-map-value:user-attributes", 0);
+        "field-class-structure-member-set-user-attributes:is-map-value:user-attributes");
 
     addPreTrigger(
         triggers,
@@ -3164,7 +3146,7 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-variant-option-set-user-attributes:not-null:variant-field-class-option-id");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -3178,9 +3160,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 bt_field_class_variant_borrow_option_by_index(varFc->libObjPtr(), 0), val);
             bt_value_put_ref(val);
         },
-        "field-class-variant-option-set-user-attributes:not-frozen:variant-field-class-option", 0);
+        "field-class-variant-option-set-user-attributes:not-frozen:variant-field-class-option");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -3190,9 +3172,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             bt_field_class_variant_option_set_user_attributes(
                 bt_field_class_variant_borrow_option_by_index(varFc->libObjPtr(), 0), nullptr);
         },
-        "field-class-variant-option-set-user-attributes:not-null:user-attributes-value-object", 0);
+        "field-class-variant-option-set-user-attributes:not-null:user-attributes-value-object");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -3204,7 +3186,7 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
                 bt_field_class_variant_borrow_option_by_index(varFc->libObjPtr(), 0), val);
             bt_value_put_ref(val);
         },
-        "field-class-variant-option-set-user-attributes:is-map-value:user-attributes", 0);
+        "field-class-variant-option-set-user-attributes:is-map-value:user-attributes");
 
     addPreTrigger(
         triggers,
@@ -3213,14 +3195,14 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-blob-set-media-type:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_blob_set_media_type(createUIntFc(selfComp)->libObjPtr(), "x");
         },
-        "field-class-blob-set-media-type:is-blob-field-class:field-class");
+        "field-class-blob-set-media-type:is-blob-field-class:field-class", mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -3229,15 +3211,15 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
             traceCls->createStructureFieldClass()->appendMember("b", *blobFc);
             bt_field_class_blob_set_media_type(blobFc->libObjPtr(), "x");
         },
-        "field-class-blob-set-media-type:not-frozen:field-class");
+        "field-class-blob-set-media-type:not-frozen:field-class", mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_blob_set_media_type(
                 selfComp.createTraceClass()->createStaticBlobFieldClass(8)->libObjPtr(), nullptr);
         },
-        "field-class-blob-set-media-type:not-null:media-type");
+        "field-class-blob-set-media-type:not-null:media-type", mip1AndUp);
 
     addPreTrigger(
         triggers,
@@ -3246,12 +3228,12 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-blob-get-media-type:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_blob_get_media_type(createUIntFc(selfComp)->libObjPtr());
         },
-        "field-class-blob-get-media-type:is-blob-field-class:field-class");
+        "field-class-blob-get-media-type:is-blob-field-class:field-class", mip1AndUp);
 
     addPreNoErrorTrigger(
         triggers,
@@ -3267,11 +3249,12 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-blob-static-create:not-null:trace-class");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_field_class_blob_static_create(selfComp.createTraceClass()->libObjPtr(), 0);
         },
-        CondTrigger::Type::Pre, "field-class-blob-static-create:mip-version-is-valid", 0));
+        "field-class-blob-static-create:mip-version-is-valid", mip0Only);
 
     addPreTrigger(
         triggers,
@@ -3280,12 +3263,12 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-blob-static-get-length:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_blob_static_get_length(createUIntFc(selfComp)->libObjPtr());
         },
-        "field-class-blob-static-get-length:is-static-blob-field-class:field-class");
+        "field-class-blob-static-get-length:is-static-blob-field-class:field-class", mip1AndUp);
 
     addPreNoErrorTrigger(
         triggers,
@@ -3301,13 +3284,14 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-blob-dynamic-without-length-field-location-create:not-null:trace-class");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_field_class_blob_dynamic_without_length_field_location_create(
                 selfComp.createTraceClass()->libObjPtr());
         },
-        CondTrigger::Type::Pre,
-        "field-class-blob-dynamic-without-length-field-location-create:mip-version-is-valid", 0));
+        "field-class-blob-dynamic-without-length-field-location-create:mip-version-is-valid",
+        mip0Only);
 
     addPreNoErrorTrigger(
         triggers,
@@ -3323,23 +3307,24 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-blob-dynamic-with-length-field-location-create:not-null:trace-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_blob_dynamic_with_length_field_location_create(
                 selfComp.createTraceClass()->libObjPtr(), nullptr);
         },
-        "field-class-blob-dynamic-with-length-field-location-create:not-null:field-location", 0);
+        "field-class-blob-dynamic-with-length-field-location-create:not-null:field-location");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
 
             bt_field_class_blob_dynamic_with_length_field_location_create(
                 traceCls->libObjPtr(), reinterpret_cast<bt_field_location *>(std::uintptr_t {1}));
         },
-        CondTrigger::Type::Pre,
-        "field-class-blob-dynamic-with-length-field-location-create:mip-version-is-valid", 0));
+        "field-class-blob-dynamic-with-length-field-location-create:mip-version-is-valid",
+        mip0Only);
 
     addPreNoErrorTrigger(
         triggers,
@@ -3357,13 +3342,14 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         },
         "field-class-blob-dynamic-with-length-field-borrow-length-field-location-const:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_class_blob_dynamic_with_length_field_borrow_length_field_location_const(
                 selfComp.createTraceClass()->createStaticBlobFieldClass(8)->libObjPtr());
         },
-        "field-class-blob-dynamic-with-length-field-borrow-length-field-location-const:is-dynamic-blob-field-class-with-length-field:field-class");
+        "field-class-blob-dynamic-with-length-field-borrow-length-field-location-const:is-dynamic-blob-field-class-with-length-field:field-class",
+        mip1AndUp);
 
     addPreTrigger(
         triggers,

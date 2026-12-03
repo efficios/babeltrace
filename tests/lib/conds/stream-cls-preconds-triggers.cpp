@@ -309,7 +309,7 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
         },
         "stream-class-set-event-common-context-field-class:not-null:stream-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -317,9 +317,9 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
             traceCls->assignsAutomaticStreamClassId(false);
             bt_stream_class_create(traceCls->libObjPtr());
         },
-        "stream-class-create:trace-class-automatically-assigns-stream-class-ids", 0);
+        "stream-class-create:trace-class-automatically-assigns-stream-class-ids");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -327,116 +327,111 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
             traceCls->assignsAutomaticStreamClassId(true);
             bt_stream_class_create_with_id(traceCls->libObjPtr(), 0);
         },
-        "stream-class-create-with-id:trace-class-does-not-automatically-assigns-stream-class-ids",
-        0);
+        "stream-class-create-with-id:trace-class-does-not-automatically-assigns-stream-class-ids");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_class_set_name(createBasicStreamCls(selfComp)->libObjPtr(), nullptr);
         },
-        "stream-class-set-name:not-null:name", 0);
+        "stream-class-set-name:not-null:name");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_class_set_name(createFrozenStreamCls(selfComp)->libObjPtr(), "name");
         },
-        "stream-class-set-name:not-frozen:stream-class", 0);
+        "stream-class-set-name:not-frozen:stream-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_class_borrow_event_class_by_index(createBasicStreamCls(selfComp)->libObjPtr(),
                                                         0);
         },
-        "stream-class-borrow-event-class-by-index:valid-index", 0);
+        "stream-class-borrow-event-class-by-index:valid-index");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_class_set_default_clock_class(
                 selfComp.createTraceClass()->createStreamClass()->libObjPtr(), nullptr);
         },
-        "stream-class-set-default-clock-class:not-null:clock-class", 0);
+        "stream-class-set-default-clock-class:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_class_set_default_clock_class(createFrozenStreamCls(selfComp)->libObjPtr(),
                                                     selfComp.createClockClass()->libObjPtr());
         },
-        "stream-class-set-default-clock-class:not-frozen:stream-class", 0);
+        "stream-class-set-default-clock-class:not-frozen:stream-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_class_set_assigns_automatic_event_class_id(
                 createFrozenStreamCls(selfComp)->libObjPtr(), BT_TRUE);
         },
-        "stream-class-set-assigns-automatic-event-class-id:not-frozen:stream-class", 0);
+        "stream-class-set-assigns-automatic-event-class-id:not-frozen:stream-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_class_set_assigns_automatic_stream_id(
                 createFrozenStreamCls(selfComp)->libObjPtr(), BT_TRUE);
         },
-        "stream-class-set-assigns-automatic-stream-id:not-frozen:stream-class", 0);
+        "stream-class-set-assigns-automatic-stream-id:not-frozen:stream-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_class_set_supports_discarded_events(
                 createFrozenStreamCls(selfComp)->libObjPtr(), BT_TRUE, BT_FALSE);
         },
-        "stream-class-set-supports-discarded-events:not-frozen:stream-class", 0);
+        "stream-class-set-supports-discarded-events:not-frozen:stream-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_class_set_supports_discarded_events(
                 createBasicStreamCls(selfComp)->libObjPtr(), BT_FALSE, BT_TRUE);
         },
-        "stream-class-set-supports-discarded-events:supports-discarded-events-for-default-clock-snapshots",
-        0);
+        "stream-class-set-supports-discarded-events:supports-discarded-events-for-default-clock-snapshots");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_class_set_supports_discarded_events(
                 selfComp.createTraceClass()->createStreamClass()->libObjPtr(), BT_TRUE, BT_TRUE);
         },
-        "stream-class-set-supports-discarded-events:has-default-clock-class-for-default-clock-snapshots",
-        0);
+        "stream-class-set-supports-discarded-events:has-default-clock-class-for-default-clock-snapshots");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_class_set_supports_discarded_packets(
                 createFrozenStreamCls(selfComp)->libObjPtr(), BT_TRUE, BT_FALSE);
         },
-        "stream-class-set-supports-discarded-packets:not-frozen:stream-class", 0);
+        "stream-class-set-supports-discarded-packets:not-frozen:stream-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_class_set_supports_discarded_packets(
                 selfComp.createTraceClass()->createStreamClass()->libObjPtr(), BT_TRUE, BT_FALSE);
         },
-        "stream-class-set-supports-discarded-packets:supports-packets-for-discarded-packets-support",
-        0);
+        "stream-class-set-supports-discarded-packets:supports-packets-for-discarded-packets-support");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_class_set_supports_discarded_packets(
                 createBasicStreamCls(selfComp)->libObjPtr(), BT_FALSE, BT_TRUE);
         },
-        "stream-class-set-supports-discarded-packets:supports-discarded-packets-for-default-clock-snapshots",
-        0);
+        "stream-class-set-supports-discarded-packets:supports-discarded-packets-for-default-clock-snapshots");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto streamCls = selfComp.createTraceClass()->createStreamClass();
@@ -445,36 +440,35 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
             bt_stream_class_set_supports_discarded_packets(streamCls->libObjPtr(), BT_TRUE,
                                                            BT_TRUE);
         },
-        "stream-class-set-supports-discarded-packets:has-default-clock-class-for-default-clock-snapshots",
-        0);
+        "stream-class-set-supports-discarded-packets:has-default-clock-class-for-default-clock-snapshots");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_class_set_supports_packets(createFrozenStreamCls(selfComp)->libObjPtr(),
                                                  BT_TRUE, BT_FALSE, BT_FALSE);
         },
-        "stream-class-set-supports-packets:not-frozen:stream-class", 0);
+        "stream-class-set-supports-packets:not-frozen:stream-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_class_set_supports_packets(
                 selfComp.createTraceClass()->createStreamClass()->libObjPtr(), BT_FALSE, BT_TRUE,
                 BT_FALSE);
         },
-        "stream-class-set-supports-packets:supports-packets-for-default-clock-snapshot", 0);
+        "stream-class-set-supports-packets:supports-packets-for-default-clock-snapshot");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_class_set_supports_packets(
                 selfComp.createTraceClass()->createStreamClass()->libObjPtr(), BT_TRUE, BT_TRUE,
                 BT_FALSE);
         },
-        "stream-class-set-supports-packets:has-default-clock-class-for-default-clock-snapshot", 0);
+        "stream-class-set-supports-packets:has-default-clock-class-for-default-clock-snapshot");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto streamCls = createBasicStreamCls(selfComp);
@@ -484,9 +478,9 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
             bt_stream_class_set_supports_packets(streamCls->libObjPtr(), BT_FALSE, BT_FALSE,
                                                  BT_FALSE);
         },
-        "stream-class-set-supports-packets:supports-packets-for-packet-context-field-class", 0);
+        "stream-class-set-supports-packets:supports-packets-for-packet-context-field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto streamCls = createBasicStreamCls(selfComp);
@@ -495,57 +489,61 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
             bt_stream_class_set_supports_packets(streamCls->libObjPtr(), BT_FALSE, BT_FALSE,
                                                  BT_FALSE);
         },
-        "stream-class-set-supports-packets:supports-packets-for-discarded-packets-support", 0);
+        "stream-class-set-supports-packets:supports-packets-for-discarded-packets-support");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_class_set_user_attributes(createBasicStreamCls(selfComp)->libObjPtr(),
                                                 nullptr);
         },
-        "stream-class-set-user-attributes:not-null:user-attributes-value-object", 0);
+        "stream-class-set-user-attributes:not-null:user-attributes-value-object");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_class_set_user_attributes(createBasicStreamCls(selfComp)->libObjPtr(),
                                                 bt2::BoolValue::create()->libObjPtr());
         },
-        "stream-class-set-user-attributes:is-map-value:user-attributes", 0);
+        "stream-class-set-user-attributes:is-map-value:user-attributes");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_class_set_user_attributes(createFrozenStreamCls(selfComp)->libObjPtr(),
                                                 bt2::MapValue::create()->libObjPtr());
         },
-        "stream-class-set-user-attributes:not-frozen:stream-class", 0);
+        "stream-class-set-user-attributes:not-frozen:stream-class");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_stream_class_get_namespace(createBasicStreamCls(selfComp)->libObjPtr());
         },
-        CondTrigger::Type::Pre, "stream-class-get-namespace:mip-version-is-valid", 0));
+        "stream-class-get-namespace:mip-version-is-valid", mip0Only);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_stream_class_set_namespace(createBasicStreamCls(selfComp)->libObjPtr(), "ns");
         },
-        CondTrigger::Type::Pre, "stream-class-set-namespace:mip-version-is-valid", 0));
+        "stream-class-set-namespace:mip-version-is-valid", mip0Only);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_stream_class_get_uid(createBasicStreamCls(selfComp)->libObjPtr());
         },
-        CondTrigger::Type::Pre, "stream-class-get-uid:mip-version-is-valid", 0));
+        "stream-class-get-uid:mip-version-is-valid", mip0Only);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_stream_class_set_uid(createBasicStreamCls(selfComp)->libObjPtr(), "uid");
         },
-        CondTrigger::Type::Pre, "stream-class-set-uid:mip-version-is-valid", 0));
+        "stream-class-set-uid:mip-version-is-valid", mip0Only);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -555,17 +553,17 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
                 traceCls->createStreamClass()->libObjPtr(),
                 traceCls->createStructureFieldClass()->libObjPtr());
         },
-        "stream-class-set-packet-context-field-class:supports-packets", 0);
+        "stream-class-set-packet-context-field-class:supports-packets");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_class_set_packet_context_field_class(
                 createBasicStreamCls(selfComp)->libObjPtr(), nullptr);
         },
-        "stream-class-set-packet-context-field-class:not-null:field-class", 0);
+        "stream-class-set-packet-context-field-class:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto streamCls = createBasicStreamCls(selfComp);
@@ -576,9 +574,9 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
                 streamCls->libObjPtr(),
                 streamCls->traceClass().createStructureFieldClass()->libObjPtr());
         },
-        "stream-class-set-packet-context-field-class:not-frozen:stream-class", 0);
+        "stream-class-set-packet-context-field-class:not-frozen:stream-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto streamCls = createBasicStreamCls(selfComp);
@@ -587,17 +585,17 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
                 streamCls->libObjPtr(),
                 streamCls->traceClass().createUnsignedIntegerFieldClass()->libObjPtr());
         },
-        "stream-class-set-packet-context-field-class:is-structure-field-class:field-class", 0);
+        "stream-class-set-packet-context-field-class:is-structure-field-class:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_class_set_event_common_context_field_class(
                 createBasicStreamCls(selfComp)->libObjPtr(), nullptr);
         },
-        "stream-class-set-event-common-context-field-class:not-null:field-class", 0);
+        "stream-class-set-event-common-context-field-class:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto streamCls = createBasicStreamCls(selfComp);
@@ -608,9 +606,9 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
                 streamCls->libObjPtr(),
                 streamCls->traceClass().createStructureFieldClass()->libObjPtr());
         },
-        "stream-class-set-event-common-context-field-class:not-frozen:stream-class", 0);
+        "stream-class-set-event-common-context-field-class:not-frozen:stream-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto streamCls = createBasicStreamCls(selfComp);
@@ -619,38 +617,37 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
                 streamCls->libObjPtr(),
                 streamCls->traceClass().createUnsignedIntegerFieldClass()->libObjPtr());
         },
-        "stream-class-set-event-common-context-field-class:is-structure-field-class:field-class",
-        0);
+        "stream-class-set-event-common-context-field-class:is-structure-field-class:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_class_set_namespace(createBasicStreamCls(selfComp)->libObjPtr(), nullptr);
         },
-        "stream-class-set-namespace:not-null:namespace");
+        "stream-class-set-namespace:not-null:namespace", mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_class_set_namespace(createFrozenStreamCls(selfComp)->libObjPtr(), "ns");
         },
-        "stream-class-set-namespace:not-frozen:stream-class");
+        "stream-class-set-namespace:not-frozen:stream-class", mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_class_set_uid(createBasicStreamCls(selfComp)->libObjPtr(), nullptr);
         },
-        "stream-class-set-uid:not-null:name");
+        "stream-class-set-uid:not-null:name", mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_stream_class_set_uid(createFrozenStreamCls(selfComp)->libObjPtr(), "uid");
         },
-        "stream-class-set-uid:not-frozen:stream-class");
+        "stream-class-set-uid:not-frozen:stream-class", mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -661,9 +658,9 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
                 bt_stream_class_create(traceCls->libObjPtr());
             });
         },
-        "stream-class-create:no-error", 0);
+        "stream-class-create:no-error");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -674,9 +671,9 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
                 bt_stream_class_create_with_id(traceCls->libObjPtr(), 0);
             });
         },
-        "stream-class-create-with-id:no-error", 0);
+        "stream-class-create-with-id:no-error");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -685,9 +682,9 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
             bt_stream_class_create_with_id(traceCls->libObjPtr(), 42);
             bt_stream_class_create_with_id(traceCls->libObjPtr(), 42);
         },
-        "stream-class-create-with-id:stream-class-id-is-unique", 0);
+        "stream-class-create-with-id:stream-class-id-is-unique");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto streamCls = createBasicStreamCls(selfComp);
@@ -696,9 +693,9 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
                 bt_stream_class_set_name(streamCls->libObjPtr(), "name");
             });
         },
-        "stream-class-set-name:no-error", 0);
+        "stream-class-set-name:no-error");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto streamCls = selfComp.createTraceClass()->createStreamClass();
@@ -709,9 +706,9 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
                                                         clockCls->libObjPtr());
             });
         },
-        "stream-class-set-default-clock-class:no-error", 0);
+        "stream-class-set-default-clock-class:no-error");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto streamCls = createBasicStreamCls(selfComp);
@@ -722,9 +719,9 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
                                                                      fc->libObjPtr());
             });
         },
-        "stream-class-set-event-common-context-field-class:no-error", 0);
+        "stream-class-set-event-common-context-field-class:no-error");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto streamCls = createBasicStreamCls(selfComp);
@@ -735,9 +732,9 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
                                                                fc->libObjPtr());
             });
         },
-        "stream-class-set-packet-context-field-class:no-error", 0);
+        "stream-class-set-packet-context-field-class:no-error");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto streamCls = createBasicStreamCls(selfComp);
@@ -746,9 +743,9 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
                 bt_stream_class_set_namespace(streamCls->libObjPtr(), "ns");
             });
         },
-        "stream-class-set-namespace:no-error");
+        "stream-class-set-namespace:no-error", mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto streamCls = createBasicStreamCls(selfComp);
@@ -757,5 +754,5 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
                 bt_stream_class_set_uid(streamCls->libObjPtr(), "uid");
             });
         },
-        "stream-class-set-uid:no-error");
+        "stream-class-set-uid:no-error", mip1AndUp);
 }

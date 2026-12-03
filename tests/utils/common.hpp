@@ -7,19 +7,9 @@
 #ifndef BABELTRACE_TESTS_UTILS_COMMON_HPP
 #define BABELTRACE_TESTS_UTILS_COMMON_HPP
 
-#include <cstdint>
 #include <ostream>
 
-#include "cpp-common/bt2/mip.hpp"
 #include "cpp-common/bt2c/uuid.hpp"
-
-template <typename FuncT>
-void forEachMipVersion(FuncT&& func)
-{
-    for (std::uint64_t v = 0; v <= bt2::getMaximalMipVersion(); ++v) {
-        func(v);
-    }
-}
 
 namespace bt2c {
 

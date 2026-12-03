@@ -57,7 +57,8 @@ template <typename ValFactoryFunc, typename TripFunc>
 void addFrozenValTrigger(CondTriggers& triggers, ValFactoryFunc createValFunc, TripFunc tripFunc,
                          const std::string& condId)
 {
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [createValFunc = std::move(createValFunc),
          tripFunc = std::move(tripFunc)](const auto selfComp) {
             const auto val = createValFunc();
@@ -71,7 +72,7 @@ void addFrozenValTrigger(CondTriggers& triggers, ValFactoryFunc createValFunc, T
             selfComp.createTraceClass()->createStreamClass()->defaultClockClass(*clkCls);
             tripFunc(val->libObjPtr());
         },
-        CondTrigger::Type::Pre, condId, 0));
+        condId, mip0Only);
 }
 
 } /* namespace */

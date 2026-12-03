@@ -47,14 +47,14 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-create:not-null:component");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             withCurrentThreadError([&] {
                 bt_clock_class_create(selfComp.libObjPtr());
             });
         },
-        "clock-class-create:no-error", 0);
+        "clock-class-create:no-error");
 
     addPreTrigger(
         triggers,
@@ -63,11 +63,12 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-get-namespace:not-null:clock-class");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_clock_class_get_namespace(selfComp.createClockClass()->libObjPtr());
         },
-        CondTrigger::Type::Pre, "clock-class-get-namespace:mip-version-is-valid", 0));
+        "clock-class-get-namespace:mip-version-is-valid", mip0Only);
 
     addPreTrigger(
         triggers,
@@ -76,7 +77,7 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-set-namespace:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto clkCls = selfComp.createClockClass();
@@ -85,27 +86,28 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
                 bt_clock_class_set_namespace(clkCls->libObjPtr(), "ns");
             });
         },
-        "clock-class-set-namespace:no-error");
+        "clock-class-set-namespace:no-error", mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_set_namespace(selfComp.createClockClass()->libObjPtr(), nullptr);
         },
-        "clock-class-set-namespace:not-null:name");
+        "clock-class-set-namespace:not-null:name", mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_set_namespace(createFrozenClkCls(selfComp)->libObjPtr(), "ns");
         },
-        "clock-class-set-namespace:not-frozen:clock-class");
+        "clock-class-set-namespace:not-frozen:clock-class", mip1AndUp);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_clock_class_set_namespace(selfComp.createClockClass()->libObjPtr(), "ns");
         },
-        CondTrigger::Type::Pre, "clock-class-set-namespace:mip-version-is-valid", 0));
+        "clock-class-set-namespace:mip-version-is-valid", mip0Only);
 
     addPreTrigger(
         triggers,
@@ -121,7 +123,7 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-set-name:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto clkCls = selfComp.createClockClass();
@@ -130,21 +132,21 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
                 bt_clock_class_set_name(clkCls->libObjPtr(), "name");
             });
         },
-        "clock-class-set-name:no-error", 0);
+        "clock-class-set-name:no-error");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_set_name(selfComp.createClockClass()->libObjPtr(), nullptr);
         },
-        "clock-class-set-name:not-null:name", 0);
+        "clock-class-set-name:not-null:name");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_set_name(createFrozenClkCls(selfComp)->libObjPtr(), "name");
         },
-        "clock-class-set-name:not-frozen:clock-class", 0);
+        "clock-class-set-name:not-frozen:clock-class");
 
     addPreTrigger(
         triggers,
@@ -153,7 +155,7 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-get-uid:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto clkCls = selfComp.createClockClass();
@@ -162,13 +164,14 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
                 bt_clock_class_get_uid(clkCls->libObjPtr());
             });
         },
-        "clock-class-get-uid:no-error");
+        "clock-class-get-uid:no-error", mip1AndUp);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_clock_class_get_uid(selfComp.createClockClass()->libObjPtr());
         },
-        CondTrigger::Type::Pre, "clock-class-get-uid:mip-version-is-valid", 0));
+        "clock-class-get-uid:mip-version-is-valid", mip0Only);
 
     addPreTrigger(
         triggers,
@@ -177,7 +180,7 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-set-uid:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto clkCls = selfComp.createClockClass();
@@ -186,27 +189,28 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
                 bt_clock_class_set_uid(clkCls->libObjPtr(), "uid");
             });
         },
-        "clock-class-set-uid:no-error");
+        "clock-class-set-uid:no-error", mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_set_uid(selfComp.createClockClass()->libObjPtr(), nullptr);
         },
-        "clock-class-set-uid:not-null:name");
+        "clock-class-set-uid:not-null:name", mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_set_uid(createFrozenClkCls(selfComp)->libObjPtr(), "uid");
         },
-        "clock-class-set-uid:not-frozen:clock-class");
+        "clock-class-set-uid:not-frozen:clock-class", mip1AndUp);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_clock_class_set_uid(selfComp.createClockClass()->libObjPtr(), "uid");
         },
-        CondTrigger::Type::Pre, "clock-class-set-uid:mip-version-is-valid", 0));
+        "clock-class-set-uid:mip-version-is-valid", mip0Only);
 
     addPreTrigger(
         triggers,
@@ -222,7 +226,7 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-set-description:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto clkCls = selfComp.createClockClass();
@@ -231,21 +235,21 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
                 bt_clock_class_set_description(clkCls->libObjPtr(), "descr");
             });
         },
-        "clock-class-set-description:no-error", 0);
+        "clock-class-set-description:no-error");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_set_description(selfComp.createClockClass()->libObjPtr(), nullptr);
         },
-        "clock-class-set-description:not-null:description", 0);
+        "clock-class-set-description:not-null:description");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_set_description(createFrozenClkCls(selfComp)->libObjPtr(), "descr");
         },
-        "clock-class-set-description:not-frozen:clock-class", 0);
+        "clock-class-set-description:not-frozen:clock-class");
 
     addPreTrigger(
         triggers,
@@ -261,21 +265,21 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-set-frequency:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_set_frequency(createFrozenClkCls(selfComp)->libObjPtr(), 1000);
         },
-        "clock-class-set-frequency:not-frozen:clock-class", 0);
+        "clock-class-set-frequency:not-frozen:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_set_frequency(selfComp.createClockClass()->libObjPtr(), 0);
         },
-        "clock-class-set-frequency:valid-frequency", 0);
+        "clock-class-set-frequency:valid-frequency");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto clkCls = selfComp.createClockClass();
@@ -287,7 +291,7 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
             bt_clock_class_set_offset(clkCls->libObjPtr(), 0, 100);
             bt_clock_class_set_frequency(clkCls->libObjPtr(), 50);
         },
-        "clock-class-set-frequency:offset-cycles-lt-frequency", 0);
+        "clock-class-set-frequency:offset-cycles-lt-frequency");
 
     addPreTrigger(
         triggers,
@@ -296,12 +300,12 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-get-precision:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_get_precision(selfComp.createClockClass()->libObjPtr());
         },
-        "clock-class-get-precision:mip-version-is-valid");
+        "clock-class-get-precision:mip-version-is-valid", mip1AndUp);
 
     addPreTrigger(
         triggers,
@@ -312,7 +316,7 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-get-opt-precision:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto clkCls = selfComp.createClockClass();
@@ -323,14 +327,14 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
                 bt_clock_class_get_opt_precision(clkCls->libObjPtr(), &precision);
             });
         },
-        "clock-class-get-opt-precision:no-error", 0);
+        "clock-class-get-opt-precision:no-error");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_get_opt_precision(selfComp.createClockClass()->libObjPtr(), nullptr);
         },
-        "clock-class-get-opt-precision:not-null:precision-output", 0);
+        "clock-class-get-opt-precision:not-null:precision-output");
 
     addPreTrigger(
         triggers,
@@ -339,19 +343,19 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-set-precision:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_set_precision(createFrozenClkCls(selfComp)->libObjPtr(), 1);
         },
-        "clock-class-set-precision:not-frozen:clock-class", 0);
+        "clock-class-set-precision:not-frozen:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_set_precision(selfComp.createClockClass()->libObjPtr(), UINT64_C(-1));
         },
-        "clock-class-set-precision:valid-precision", 0);
+        "clock-class-set-precision:valid-precision");
 
     addPreTrigger(
         triggers,
@@ -360,7 +364,7 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-set-accuracy:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto clkCls = selfComp.createClockClass();
@@ -369,27 +373,28 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
                 bt_clock_class_set_accuracy(clkCls->libObjPtr(), 1);
             });
         },
-        "clock-class-set-accuracy:no-error");
+        "clock-class-set-accuracy:no-error", mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_set_accuracy(createFrozenClkCls(selfComp)->libObjPtr(), 1);
         },
-        "clock-class-set-accuracy:not-frozen:clock-class");
+        "clock-class-set-accuracy:not-frozen:clock-class", mip1AndUp);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_clock_class_set_accuracy(selfComp.createClockClass()->libObjPtr(), 1);
         },
-        CondTrigger::Type::Pre, "clock-class-set-accuracy:mip-version-is-valid", 0));
+        "clock-class-set-accuracy:mip-version-is-valid", mip0Only);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_set_accuracy(selfComp.createClockClass()->libObjPtr(), UINT64_C(-1));
         },
-        "clock-class-set-accuracy:valid-accuracy");
+        "clock-class-set-accuracy:valid-accuracy", mip1AndUp);
 
     addPreTrigger(
         triggers,
@@ -400,7 +405,7 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-get-accuracy:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto clkCls = selfComp.createClockClass();
@@ -411,22 +416,23 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
                 bt_clock_class_get_accuracy(clkCls->libObjPtr(), &accuracy);
             });
         },
-        "clock-class-get-accuracy:no-error");
+        "clock-class-get-accuracy:no-error", mip1AndUp);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             std::uint64_t accuracy;
 
             bt_clock_class_get_accuracy(selfComp.createClockClass()->libObjPtr(), &accuracy);
         },
-        CondTrigger::Type::Pre, "clock-class-get-accuracy:mip-version-is-valid", 0));
+        "clock-class-get-accuracy:mip-version-is-valid", mip0Only);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_get_accuracy(selfComp.createClockClass()->libObjPtr(), nullptr);
         },
-        "clock-class-get-accuracy:not-null:accuracy-output");
+        "clock-class-get-accuracy:not-null:accuracy-output", mip1AndUp);
 
     addPreTrigger(
         triggers,
@@ -438,23 +444,23 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-get-offset:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             std::uint64_t cycles;
 
             bt_clock_class_get_offset(selfComp.createClockClass()->libObjPtr(), nullptr, &cycles);
         },
-        "clock-class-get-offset:not-null:seconds-output", 0);
+        "clock-class-get-offset:not-null:seconds-output");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             std::int64_t seconds;
 
             bt_clock_class_get_offset(selfComp.createClockClass()->libObjPtr(), &seconds, nullptr);
         },
-        "clock-class-get-offset:not-null:cycles-output", 0);
+        "clock-class-get-offset:not-null:cycles-output");
 
     addPreTrigger(
         triggers,
@@ -463,21 +469,21 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-set-offset:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_set_offset(createFrozenClkCls(selfComp)->libObjPtr(), 0, 0);
         },
-        "clock-class-set-offset:not-frozen:clock-class", 0);
+        "clock-class-set-offset:not-frozen:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             /* Default frequency is 1 GHz; provide an equal offset (cycles) */
             bt_clock_class_set_offset(selfComp.createClockClass()->libObjPtr(), 0,
                                       UINT64_C(1000000000));
         },
-        "clock-class-set-offset:offset-cycles-lt-frequency", 0);
+        "clock-class-set-offset:offset-cycles-lt-frequency");
 
     addPreTrigger(
         triggers,
@@ -486,7 +492,7 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-get-origin-namespace:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto clkCls = selfComp.createClockClass();
@@ -496,20 +502,21 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
                 bt_clock_class_get_origin_namespace(clkCls->libObjPtr());
             });
         },
-        "clock-class-get-origin-namespace:no-error");
+        "clock-class-get-origin-namespace:no-error", mip1AndUp);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
-        [](const auto selfComp) {
-            bt_clock_class_get_origin_namespace(selfComp.createClockClass()->libObjPtr());
-        },
-        CondTrigger::Type::Pre, "clock-class-get-origin-namespace:mip-version-is-valid", 0));
-
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_get_origin_namespace(selfComp.createClockClass()->libObjPtr());
         },
-        "clock-class-get-origin-namespace:clock-class-origin-is-custom");
+        "clock-class-get-origin-namespace:mip-version-is-valid", mip0Only);
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            bt_clock_class_get_origin_namespace(selfComp.createClockClass()->libObjPtr());
+        },
+        "clock-class-get-origin-namespace:clock-class-origin-is-custom", mip1AndUp);
 
     addPreTrigger(
         triggers,
@@ -518,7 +525,7 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-get-origin-name:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto clkCls = selfComp.createClockClass();
@@ -528,20 +535,21 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
                 bt_clock_class_get_origin_name(clkCls->libObjPtr());
             });
         },
-        "clock-class-get-origin-name:no-error");
+        "clock-class-get-origin-name:no-error", mip1AndUp);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
-        [](const auto selfComp) {
-            bt_clock_class_get_origin_name(selfComp.createClockClass()->libObjPtr());
-        },
-        CondTrigger::Type::Pre, "clock-class-get-origin-name:mip-version-is-valid", 0));
-
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_get_origin_name(selfComp.createClockClass()->libObjPtr());
         },
-        "clock-class-get-origin-name:clock-class-origin-is-custom");
+        "clock-class-get-origin-name:mip-version-is-valid", mip0Only);
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            bt_clock_class_get_origin_name(selfComp.createClockClass()->libObjPtr());
+        },
+        "clock-class-get-origin-name:clock-class-origin-is-custom", mip1AndUp);
 
     addPreTrigger(
         triggers,
@@ -550,7 +558,7 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-get-origin-uid:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto clkCls = selfComp.createClockClass();
@@ -560,20 +568,21 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
                 bt_clock_class_get_origin_uid(clkCls->libObjPtr());
             });
         },
-        "clock-class-get-origin-uid:no-error");
+        "clock-class-get-origin-uid:no-error", mip1AndUp);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
-        [](const auto selfComp) {
-            bt_clock_class_get_origin_uid(selfComp.createClockClass()->libObjPtr());
-        },
-        CondTrigger::Type::Pre, "clock-class-get-origin-uid:mip-version-is-valid", 0));
-
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_get_origin_uid(selfComp.createClockClass()->libObjPtr());
         },
-        "clock-class-get-origin-uid:clock-class-origin-is-custom");
+        "clock-class-get-origin-uid:mip-version-is-valid", mip0Only);
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            bt_clock_class_get_origin_uid(selfComp.createClockClass()->libObjPtr());
+        },
+        "clock-class-get-origin-uid:clock-class-origin-is-custom", mip1AndUp);
 
     addPreTrigger(
         triggers,
@@ -582,7 +591,7 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-origin-is-unix-epoch:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto clkCls = selfComp.createClockClass();
@@ -591,7 +600,7 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
                 bt_clock_class_origin_is_unix_epoch(clkCls->libObjPtr());
             });
         },
-        "clock-class-origin-is-unix-epoch:no-error", 0);
+        "clock-class-origin-is-unix-epoch:no-error");
 
     addPreTrigger(
         triggers,
@@ -600,7 +609,7 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-origin-is-known:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto clkCls = selfComp.createClockClass();
@@ -609,7 +618,7 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
                 bt_clock_class_origin_is_known(clkCls->libObjPtr());
             });
         },
-        "clock-class-origin-is-known:no-error", 0);
+        "clock-class-origin-is-known:no-error");
 
     addPreTrigger(
         triggers,
@@ -618,7 +627,7 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-set-origin-is-unix-epoch:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto clkCls = selfComp.createClockClass();
@@ -627,15 +636,15 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
                 bt_clock_class_set_origin_is_unix_epoch(clkCls->libObjPtr(), BT_TRUE);
             });
         },
-        "clock-class-set-origin-is-unix-epoch:no-error", 0);
+        "clock-class-set-origin-is-unix-epoch:no-error");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_set_origin_is_unix_epoch(createFrozenClkCls(selfComp)->libObjPtr(),
                                                     BT_TRUE);
         },
-        "clock-class-set-origin-is-unix-epoch:not-frozen:clock-class", 0);
+        "clock-class-set-origin-is-unix-epoch:not-frozen:clock-class");
 
     addPreTrigger(
         triggers,
@@ -644,7 +653,7 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-set-origin-unknown:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto clkCls = selfComp.createClockClass();
@@ -653,14 +662,14 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
                 bt_clock_class_set_origin_unknown(clkCls->libObjPtr());
             });
         },
-        "clock-class-set-origin-unknown:no-error", 0);
+        "clock-class-set-origin-unknown:no-error");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_set_origin_unknown(createFrozenClkCls(selfComp)->libObjPtr());
         },
-        "clock-class-set-origin-unknown:not-frozen:clock-class", 0);
+        "clock-class-set-origin-unknown:not-frozen:clock-class");
 
     addPreTrigger(
         triggers,
@@ -669,7 +678,7 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-set-origin:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto clkCls = selfComp.createClockClass();
@@ -678,38 +687,39 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
                 bt_clock_class_set_origin(clkCls->libObjPtr(), "ns", "name", "uid");
             });
         },
-        "clock-class-set-origin:no-error");
+        "clock-class-set-origin:no-error", mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_set_origin(createFrozenClkCls(selfComp)->libObjPtr(), "ns", "name",
                                       "uid");
         },
-        "clock-class-set-origin:not-frozen:clock-class");
+        "clock-class-set-origin:not-frozen:clock-class", mip1AndUp);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_clock_class_set_origin(selfComp.createClockClass()->libObjPtr(), "ns", "name",
                                       "uid");
         },
-        CondTrigger::Type::Pre, "clock-class-set-origin:mip-version-is-valid", 0));
+        "clock-class-set-origin:mip-version-is-valid", mip0Only);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_set_origin(selfComp.createClockClass()->libObjPtr(), "ns", nullptr,
                                       "uid");
         },
-        "clock-class-set-origin:not-null:name");
+        "clock-class-set-origin:not-null:name", mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_set_origin(selfComp.createClockClass()->libObjPtr(), "ns", "name",
                                       nullptr);
         },
-        "clock-class-set-origin:not-null:uid");
+        "clock-class-set-origin:not-null:uid", mip1AndUp);
 
     addPreTrigger(
         triggers,
@@ -718,7 +728,7 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-set-origin-unix-epoch:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto clkCls = selfComp.createClockClass();
@@ -727,14 +737,14 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
                 bt_clock_class_set_origin_unix_epoch(clkCls->libObjPtr());
             });
         },
-        "clock-class-set-origin-unix-epoch:no-error", 0);
+        "clock-class-set-origin-unix-epoch:no-error");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_set_origin_unix_epoch(createFrozenClkCls(selfComp)->libObjPtr());
         },
-        "clock-class-set-origin-unix-epoch:not-frozen:clock-class", 0);
+        "clock-class-set-origin-unix-epoch:not-frozen:clock-class");
 
     addPreTrigger(
         triggers,
@@ -743,12 +753,12 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-get-uuid:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_get_uuid(selfComp.createClockClass()->libObjPtr());
         },
-        "clock-class-get-uuid:mip-version-is-valid");
+        "clock-class-get-uuid:mip-version-is-valid", mip1AndUp);
 
     addPreTrigger(
         triggers,
@@ -759,32 +769,32 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-set-uuid:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_set_uuid(selfComp.createClockClass()->libObjPtr(), nullptr);
         },
-        "clock-class-set-uuid:not-null:uuid", 0);
+        "clock-class-set-uuid:not-null:uuid");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const bt2c::Uuid uuid;
 
             bt_clock_class_set_uuid(createFrozenClkCls(selfComp)->libObjPtr(), uuid.data());
         },
-        "clock-class-set-uuid:not-frozen:clock-class", 0);
+        "clock-class-set-uuid:not-frozen:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const bt2c::Uuid uuid;
 
             bt_clock_class_set_uuid(selfComp.createClockClass()->libObjPtr(), uuid.data());
         },
-        "clock-class-set-uuid:mip-version-is-valid");
+        "clock-class-set-uuid:mip-version-is-valid", mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto clkCls = selfComp.createClockClass();
@@ -795,7 +805,7 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
                 bt_clock_class_cycles_to_ns_from_origin(clkCls->libObjPtr(), 0, &ns);
             });
         },
-        "clock-class-cycles-to-ns-from-origin:no-error", 0);
+        "clock-class-cycles-to-ns-from-origin:no-error");
 
     addPreTrigger(
         triggers,
@@ -806,13 +816,13 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-cycles-to-ns-from-origin:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_cycles_to_ns_from_origin(selfComp.createClockClass()->libObjPtr(), 0,
                                                     nullptr);
         },
-        "clock-class-cycles-to-ns-from-origin:not-null:nanoseconds-output", 0);
+        "clock-class-cycles-to-ns-from-origin:not-null:nanoseconds-output");
 
     addPreTrigger(
         triggers,
@@ -821,12 +831,13 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-has-same-identity:not-null:clock-class");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_clock_class_has_same_identity(selfComp.createClockClass()->libObjPtr(),
                                              selfComp.createClockClass()->libObjPtr());
         },
-        CondTrigger::Type::Pre, "clock-class-has-same-identity:mip-version-is-valid", 0));
+        "clock-class-has-same-identity:mip-version-is-valid", mip0Only);
 
     addPreTrigger(
         triggers,
@@ -835,35 +846,35 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         },
         "clock-class-borrow-user-attributes-const:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto) {
             bt_clock_class_set_user_attributes(nullptr, bt2::MapValue::create()->libObjPtr());
         },
-        "clock-class-set-user-attributes:not-null:clock-class", 0);
+        "clock-class-set-user-attributes:not-null:clock-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_set_user_attributes(selfComp.createClockClass()->libObjPtr(), nullptr);
         },
-        "clock-class-set-user-attributes:not-null:user-attributes-value-object", 0);
+        "clock-class-set-user-attributes:not-null:user-attributes-value-object");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_set_user_attributes(selfComp.createClockClass()->libObjPtr(),
                                                bt2::ArrayValue::create()->libObjPtr());
         },
-        "clock-class-set-user-attributes:is-map-value:user-attributes", 0);
+        "clock-class-set-user-attributes:is-map-value:user-attributes");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_clock_class_set_user_attributes(createFrozenClkCls(selfComp)->libObjPtr(),
                                                bt2::MapValue::create()->libObjPtr());
         },
-        "clock-class-set-user-attributes:not-frozen:clock-class", 0);
+        "clock-class-set-user-attributes:not-frozen:clock-class");
 
     addPreTrigger(
         triggers,

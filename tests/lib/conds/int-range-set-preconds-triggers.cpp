@@ -48,7 +48,7 @@ void addIntRangeSetPreCondsTriggers(CondTriggers& triggers)
         },
         "integer-range-set-unsigned-add-range:not-null:integer-range-set");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -58,7 +58,7 @@ void addIntRangeSetPreCondsTriggers(CondTriggers& triggers)
             createUIntSelOptionFc(*traceCls, *rangeSet);
             bt_integer_range_set_unsigned_add_range(rangeSet->libObjPtr(), 1, 1);
         },
-        "integer-range-set-unsigned-add-range:not-frozen:integer-range-set", 0);
+        "integer-range-set-unsigned-add-range:not-frozen:integer-range-set");
 
     addPreTrigger(
         triggers,
@@ -124,7 +124,7 @@ void addIntRangeSetPreCondsTriggers(CondTriggers& triggers)
         },
         "integer-range-set-signed-add-range:not-null:integer-range-set");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -134,7 +134,7 @@ void addIntRangeSetPreCondsTriggers(CondTriggers& triggers)
             createSIntSelOptionFc(*traceCls, *rangeSet);
             bt_integer_range_set_signed_add_range(rangeSet->libObjPtr(), 1, 1);
         },
-        "integer-range-set-signed-add-range:not-frozen:integer-range-set", 0);
+        "integer-range-set-signed-add-range:not-frozen:integer-range-set");
 
     addPreTrigger(
         triggers,

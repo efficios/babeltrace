@@ -29,7 +29,8 @@ using ClkSnapshotTripFunc = std::function<void(const bt_clock_snapshot *)>;
 void addClkSnapshotTrigger(CondTriggers& triggers, ClkSnapshotTripFunc tripFunc,
                            const std::string& condId)
 {
-    triggers.emplace_back(makeRunInMsgIterNextTrigger(
+    addRunInMsgIterNextTrigger(
+        triggers,
         [tripFunc = std::move(tripFunc)](const auto selfMsgIter, auto& msgs) {
             const auto traceCls = selfMsgIter.component().createTraceClass();
             const auto streamCls = traceCls->createStreamClass();
@@ -53,7 +54,7 @@ void addClkSnapshotTrigger(CondTriggers& triggers, ClkSnapshotTripFunc tripFunc,
              */
             msgs.append(bt2::toShared(*streamBegMsg));
         },
-        CondTrigger::Type::Pre, condId, 0));
+        condId, mip0Only);
 }
 
 } /* namespace */

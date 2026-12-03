@@ -25,6 +25,7 @@
 #include "cpp-common/bt2s/span.hpp"
 #include "cpp-common/vendor/fmt/core.h"
 
+#include "../utils/mip-version-range.hpp"
 #include "../utils/run-in.hpp"
 
 /*
@@ -346,23 +347,127 @@ inline CondTrigger::UP makeRunInMsgIterNextTrigger(RunInMsgIterNextDelegator::Fu
 }
 
 /*
- * Adds, for each supported MIP version starting at `firstMipVersion`
- * (MIP 1 by default), a precondition trigger which calls `func` in a
- * component initialization context.
+ * Returns the trigger name suffix for the MIP version `mipVersion`:
+ * `mipN` where `N` is `mipVersion`, followed with `-` and
+ * `extraNameSuffix` if not empty.
+ */
+inline std::string mipVersionNameSuffix(const std::uint64_t mipVersion,
+                                        const std::string_view extraNameSuffix = {})
+{
+    if (extraNameSuffix.empty()) {
+        return fmt::format("mip{}", mipVersion);
+    }
+
+    return fmt::format("mip{}-{}", mipVersion, extraNameSuffix);
+}
+
+/*
+ * Adds, for each MIP version of `mipVersions`, a precondition trigger
+ * which calls `func` in a component initialization context.
  *
  * The condition ID of each trigger is `condId` and the name suffix is
- * `mipN` where `N` is the MIP version, ensuring a unique trigger name
- * per MIP version.
+ * `mipVersionNameSuffix(N, extraNameSuffix)` where `N` is the MIP
+ * version, ensuring a unique trigger name per MIP version.
  */
-inline void addRunInCompInitTriggerPerMipVersion(CondTriggers& triggers, const OnCompInitFunc& func,
-                                                 const std::string& condId,
-                                                 const std::uint64_t firstMipVersion = 1)
+inline void addRunInCompInitTrigger(CondTriggers& triggers, const OnCompInitFunc& func,
+                                    const std::string& condId,
+                                    const MipVersionRange mipVersions = allMipVersions,
+                                    const std::string_view extraNameSuffix = {})
 {
-    for (auto mipVersion = firstMipVersion; mipVersion <= bt2::getMaximalMipVersion();
-         ++mipVersion) {
-        triggers.emplace_back(makeRunInCompInitTrigger(
-            func, CondTrigger::Type::Pre, condId, mipVersion, fmt::format("mip{}", mipVersion)));
+    for (const auto mipVersion : mipVersions) {
+        triggers.emplace_back(
+            makeRunInCompInitTrigger(func, CondTrigger::Type::Pre, condId, mipVersion,
+                                     mipVersionNameSuffix(mipVersion, extraNameSuffix)));
     }
+}
+
+/*
+ * Like addRunInCompInitTrigger() above, but for all the supported MIP
+ * versions, with the extra name suffix `extraNameSuffix`.
+ */
+inline void addRunInCompInitTrigger(CondTriggers& triggers, const OnCompInitFunc& func,
+                                    const std::string& condId,
+                                    const std::string_view extraNameSuffix)
+{
+    addRunInCompInitTrigger(triggers, func, condId, allMipVersions, extraNameSuffix);
+}
+
+/*
+ * Adds, for each MIP version of `mipVersions`, a precondition trigger
+ * which calls `func` once when the message iterator of the underlying
+ * graph is initialized.
+ *
+ * The condition ID of each trigger is `condId` and the name suffix is
+ * `mipVersionNameSuffix(N, extraNameSuffix)` where `N` is the MIP
+ * version, ensuring a unique trigger name per MIP version.
+ */
+inline void addRunInMsgIterInitTrigger(CondTriggers& triggers,
+                                       const RunInMsgIterInitDelegator::Func& func,
+                                       const std::string& condId,
+                                       const MipVersionRange mipVersions = allMipVersions,
+                                       const std::string_view extraNameSuffix = {})
+{
+    for (const auto mipVersion : mipVersions) {
+        triggers.emplace_back(
+            makeRunInMsgIterInitTrigger(func, CondTrigger::Type::Pre, condId, mipVersion,
+                                        mipVersionNameSuffix(mipVersion, extraNameSuffix)));
+    }
+}
+
+namespace internal {
+
+/*
+ * Adds, for each MIP version of `mipVersions`, a condition trigger of
+ * type `type` which calls `func` once during a "next" call on the
+ * message iterator of the underlying graph.
+ *
+ * The condition ID of each trigger is `condId` and the name suffix is
+ * `mipVersionNameSuffix(N, extraNameSuffix)` where `N` is the MIP
+ * version, ensuring a unique trigger name per MIP version.
+ */
+inline void addRunInMsgIterNextTrigger(CondTriggers& triggers, const CondTrigger::Type type,
+                                       const RunInMsgIterNextDelegator::Func& func,
+                                       const std::string& condId, const MipVersionRange mipVersions,
+                                       const std::string_view extraNameSuffix)
+{
+    for (const auto mipVersion : mipVersions) {
+        triggers.emplace_back(makeRunInMsgIterNextTrigger(
+            func, type, condId, mipVersion, mipVersionNameSuffix(mipVersion, extraNameSuffix)));
+    }
+}
+
+} /* namespace internal */
+
+/*
+ * Adds, for each MIP version of `mipVersions`, a precondition trigger
+ * which calls `func` once during a "next" call on the message iterator
+ * of the underlying graph.
+ *
+ * The condition ID of each trigger is `condId` and the name suffix is
+ * `mipVersionNameSuffix(N, extraNameSuffix)` where `N` is the MIP
+ * version, ensuring a unique trigger name per MIP version.
+ */
+inline void addRunInMsgIterNextTrigger(CondTriggers& triggers,
+                                       const RunInMsgIterNextDelegator::Func& func,
+                                       const std::string& condId,
+                                       const MipVersionRange mipVersions = allMipVersions,
+                                       const std::string_view extraNameSuffix = {})
+{
+    internal::addRunInMsgIterNextTrigger(triggers, CondTrigger::Type::Pre, func, condId,
+                                         mipVersions, extraNameSuffix);
+}
+
+/*
+ * Postcondition version of addRunInMsgIterNextTrigger().
+ */
+inline void addRunInMsgIterNextPostTrigger(CondTriggers& triggers,
+                                           const RunInMsgIterNextDelegator::Func& func,
+                                           const std::string& condId,
+                                           const MipVersionRange mipVersions = allMipVersions,
+                                           const std::string_view extraNameSuffix = {})
+{
+    internal::addRunInMsgIterNextTrigger(triggers, CondTrigger::Type::Post, func, condId,
+                                         mipVersions, extraNameSuffix);
 }
 
 /*

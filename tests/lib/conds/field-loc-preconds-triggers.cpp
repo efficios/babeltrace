@@ -17,22 +17,23 @@
  */
 void addFieldLocPreCondsTriggers(CondTriggers& triggers)
 {
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const char * const items[] = {"field"};
 
             bt_field_location_create(selfComp.createTraceClass()->libObjPtr(),
                                      BT_FIELD_LOCATION_SCOPE_PACKET_CONTEXT, items, 1);
         },
-        CondTrigger::Type::Pre, "field-location-create:mip-version-is-valid", 0));
+        "field-location-create:mip-version-is-valid", mip0Only);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_field_location_create(selfComp.createTraceClass()->libObjPtr(),
                                      BT_FIELD_LOCATION_SCOPE_PACKET_CONTEXT, nullptr, 0);
         },
-        "field-location-create:item-count-ge-1");
+        "field-location-create:item-count-ge-1", mip1AndUp);
 
     addPreTrigger(
         triggers,
@@ -55,7 +56,7 @@ void addFieldLocPreCondsTriggers(CondTriggers& triggers)
         },
         "field-location-get-item-by-index:not-null:field-location");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const char * const items[] = {"field"};
@@ -65,5 +66,5 @@ void addFieldLocPreCondsTriggers(CondTriggers& triggers)
 
             bt_field_location_get_item_by_index(fieldLoc->libObjPtr(), 1);
         },
-        "field-location-get-item-by-index:valid-index");
+        "field-location-get-item-by-index:valid-index", mip1AndUp);
 }

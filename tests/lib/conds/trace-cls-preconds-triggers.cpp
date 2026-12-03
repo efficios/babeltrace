@@ -123,30 +123,30 @@ void addTraceClassPreCondsTriggers(CondTriggers& triggers)
         },
         "trace-class-set-user-attributes:not-null:trace-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_trace_class_add_destruction_listener(selfComp.createTraceClass()->libObjPtr(),
                                                     nullptr, nullptr, nullptr);
         },
-        "trace-class-add-destruction-listener:not-null:listener-function", 0);
+        "trace-class-add-destruction-listener:not-null:listener-function");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_trace_class_remove_destruction_listener(selfComp.createTraceClass()->libObjPtr(), 0);
         },
-        "trace-class-remove-destruction-listener:listener-id-exists", 0);
+        "trace-class-remove-destruction-listener:listener-id-exists");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_trace_class_borrow_stream_class_by_index(selfComp.createTraceClass()->libObjPtr(),
                                                         0);
         },
-        "trace-class-borrow-stream-class-by-index:valid-index", 0);
+        "trace-class-borrow-stream-class-by-index:valid-index");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -154,24 +154,24 @@ void addTraceClassPreCondsTriggers(CondTriggers& triggers)
             traceCls->createStreamClass();
             bt_trace_class_set_assigns_automatic_stream_class_id(traceCls->libObjPtr(), BT_TRUE);
         },
-        "trace-class-set-assigns-automatic-stream-class-id:not-frozen:trace-class", 0);
+        "trace-class-set-assigns-automatic-stream-class-id:not-frozen:trace-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_trace_class_set_user_attributes(selfComp.createTraceClass()->libObjPtr(), nullptr);
         },
-        "trace-class-set-user-attributes:not-null:user-attributes-value-object", 0);
+        "trace-class-set-user-attributes:not-null:user-attributes-value-object");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_trace_class_set_user_attributes(selfComp.createTraceClass()->libObjPtr(),
                                                bt2::BoolValue::create()->libObjPtr());
         },
-        "trace-class-set-user-attributes:is-map-value:user-attributes", 0);
+        "trace-class-set-user-attributes:is-map-value:user-attributes");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -180,5 +180,5 @@ void addTraceClassPreCondsTriggers(CondTriggers& triggers)
             bt_trace_class_set_user_attributes(traceCls->libObjPtr(),
                                                bt2::MapValue::create()->libObjPtr());
         },
-        "trace-class-set-user-attributes:not-frozen:trace-class", 0);
+        "trace-class-set-user-attributes:not-frozen:trace-class");
 }

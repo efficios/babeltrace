@@ -6,16 +6,13 @@
 
 #include <cstdint>
 #include <functional>
-#include <string_view>
 #include <utility>
 
 #include <babeltrace2/babeltrace.h>
 
-#include "cpp-common/bt2/mip.hpp"
 #include "cpp-common/bt2/trace-ir.hpp"
 #include "cpp-common/bt2/value.hpp"
 #include "cpp-common/bt2/wrap.hpp"
-#include "cpp-common/vendor/fmt/core.h"
 
 #include "conds-triggers.hpp"
 #include "utils.hpp"
@@ -33,10 +30,10 @@ using FrozenEventClsTripFunc = std::function<void(bt_event_class *)>;
  * triggering API call.
  */
 void addFrozenTrigger(CondTriggers& triggers, FrozenEventClsTripFunc tripFunc,
-                      const std::string& condId, const std::uint64_t mipVersion,
-                      const std::string_view nameSuffix = {})
+                      const std::string& condId, const MipVersionRange mipVersions = allMipVersions)
 {
-    triggers.emplace_back(makeRunInMsgIterNextTrigger(
+    addRunInMsgIterNextTrigger(
+        triggers,
         [tripFunc = std::move(tripFunc)](const auto selfMsgIter, auto& msgs) {
             const auto traceCls = selfMsgIter.component().createTraceClass();
             const auto streamCls = traceCls->createStreamClass();
@@ -53,7 +50,7 @@ void addFrozenTrigger(CondTriggers& triggers, FrozenEventClsTripFunc tripFunc,
             /* Now exercise the triggering call on the frozen event class */
             tripFunc(eventCls->libObjPtr());
         },
-        CondTrigger::Type::Pre, condId, mipVersion, nameSuffix));
+        condId, mipVersions);
 }
 
 } /* namespace */
@@ -254,7 +251,7 @@ void addEventClsPreCondsTriggers(CondTriggers& triggers)
         },
         "event-class-set-user-attributes:not-null:event-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto streamCls = selfComp.createTraceClass()->createStreamClass();
@@ -262,19 +259,18 @@ void addEventClsPreCondsTriggers(CondTriggers& triggers)
             streamCls->assignsAutomaticEventClassId(false);
             bt_event_class_create(streamCls->libObjPtr());
         },
-        "event-class-create:stream-class-automatically-assigns-event-class-ids", 0);
+        "event-class-create:stream-class-automatically-assigns-event-class-ids");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             /* Default is automatic */
             bt_event_class_create_with_id(
                 selfComp.createTraceClass()->createStreamClass()->libObjPtr(), 0);
         },
-        "event-class-create-with-id:stream-class-does-not-automatically-assigns-event-class-ids",
-        0);
+        "event-class-create-with-id:stream-class-does-not-automatically-assigns-event-class-ids");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto streamCls = selfComp.createTraceClass()->createStreamClass();
@@ -283,45 +279,45 @@ void addEventClsPreCondsTriggers(CondTriggers& triggers)
             bt_event_class_create_with_id(streamCls->libObjPtr(), 42);
             bt_event_class_create_with_id(streamCls->libObjPtr(), 42);
         },
-        "event-class-create-with-id:event-class-id-is-unique", 0);
+        "event-class-create-with-id:event-class-id-is-unique");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_event_class_set_name(
                 selfComp.createTraceClass()->createStreamClass()->createEventClass()->libObjPtr(),
                 nullptr);
         },
-        "event-class-set-name:not-null:name", 0);
+        "event-class-set-name:not-null:name");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_event_class_get_log_level(
                 selfComp.createTraceClass()->createStreamClass()->createEventClass()->libObjPtr(),
                 nullptr);
         },
-        "event-class-get-log-level:not-null:log-level-output", 0);
+        "event-class-get-log-level:not-null:log-level-output");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_event_class_set_emf_uri(
                 selfComp.createTraceClass()->createStreamClass()->createEventClass()->libObjPtr(),
                 nullptr);
         },
-        "event-class-set-emf-uri:not-null:emf-uri", 0);
+        "event-class-set-emf-uri:not-null:emf-uri");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_event_class_set_specific_context_field_class(
                 selfComp.createTraceClass()->createStreamClass()->createEventClass()->libObjPtr(),
                 nullptr);
         },
-        "event-class-set-specific-context-field-class:not-null:field-class", 0);
+        "event-class-set-specific-context-field-class:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -330,10 +326,9 @@ void addEventClsPreCondsTriggers(CondTriggers& triggers)
                 traceCls->createStreamClass()->createEventClass()->libObjPtr(),
                 traceCls->createUnsignedIntegerFieldClass()->libObjPtr());
         },
-        "event-class-set-specific-context-field-class:is-structure-field-class:specific-context",
-        0);
+        "event-class-set-specific-context-field-class:is-structure-field-class:specific-context");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -345,9 +340,10 @@ void addEventClsPreCondsTriggers(CondTriggers& triggers)
                 traceCls->createStreamClass()->createEventClass()->libObjPtr(),
                 innerStructFc->libObjPtr());
         },
-        "event-class-set-specific-context-field-class:field-class-is-not-part-of-something", 0);
+        "event-class-set-specific-context-field-class:field-class-is-not-part-of-something");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
             const auto lenFc = traceCls->createUnsignedIntegerFieldClass();
@@ -361,19 +357,18 @@ void addEventClsPreCondsTriggers(CondTriggers& triggers)
                 traceCls->createStreamClass()->createEventClass()->libObjPtr(),
                 contextFc->libObjPtr());
         },
-        CondTrigger::Type::Pre, "event-class-set-specific-context-field-class:valid-field-class",
-        0));
+        "event-class-set-specific-context-field-class:valid-field-class", mip0Only);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_event_class_set_payload_field_class(
                 selfComp.createTraceClass()->createStreamClass()->createEventClass()->libObjPtr(),
                 nullptr);
         },
-        "event-class-set-payload-field-class:not-null:field-class", 0);
+        "event-class-set-payload-field-class:not-null:field-class");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -382,9 +377,9 @@ void addEventClsPreCondsTriggers(CondTriggers& triggers)
                 traceCls->createStreamClass()->createEventClass()->libObjPtr(),
                 traceCls->createUnsignedIntegerFieldClass()->libObjPtr());
         },
-        "event-class-set-payload-field-class:is-structure-field-class:payload", 0);
+        "event-class-set-payload-field-class:is-structure-field-class:payload");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
@@ -396,9 +391,10 @@ void addEventClsPreCondsTriggers(CondTriggers& triggers)
                 traceCls->createStreamClass()->createEventClass()->libObjPtr(),
                 innerStructFc->libObjPtr());
         },
-        "event-class-set-payload-field-class:field-class-is-not-part-of-something", 0);
+        "event-class-set-payload-field-class:field-class-is-not-part-of-something");
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
             const auto lenFc = traceCls->createUnsignedIntegerFieldClass();
@@ -412,149 +408,144 @@ void addEventClsPreCondsTriggers(CondTriggers& triggers)
                 traceCls->createStreamClass()->createEventClass()->libObjPtr(),
                 payloadFc->libObjPtr());
         },
-        CondTrigger::Type::Pre, "event-class-set-payload-field-class:valid-field-class", 0));
+        "event-class-set-payload-field-class:valid-field-class", mip0Only);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_event_class_set_user_attributes(
                 selfComp.createTraceClass()->createStreamClass()->createEventClass()->libObjPtr(),
                 nullptr);
         },
-        "event-class-set-user-attributes:not-null:user-attributes-value-object", 0);
+        "event-class-set-user-attributes:not-null:user-attributes-value-object");
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_event_class_set_user_attributes(
                 selfComp.createTraceClass()->createStreamClass()->createEventClass()->libObjPtr(),
                 bt2::BoolValue::create()->libObjPtr());
         },
-        "event-class-set-user-attributes:is-map-value:user-attributes", 0);
+        "event-class-set-user-attributes:is-map-value:user-attributes");
 
-    for (std::uint64_t mipVersion = 0; mipVersion <= bt2::getMaximalMipVersion(); ++mipVersion) {
-        const auto suffix = fmt::format("mip{}", mipVersion);
+    addFrozenTrigger(
+        triggers,
+        [](const auto libEventClsPtr) {
+            bt_event_class_set_name(libEventClsPtr, "x");
+        },
+        "event-class-set-name:not-frozen:event-class");
 
-        addFrozenTrigger(
-            triggers,
-            [](const auto libEventClsPtr) {
-                bt_event_class_set_name(libEventClsPtr, "x");
-            },
-            "event-class-set-name:not-frozen:event-class", mipVersion, suffix);
+    addFrozenTrigger(
+        triggers,
+        [](const auto libEventClsPtr) {
+            bt_event_class_set_log_level(libEventClsPtr, BT_EVENT_CLASS_LOG_LEVEL_INFO);
+        },
+        "event-class-set-log-level:not-frozen:event-class");
 
-        addFrozenTrigger(
-            triggers,
-            [](const auto libEventClsPtr) {
-                bt_event_class_set_log_level(libEventClsPtr, BT_EVENT_CLASS_LOG_LEVEL_INFO);
-            },
-            "event-class-set-log-level:not-frozen:event-class", mipVersion, suffix);
+    addFrozenTrigger(
+        triggers,
+        [](const auto libEventClsPtr) {
+            bt_event_class_set_emf_uri(libEventClsPtr, "x");
+        },
+        "event-class-set-emf-uri:not-frozen:event-class");
 
-        addFrozenTrigger(
-            triggers,
-            [](const auto libEventClsPtr) {
-                bt_event_class_set_emf_uri(libEventClsPtr, "x");
-            },
-            "event-class-set-emf-uri:not-frozen:event-class", mipVersion, suffix);
+    addFrozenTrigger(
+        triggers,
+        [](const auto libEventClsPtr) {
+            /*
+             * Field class is irrelevant: the `not-frozen` check is
+             * performed before the field class is inspected (after
+             * the `non-null` check, which a structure field class
+             * created here would pass).
+             */
+            const auto eventCls = bt2::wrap(libEventClsPtr);
 
-        addFrozenTrigger(
-            triggers,
-            [](const auto libEventClsPtr) {
-                /*
-                 * Field class is irrelevant: the `not-frozen` check is
-                 * performed before the field class is inspected (after
-                 * the `non-null` check, which a structure field class
-                 * created here would pass).
-                 */
-                const auto eventCls = bt2::wrap(libEventClsPtr);
+            eventCls.specificContextFieldClass(
+                *eventCls.streamClass().traceClass().createStructureFieldClass());
+        },
+        "event-class-set-specific-context-field-class:not-frozen:event-class");
 
-                eventCls.specificContextFieldClass(
-                    *eventCls.streamClass().traceClass().createStructureFieldClass());
-            },
-            "event-class-set-specific-context-field-class:not-frozen:event-class", mipVersion,
-            suffix);
+    addFrozenTrigger(
+        triggers,
+        [](const auto libEventClsPtr) {
+            const auto eventCls = bt2::wrap(libEventClsPtr);
 
-        addFrozenTrigger(
-            triggers,
-            [](const auto libEventClsPtr) {
-                const auto eventCls = bt2::wrap(libEventClsPtr);
+            eventCls.payloadFieldClass(
+                *eventCls.streamClass().traceClass().createStructureFieldClass());
+        },
+        "event-class-set-payload-field-class:not-frozen:event-class");
 
-                eventCls.payloadFieldClass(
-                    *eventCls.streamClass().traceClass().createStructureFieldClass());
-            },
-            "event-class-set-payload-field-class:not-frozen:event-class", mipVersion, suffix);
+    addFrozenTrigger(
+        triggers,
+        [](const auto libEventClsPtr) {
+            bt_event_class_set_user_attributes(libEventClsPtr,
+                                               bt2::MapValue::create()->libObjPtr());
+        },
+        "event-class-set-user-attributes:not-frozen:event-class");
 
-        addFrozenTrigger(
-            triggers,
-            [](const auto libEventClsPtr) {
-                bt_event_class_set_user_attributes(libEventClsPtr,
-                                                   bt2::MapValue::create()->libObjPtr());
-            },
-            "event-class-set-user-attributes:not-frozen:event-class", mipVersion, suffix);
-    }
-
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_event_class_get_namespace(
                 selfComp.createTraceClass()->createStreamClass()->createEventClass()->libObjPtr());
         },
-        CondTrigger::Type::Pre, "event-class-get-namespace:mip-version-is-valid", 0));
+        "event-class-get-namespace:mip-version-is-valid", mip0Only);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_event_class_set_namespace(
                 selfComp.createTraceClass()->createStreamClass()->createEventClass()->libObjPtr(),
                 "ns");
         },
-        CondTrigger::Type::Pre, "event-class-set-namespace:mip-version-is-valid", 0));
+        "event-class-set-namespace:mip-version-is-valid", mip0Only);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_event_class_get_uid(
                 selfComp.createTraceClass()->createStreamClass()->createEventClass()->libObjPtr());
         },
-        CondTrigger::Type::Pre, "event-class-get-uid:mip-version-is-valid", 0));
+        "event-class-get-uid:mip-version-is-valid", mip0Only);
 
-    triggers.emplace_back(makeRunInCompInitTrigger(
+    addRunInCompInitTrigger(
+        triggers,
         [](const auto selfComp) {
             bt_event_class_set_uid(
                 selfComp.createTraceClass()->createStreamClass()->createEventClass()->libObjPtr(),
                 "uid");
         },
-        CondTrigger::Type::Pre, "event-class-set-uid:mip-version-is-valid", 0));
+        "event-class-set-uid:mip-version-is-valid", mip0Only);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_event_class_set_namespace(
                 selfComp.createTraceClass()->createStreamClass()->createEventClass()->libObjPtr(),
                 nullptr);
         },
-        "event-class-set-namespace:not-null:namespace");
+        "event-class-set-namespace:not-null:namespace", mip1AndUp);
 
-    addRunInCompInitTriggerPerMipVersion(
+    addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
             bt_event_class_set_uid(
                 selfComp.createTraceClass()->createStreamClass()->createEventClass()->libObjPtr(),
                 nullptr);
         },
-        "event-class-set-uid:not-null:name");
+        "event-class-set-uid:not-null:name", mip1AndUp);
 
-    for (std::uint64_t mipVersion = 1; mipVersion <= bt2::getMaximalMipVersion(); ++mipVersion) {
-        const auto suffix = fmt::format("mip{}", mipVersion);
+    addFrozenTrigger(
+        triggers,
+        [](const auto libEventClsPtr) {
+            bt_event_class_set_namespace(libEventClsPtr, "x");
+        },
+        "event-class-set-namespace:not-frozen:event-class", mip1AndUp);
 
-        addFrozenTrigger(
-            triggers,
-            [](const auto libEventClsPtr) {
-                bt_event_class_set_namespace(libEventClsPtr, "x");
-            },
-            "event-class-set-namespace:not-frozen:event-class", mipVersion, suffix);
-
-        addFrozenTrigger(
-            triggers,
-            [](const auto libEventClsPtr) {
-                bt_event_class_set_uid(libEventClsPtr, "x");
-            },
-            "event-class-set-uid:not-frozen:event-class", mipVersion, suffix);
-    }
+    addFrozenTrigger(
+        triggers,
+        [](const auto libEventClsPtr) {
+            bt_event_class_set_uid(libEventClsPtr, "x");
+        },
+        "event-class-set-uid:not-frozen:event-class", mip1AndUp);
 }

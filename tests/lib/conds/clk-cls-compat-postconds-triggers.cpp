@@ -5,16 +5,13 @@
  */
 
 #include <array>
-#include <cstdint>
 #include <functional>
-#include <string_view>
 #include <utility>
 
 #include <fmt/format.h> /* IWYU pragma: keep */
 
 #include "cpp-common/bt2c/uuid.hpp"
 
-#include "common.hpp"
 #include "conds-triggers.hpp"
 #include "utils.hpp"
 
@@ -89,9 +86,10 @@ bt2::Message::Shared createOneMsg(const bt2::SelfMessageIterator selfMsgIter, co
 void addClkClsCompatTrigger(CondTriggers& triggers, const MsgType msgType1,
                             ClkClsCfgFunc clkClsCfgFunc1, const MsgType msgType2,
                             ClkClsCfgFunc clkClsCfgFunc2, const char * const condId,
-                            const std::uint64_t graphMipVersion, const std::string_view nameSuffix)
+                            const MipVersionRange mipVersions)
 {
-    triggers.emplace_back(makeRunInMsgIterNextTrigger(
+    addRunInMsgIterNextPostTrigger(
+        triggers,
         [msgType1, msgType2, clkClsCfg1 = std::move(clkClsCfgFunc1),
          clkClsCfg2 = std::move(clkClsCfgFunc2)](const auto selfMsgIter, auto& msgs) {
             const auto trace = selfMsgIter.component().createTraceClass()->instantiate();
@@ -99,7 +97,7 @@ void addClkClsCompatTrigger(CondTriggers& triggers, const MsgType msgType1,
             msgs.append(createOneMsg(selfMsgIter, msgType1, clkClsCfg1, *trace));
             msgs.append(createOneMsg(selfMsgIter, msgType2, clkClsCfg2, *trace));
         },
-        CondTrigger::Type::Post, condId, graphMipVersion, nameSuffix));
+        condId, mipVersions, fmt::format("{}-{}", msgType1, msgType2));
 }
 
 const bt2c::Uuid uuidA {"f00aaf65-ebec-4eeb-85b2-fc255cf1aa8a"};
@@ -119,7 +117,8 @@ constexpr const char *uidB = "uid-b";
 void addClkClsCompatTriggers(CondTriggers& triggers)
 {
     const auto addValidCases = [&triggers](const auto& clkClsCfgFunc1, const auto& clkClsCfgFunc2,
-                                           const char * const condId, const auto graphMipVersion) {
+                                           const char * const condId,
+                                           const MipVersionRange mipVersions) {
         /*
          * Add triggers for all possible combinations of message types.
          *
@@ -145,145 +144,133 @@ void addClkClsCompatTriggers(CondTriggers& triggers)
                     continue;
                 }
 
-                addClkClsCompatTrigger(
-                    triggers, msgType1, clkClsCfgFunc1, msgType2, clkClsCfgFunc2, condId,
-                    graphMipVersion,
-                    fmt::format("mip{}-{}-{}", graphMipVersion, msgType1, msgType2));
+                addClkClsCompatTrigger(triggers, msgType1, clkClsCfgFunc1, msgType2, clkClsCfgFunc2,
+                                       condId, mipVersions);
             }
         }
     };
 
-    forEachMipVersion([&](const auto graphMipVersion) {
-        addValidCases(ClkClsCfgFunc {}, defaultClkClsFunc,
-                      "message-iterator-class-next-method:stream-class-has-no-clock-class",
-                      graphMipVersion);
+    addValidCases(ClkClsCfgFunc {}, defaultClkClsFunc,
+                  "message-iterator-class-next-method:stream-class-has-no-clock-class",
+                  allMipVersions);
 
-        if (graphMipVersion == 0) {
-            addValidCases(
-                [](auto clkCls) {
-                    clkCls.originIsUnixEpoch(true);
-                },
-                ClkClsCfgFunc {},
-                "message-iterator-class-next-method:stream-class-has-clock-class-with-unix-epoch-origin",
-                graphMipVersion);
+    /* MIP 0 only */
+    addValidCases(
+        [](auto clkCls) {
+            clkCls.originIsUnixEpoch(true);
+        },
+        ClkClsCfgFunc {},
+        "message-iterator-class-next-method:stream-class-has-clock-class-with-unix-epoch-origin",
+        mip0Only);
 
-            addValidCases(
-                [](auto clkCls) {
-                    clkCls.originIsUnixEpoch(true);
-                },
-                [](auto clkCls) {
-                    clkCls.originIsUnixEpoch(false);
-                },
-                "message-iterator-class-next-method:clock-class-has-unix-epoch-origin",
-                graphMipVersion);
+    addValidCases(
+        [](auto clkCls) {
+            clkCls.originIsUnixEpoch(true);
+        },
+        [](auto clkCls) {
+            clkCls.originIsUnixEpoch(false);
+        },
+        "message-iterator-class-next-method:clock-class-has-unix-epoch-origin", mip0Only);
 
-            addValidCases(
-                [](auto clkCls) {
-                    clkCls.originIsUnixEpoch(false).uuid(uuidA);
-                },
-                ClkClsCfgFunc {},
-                "message-iterator-class-next-method:stream-class-has-clock-class-with-uuid",
-                graphMipVersion);
+    addValidCases(
+        [](auto clkCls) {
+            clkCls.originIsUnixEpoch(false).uuid(uuidA);
+        },
+        ClkClsCfgFunc {},
+        "message-iterator-class-next-method:stream-class-has-clock-class-with-uuid", mip0Only);
 
-            addValidCases(
-                [](auto clkCls) {
-                    clkCls.originIsUnixEpoch(false).uuid(uuidA);
-                },
-                [](auto clkCls) {
-                    clkCls.originIsUnixEpoch(true);
-                },
-                "message-iterator-class-next-method:clock-class-has-unknown-origin",
-                graphMipVersion);
+    addValidCases(
+        [](auto clkCls) {
+            clkCls.originIsUnixEpoch(false).uuid(uuidA);
+        },
+        [](auto clkCls) {
+            clkCls.originIsUnixEpoch(true);
+        },
+        "message-iterator-class-next-method:clock-class-has-unknown-origin", mip0Only);
 
-            addValidCases(
-                [](auto clkCls) {
-                    clkCls.originIsUnixEpoch(false).uuid(uuidA);
-                },
-                [](auto clkCls) {
-                    clkCls.originIsUnixEpoch(false);
-                },
-                "message-iterator-class-next-method:clock-class-has-uuid", graphMipVersion);
+    addValidCases(
+        [](auto clkCls) {
+            clkCls.originIsUnixEpoch(false).uuid(uuidA);
+        },
+        [](auto clkCls) {
+            clkCls.originIsUnixEpoch(false);
+        },
+        "message-iterator-class-next-method:clock-class-has-uuid", mip0Only);
 
-            addValidCases(
-                [](auto clkCls) {
-                    clkCls.originIsUnixEpoch(false).uuid(uuidA);
-                },
-                [](auto clkCls) {
-                    clkCls.originIsUnixEpoch(false).uuid(uuidB);
-                },
-                "message-iterator-class-next-method:clock-class-has-expected-uuid",
-                graphMipVersion);
-        } else {
-            addValidCases(
-                [](auto clkCls) {
-                    clkCls.originIsUnixEpoch(true);
-                },
-                ClkClsCfgFunc {},
-                "message-iterator-class-next-method:stream-class-has-clock-class-with-known-origin",
-                graphMipVersion);
+    addValidCases(
+        [](auto clkCls) {
+            clkCls.originIsUnixEpoch(false).uuid(uuidA);
+        },
+        [](auto clkCls) {
+            clkCls.originIsUnixEpoch(false).uuid(uuidB);
+        },
+        "message-iterator-class-next-method:clock-class-has-expected-uuid", mip0Only);
 
-            addValidCases(
-                [](auto clkCls) {
-                    clkCls.originIsUnixEpoch(true);
-                },
-                [](auto clkCls) {
-                    clkCls.originIsUnixEpoch(false);
-                },
-                "message-iterator-class-next-method:clock-class-has-known-origin", graphMipVersion);
+    /* MIP 1 and up */
+    addValidCases(
+        [](auto clkCls) {
+            clkCls.originIsUnixEpoch(true);
+        },
+        ClkClsCfgFunc {},
+        "message-iterator-class-next-method:stream-class-has-clock-class-with-known-origin",
+        mip1AndUp);
 
-            addValidCases(
-                [](auto clkCls) {
-                    clkCls.originIsUnixEpoch(false).nameSpace("ze-ns").name("ze-name").uid(
-                        "ze-uid");
-                },
-                ClkClsCfgFunc {},
-                "message-iterator-class-next-method:stream-class-has-clock-class-with-id",
-                graphMipVersion);
+    addValidCases(
+        [](auto clkCls) {
+            clkCls.originIsUnixEpoch(true);
+        },
+        [](auto clkCls) {
+            clkCls.originIsUnixEpoch(false);
+        },
+        "message-iterator-class-next-method:clock-class-has-known-origin", mip1AndUp);
 
-            addValidCases(
-                [](auto clkCls) {
-                    clkCls.originIsUnixEpoch(false).nameSpace("ze-ns").name("ze-name").uid(
-                        "ze-uid");
-                },
-                [](auto clkCls) {
-                    clkCls.originIsUnixEpoch(true);
-                },
-                "message-iterator-class-next-method:clock-class-has-unknown-origin",
-                graphMipVersion);
+    addValidCases(
+        [](auto clkCls) {
+            clkCls.originIsUnixEpoch(false).nameSpace("ze-ns").name("ze-name").uid("ze-uid");
+        },
+        ClkClsCfgFunc {}, "message-iterator-class-next-method:stream-class-has-clock-class-with-id",
+        mip1AndUp);
 
-            addValidCases(
-                [](auto clkCls) {
-                    clkCls.originIsUnixEpoch(false).nameSpace(nsA).name(nameA).uid(uidA);
-                },
-                [](auto clkCls) {
-                    clkCls.originIsUnixEpoch(false);
-                },
-                "message-iterator-class-next-method:clock-class-has-id", graphMipVersion);
+    addValidCases(
+        [](auto clkCls) {
+            clkCls.originIsUnixEpoch(false).nameSpace("ze-ns").name("ze-name").uid("ze-uid");
+        },
+        [](auto clkCls) {
+            clkCls.originIsUnixEpoch(true);
+        },
+        "message-iterator-class-next-method:clock-class-has-unknown-origin", mip1AndUp);
 
-            addValidCases(
-                [](auto clkCls) {
-                    clkCls.originIsUnixEpoch(false).nameSpace(nsA).name(nameA).uid(uidA);
-                },
-                [](auto clkCls) {
-                    clkCls.originIsUnixEpoch(false).nameSpace(nsB).name(nameB).uid(uidB);
-                },
-                "message-iterator-class-next-method:clock-class-has-expected-id", graphMipVersion);
-        }
+    addValidCases(
+        [](auto clkCls) {
+            clkCls.originIsUnixEpoch(false).nameSpace(nsA).name(nameA).uid(uidA);
+        },
+        [](auto clkCls) {
+            clkCls.originIsUnixEpoch(false);
+        },
+        "message-iterator-class-next-method:clock-class-has-id", mip1AndUp);
 
-        addValidCases(
-            [](auto clkCls) {
-                clkCls.originIsUnixEpoch(false);
-            },
-            ClkClsCfgFunc {}, "message-iterator-class-next-method:stream-class-has-clock-class",
-            graphMipVersion);
+    addValidCases(
+        [](auto clkCls) {
+            clkCls.originIsUnixEpoch(false).nameSpace(nsA).name(nameA).uid(uidA);
+        },
+        [](auto clkCls) {
+            clkCls.originIsUnixEpoch(false).nameSpace(nsB).name(nameB).uid(uidB);
+        },
+        "message-iterator-class-next-method:clock-class-has-expected-id", mip1AndUp);
 
-        addValidCases(
-            [](auto clkCls) {
-                clkCls.originIsUnixEpoch(false);
-            },
-            [](auto clkCls) {
-                clkCls.originIsUnixEpoch(false);
-            },
-            "message-iterator-class-next-method:clock-class-is-expected", graphMipVersion);
-    });
+    addValidCases(
+        [](auto clkCls) {
+            clkCls.originIsUnixEpoch(false);
+        },
+        ClkClsCfgFunc {}, "message-iterator-class-next-method:stream-class-has-clock-class",
+        allMipVersions);
+
+    addValidCases(
+        [](auto clkCls) {
+            clkCls.originIsUnixEpoch(false);
+        },
+        [](auto clkCls) {
+            clkCls.originIsUnixEpoch(false);
+        },
+        "message-iterator-class-next-method:clock-class-is-expected", allMipVersions);
 }
