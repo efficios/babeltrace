@@ -744,47 +744,6 @@ auto createIntSelOptionFc(const bt2::TraceClass traceCls,
 }
 
 /*
- * Returns a variant field class having an unsigned integer selector
- * (see createIntSelVariantFc()).
- */
-inline bt2::VariantWithUnsignedIntegerSelectorFieldClass::Shared
-createUIntSelVariantFc(const bt2::TraceClass traceCls)
-{
-    return createIntSelVariantFc<bt2c::Signedness::Unsigned>(traceCls);
-}
-
-/*
- * Returns a variant field class having a signed integer selector (see
- * createIntSelVariantFc()).
- */
-inline bt2::VariantWithSignedIntegerSelectorFieldClass::Shared
-createSIntSelVariantFc(const bt2::TraceClass traceCls)
-{
-    return createIntSelVariantFc<bt2c::Signedness::Signed>(traceCls);
-}
-
-/*
- * Returns an option field class having an unsigned integer selector
- * with the selector ranges `ranges` (see createIntSelOptionFc()).
- */
-inline bt2::OptionWithUnsignedIntegerSelectorFieldClass::Shared
-createUIntSelOptionFc(const bt2::TraceClass traceCls,
-                      const bt2::ConstUnsignedIntegerRangeSet ranges)
-{
-    return createIntSelOptionFc<bt2c::Signedness::Unsigned>(traceCls, ranges);
-}
-
-/*
- * Returns an option field class having a signed integer selector with
- * the selector ranges `ranges` (see createIntSelOptionFc()).
- */
-inline bt2::OptionWithSignedIntegerSelectorFieldClass::Shared
-createSIntSelOptionFc(const bt2::TraceClass traceCls, const bt2::ConstSignedIntegerRangeSet ranges)
-{
-    return createIntSelOptionFc<bt2c::Signedness::Signed>(traceCls, ranges);
-}
-
-/*
  * The entry point of a condition trigger program.
  *
  * Call this from your own main() with your list of condition triggers

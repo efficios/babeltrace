@@ -10,6 +10,78 @@
 #include "conds-triggers.hpp"
 #include "utils.hpp"
 
+namespace {
+
+/*
+ * Adds the field class vs. trace class match triggers of the field
+ * class functions having an unsigned or signed (depending on
+ * `SignednessV`) integer selector.
+ */
+template <bt2c::Signedness SignednessV>
+void addIntSelTcMatchTriggers(CondTriggers& triggers)
+{
+    using Funcs = SignednessFuncs<SignednessV>;
+
+    const auto optCreateCondId = fmt::format(
+        "field-class-option-with-selector-field-integer-{}-create:fc-has-expected-trace-class",
+        Funcs::name);
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            const auto traceCls2 = selfComp.createTraceClass();
+            const auto ranges = Funcs::RangeSet::create();
+
+            ranges->addRange(1, 10);
+            Funcs::createOptionFc(*traceCls2, *Funcs::createFc(*selfComp.createTraceClass()),
+                                  *Funcs::createFc(*traceCls2), *ranges);
+        },
+        optCreateCondId, mip0Only, "opt-different-tc");
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            const auto traceCls1 = selfComp.createTraceClass();
+            const auto ranges = Funcs::RangeSet::create();
+
+            ranges->addRange(1, 10);
+            Funcs::createOptionFc(*traceCls1, *Funcs::createFc(*traceCls1),
+                                  *Funcs::createFc(*selfComp.createTraceClass()), *ranges);
+        },
+        optCreateCondId, mip0Only, "sel-different-tc");
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            const auto traceCls1 = selfComp.createTraceClass();
+            const auto ranges = Funcs::RangeSet::create();
+
+            ranges->addRange(1, 10);
+            createIntSelVariantFc<SignednessV>(*traceCls1)
+                ->appendOption("opt", *Funcs::createFc(*selfComp.createTraceClass()), *ranges);
+        },
+        fmt::format(
+            "field-class-variant-with-selector-field-integer-{}-append-option:fcs-have-same-trace-class",
+            Funcs::name));
+
+    addRunInCompInitTrigger(
+        triggers,
+        [](const auto selfComp) {
+            const auto traceCls2 = selfComp.createTraceClass();
+            const auto ranges = Funcs::RangeSet::create();
+
+            ranges->addRange(1, 10);
+            Funcs::createOptionFc(*traceCls2, *Funcs::createFc(*selfComp.createTraceClass()),
+                                  *createDummyFieldLoc(*traceCls2), *ranges);
+        },
+        fmt::format(
+            "field-class-option-with-selector-field-location-integer-{}-create:fc-has-expected-trace-class",
+            Funcs::name),
+        mip1AndUp);
+}
+
+} /* namespace */
+
 /*
  * Add triggers for field class vs. trace class match API.
  */
@@ -85,61 +157,8 @@ void addFcTcMatchTriggers(CondTriggers& triggers)
         "field-class-option-with-selector-field-bool-create:fc-has-expected-trace-class", mip0Only,
         "sel-different-tc");
 
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls2 = selfComp.createTraceClass();
-            const auto ranges = bt2::UnsignedIntegerRangeSet::create();
-
-            ranges->addRange(1, 10);
-            traceCls2->createOptionWithUnsignedIntegerSelectorFieldClass(
-                *selfComp.createTraceClass()->createUnsignedIntegerFieldClass(),
-                *traceCls2->createUnsignedIntegerFieldClass(), *ranges);
-        },
-        "field-class-option-with-selector-field-integer-unsigned-create:fc-has-expected-trace-class",
-        mip0Only, "opt-different-tc");
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls1 = selfComp.createTraceClass();
-            const auto ranges = bt2::UnsignedIntegerRangeSet::create();
-
-            ranges->addRange(1, 10);
-            traceCls1->createOptionWithUnsignedIntegerSelectorFieldClass(
-                *traceCls1->createUnsignedIntegerFieldClass(),
-                *selfComp.createTraceClass()->createUnsignedIntegerFieldClass(), *ranges);
-        },
-        "field-class-option-with-selector-field-integer-unsigned-create:fc-has-expected-trace-class",
-        mip0Only, "sel-different-tc");
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls2 = selfComp.createTraceClass();
-            const auto ranges = bt2::SignedIntegerRangeSet::create();
-
-            ranges->addRange(1, 10);
-            traceCls2->createOptionWithSignedIntegerSelectorFieldClass(
-                *selfComp.createTraceClass()->createSignedIntegerFieldClass(),
-                *traceCls2->createSignedIntegerFieldClass(), *ranges);
-        },
-        "field-class-option-with-selector-field-integer-signed-create:fc-has-expected-trace-class",
-        mip0Only, "opt-different-tc");
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls1 = selfComp.createTraceClass();
-            const auto ranges = bt2::SignedIntegerRangeSet::create();
-
-            ranges->addRange(1, 10);
-            traceCls1->createOptionWithSignedIntegerSelectorFieldClass(
-                *traceCls1->createSignedIntegerFieldClass(),
-                *selfComp.createTraceClass()->createSignedIntegerFieldClass(), *ranges);
-        },
-        "field-class-option-with-selector-field-integer-signed-create:fc-has-expected-trace-class",
-        mip0Only, "sel-different-tc");
+    addIntSelTcMatchTriggers<bt2c::Signedness::Unsigned>(triggers);
+    addIntSelTcMatchTriggers<bt2c::Signedness::Signed>(triggers);
 
     addRunInCompInitTrigger(
         triggers,
@@ -157,33 +176,6 @@ void addFcTcMatchTriggers(CondTriggers& triggers)
                                *selfComp.createTraceClass()->createUnsignedIntegerFieldClass());
         },
         "field-class-variant-without-selector-append-option:fcs-have-same-trace-class");
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls1 = selfComp.createTraceClass();
-            const auto ranges = bt2::UnsignedIntegerRangeSet::create();
-
-            ranges->addRange(1, 10);
-            createUIntSelVariantFc(*traceCls1)
-                ->appendOption("opt",
-                               *selfComp.createTraceClass()->createUnsignedIntegerFieldClass(),
-                               *ranges);
-        },
-        "field-class-variant-with-selector-field-integer-unsigned-append-option:fcs-have-same-trace-class");
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls1 = selfComp.createTraceClass();
-            const auto ranges = bt2::SignedIntegerRangeSet::create();
-
-            ranges->addRange(1, 10);
-            createSIntSelVariantFc(*traceCls1)
-                ->appendOption("opt", *selfComp.createTraceClass()->createSignedIntegerFieldClass(),
-                               *ranges);
-        },
-        "field-class-variant-with-selector-field-integer-signed-append-option:fcs-have-same-trace-class");
 
     addRunInCompInitTrigger(
         triggers,
@@ -213,34 +205,6 @@ void addFcTcMatchTriggers(CondTriggers& triggers)
                 *createDummyFieldLoc(*traceCls2));
         },
         "field-class-option-with-selector-field-location-bool-create:fc-has-expected-trace-class",
-        mip1AndUp);
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls2 = selfComp.createTraceClass();
-            const auto ranges = bt2::UnsignedIntegerRangeSet::create();
-
-            ranges->addRange(1, 10);
-            traceCls2->createOptionWithUnsignedIntegerSelectorFieldLocationFieldClass(
-                *selfComp.createTraceClass()->createUnsignedIntegerFieldClass(),
-                *createDummyFieldLoc(*traceCls2), *ranges);
-        },
-        "field-class-option-with-selector-field-location-integer-unsigned-create:fc-has-expected-trace-class",
-        mip1AndUp);
-
-    addRunInCompInitTrigger(
-        triggers,
-        [](const auto selfComp) {
-            const auto traceCls2 = selfComp.createTraceClass();
-            const auto ranges = bt2::SignedIntegerRangeSet::create();
-
-            ranges->addRange(1, 10);
-            traceCls2->createOptionWithSignedIntegerSelectorFieldLocationFieldClass(
-                *selfComp.createTraceClass()->createSignedIntegerFieldClass(),
-                *createDummyFieldLoc(*traceCls2), *ranges);
-        },
-        "field-class-option-with-selector-field-location-integer-signed-create:fc-has-expected-trace-class",
         mip1AndUp);
 
     addRunInCompInitTrigger(
