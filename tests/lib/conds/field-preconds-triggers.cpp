@@ -6,7 +6,6 @@
 
 #include <cstdint>
 #include <functional>
-#include <string_view>
 #include <utility>
 
 #include <babeltrace2/babeltrace.h>
@@ -33,8 +32,7 @@ using FieldTripFunc = std::function<void(bt_field *)>;
  */
 void addEventPayloadFieldTrigger(CondTriggers& triggers, BuildFcFunc buildPayloadFcFunc,
                                  FieldTripFunc tripFunc, const std::string& condId,
-                                 const std::uint64_t mipVersion = 0,
-                                 const std::string_view nameSuffix = {})
+                                 const std::uint64_t mipVersion = 0)
 {
     triggers.emplace_back(makeRunInMsgIterInitTrigger(
         [buildPayloadFcFunc = std::move(buildPayloadFcFunc),
@@ -55,7 +53,7 @@ void addEventPayloadFieldTrigger(CondTriggers& triggers, BuildFcFunc buildPayloa
 
             tripFunc(field);
         },
-        CondTrigger::Type::Pre, condId, mipVersion, nameSuffix));
+        CondTrigger::Type::Pre, condId, mipVersion));
 }
 
 /*
@@ -69,8 +67,7 @@ void addEventPayloadFieldTrigger(CondTriggers& triggers, BuildFcFunc buildPayloa
  */
 void addFrozenPacketCtxFieldTrigger(CondTriggers& triggers, BuildFcFunc buildPacketCtxFc,
                                     FieldTripFunc tripFunc, const std::string& condId,
-                                    const std::uint64_t mipVersion = 0,
-                                    const std::string_view nameSuffix = {})
+                                    const std::uint64_t mipVersion = 0)
 {
     triggers.emplace_back(makeRunInMsgIterInitTrigger(
         [buildPacketCtxFc = std::move(buildPacketCtxFc),
@@ -99,7 +96,7 @@ void addFrozenPacketCtxFieldTrigger(CondTriggers& triggers, BuildFcFunc buildPac
             /* Run the test against the now-frozen context field */
             tripFunc(ctxField);
         },
-        CondTrigger::Type::Pre, condId, mipVersion, nameSuffix));
+        CondTrigger::Type::Pre, condId, mipVersion));
 }
 
 /*
