@@ -159,7 +159,7 @@ createBoolSelOptionFc(const bt2::TraceClass tc, const bt2::FieldClass optionalFc
  * selector field is the `sel` member of the event payload.
  */
 bt2::VariantWithUnsignedIntegerSelectorFieldClass::Shared
-createUIntSelVariantFc(const bt2::TraceClass tc, const bt2::IntegerFieldClass selFc)
+createUIntSelVariantFc(const bt2::TraceClass tc, const bt2::UnsignedIntegerFieldClass selFc)
 {
     return tc.graphMipVersion() == 0 ?
                tc.createVariantWithUnsignedIntegerSelectorFieldClass(selFc) :
@@ -175,7 +175,7 @@ createUIntSelVariantFc(const bt2::TraceClass tc, const bt2::IntegerFieldClass se
  * selector field is the `sel` member of the event payload.
  */
 bt2::VariantWithSignedIntegerSelectorFieldClass::Shared
-createSIntSelVariantFc(const bt2::TraceClass tc, const bt2::IntegerFieldClass selFc)
+createSIntSelVariantFc(const bt2::TraceClass tc, const bt2::SignedIntegerFieldClass selFc)
 {
     return tc.graphMipVersion() == 0 ?
                tc.createVariantWithSignedIntegerSelectorFieldClass(selFc) :

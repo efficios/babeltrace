@@ -1132,7 +1132,7 @@ private:
         {
             BT_ASSERT(lastTranslatedLibFc);
             return traceCls.libCls()->createDynamicArrayFieldClass(*lastTranslatedLibFc,
-                                                                   libDepFc.asInteger());
+                                                                   libDepFc.asUnsignedInteger());
         }
 
         static RetWithout mip1Without(TraceCls& traceCls, DynLenArrayFc&,
@@ -1210,7 +1210,7 @@ private:
         {
             BT_ASSERT(lastTranslatedLibFc);
             return traceCls.libCls()->createOptionWithUnsignedIntegerSelectorFieldClass(
-                *lastTranslatedLibFc, libDepFc.asInteger(),
+                *lastTranslatedLibFc, libDepFc.asUnsignedInteger(),
                 *libIntRangeSetFromIntRangeSet(fc.selFieldRanges()));
         }
 
@@ -1252,7 +1252,7 @@ private:
         {
             BT_ASSERT(lastTranslatedLibFc);
             return traceCls.libCls()->createOptionWithSignedIntegerSelectorFieldClass(
-                *lastTranslatedLibFc, libDepFc.asInteger(),
+                *lastTranslatedLibFc, libDepFc.asSignedInteger(),
                 *libIntRangeSetFromIntRangeSet(fc.selFieldRanges()));
         }
 
@@ -1290,7 +1290,7 @@ private:
                                 const bt2::FieldClass libDepFc)
         {
             return traceCls.libCls()->createVariantWithUnsignedIntegerSelectorFieldClass(
-                libDepFc.asInteger());
+                libDepFc.asUnsignedInteger());
         }
 
         static RetWithout mip1Without(TraceCls& traceCls, FcParam&, const bt2::FieldClass::Shared&)
@@ -1321,7 +1321,7 @@ private:
                                 const bt2::FieldClass libDepFc)
         {
             return traceCls.libCls()->createVariantWithSignedIntegerSelectorFieldClass(
-                libDepFc.asInteger());
+                libDepFc.asSignedInteger());
         }
 
         static RetWithout mip1Without(TraceCls& traceCls, FcParam&, const bt2::FieldClass::Shared&)

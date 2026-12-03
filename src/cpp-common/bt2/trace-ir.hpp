@@ -1297,7 +1297,7 @@ public:
 
     DynamicArrayWithLengthFieldClass::Shared
     createDynamicArrayFieldClass(const FieldClass elementFieldClass,
-                                 const IntegerFieldClass lengthFieldClass) const
+                                 const UnsignedIntegerFieldClass lengthFieldClass) const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
@@ -1403,7 +1403,7 @@ public:
 
     OptionWithUnsignedIntegerSelectorFieldClass::Shared
     createOptionWithUnsignedIntegerSelectorFieldClass(
-        const FieldClass optionalFieldClass, const IntegerFieldClass selectorFieldClass,
+        const FieldClass optionalFieldClass, const UnsignedIntegerFieldClass selectorFieldClass,
         const ConstUnsignedIntegerRangeSet ranges) const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
@@ -1428,9 +1428,9 @@ public:
     }
 
     OptionWithSignedIntegerSelectorFieldClass::Shared
-    createOptionWithSignedIntegerSelectorFieldClass(const FieldClass optionalFieldClass,
-                                                    const IntegerFieldClass selectorFieldClass,
-                                                    const ConstSignedIntegerRangeSet ranges) const
+    createOptionWithSignedIntegerSelectorFieldClass(
+        const FieldClass optionalFieldClass, const SignedIntegerFieldClass selectorFieldClass,
+        const ConstSignedIntegerRangeSet ranges) const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
@@ -1472,7 +1472,7 @@ public:
 
     VariantWithUnsignedIntegerSelectorFieldClass::Shared
     createVariantWithUnsignedIntegerSelectorFieldClass(
-        const IntegerFieldClass selectorFieldClass) const
+        const UnsignedIntegerFieldClass selectorFieldClass) const
     {
         return this->_createVariantWithIntegerSelectorFieldClass<
             VariantWithUnsignedIntegerSelectorFieldClass>(selectorFieldClass);
@@ -1491,7 +1491,7 @@ public:
 
     VariantWithSignedIntegerSelectorFieldClass::Shared
     createVariantWithSignedIntegerSelectorFieldClass(
-        const IntegerFieldClass selectorFieldClass) const
+        const SignedIntegerFieldClass selectorFieldClass) const
     {
         return this->_createVariantWithIntegerSelectorFieldClass<
             VariantWithSignedIntegerSelectorFieldClass>(selectorFieldClass);
