@@ -380,10 +380,9 @@ inline bt2::ConstFieldLocation::Shared createDummyFieldLoc(const bt2::TraceClass
  * Returns a variant field class without a selector, created from
  * `traceCls`.
  */
-inline bt2::VariantWithoutSelectorFieldClass::Shared
-createVariantFc(const bt2::SelfComponent selfComp, const bt2::TraceClass traceCls)
+inline bt2::VariantWithoutSelectorFieldClass::Shared createVariantFc(const bt2::TraceClass traceCls)
 {
-    return selfComp.graphMipVersion() == 0 ?
+    return traceCls.graphMipVersion() == 0 ?
                traceCls.createVariantFieldClass() :
                traceCls.createVariantWithoutSelectorFieldLocationFieldClass();
 }
@@ -395,9 +394,9 @@ createVariantFc(const bt2::SelfComponent selfComp, const bt2::TraceClass traceCl
  * The variant field class uses a dummy selector field path or location.
  */
 inline bt2::VariantWithUnsignedIntegerSelectorFieldClass::Shared
-createUIntSelVariantFc(const bt2::SelfComponent selfComp, const bt2::TraceClass traceCls)
+createUIntSelVariantFc(const bt2::TraceClass traceCls)
 {
-    if (selfComp.graphMipVersion() == 0) {
+    if (traceCls.graphMipVersion() == 0) {
         return traceCls.createVariantWithUnsignedIntegerSelectorFieldClass(
             *traceCls.createUnsignedIntegerFieldClass());
     }
@@ -413,9 +412,9 @@ createUIntSelVariantFc(const bt2::SelfComponent selfComp, const bt2::TraceClass 
  * The variant field class uses a dummy selector field path or location.
  */
 inline bt2::VariantWithSignedIntegerSelectorFieldClass::Shared
-createSIntSelVariantFc(const bt2::SelfComponent selfComp, const bt2::TraceClass traceCls)
+createSIntSelVariantFc(const bt2::TraceClass traceCls)
 {
-    if (selfComp.graphMipVersion() == 0) {
+    if (traceCls.graphMipVersion() == 0) {
         return traceCls.createVariantWithSignedIntegerSelectorFieldClass(
             *traceCls.createSignedIntegerFieldClass());
     }
@@ -432,11 +431,11 @@ createSIntSelVariantFc(const bt2::SelfComponent selfComp, const bt2::TraceClass 
  * field path or location.
  */
 inline bt2::OptionWithBoolSelectorFieldClass::Shared
-createBoolSelOptionFc(const bt2::SelfComponent selfComp, const bt2::TraceClass traceCls)
+createBoolSelOptionFc(const bt2::TraceClass traceCls)
 {
     const auto contentFc = traceCls.createUnsignedIntegerFieldClass();
 
-    if (selfComp.graphMipVersion() == 0) {
+    if (traceCls.graphMipVersion() == 0) {
         return traceCls.createOptionWithBoolSelectorFieldClass(*contentFc,
                                                                *traceCls.createBoolFieldClass());
     }
@@ -453,12 +452,12 @@ createBoolSelOptionFc(const bt2::SelfComponent selfComp, const bt2::TraceClass t
  * field path or location.
  */
 inline bt2::OptionWithUnsignedIntegerSelectorFieldClass::Shared
-createUIntSelOptionFc(const bt2::SelfComponent selfComp, const bt2::TraceClass traceCls,
+createUIntSelOptionFc(const bt2::TraceClass traceCls,
                       const bt2::ConstUnsignedIntegerRangeSet ranges)
 {
     const auto contentFc = traceCls.createUnsignedIntegerFieldClass();
 
-    if (selfComp.graphMipVersion() == 0) {
+    if (traceCls.graphMipVersion() == 0) {
         return traceCls.createOptionWithUnsignedIntegerSelectorFieldClass(
             *contentFc, *traceCls.createUnsignedIntegerFieldClass(), ranges);
     }
@@ -475,12 +474,11 @@ createUIntSelOptionFc(const bt2::SelfComponent selfComp, const bt2::TraceClass t
  * field path or location.
  */
 inline bt2::OptionWithSignedIntegerSelectorFieldClass::Shared
-createSIntSelOptionFc(const bt2::SelfComponent selfComp, const bt2::TraceClass traceCls,
-                      const bt2::ConstSignedIntegerRangeSet ranges)
+createSIntSelOptionFc(const bt2::TraceClass traceCls, const bt2::ConstSignedIntegerRangeSet ranges)
 {
     const auto contentFc = traceCls.createUnsignedIntegerFieldClass();
 
-    if (selfComp.graphMipVersion() == 0) {
+    if (traceCls.graphMipVersion() == 0) {
         return traceCls.createOptionWithSignedIntegerSelectorFieldClass(
             *contentFc, *traceCls.createSignedIntegerFieldClass(), ranges);
     }

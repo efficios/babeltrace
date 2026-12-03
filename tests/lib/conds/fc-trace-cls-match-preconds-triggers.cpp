@@ -151,7 +151,7 @@ void addFcTcMatchTriggers(CondTriggers& triggers)
     addRunInCompInitTriggerPerMipVersion(
         triggers,
         [](const auto selfComp) {
-            createVariantFc(selfComp, *selfComp.createTraceClass())
+            createVariantFc(*selfComp.createTraceClass())
                 ->appendOption("opt",
                                *selfComp.createTraceClass()->createUnsignedIntegerFieldClass());
         },
@@ -164,7 +164,7 @@ void addFcTcMatchTriggers(CondTriggers& triggers)
             const auto ranges = bt2::UnsignedIntegerRangeSet::create();
 
             ranges->addRange(1, 10);
-            createUIntSelVariantFc(selfComp, *traceCls1)
+            createUIntSelVariantFc(*traceCls1)
                 ->appendOption("opt",
                                *selfComp.createTraceClass()->createUnsignedIntegerFieldClass(),
                                *ranges);
@@ -179,7 +179,7 @@ void addFcTcMatchTriggers(CondTriggers& triggers)
             const auto ranges = bt2::SignedIntegerRangeSet::create();
 
             ranges->addRange(1, 10);
-            createSIntSelVariantFc(selfComp, *traceCls1)
+            createSIntSelVariantFc(*traceCls1)
                 ->appendOption("opt", *selfComp.createTraceClass()->createSignedIntegerFieldClass(),
                                *ranges);
         },

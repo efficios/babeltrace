@@ -55,7 +55,7 @@ void addIntRangeSetPreCondsTriggers(CondTriggers& triggers)
             const auto rangeSet = bt2::UnsignedIntegerRangeSet::create();
 
             rangeSet->addRange(0, 0);
-            createUIntSelOptionFc(selfComp, *traceCls, *rangeSet);
+            createUIntSelOptionFc(*traceCls, *rangeSet);
             bt_integer_range_set_unsigned_add_range(rangeSet->libObjPtr(), 1, 1);
         },
         "integer-range-set-unsigned-add-range:not-frozen:integer-range-set", 0);
@@ -131,7 +131,7 @@ void addIntRangeSetPreCondsTriggers(CondTriggers& triggers)
             const auto rangeSet = bt2::SignedIntegerRangeSet::create();
 
             rangeSet->addRange(0, 0);
-            createSIntSelOptionFc(selfComp, *traceCls, *rangeSet);
+            createSIntSelOptionFc(*traceCls, *rangeSet);
             bt_integer_range_set_signed_add_range(rangeSet->libObjPtr(), 1, 1);
         },
         "integer-range-set-signed-add-range:not-frozen:integer-range-set", 0);
