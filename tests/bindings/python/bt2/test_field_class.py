@@ -6,6 +6,7 @@ import functools
 import bt2
 import utils
 import pytest
+import bt_tests_utils as btu
 
 
 # Subclass must define:
@@ -293,16 +294,16 @@ class _TestEnum(_TestInt):
 
 
 class TestUnsignedEnum(_TestEnum):
-    @pytest.fixture(scope="class")
-    def mapping_type(self):
+    @btu.class_fixture
+    def mapping_type(cls):
         return bt2.UnsignedEnumerationFieldClassMappingConst
 
-    @pytest.fixture(scope="class")
-    def range_set_const_type(self):
+    @btu.class_fixture
+    def range_set_const_type(cls):
         return bt2.UnsignedIntegerRangeSetConst
 
-    @pytest.fixture(scope="class")
-    def find_by_value(self):
+    @btu.class_fixture
+    def find_by_value(cls):
         return 20
 
     @pytest.fixture
@@ -334,16 +335,16 @@ class TestUnsignedEnum(_TestEnum):
 
 
 class TestSignedEnum(_TestEnum):
-    @pytest.fixture(scope="class")
-    def mapping_type(self):
+    @btu.class_fixture
+    def mapping_type(cls):
         return bt2.SignedEnumerationFieldClassMappingConst
 
-    @pytest.fixture(scope="class")
-    def range_set_const_type(self):
+    @btu.class_fixture
+    def range_set_const_type(cls):
         return bt2.SignedIntegerRangeSetConst
 
-    @pytest.fixture(scope="class")
-    def find_by_value(self):
+    @btu.class_fixture
+    def find_by_value(cls):
         return -7
 
     @pytest.fixture

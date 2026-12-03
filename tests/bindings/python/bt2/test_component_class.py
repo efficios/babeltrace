@@ -341,8 +341,8 @@ class TestUserQuery:
 
 
 class TestConst:
-    @pytest.fixture(scope="class")
-    def py_comp_cls_and_comp_cls(self):
+    @btu.class_fixture
+    def py_comp_cls_and_comp_cls(cls):
         class MySink(bt2.UserSinkComponent):
             """
             The description.
@@ -350,7 +350,7 @@ class TestConst:
             The help.
             """
 
-            def _user_consume(self):
+            def _user_consume(cls):
                 pass
 
             @classmethod
@@ -364,12 +364,12 @@ class TestConst:
         assert type(comp_cls) is bt2.SinkComponentClassConst
         return py_comp_cls, comp_cls
 
-    @pytest.fixture(scope="class")
-    def py_comp_cls(self, py_comp_cls_and_comp_cls):
+    @btu.class_fixture
+    def py_comp_cls(cls, py_comp_cls_and_comp_cls):
         return py_comp_cls_and_comp_cls[0]
 
-    @pytest.fixture(scope="class")
-    def comp_cls(self, py_comp_cls_and_comp_cls):
+    @btu.class_fixture
+    def comp_cls(cls, py_comp_cls_and_comp_cls):
         return py_comp_cls_and_comp_cls[1]
 
     def test_description(self, comp_cls):

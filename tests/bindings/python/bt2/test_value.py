@@ -9,6 +9,7 @@ from functools import partial
 
 import bt2
 import pytest
+import bt_tests_utils as btu
 
 
 # Returns a const value object wrapping `raw_val`.
@@ -212,8 +213,8 @@ class _TestNumeric(_TestCopy):
     ]
 
     # Right-hand side operands for binary operator tests.
-    @pytest.fixture(scope="class")
-    def rhs_operands(self):
+    @btu.class_fixture
+    def rhs_operands(cls):
         return [
             False,
             True,
@@ -417,8 +418,8 @@ class TestBool(_TestNumeric):
     def val(self):
         return bt2.BoolValue(False)
 
-    @pytest.fixture(scope="class")
-    def raw_val(self):
+    @btu.class_fixture
+    def raw_val(cls):
         return False
 
     @pytest.fixture
@@ -494,8 +495,8 @@ class TestBool(_TestNumeric):
 # val_cls() fixture which returns the integer value class to test
 # (`bt2.UnsignedIntegerValue` or `bt2.SignedIntegerValue`).
 class _TestInt(_TestNumeric):
-    @pytest.fixture(scope="class")
-    def raw_val(self):
+    @btu.class_fixture
+    def raw_val(cls):
         return 23
 
     @pytest.fixture
@@ -540,8 +541,8 @@ class _TestInt(_TestNumeric):
 
 
 class TestUInt(_TestInt):
-    @pytest.fixture(scope="class")
-    def val_cls(self):
+    @btu.class_fixture
+    def val_cls(cls):
         return bt2.UnsignedIntegerValue
 
     def test_create_pos_too_big(self, val_cls):
@@ -558,8 +559,8 @@ class TestUInt(_TestInt):
 
 
 class TestSInt(_TestInt):
-    @pytest.fixture(scope="class")
-    def val_cls(self):
+    @btu.class_fixture
+    def val_cls(cls):
         return bt2.SignedIntegerValue
 
     @pytest.fixture
@@ -598,8 +599,8 @@ class TestSInt(_TestInt):
 
 
 class TestReal(_TestNumeric):
-    @pytest.fixture(scope="class")
-    def raw_val(self):
+    @btu.class_fixture
+    def raw_val(cls):
         return 23.4
 
     @pytest.fixture
@@ -682,16 +683,16 @@ class TestReal(_TestNumeric):
 
 
 class TestStr(_TestCopy):
-    @pytest.fixture(scope="class")
-    def raw_val(self):
+    @btu.class_fixture
+    def raw_val(cls):
         return "Hello, World!"
 
     @pytest.fixture
     def val(self, raw_val):
         return bt2.StringValue(raw_val)
 
-    @pytest.fixture(scope="class")
-    def const_val(self, raw_val):
+    @btu.class_fixture
+    def const_val(cls, raw_val):
         return _create_const_val(raw_val)
 
     def test_create_def(self):
@@ -808,9 +809,9 @@ class TestArray(_TestCopy):
     def val(self, raw_val):
         return bt2.ArrayValue(copy.deepcopy(raw_val))
 
-    @pytest.fixture(scope="class")
-    def const_val(self):
-        return _create_const_val(copy.deepcopy(self._RAW_VAL))
+    @btu.class_fixture
+    def const_val(cls):
+        return _create_const_val(copy.deepcopy(cls._RAW_VAL))
 
     def test_create_def(self):
         assert len(bt2.ArrayValue()) == 0
@@ -988,9 +989,9 @@ class TestMap(_TestCopy):
     def val(self, raw_val):
         return bt2.MapValue(copy.deepcopy(raw_val))
 
-    @pytest.fixture(scope="class")
-    def const_val(self):
-        return _create_const_val(copy.deepcopy(self._RAW_VAL))
+    @btu.class_fixture
+    def const_val(cls):
+        return _create_const_val(copy.deepcopy(cls._RAW_VAL))
 
     def test_create_def(self):
         assert len(bt2.MapValue()) == 0
@@ -1017,8 +1018,8 @@ class TestMap(_TestCopy):
     def test_len(self, val, raw_val):
         assert len(val) == len(raw_val)
 
-    @pytest.fixture(scope="class")
-    def short_dict(self):
+    @btu.class_fixture
+    def short_dict(cls):
         return {"a": 1, "b": 2, "c": 3}
 
     def test_const_eq(self, short_dict):

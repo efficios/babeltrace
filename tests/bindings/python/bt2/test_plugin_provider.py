@@ -9,8 +9,8 @@ import bt_tests_utils as btu
 
 
 class TestSet:
-    @pytest.fixture(scope="class")
-    def providers(self):
+    @btu.class_fixture
+    def providers(cls):
         return bt2.plugin_providers()
 
     # The exact set of plugin provider names the test environment loads.
@@ -21,8 +21,8 @@ class TestSet:
     # exposes all their directories through
     # `BABELTRACE_PLUGIN_PROVIDER_PATH`, therefore detect whether it
     # built the `python` provider by looking for its shared object.
-    @pytest.fixture(scope="class")
-    def expected_provider_names(self):
+    @btu.class_fixture
+    def expected_provider_names(cls):
         names = {"so", "test-provider-1", "test-provider-2", "test-provider-3"}
 
         if btu.shared_lib_path(
@@ -48,20 +48,20 @@ class TestSet:
 
 
 class TestProps:
-    @pytest.fixture(scope="class")
-    def providers_by_name(self):
+    @btu.class_fixture
+    def providers_by_name(cls):
         return {provider.name: provider for provider in bt2.plugin_providers()}
 
-    @pytest.fixture(scope="class")
-    def provider_1(self, providers_by_name):
+    @btu.class_fixture
+    def provider_1(cls, providers_by_name):
         return providers_by_name["test-provider-1"]
 
-    @pytest.fixture(scope="class")
-    def provider_2(self, providers_by_name):
+    @btu.class_fixture
+    def provider_2(cls, providers_by_name):
         return providers_by_name["test-provider-2"]
 
-    @pytest.fixture(scope="class")
-    def provider_3(self, providers_by_name):
+    @btu.class_fixture
+    def provider_3(cls, providers_by_name):
         return providers_by_name["test-provider-3"]
 
     def test_name(self, provider_1):

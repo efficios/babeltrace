@@ -2,7 +2,6 @@
 # SPDX-FileCopyrightText: 2025 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
-import pytest
 import bt_tests_utils as btu
 import bt_tests_cli_utils as btu_cli
 
@@ -15,8 +14,8 @@ def _run_exit_status_test(case):
 
 
 class TestInterruptedGraph:
-    @pytest.fixture(scope="class")
-    def cli_run(self):
+    @btu.class_fixture
+    def cli_run(cls):
         return _run_exit_status_test("INTERRUPTED")
 
     def test_exit_status(self, cli_run):
@@ -27,8 +26,8 @@ class TestInterruptedGraph:
 
 
 class TestErrorGraph:
-    @pytest.fixture(scope="class")
-    def cli_run(self):
+    @btu.class_fixture
+    def cli_run(cls):
         return _run_exit_status_test("ERROR")
 
     def test_exit_status(self, cli_run):
@@ -42,8 +41,8 @@ class TestErrorGraph:
 
 
 class TestStopGraph:
-    @pytest.fixture(scope="class")
-    def cli_run(self):
+    @btu.class_fixture
+    def cli_run(cls):
         return _run_exit_status_test("STOP")
 
     def test_exit_status(self, cli_run):

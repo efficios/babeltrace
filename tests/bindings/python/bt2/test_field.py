@@ -11,6 +11,7 @@ import collections
 import bt2
 import utils
 import pytest
+import bt_tests_utils as btu
 
 
 # Creates and returns a stream with the structure field class members
@@ -45,8 +46,8 @@ class TestBitArray:
         f.value_as_integer = 15497
         return f
 
-    @pytest.fixture(scope="class")
-    def raw_val(self):
+    @btu.class_fixture
+    def raw_val(cls):
         return 15497
 
     def test_assign_invalid_type(self, field):
@@ -150,8 +151,8 @@ class _TestNumeric:
     ]
 
     # Right-hand side operands for binary operator tests.
-    @pytest.fixture(scope="class")
-    def rhs_operands(self):
+    @btu.class_fixture
+    def rhs_operands(cls):
         return [
             False,
             True,
@@ -369,8 +370,8 @@ class TestBool(_TestNumeric):
         f.value = True
         return f
 
-    @pytest.fixture(scope="class")
-    def raw_val(self):
+    @btu.class_fixture
+    def raw_val(cls):
         return True
 
     @pytest.fixture
@@ -416,8 +417,8 @@ class TestBool(_TestNumeric):
 # • const_field() fixture.
 # • Common numeric field tests.
 class _TestInt(_TestNumeric):
-    @pytest.fixture(scope="class")
-    def raw_val(self):
+    @btu.class_fixture
+    def raw_val(cls):
         return 17
 
     @pytest.fixture

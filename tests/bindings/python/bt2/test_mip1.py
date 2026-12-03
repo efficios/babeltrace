@@ -53,19 +53,19 @@ def payload_field():
 
 
 class TestBlobFc:
-    @pytest.fixture(scope="class")
-    def static_field(self, payload_field):
+    @btu.class_fixture
+    def static_field(cls, payload_field):
         return _assert_type(payload_field["static-blob"], bt2.StaticBlobFieldConst)
 
-    @pytest.fixture(scope="class")
-    def dyn_field_no_len(self, payload_field):
+    @btu.class_fixture
+    def dyn_field_no_len(cls, payload_field):
         return _assert_type(
             payload_field["dynamic-blob-without-length-field"],
             bt2.DynamicBlobFieldConst,
         )
 
-    @pytest.fixture(scope="class")
-    def dyn_field_with_len(self, payload_field):
+    @btu.class_fixture
+    def dyn_field_with_len(cls, payload_field):
         return _assert_type(
             payload_field["dynamic-blob-with-length-field"],
             bt2.DynamicBlobFieldWithLengthFieldConst,
@@ -99,8 +99,8 @@ class TestBlobFc:
 
 
 class TestBitArrayFc:
-    @pytest.fixture(scope="class")
-    def field(self, payload_field):
+    @btu.class_fixture
+    def field(cls, payload_field):
         return _assert_type(payload_field["bit-array"], bt2.BitArrayFieldConst)
 
     def test_fc_len(self, field):
@@ -134,8 +134,8 @@ class TestBitArrayFc:
 
 
 class TestOptFc:
-    @pytest.fixture(scope="class")
-    def field(self, payload_field):
+    @btu.class_fixture
+    def field(cls, payload_field):
         return _assert_type(
             payload_field["option-with-bool-selector-field-with-value"],
             bt2.OptionFieldWithBoolSelectorFieldConst,
@@ -148,8 +148,8 @@ class TestOptFc:
 
 
 class TestVarFc:
-    @pytest.fixture(scope="class")
-    def field(self, payload_field):
+    @btu.class_fixture
+    def field(cls, payload_field):
         return _assert_type(
             payload_field["variant-without-selector-field"], bt2.VariantFieldConst
         )

@@ -1215,3 +1215,36 @@ def raises_bt2_error_with_causes(
                 else "No error cause message contains"
             )
             pytest.fail(f"{what} `{expected_msg}`: causes={msgs}")
+
+
+_ClassFixtureRetT = typing.TypeVar("_ClassFixtureRetT")
+
+
+# Decorator which makes the method `func` a class-scoped fixture.
+#
+# Name the first parameter of `func` `cls` and only use it to access
+# class attributes, because its value depends on the pytest version:
+#
+# Before pytest 9.1:
+#     A test class instance.
+#
+#     Those pytest versions don't support class method fixtures.
+#
+# pytest 9.1 and later:
+#     The test class.
+#
+#     Those pytest versions deprecate instance method fixtures: a
+#     class-scoped fixture must be a class method.
+#
+# Typical usage:
+#
+#     @btu.class_fixture
+#     def raw_val(cls):
+#         ...
+def class_fixture(
+    func: typing.Callable[..., _ClassFixtureRetT],
+) -> typing.Callable[..., _ClassFixtureRetT]:
+    if pytest.version_tuple >= (9, 1):
+        return pytest.fixture(scope="class")(typing.cast(Any, classmethod(func)))
+
+    return pytest.fixture(scope="class")(func)

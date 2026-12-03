@@ -65,8 +65,8 @@ class TestFind:
 
 
 class TestProps:
-    @pytest.fixture(scope="class")
-    def ctf_plugin(self):
+    @btu.class_fixture
+    def ctf_plugin(cls):
         return btu.plugin_by_name("ctf")
 
     def test_name(self, ctf_plugin):
