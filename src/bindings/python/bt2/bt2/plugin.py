@@ -47,7 +47,7 @@ class _PluginProviderVersion(_Version):
     pass
 
 
-class _PluginProvider(bt2_object._BaseObject):
+class PluginProvider(bt2_object._BaseObject):
     # A plugin provider is not reference-counted: it remains valid for the
     # lifetime of libbabeltrace2, so this is a plain wrapper around the
     # borrowed pointer.
@@ -82,28 +82,28 @@ class _PluginProvider(bt2_object._BaseObject):
         return _PluginProviderVersion(*version)
 
 
-class _PluginProviderSet(bt2_object._BaseObject, typing.Sequence[_PluginProvider]):
+class PluginProviderSet(bt2_object._BaseObject, typing.Sequence[PluginProvider]):
     # The plugin provider set is not reference-counted: it remains valid
     # for the lifetime of libbabeltrace2.
 
     def __len__(self) -> int:
         return native_bt.plugin_provider_set_get_plugin_provider_count(self._ptr)
 
-    def __getitem__(self, index: int) -> _PluginProvider:
+    def __getitem__(self, index: int) -> PluginProvider:
         bt2_utils._check_uint64(index)
 
         if index >= len(self):
             raise IndexError
 
-        return _PluginProvider._create(
+        return PluginProvider._create(
             native_bt.plugin_provider_set_borrow_plugin_provider_by_index(
                 self._ptr, index
             )
         )
 
 
-def plugin_providers() -> _PluginProviderSet:
-    return _PluginProviderSet._create(native_bt.plugin_provider_set_borrow())
+def plugin_providers() -> PluginProviderSet:
+    return PluginProviderSet._create(native_bt.plugin_provider_set_borrow())
 
 
 class _PluginComponentClassesIterator(typing.Iterator[str]):
@@ -130,7 +130,7 @@ class _PluginComponentClassesIterator(typing.Iterator[str]):
 
 
 _ComponentClassT = typing.TypeVar(
-    "_ComponentClassT", bound=bt2_component._ComponentClassConst
+    "_ComponentClassT", bound=bt2_component.ComponentClassConst
 )
 
 
@@ -173,7 +173,7 @@ class _PluginComponentClasses(typing.Mapping[str, _ComponentClassT]):
 
 
 class _PluginSourceComponentClasses(
-    _PluginComponentClasses[bt2_component._SourceComponentClassConst]
+    _PluginComponentClasses[bt2_component.SourceComponentClassConst]
 ):
     _component_class_count = staticmethod(
         native_bt.plugin_get_source_component_class_count
@@ -188,7 +188,7 @@ class _PluginSourceComponentClasses(
 
 
 class _PluginFilterComponentClasses(
-    _PluginComponentClasses[bt2_component._FilterComponentClassConst]
+    _PluginComponentClasses[bt2_component.FilterComponentClassConst]
 ):
     _component_class_count = staticmethod(
         native_bt.plugin_get_filter_component_class_count
@@ -203,7 +203,7 @@ class _PluginFilterComponentClasses(
 
 
 class _PluginSinkComponentClasses(
-    _PluginComponentClasses[bt2_component._SinkComponentClassConst]
+    _PluginComponentClasses[bt2_component.SinkComponentClassConst]
 ):
     _component_class_count = staticmethod(
         native_bt.plugin_get_sink_component_class_count
@@ -217,7 +217,7 @@ class _PluginSinkComponentClasses(
     _comp_cls_type = native_bt.COMPONENT_CLASS_TYPE_SINK
 
 
-class _Plugin(bt2_object._SharedObject):
+class Plugin(bt2_object._SharedObject):
     @staticmethod
     def _put_ref(ptr):
         native_bt.plugin_put_ref(ptr)
@@ -256,30 +256,30 @@ class _Plugin(bt2_object._SharedObject):
         return _PluginVersion(*version)
 
     @property
-    def provider(self) -> typing.Optional[_PluginProvider]:
+    def provider(self) -> typing.Optional[PluginProvider]:
         ptr = native_bt.plugin_borrow_provider(self._ptr)
 
         if ptr is None:
             return
 
-        return _PluginProvider._create(ptr)
+        return PluginProvider._create(ptr)
 
     @property
     def source_component_classes(
         self,
-    ) -> typing.Mapping[str, bt2_component._SourceComponentClassConst]:
+    ) -> typing.Mapping[str, bt2_component.SourceComponentClassConst]:
         return _PluginSourceComponentClasses(self)
 
     @property
     def filter_component_classes(
         self,
-    ) -> typing.Mapping[str, bt2_component._FilterComponentClassConst]:
+    ) -> typing.Mapping[str, bt2_component.FilterComponentClassConst]:
         return _PluginFilterComponentClasses(self)
 
     @property
     def sink_component_classes(
         self,
-    ) -> typing.Mapping[str, bt2_component._SinkComponentClassConst]:
+    ) -> typing.Mapping[str, bt2_component.SinkComponentClassConst]:
         return _PluginSinkComponentClasses(self)
 
 
@@ -288,13 +288,13 @@ class _Plugin(bt2_object._SharedObject):
 #
 # We use `assert` instead of functions like `bt2_utils._check_str()` to
 # check inputs, because this is all internal code.
-class _UserPlugin(_Plugin):
+class _UserPlugin(Plugin):
     def __init__(self, name):
         assert isinstance(name, str)
         ptr = native_bt.plugin_create(name)
 
         if ptr is None:
-            raise bt2_error._MemoryError._create("could not create plugin object")
+            raise bt2_error.MemoryError._create("could not create plugin object")
 
         self._init(ptr)
 
@@ -341,7 +341,7 @@ class _UserPlugin(_Plugin):
 
     def _add_component_class(self, comp_class):
         assert isinstance(comp_class, type)
-        assert issubclass(comp_class, bt2_component._UserComponent)
+        assert issubclass(comp_class, bt2_component.UserComponent)
         assert hasattr(comp_class, "_bt_plugin_component_class")
 
         bt2_utils._handle_func_status(
@@ -353,7 +353,7 @@ class _UserPlugin(_Plugin):
         )
 
 
-class _PluginSet(bt2_object._SharedObject, typing.Sequence[_Plugin]):
+class PluginSet(bt2_object._SharedObject, typing.Sequence[Plugin]):
     @staticmethod
     def _put_ref(ptr):
         native_bt.plugin_set_put_ref(ptr)
@@ -365,20 +365,20 @@ class _PluginSet(bt2_object._SharedObject, typing.Sequence[_Plugin]):
     def __len__(self) -> int:
         return native_bt.plugin_set_get_plugin_count(self._ptr)
 
-    def __getitem__(self, index: int) -> _Plugin:
+    def __getitem__(self, index: int) -> Plugin:
         bt2_utils._check_uint64(index)
 
         if index >= len(self):
             raise IndexError
 
-        return _Plugin._create_from_ptr_and_get_ref(
+        return Plugin._create_from_ptr_and_get_ref(
             native_bt.plugin_set_borrow_plugin_by_index_const(self._ptr, index)
         )
 
 
 def find_plugins_in_path(
     path: str, recurse: bool = True, fail_on_load_error: bool = False
-) -> typing.Optional[_PluginSet]:
+) -> typing.Optional[PluginSet]:
     bt2_utils._check_str(path)
     bt2_utils._check_bool(recurse)
     bt2_utils._check_bool(fail_on_load_error)
@@ -395,7 +395,7 @@ def find_plugins_in_path(
     if plugin_set_ptr is None:
         return
 
-    return _PluginSet._create_from_ptr(plugin_set_ptr)
+    return PluginSet._create_from_ptr(plugin_set_ptr)
 
 
 def find_plugins(
@@ -404,7 +404,7 @@ def find_plugins(
     find_in_sys_dir: bool = True,
     find_in_static: bool = True,
     fail_on_load_error: bool = False,
-) -> typing.Optional[_PluginSet]:
+) -> typing.Optional[PluginSet]:
     bt2_utils._check_bool(find_in_std_env_var)
     bt2_utils._check_bool(find_in_user_dir)
     bt2_utils._check_bool(find_in_sys_dir)
@@ -421,7 +421,7 @@ def find_plugins(
     if plugin_set_ptr is None:
         return
 
-    return _PluginSet._create_from_ptr(plugin_set_ptr)
+    return PluginSet._create_from_ptr(plugin_set_ptr)
 
 
 def find_plugin(
@@ -431,7 +431,7 @@ def find_plugin(
     find_in_sys_dir: bool = True,
     find_in_static: bool = True,
     fail_on_load_error: bool = False,
-) -> typing.Optional[_Plugin]:
+) -> typing.Optional[Plugin]:
     bt2_utils._check_str(name)
     bt2_utils._check_bool(fail_on_load_error)
     ptr = native_bt.plugin_find(
@@ -446,4 +446,4 @@ def find_plugin(
     if ptr is None:
         return
 
-    return _Plugin._create_from_ptr(ptr)
+    return Plugin._create_from_ptr(ptr)

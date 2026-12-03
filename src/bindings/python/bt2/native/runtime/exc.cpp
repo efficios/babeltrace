@@ -62,7 +62,7 @@ void setBt2PyErr(const char * const name, const char * const msg) noexcept
 }
 
 /*
- * Sets the Python error indicator to an instance of the `bt2._Error`
+ * Sets the Python error indicator to an instance of the `bt2.Error`
  * exception class or of its subclass named `name` within the `bt2`
  * package, with the message `msg`.
  *
@@ -88,12 +88,12 @@ void setBt2ErrorPyErr(const char * const name, const char * const msg) noexcept
 }
 
 /*
- * Moves the libbabeltrace2 error which the `bt2._Error` exception
+ * Moves the libbabeltrace2 error which the `bt2.Error` exception
  * `pyExc` wraps back as the error of the current thread,
  * returning true.
  *
  * Returns false, doing nothing, if `pyExc` doesn't wrap an error
- * anymore: this happens when Python code raises the same `bt2._Error`
+ * anymore: this happens when Python code raises the same `bt2.Error`
  * exception again after this module already moved its error back.
  */
 bool restoreBt2Error(PyObject& pyExc) noexcept
@@ -106,7 +106,7 @@ bool restoreBt2Error(PyObject& pyExc) noexcept
         return false;
     }
 
-    /* Steal the error: `bt2._Error` doesn't release it anymore */
+    /* Steal the error: `bt2.Error` doesn't release it anymore */
     const auto ret = PyObject_SetAttrString(&pyExc, "_ptr", Py_None);
 
     BT_ASSERT(ret == 0);
@@ -116,7 +116,7 @@ bool restoreBt2Error(PyObject& pyExc) noexcept
 
 /*
  * Returns the formatted traceback `pyExcTb` and message of the
- * `bt2._Error` exception `pyExc` of which restoreBt2Error() moved the
+ * `bt2.Error` exception `pyExc` of which restoreBt2Error() moved the
  * error back, or `nullptr` on error.
  *
  * Excludes the causes of the moved error from the returned string:
@@ -137,7 +137,7 @@ bt2c::GStringUP formatRestoredBt2Error(PyObject& pyExc, PyObject * const pyExcTb
     const PyObjUP pyMsg {PyObject_GetAttrString(&pyExc, "_msg")};
 
     BT_ASSERT(pyMsg);
-    g_string_append_printf(str.get(), "\nbt2._Error: %s", PyUnicode_AsUTF8(pyMsg.get()));
+    g_string_append_printf(str.get(), "\nbt2.Error: %s", PyUnicode_AsUTF8(pyMsg.get()));
     return str;
 }
 
@@ -174,12 +174,12 @@ std::vector<PyObjUP> pyExcChain(PyObject& pyExc)
  * from the oldest, to the error of the current thread using the actor
  * of `logger`.
  *
- * First moves the libbabeltrace2 error which the oldest `bt2._Error`
+ * First moves the libbabeltrace2 error which the oldest `bt2.Error`
  * exception of the chain wraps back as the error of the current thread,
  * if any: moving an error replaces the current one, therefore this must
  * happen before appending any cause.
  *
- * `pyBt2ErrType` is the `bt2._Error` Python type.
+ * `pyBt2ErrType` is the `bt2.Error` Python type.
  */
 void appendCausesFromPyExcChain(const bt2c::Logger& logger, PyObject& pyExc,
                                 PyObject& pyBt2ErrType) noexcept
@@ -205,7 +205,7 @@ void appendCausesFromPyExcChain(const bt2c::Logger& logger, PyObject& pyExc,
             str = formatRestoredBt2Error(*pyChainExc, pyExcTb.get(), logLevel);
         } else {
             /*
-             * This includes any other `bt2._Error` exception: its
+             * This includes any other `bt2.Error` exception: its
              * string contains the causes of the error it wraps (or used
              * to wrap).
              */
@@ -233,11 +233,11 @@ void setPyErrFromCurCppExc() noexcept
     } catch (const PyErrSet&) {
         /* Already set; keep before `std::exception` below */
     } catch (const bt2::MemoryError&) {
-        setBt2ErrorPyErr("_MemoryError", "Memory error");
+        setBt2ErrorPyErr("MemoryError", "Memory error");
     } catch (const bt2::OverflowError& exc) {
-        setBt2ErrorPyErr("_OverflowError", exc.what());
+        setBt2ErrorPyErr("OverflowError", exc.what());
     } catch (const bt2::Error& exc) {
-        setBt2ErrorPyErr("_Error", exc.what());
+        setBt2ErrorPyErr("Error", exc.what());
     } catch (const bt2::TryAgain&) {
         setBt2PyErr("TryAgain", "Try again");
     } catch (const bt2c::End&) {
@@ -290,9 +290,9 @@ void logErrorAndAppendCausesFromCurPyExc(const bt2c::Logger& logger) noexcept
         PyException_SetTraceback(pyExc, pyExcTb);
     }
 
-    const auto pyBt2ErrType = bt2PyAttr("_Error");
+    const auto pyBt2ErrType = bt2PyAttr("Error");
 
-    /* `bt2` imports this module: `bt2._Error` exists */
+    /* `bt2` imports this module: `bt2.Error` exists */
     BT_ASSERT(pyBt2ErrType);
     appendCausesFromPyExcChain(logger, *pyExc, *pyBt2ErrType);
 }
@@ -336,7 +336,7 @@ void throwCppExcFromCurPyExc(const bt2c::Logger& logger)
         throw bt2::UnknownObject {};
     }
 
-    const auto isMemError = pyExcIs("_MemoryError");
+    const auto isMemError = pyExcIs("MemoryError");
 
     /* Restore for logErrorAndAppendCausesFromCurPyExc(), which clears it */
     PyErr_Restore(pyExcTypeUp.release(), pyExcUp.release(), pyExcTbUp.release());

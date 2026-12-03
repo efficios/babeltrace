@@ -20,10 +20,10 @@ from bt2 import message_iterator as bt2_message_iterator
 from bt2 import integer_range_set as bt2_integer_range_set
 
 # The types a user can pass as `params` when creating a component.
-_ComponentParams = typing.Optional[bt2_value._ConvertibleToValue]
+ComponentParams = typing.Optional[bt2_value._ConvertibleToValue]
 
 
-class _IncompleteUserClass(bt2_object._NoPublicInit, Exception):
+class IncompleteUserClass(bt2_object._NoPublicInit, Exception):
     def _init(self, msg):
         Exception.__init__(self, msg)
 
@@ -39,7 +39,7 @@ class _IncompleteUserClass(bt2_object._NoPublicInit, Exception):
 #     pointer to a 'bt_component_class *'.
 
 
-class _ComponentClassConst(bt2_object._SharedObject):
+class ComponentClassConst(bt2_object._SharedObject):
     @property
     def name(self) -> str:
         return native_bt.component_class_get_name(
@@ -62,9 +62,9 @@ class _ComponentClassConst(bt2_object._SharedObject):
         return self._bt_as_component_class_ptr(self._ptr)
 
     def __eq__(self, other: object) -> bool:
-        if not isinstance(other, _ComponentClassConst):
+        if not isinstance(other, ComponentClassConst):
             try:
-                if not issubclass(other, _UserComponent):
+                if not issubclass(other, UserComponent):
                     return False
             except TypeError:
                 return False
@@ -72,7 +72,7 @@ class _ComponentClassConst(bt2_object._SharedObject):
         return self.addr == other.addr
 
 
-class _SourceComponentClassConst(_ComponentClassConst):
+class SourceComponentClassConst(ComponentClassConst):
     @staticmethod
     def _get_ref(ptr):
         native_bt.component_class_source_get_ref(ptr)
@@ -86,7 +86,7 @@ class _SourceComponentClassConst(_ComponentClassConst):
     )
 
 
-class _FilterComponentClassConst(_ComponentClassConst):
+class FilterComponentClassConst(ComponentClassConst):
     @staticmethod
     def _get_ref(ptr):
         native_bt.component_class_filter_get_ref(ptr)
@@ -100,7 +100,7 @@ class _FilterComponentClassConst(_ComponentClassConst):
     )
 
 
-class _SinkComponentClassConst(_ComponentClassConst):
+class SinkComponentClassConst(ComponentClassConst):
     @staticmethod
     def _get_ref(ptr):
         native_bt.component_class_sink_get_ref(ptr)
@@ -197,7 +197,7 @@ class _ComponentPorts(typing.Mapping[str, _PortPyCls]):
 #     component pointer (e.g. 'bt_component_sink *') as a 'bt_component *'.
 
 
-class _ComponentConst(bt2_object._NoPublicInit):
+class ComponentConst(bt2_object._NoPublicInit):
     @property
     def name(self) -> str:
         return native_bt.component_get_name(self._bt_as_component_ptr(self._ptr))
@@ -209,7 +209,7 @@ class _ComponentConst(bt2_object._NoPublicInit):
         )
 
     @property
-    def cls(self) -> _ComponentClassConst:
+    def cls(self) -> ComponentClassConst:
         return _create_component_class_from_const_ptr_and_get_ref(
             self._bt_borrow_component_class_ptr(self._ptr), self._bt_comp_cls_type
         )
@@ -221,7 +221,7 @@ class _ComponentConst(bt2_object._NoPublicInit):
         return self.addr == other.addr
 
 
-class _SourceComponentConst(_ComponentConst):
+class SourceComponentConst(ComponentConst):
     _bt_borrow_component_class_ptr = staticmethod(
         native_bt.component_source_borrow_class_const
     )
@@ -232,7 +232,7 @@ class _SourceComponentConst(_ComponentConst):
     _bt_as_component_ptr = staticmethod(native_bt.component_source_as_component_const)
 
 
-class _FilterComponentConst(_ComponentConst):
+class FilterComponentConst(ComponentConst):
     _bt_borrow_component_class_ptr = staticmethod(
         native_bt.component_filter_borrow_class_const
     )
@@ -243,7 +243,7 @@ class _FilterComponentConst(_ComponentConst):
     _bt_as_component_ptr = staticmethod(native_bt.component_filter_as_component_const)
 
 
-class _SinkComponentConst(_ComponentConst):
+class SinkComponentConst(ComponentConst):
     _bt_borrow_component_class_ptr = staticmethod(
         native_bt.component_sink_borrow_class_const
     )
@@ -254,9 +254,9 @@ class _SinkComponentConst(_ComponentConst):
     _bt_as_component_ptr = staticmethod(native_bt.component_sink_as_component_const)
 
 
-# This is analogous to _SourceComponentClassConst, but for source
+# This is analogous to SourceComponentClassConst, but for source
 # component objects.
-class _GenericSourceComponentConst(bt2_object._SharedObject, _SourceComponentConst):
+class GenericSourceComponentConst(bt2_object._SharedObject, SourceComponentConst):
     @staticmethod
     def _get_ref(ptr):
         native_bt.component_source_get_ref(ptr)
@@ -266,19 +266,19 @@ class _GenericSourceComponentConst(bt2_object._SharedObject, _SourceComponentCon
         native_bt.component_source_put_ref(ptr)
 
     @property
-    def output_ports(self) -> typing.Mapping[str, bt2_port._OutputPortConst]:
+    def output_ports(self) -> typing.Mapping[str, bt2_port.OutputPortConst]:
         return _ComponentPorts(
             self._ptr,
             native_bt.component_source_borrow_output_port_by_name_const,
             native_bt.component_source_borrow_output_port_by_index_const,
             native_bt.component_source_get_output_port_count,
-            bt2_port._OutputPortConst,
+            bt2_port.OutputPortConst,
         )
 
 
-# This is analogous to _FilterComponentClassConst, but for filter
+# This is analogous to FilterComponentClassConst, but for filter
 # component objects.
-class _GenericFilterComponentConst(bt2_object._SharedObject, _FilterComponentConst):
+class GenericFilterComponentConst(bt2_object._SharedObject, FilterComponentConst):
     @staticmethod
     def _get_ref(ptr):
         native_bt.component_filter_get_ref(ptr)
@@ -288,29 +288,29 @@ class _GenericFilterComponentConst(bt2_object._SharedObject, _FilterComponentCon
         native_bt.component_filter_put_ref(ptr)
 
     @property
-    def output_ports(self) -> typing.Mapping[str, bt2_port._OutputPortConst]:
+    def output_ports(self) -> typing.Mapping[str, bt2_port.OutputPortConst]:
         return _ComponentPorts(
             self._ptr,
             native_bt.component_filter_borrow_output_port_by_name_const,
             native_bt.component_filter_borrow_output_port_by_index_const,
             native_bt.component_filter_get_output_port_count,
-            bt2_port._OutputPortConst,
+            bt2_port.OutputPortConst,
         )
 
     @property
-    def input_ports(self) -> typing.Mapping[str, bt2_port._InputPortConst]:
+    def input_ports(self) -> typing.Mapping[str, bt2_port.InputPortConst]:
         return _ComponentPorts(
             self._ptr,
             native_bt.component_filter_borrow_input_port_by_name_const,
             native_bt.component_filter_borrow_input_port_by_index_const,
             native_bt.component_filter_get_input_port_count,
-            bt2_port._InputPortConst,
+            bt2_port.InputPortConst,
         )
 
 
-# This is analogous to _SinkComponentClassConst, but for sink
+# This is analogous to SinkComponentClassConst, but for sink
 # component objects.
-class _GenericSinkComponentConst(bt2_object._SharedObject, _SinkComponentConst):
+class GenericSinkComponentConst(bt2_object._SharedObject, SinkComponentConst):
     @staticmethod
     def _get_ref(ptr):
         native_bt.component_sink_get_ref(ptr)
@@ -320,32 +320,32 @@ class _GenericSinkComponentConst(bt2_object._SharedObject, _SinkComponentConst):
         native_bt.component_sink_put_ref(ptr)
 
     @property
-    def input_ports(self) -> typing.Mapping[str, bt2_port._InputPortConst]:
+    def input_ports(self) -> typing.Mapping[str, bt2_port.InputPortConst]:
         return _ComponentPorts(
             self._ptr,
             native_bt.component_sink_borrow_input_port_by_name_const,
             native_bt.component_sink_borrow_input_port_by_index_const,
             native_bt.component_sink_get_input_port_count,
-            bt2_port._InputPortConst,
+            bt2_port.InputPortConst,
         )
 
 
 _COMP_CLS_TYPE_TO_GENERIC_COMP_PYCLS = {
-    native_bt.COMPONENT_CLASS_TYPE_SOURCE: _GenericSourceComponentConst,
-    native_bt.COMPONENT_CLASS_TYPE_FILTER: _GenericFilterComponentConst,
-    native_bt.COMPONENT_CLASS_TYPE_SINK: _GenericSinkComponentConst,
+    native_bt.COMPONENT_CLASS_TYPE_SOURCE: GenericSourceComponentConst,
+    native_bt.COMPONENT_CLASS_TYPE_FILTER: GenericFilterComponentConst,
+    native_bt.COMPONENT_CLASS_TYPE_SINK: GenericSinkComponentConst,
 }
 
 
 _COMP_CLS_TYPE_TO_GENERIC_COMP_CLS_PYCLS = {
-    native_bt.COMPONENT_CLASS_TYPE_SOURCE: _SourceComponentClassConst,
-    native_bt.COMPONENT_CLASS_TYPE_FILTER: _FilterComponentClassConst,
-    native_bt.COMPONENT_CLASS_TYPE_SINK: _SinkComponentClassConst,
+    native_bt.COMPONENT_CLASS_TYPE_SOURCE: SourceComponentClassConst,
+    native_bt.COMPONENT_CLASS_TYPE_FILTER: FilterComponentClassConst,
+    native_bt.COMPONENT_CLASS_TYPE_SINK: SinkComponentClassConst,
 }
 
 
-# Create a component Python object of type _GenericSourceComponentConst,
-# _GenericFilterComponentConst or _GenericSinkComponentConst, depending on
+# Create a component Python object of type GenericSourceComponentConst,
+# GenericFilterComponentConst or GenericSinkComponentConst, depending on
 # comp_cls_type.
 #
 #    Steals the reference to ptr from the caller.
@@ -366,8 +366,8 @@ def _create_component_from_const_ptr_and_get_ref(ptr, comp_cls_type):
 
 
 # Create a component class Python object of type
-# _SourceComponentClassConst, _FilterComponentClassConst or
-# _SinkComponentClassConst, depending on comp_cls_type.
+# SourceComponentClassConst, FilterComponentClassConst or
+# SinkComponentClassConst, depending on comp_cls_type.
 #
 # Acquires a new reference to ptr.
 
@@ -411,8 +411,8 @@ def _trim_docstring(docstring):
 # Metaclass for component classes defined by Python code.
 #
 # The Python user can create a standard Python class which inherits one
-# of the three base classes (_UserSourceComponent, _UserFilterComponent,
-# or _UserSinkComponent). Those base classes set this class
+# of the three base classes (UserSourceComponent, UserFilterComponent,
+# or UserSinkComponent). Those base classes set this class
 # (_UserComponentType) as their metaclass.
 #
 # Once the body of a user-defined component class is executed, this
@@ -420,7 +420,7 @@ def _trim_docstring(docstring):
 # creates a native BT component class of the corresponding type and
 # associates it with this user-defined class. The metaclass also defines
 # class methods like the `name` and `description` properties to match
-# the _ComponentClassConst interface.
+# the ComponentClassConst interface.
 #
 # The component class name which is used is either:
 #
@@ -458,14 +458,14 @@ def _trim_docstring(docstring):
 # `message_iterator_class` class parameter to specify the
 # message iterator class to use for this component class:
 #
-#     class MyMessageIterator(bt2._UserMessageIterator):
+#     class MyMessageIterator(bt2.UserMessageIterator):
 #         ...
 #
-#     class MySource(bt2._UserSourceComponent,
+#     class MySource(bt2.UserSourceComponent,
 #                    message_iterator_class=MyMessageIterator):
 #         ...
 #
-# This message iterator class must inherit bt2._UserMessageIterator.
+# This message iterator class must inherit bt2.UserMessageIterator.
 # It can implement the __init__() method, which must accept the
 # following parameters:
 #
@@ -490,11 +490,11 @@ class _UserComponentType(type):
 
         # skip our own bases; they are never directly instantiated by the user
         own_bases = (
-            "_UserComponent",
+            "UserComponent",
             "_UserFilterSinkComponent",
-            "_UserSourceComponent",
-            "_UserFilterComponent",
-            "_UserSinkComponent",
+            "UserSourceComponent",
+            "UserFilterComponent",
+            "UserSinkComponent",
         )
 
         if class_name in own_bases:
@@ -518,19 +518,19 @@ class _UserComponentType(type):
 
         iter_cls = kwargs.get("message_iterator_class")
 
-        if _UserSourceComponent in bases:
+        if UserSourceComponent in bases:
             _UserComponentType._bt_set_iterator_class(cls, iter_cls)
             cc_ptr = native_bt.component_class_source_create(
                 cls, comp_cls_name, comp_cls_descr, comp_cls_help
             )
-        elif _UserFilterComponent in bases:
+        elif UserFilterComponent in bases:
             _UserComponentType._bt_set_iterator_class(cls, iter_cls)
             cc_ptr = native_bt.component_class_filter_create(
                 cls, comp_cls_name, comp_cls_descr, comp_cls_help
             )
-        elif _UserSinkComponent in bases:
+        elif UserSinkComponent in bases:
             if not hasattr(cls, "_user_consume"):
-                raise _IncompleteUserClass._create(
+                raise IncompleteUserClass._create(
                     f"cannot create component class '{class_name}': missing a _user_consume() method"
                 )
 
@@ -538,7 +538,7 @@ class _UserComponentType(type):
                 cls, comp_cls_name, comp_cls_descr, comp_cls_help
             )
         else:
-            raise _IncompleteUserClass._create(
+            raise IncompleteUserClass._create(
                 f"cannot find a known component class base in the bases of '{class_name}'"
             )
 
@@ -568,31 +568,31 @@ class _UserComponentType(type):
     @staticmethod
     def _bt_set_iterator_class(cls, iter_cls):
         if iter_cls is None:
-            raise _IncompleteUserClass._create(
+            raise IncompleteUserClass._create(
                 f"cannot create component class '{cls.__name__}': missing message iterator class"
             )
 
-        if not issubclass(iter_cls, bt2_message_iterator._UserMessageIterator):
-            raise _IncompleteUserClass._create(
-                f"cannot create component class '{cls.__name__}': message iterator class does not inherit bt2._UserMessageIterator"
+        if not issubclass(iter_cls, bt2_message_iterator.UserMessageIterator):
+            raise IncompleteUserClass._create(
+                f"cannot create component class '{cls.__name__}': message iterator class does not inherit bt2.UserMessageIterator"
             )
 
         if not hasattr(iter_cls, "__next__"):
-            raise _IncompleteUserClass._create(
+            raise IncompleteUserClass._create(
                 f"cannot create component class '{cls.__name__}': message iterator class is missing a __next__() method"
             )
 
         if hasattr(iter_cls, "_user_can_seek_ns_from_origin") and not hasattr(
             iter_cls, "_user_seek_ns_from_origin"
         ):
-            raise _IncompleteUserClass._create(
+            raise IncompleteUserClass._create(
                 f"cannot create component class '{cls.__name__}': message iterator class implements _user_can_seek_ns_from_origin but not _user_seek_ns_from_origin"
             )
 
         if hasattr(iter_cls, "_user_can_seek_beginning") and not hasattr(
             iter_cls, "_user_seek_beginning"
         ):
-            raise _IncompleteUserClass._create(
+            raise IncompleteUserClass._create(
                 f"cannot create component class '{cls.__name__}': message iterator class implements _user_can_seek_beginning but not _user_seek_beginning"
             )
 
@@ -640,7 +640,7 @@ class _UserComponentType(type):
     def _bt_query_from_native(
         cls, priv_query_exec_ptr, object_name, params_ptr, method_obj
     ):
-        priv_query_exec = bt2_query_executor._PrivateQueryExecutor._create(
+        priv_query_exec = bt2_query_executor.PrivateQueryExecutor._create(
             priv_query_exec_ptr
         )
 
@@ -670,7 +670,7 @@ class _UserComponentType(type):
             results_ptr = results._ptr
 
         # return new reference
-        bt2_value._Value._get_ref(results_ptr)
+        bt2_value.Value._get_ref(results_ptr)
         return results_ptr
 
     def _user_query(cls, priv_query_executor, object_name, params, method_obj):
@@ -698,15 +698,15 @@ class _UserComponentConfiguration(bt2_object._NoPublicInit):
         pass
 
 
-class _UserSourceComponentConfiguration(_UserComponentConfiguration):
+class UserSourceComponentConfiguration(_UserComponentConfiguration):
     pass
 
 
-class _UserFilterComponentConfiguration(_UserComponentConfiguration):
+class UserFilterComponentConfiguration(_UserComponentConfiguration):
     pass
 
 
-class _UserSinkComponentConfiguration(_UserComponentConfiguration):
+class UserSinkComponentConfiguration(_UserComponentConfiguration):
     pass
 
 
@@ -722,7 +722,7 @@ class _UserSinkComponentConfiguration(_UserComponentConfiguration):
 #     constants.
 
 
-class _UserComponent(metaclass=_UserComponentType):
+class UserComponent(metaclass=_UserComponentType):
     @property
     def name(self) -> str:
         return native_bt.component_get_name(
@@ -742,7 +742,7 @@ class _UserComponent(metaclass=_UserComponentType):
         )
 
     @property
-    def cls(self) -> _ComponentClassConst:
+    def cls(self) -> ComponentClassConst:
         return _create_component_class_from_const_ptr_and_get_ref(
             self._bt_borrow_component_class_ptr(
                 self._bt_as_not_self_specific_component_ptr(self._bt_ptr)
@@ -788,15 +788,15 @@ class _UserComponent(metaclass=_UserComponentType):
         self,
         user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
         assigns_automatic_stream_class_id: bool = True,
-    ) -> bt2_trace_class._TraceClass:
+    ) -> bt2_trace_class.TraceClass:
         tc_ptr = native_bt.trace_class_create(
             self._bt_as_self_component_ptr(self._bt_ptr)
         )
 
         if tc_ptr is None:
-            raise bt2_error._MemoryError._create("could not create trace class")
+            raise bt2_error.MemoryError._create("could not create trace class")
 
-        tc = bt2_trace_class._TraceClass._create_from_ptr(tc_ptr)
+        tc = bt2_trace_class.TraceClass._create_from_ptr(tc_ptr)
         tc._set_assigns_automatic_stream_class_id(assigns_automatic_stream_class_id)
 
         if user_attributes is not None:
@@ -819,18 +819,18 @@ class _UserComponent(metaclass=_UserComponentType):
         uid: typing.Optional[str] = None,
         origin: typing.Union[
             None,
-            bt2_clock_class._UnixEpochClockOrigin,
-            bt2_clock_class._UnknownClockOrigin,
+            bt2_clock_class.UnixEpochClockOrigin,
+            bt2_clock_class.UnknownClockOrigin,
             bt2_clock_class.ClockOrigin,
         ] = None,
-    ) -> bt2_clock_class._ClockClass:
+    ) -> bt2_clock_class.ClockClass:
         ptr = self._bt_as_self_component_ptr(self._bt_ptr)
         cc_ptr = native_bt.clock_class_create(ptr)
 
         if cc_ptr is None:
-            raise bt2_error._MemoryError._create("could not create clock class")
+            raise bt2_error.MemoryError._create("could not create clock class")
 
-        cc = bt2_clock_class._ClockClass._create_from_ptr(cc_ptr)
+        cc = bt2_clock_class.ClockClass._create_from_ptr(cc_ptr)
 
         if frequency is not None:
             cc._set_frequency(frequency)
@@ -882,17 +882,17 @@ class _UserComponent(metaclass=_UserComponentType):
         return cc
 
 
-class _UserSourceComponent(_UserComponent, _SourceComponentConst):
+class UserSourceComponent(UserComponent, SourceComponentConst):
     _bt_as_not_self_specific_component_ptr = staticmethod(
         native_bt.self_component_source_as_component_source
     )
     _bt_as_self_component_ptr = staticmethod(
         native_bt.self_component_source_as_self_component
     )
-    _config_pycls = _UserSourceComponentConfiguration
+    _config_pycls = UserSourceComponentConfiguration
 
     @property
-    def _output_ports(self) -> typing.Mapping[str, bt2_port._UserComponentOutputPort]:
+    def _output_ports(self) -> typing.Mapping[str, bt2_port.UserComponentOutputPort]:
         def get_output_port_count(self_ptr):
             return native_bt.component_source_get_output_port_count(
                 self._bt_as_not_self_specific_component_ptr(self_ptr)
@@ -903,12 +903,12 @@ class _UserSourceComponent(_UserComponent, _SourceComponentConst):
             native_bt.self_component_source_borrow_output_port_by_name,
             native_bt.self_component_source_borrow_output_port_by_index,
             get_output_port_count,
-            bt2_port._UserComponentOutputPort,
+            bt2_port.UserComponentOutputPort,
         )
 
     def _add_output_port(
         self, name: str, user_data: object = None
-    ) -> bt2_port._UserComponentOutputPort:
+    ) -> bt2_port.UserComponentOutputPort:
         bt2_utils._check_str(name)
 
         if name in self._output_ports:
@@ -916,24 +916,24 @@ class _UserSourceComponent(_UserComponent, _SourceComponentConst):
                 f"source component `{self.name}` already contains an output port named `{name}`"
             )
 
-        return bt2_port._UserComponentOutputPort._create_from_ptr_and_get_ref(
+        return bt2_port.UserComponentOutputPort._create_from_ptr_and_get_ref(
             native_bt.self_component_source_add_output_port(
                 self._bt_ptr, name, user_data
             )
         )
 
 
-class _UserFilterComponent(_UserComponent, _FilterComponentConst):
+class UserFilterComponent(UserComponent, FilterComponentConst):
     _bt_as_not_self_specific_component_ptr = staticmethod(
         native_bt.self_component_filter_as_component_filter
     )
     _bt_as_self_component_ptr = staticmethod(
         native_bt.self_component_filter_as_self_component
     )
-    _config_pycls = _UserFilterComponentConfiguration
+    _config_pycls = UserFilterComponentConfiguration
 
     @property
-    def _output_ports(self) -> typing.Mapping[str, bt2_port._UserComponentOutputPort]:
+    def _output_ports(self) -> typing.Mapping[str, bt2_port.UserComponentOutputPort]:
         def get_output_port_count(self_ptr):
             return native_bt.component_filter_get_output_port_count(
                 self._bt_as_not_self_specific_component_ptr(self_ptr)
@@ -944,11 +944,11 @@ class _UserFilterComponent(_UserComponent, _FilterComponentConst):
             native_bt.self_component_filter_borrow_output_port_by_name,
             native_bt.self_component_filter_borrow_output_port_by_index,
             get_output_port_count,
-            bt2_port._UserComponentOutputPort,
+            bt2_port.UserComponentOutputPort,
         )
 
     @property
-    def _input_ports(self) -> typing.Mapping[str, bt2_port._UserComponentInputPort]:
+    def _input_ports(self) -> typing.Mapping[str, bt2_port.UserComponentInputPort]:
         def get_input_port_count(self_ptr):
             return native_bt.component_filter_get_input_port_count(
                 self._bt_as_not_self_specific_component_ptr(self_ptr)
@@ -959,12 +959,12 @@ class _UserFilterComponent(_UserComponent, _FilterComponentConst):
             native_bt.self_component_filter_borrow_input_port_by_name,
             native_bt.self_component_filter_borrow_input_port_by_index,
             get_input_port_count,
-            bt2_port._UserComponentInputPort,
+            bt2_port.UserComponentInputPort,
         )
 
     def _add_output_port(
         self, name: str, user_data: object = None
-    ) -> bt2_port._UserComponentOutputPort:
+    ) -> bt2_port.UserComponentOutputPort:
         bt2_utils._check_str(name)
 
         if name in self._output_ports:
@@ -972,7 +972,7 @@ class _UserFilterComponent(_UserComponent, _FilterComponentConst):
                 f"filter component `{self.name}` already contains an output port named `{name}`"
             )
 
-        return bt2_port._UserComponentOutputPort._create_from_ptr_and_get_ref(
+        return bt2_port.UserComponentOutputPort._create_from_ptr_and_get_ref(
             native_bt.self_component_filter_add_output_port(
                 self._bt_ptr, name, user_data
             )
@@ -980,7 +980,7 @@ class _UserFilterComponent(_UserComponent, _FilterComponentConst):
 
     def _add_input_port(
         self, name: str, user_data: object = None
-    ) -> bt2_port._UserComponentInputPort:
+    ) -> bt2_port.UserComponentInputPort:
         bt2_utils._check_str(name)
 
         if name in self._input_ports:
@@ -988,21 +988,21 @@ class _UserFilterComponent(_UserComponent, _FilterComponentConst):
                 f"filter component `{self.name}` already contains an input port named `{name}`"
             )
 
-        return bt2_port._UserComponentInputPort._create_from_ptr_and_get_ref(
+        return bt2_port.UserComponentInputPort._create_from_ptr_and_get_ref(
             native_bt.self_component_filter_add_input_port(
                 self._bt_ptr, name, user_data
             )
         )
 
 
-class _UserSinkComponent(_UserComponent, _SinkComponentConst):
+class UserSinkComponent(UserComponent, SinkComponentConst):
     _bt_as_not_self_specific_component_ptr = staticmethod(
         native_bt.self_component_sink_as_component_sink
     )
     _bt_as_self_component_ptr = staticmethod(
         native_bt.self_component_sink_as_self_component
     )
-    _config_pycls = _UserSinkComponentConfiguration
+    _config_pycls = UserSinkComponentConfiguration
 
     def _bt_graph_is_configured_from_native(self):
         self._user_graph_is_configured()
@@ -1011,7 +1011,7 @@ class _UserSinkComponent(_UserComponent, _SinkComponentConst):
         pass
 
     @property
-    def _input_ports(self) -> typing.Mapping[str, bt2_port._UserComponentInputPort]:
+    def _input_ports(self) -> typing.Mapping[str, bt2_port.UserComponentInputPort]:
         def get_input_port_count(self_ptr):
             return native_bt.component_sink_get_input_port_count(
                 self._bt_as_not_self_specific_component_ptr(self_ptr)
@@ -1022,12 +1022,12 @@ class _UserSinkComponent(_UserComponent, _SinkComponentConst):
             native_bt.self_component_sink_borrow_input_port_by_name,
             native_bt.self_component_sink_borrow_input_port_by_index,
             get_input_port_count,
-            bt2_port._UserComponentInputPort,
+            bt2_port.UserComponentInputPort,
         )
 
     def _add_input_port(
         self, name: str, user_data: object = None
-    ) -> bt2_port._UserComponentInputPort:
+    ) -> bt2_port.UserComponentInputPort:
         bt2_utils._check_str(name)
 
         if name in self._input_ports:
@@ -1035,21 +1035,23 @@ class _UserSinkComponent(_UserComponent, _SinkComponentConst):
                 f"sink component `{self.name}` already contains an input port named `{name}`"
             )
 
-        return bt2_port._UserComponentInputPort._create_from_ptr_and_get_ref(
+        return bt2_port.UserComponentInputPort._create_from_ptr_and_get_ref(
             native_bt.self_component_sink_add_input_port(self._bt_ptr, name, user_data)
         )
 
     def _create_message_iterator(
-        self, input_port: bt2_port._UserComponentInputPort
-    ) -> bt2_message_iterator._UserComponentInputPortMessageIterator:
-        bt2_utils._check_type(input_port, bt2_port._UserComponentInputPort)
+        self, input_port: bt2_port.UserComponentInputPort
+    ) -> bt2_message_iterator.UserComponentInputPortMessageIterator:
+        bt2_utils._check_type(input_port, bt2_port.UserComponentInputPort)
 
         if not input_port.is_connected:
             raise ValueError("input port is not connected")
 
-        return bt2_message_iterator._UserComponentInputPortMessageIterator._create_from_ptr(
-            native_bt.message_iterator_create_from_sink_component(
-                self._bt_ptr, input_port._ptr
+        return (
+            bt2_message_iterator.UserComponentInputPortMessageIterator._create_from_ptr(
+                native_bt.message_iterator_create_from_sink_component(
+                    self._bt_ptr, input_port._ptr
+                )
             )
         )
 

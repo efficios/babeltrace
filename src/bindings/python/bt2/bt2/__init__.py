@@ -22,117 +22,117 @@ del os
 
 from bt2.mip import get_maximal_mip_version, get_greatest_operative_mip_version
 from bt2.port import (
-    _InputPortConst,
-    _OutputPortConst,
-    _UserComponentInputPort,
-    _UserComponentOutputPort,
+    InputPortConst,
+    OutputPortConst,
+    UserComponentInputPort,
+    UserComponentOutputPort,
 )
 from bt2.error import (
+    Error,
+    ErrorCause,
+    MemoryError,
     ComponentClassType,
-    _Error,
-    _ErrorCause,
-    _MemoryError,
-    _ComponentErrorCause,
-    _ComponentClassErrorCause,
-    _MessageIteratorErrorCause,
+    ComponentErrorCause,
+    ComponentClassErrorCause,
+    MessageIteratorErrorCause,
 )
-from bt2.event import _Event, _EventConst
+from bt2.event import Event, EventConst
 from bt2.field import (
-    _Field,
-    _BlobField,
-    _BoolField,
-    _RealField,
-    _ArrayField,
-    _FieldConst,
-    _OptionField,
-    _StringField,
-    _IntegerField,
-    _VariantField,
-    _BitArrayField,
-    _BlobFieldConst,
-    _BoolFieldConst,
-    _RealFieldConst,
-    _StructureField,
-    _ArrayFieldConst,
-    _StaticBlobField,
-    _DynamicBlobField,
-    _EnumerationField,
-    _OptionFieldConst,
-    _StaticArrayField,
-    _StringFieldConst,
-    _DynamicArrayField,
-    _IntegerFieldConst,
-    _VariantFieldConst,
-    _BitArrayFieldConst,
-    _SignedIntegerField,
-    _StructureFieldConst,
-    _StaticBlobFieldConst,
-    _UnsignedIntegerField,
-    _DynamicBlobFieldConst,
-    _EnumerationFieldConst,
-    _StaticArrayFieldConst,
-    _DynamicArrayFieldConst,
-    _SignedEnumerationField,
-    _SignedIntegerFieldConst,
-    _DoublePrecisionRealField,
-    _SinglePrecisionRealField,
-    _UnsignedEnumerationField,
-    _UnsignedIntegerFieldConst,
-    _SignedEnumerationFieldConst,
-    _DoublePrecisionRealFieldConst,
-    _SinglePrecisionRealFieldConst,
-    _UnsignedEnumerationFieldConst,
-    _DynamicBlobFieldWithLengthField,
-    _DynamicArrayFieldWithLengthField,
-    _OptionFieldWithBoolSelectorField,
-    _DynamicBlobFieldWithLengthFieldConst,
-    _DynamicArrayFieldWithLengthFieldConst,
-    _OptionFieldWithBoolSelectorFieldConst,
-    _OptionFieldWithSignedIntegerSelectorField,
-    _VariantFieldWithSignedIntegerSelectorField,
-    _OptionFieldWithUnsignedIntegerSelectorField,
-    _VariantFieldWithUnsignedIntegerSelectorField,
-    _OptionFieldWithSignedIntegerSelectorFieldConst,
-    _VariantFieldWithSignedIntegerSelectorFieldConst,
-    _OptionFieldWithUnsignedIntegerSelectorFieldConst,
-    _VariantFieldWithUnsignedIntegerSelectorFieldConst,
+    Field,
+    BlobField,
+    BoolField,
+    RealField,
+    ArrayField,
+    FieldConst,
+    OptionField,
+    StringField,
+    IntegerField,
+    VariantField,
+    BitArrayField,
+    BlobFieldConst,
+    BoolFieldConst,
+    RealFieldConst,
+    StructureField,
+    ArrayFieldConst,
+    StaticBlobField,
+    DynamicBlobField,
+    EnumerationField,
+    OptionFieldConst,
+    StaticArrayField,
+    StringFieldConst,
+    DynamicArrayField,
+    IntegerFieldConst,
+    VariantFieldConst,
+    BitArrayFieldConst,
+    SignedIntegerField,
+    StructureFieldConst,
+    StaticBlobFieldConst,
+    UnsignedIntegerField,
+    DynamicBlobFieldConst,
+    EnumerationFieldConst,
+    StaticArrayFieldConst,
+    DynamicArrayFieldConst,
+    SignedEnumerationField,
+    SignedIntegerFieldConst,
+    DoublePrecisionRealField,
+    SinglePrecisionRealField,
+    UnsignedEnumerationField,
+    UnsignedIntegerFieldConst,
+    SignedEnumerationFieldConst,
+    DoublePrecisionRealFieldConst,
+    SinglePrecisionRealFieldConst,
+    UnsignedEnumerationFieldConst,
+    DynamicBlobFieldWithLengthField,
+    DynamicArrayFieldWithLengthField,
+    OptionFieldWithBoolSelectorField,
+    DynamicBlobFieldWithLengthFieldConst,
+    DynamicArrayFieldWithLengthFieldConst,
+    OptionFieldWithBoolSelectorFieldConst,
+    OptionFieldWithSignedIntegerSelectorField,
+    VariantFieldWithSignedIntegerSelectorField,
+    OptionFieldWithUnsignedIntegerSelectorField,
+    VariantFieldWithUnsignedIntegerSelectorField,
+    OptionFieldWithSignedIntegerSelectorFieldConst,
+    VariantFieldWithSignedIntegerSelectorFieldConst,
+    OptionFieldWithUnsignedIntegerSelectorFieldConst,
+    VariantFieldWithUnsignedIntegerSelectorFieldConst,
 )
 from bt2.graph import Graph
-from bt2.trace import _Trace, _TraceConst, _TraceEnvironment, _TraceEnvironmentConst
-from bt2.utils import Stop, TryAgain, UnknownObject, _OverflowError, _ListenerHandle
+from bt2.trace import Trace, TraceConst, TraceEnvironment, TraceEnvironmentConst
+from bt2.utils import Stop, TryAgain, OverflowError, UnknownObject, ListenerHandle
 from bt2.value import (
+    Value,
     MapValue,
     BoolValue,
     RealValue,
     ArrayValue,
+    ValueConst,
     StringValue,
+    IntegerValue,
+    MapValueConst,
+    BoolValueConst,
+    RealValueConst,
+    ArrayValueConst,
+    StringValueConst,
+    IntegerValueConst,
     SignedIntegerValue,
     UnsignedIntegerValue,
-    _Value,
-    _ValueConst,
+    SignedIntegerValueConst,
+    UnsignedIntegerValueConst,
     create_value,
-    _IntegerValue,
-    _MapValueConst,
-    _BoolValueConst,
-    _RealValueConst,
-    _ArrayValueConst,
-    _StringValueConst,
-    _IntegerValueConst,
-    _SignedIntegerValueConst,
-    _UnsignedIntegerValueConst,
 )
-from bt2.packet import _Packet, _PacketConst
+from bt2.packet import Packet, PacketConst
 from bt2.plugin import (
-    _Plugin,
-    _PluginSet,
+    Plugin,
+    PluginSet,
+    PluginProvider,
+    PluginProviderSet,
     find_plugin,
     find_plugins,
-    _PluginProvider,
     plugin_providers,
-    _PluginProviderSet,
     find_plugins_in_path,
 )
-from bt2.stream import _Stream, _StreamConst
+from bt2.stream import Stream, StreamConst
 from bt2.logging import (
     LoggingLevel,
     get_global_logging_level,
@@ -140,194 +140,194 @@ from bt2.logging import (
     get_minimal_logging_level,
 )
 from bt2.message import (
-    _Message,
-    _EventMessage,
-    _MessageConst,
-    _PacketEndMessage,
-    _StreamEndMessage,
-    _EventMessageConst,
-    _PacketEndMessageConst,
-    _StreamEndMessageConst,
-    _DiscardedEventsMessage,
-    _PacketBeginningMessage,
-    _StreamBeginningMessage,
-    _DiscardedPacketsMessage,
-    _DiscardedEventsMessageConst,
-    _PacketBeginningMessageConst,
-    _StreamBeginningMessageConst,
-    _DiscardedPacketsMessageConst,
-    _MessageIteratorInactivityMessage,
-    _MessageIteratorInactivityMessageConst,
+    Message,
+    EventMessage,
+    MessageConst,
+    PacketEndMessage,
+    StreamEndMessage,
+    EventMessageConst,
+    PacketEndMessageConst,
+    StreamEndMessageConst,
+    DiscardedEventsMessage,
+    PacketBeginningMessage,
+    StreamBeginningMessage,
+    DiscardedPacketsMessage,
+    DiscardedEventsMessageConst,
+    PacketBeginningMessageConst,
+    StreamBeginningMessageConst,
+    DiscardedPacketsMessageConst,
+    MessageIteratorInactivityMessage,
+    MessageIteratorInactivityMessageConst,
 )
 from bt2.version import __version__
 from bt2.component import (
-    _UserComponent,
-    _ComponentConst,
-    _ComponentParams,
-    _UserSinkComponent,
-    _SinkComponentConst,
-    _ComponentClassConst,
-    _IncompleteUserClass,
-    _UserFilterComponent,
-    _UserSourceComponent,
-    _FilterComponentConst,
-    _SourceComponentConst,
-    _SinkComponentClassConst,
-    _FilterComponentClassConst,
-    _GenericSinkComponentConst,
-    _SourceComponentClassConst,
-    _GenericFilterComponentConst,
-    _GenericSourceComponentConst,
-    _UserSinkComponentConfiguration,
-    _UserFilterComponentConfiguration,
-    _UserSourceComponentConfiguration,
+    UserComponent,
+    ComponentConst,
+    ComponentParams,
+    UserSinkComponent,
+    SinkComponentConst,
+    ComponentClassConst,
+    IncompleteUserClass,
+    UserFilterComponent,
+    UserSourceComponent,
+    FilterComponentConst,
+    SourceComponentConst,
+    SinkComponentClassConst,
+    FilterComponentClassConst,
+    GenericSinkComponentConst,
+    SourceComponentClassConst,
+    GenericFilterComponentConst,
+    GenericSourceComponentConst,
+    UserSinkComponentConfiguration,
+    UserFilterComponentConfiguration,
+    UserSourceComponentConfiguration,
 )
 from bt2.py_plugin import register_plugin, plugin_component_class
-from bt2.connection import _ConnectionConst
+from bt2.connection import ConnectionConst
 from bt2.field_path import (
+    FieldPathItem,
+    FieldPathConst,
     FieldPathScope,
-    _FieldPathItem,
-    _FieldPathConst,
-    _IndexFieldPathItem,
-    _CurrentArrayElementFieldPathItem,
-    _CurrentOptionContentFieldPathItem,
+    IndexFieldPathItem,
+    CurrentArrayElementFieldPathItem,
+    CurrentOptionContentFieldPathItem,
 )
 
 # import all public names
 from bt2.clock_class import (
+    ClockClass,
     ClockOffset,
     ClockOrigin,
+    ClockClassConst,
     ClockClassOffset,
-    _ClockClass,
-    _ClockClassConst,
-    _UnknownClockOrigin,
+    UnknownClockOrigin,
+    UnixEpochClockOrigin,
     unknown_clock_origin,
-    _UnixEpochClockOrigin,
     unix_epoch_clock_origin,
 )
-from bt2.event_class import EventClassLogLevel, _EventClass, _EventClassConst
+from bt2.event_class import EventClass, EventClassConst, EventClassLogLevel
 from bt2.field_class import (
+    FieldClass,
+    BlobFieldClass,
+    BoolFieldClass,
+    RealFieldClass,
+    ArrayFieldClass,
+    FieldClassConst,
+    OptionFieldClass,
+    StringFieldClass,
+    IntegerFieldClass,
+    VariantFieldClass,
+    BitArrayFieldClass,
     IntegerDisplayBase,
-    _FieldClass,
-    _BlobFieldClass,
-    _BoolFieldClass,
-    _RealFieldClass,
-    _ArrayFieldClass,
-    _FieldClassConst,
-    _OptionFieldClass,
-    _StringFieldClass,
-    _IntegerFieldClass,
-    _VariantFieldClass,
-    _BitArrayFieldClass,
-    _BlobFieldClassConst,
-    _BoolFieldClassConst,
-    _RealFieldClassConst,
-    _StructureFieldClass,
-    _ArrayFieldClassConst,
-    _StaticBlobFieldClass,
-    _DynamicBlobFieldClass,
-    _EnumerationFieldClass,
-    _OptionFieldClassConst,
-    _StaticArrayFieldClass,
-    _StringFieldClassConst,
-    _DynamicArrayFieldClass,
-    _IntegerFieldClassConst,
-    _VariantFieldClassConst,
-    _BitArrayFieldClassConst,
-    _SignedIntegerFieldClass,
-    _VariantFieldClassOption,
-    _StructureFieldClassConst,
-    _StaticBlobFieldClassConst,
-    _StructureFieldClassMember,
-    _UnsignedIntegerFieldClass,
-    _DynamicBlobFieldClassConst,
-    _EnumerationFieldClassConst,
-    _StaticArrayFieldClassConst,
-    _BitArrayFieldClassFlagConst,
-    _DynamicArrayFieldClassConst,
-    _SignedEnumerationFieldClass,
-    _OptionWithSelectorFieldClass,
-    _SignedIntegerFieldClassConst,
-    _VariantFieldClassOptionConst,
-    _DoublePrecisionRealFieldClass,
-    _SinglePrecisionRealFieldClass,
-    _UnsignedEnumerationFieldClass,
-    _StructureFieldClassMemberConst,
-    _UnsignedIntegerFieldClassConst,
-    _OptionWithBoolSelectorFieldClass,
-    _SignedEnumerationFieldClassConst,
-    _VariantFieldClassWithoutSelector,
-    _OptionFieldClassWithSelectorField,
-    _OptionWithSelectorFieldClassConst,
-    _DoublePrecisionRealFieldClassConst,
-    _SinglePrecisionRealFieldClassConst,
-    _UnsignedEnumerationFieldClassConst,
-    _OptionWithIntegerSelectorFieldClass,
-    _DynamicBlobFieldClassWithLengthField,
-    _VariantFieldClassWithIntegerSelector,
-    _DynamicArrayFieldClassWithLengthField,
-    _DynamicArrayWithLengthFieldFieldClass,
-    _OptionFieldClassWithBoolSelectorField,
-    _OptionWithBoolSelectorFieldClassConst,
-    _VariantFieldClassWithoutSelectorConst,
-    _VariantFieldClassWithoutSelectorField,
-    _OptionFieldClassWithSelectorFieldConst,
-    _SignedEnumerationFieldClassMappingConst,
-    _OptionFieldClassWithIntegerSelectorField,
-    _OptionWithIntegerSelectorFieldClassConst,
-    _DynamicBlobFieldClassWithLengthFieldConst,
-    _OptionWithSignedIntegerSelectorFieldClass,
-    _UnsignedEnumerationFieldClassMappingConst,
-    _VariantFieldClassWithIntegerSelectorConst,
-    _VariantFieldClassWithIntegerSelectorField,
-    _DynamicArrayFieldClassWithLengthFieldConst,
-    _DynamicArrayWithLengthFieldFieldClassConst,
-    _OptionFieldClassWithBoolSelectorFieldConst,
-    _VariantFieldClassWithoutSelectorFieldConst,
-    _VariantFieldClassWithSignedIntegerSelector,
-    _OptionWithUnsignedIntegerSelectorFieldClass,
-    _VariantFieldClassWithUnsignedIntegerSelector,
-    _OptionFieldClassWithIntegerSelectorFieldConst,
-    _OptionFieldClassWithSignedIntegerSelectorField,
-    _OptionWithSignedIntegerSelectorFieldClassConst,
-    _VariantFieldClassWithIntegerSelectorFieldConst,
-    _VariantFieldClassWithIntegerSelectorFieldOption,
-    _VariantFieldClassWithSignedIntegerSelectorConst,
-    _VariantFieldClassWithSignedIntegerSelectorField,
-    _OptionFieldClassWithUnsignedIntegerSelectorField,
-    _OptionWithUnsignedIntegerSelectorFieldClassConst,
-    _VariantFieldClassWithUnsignedIntegerSelectorConst,
-    _VariantFieldClassWithUnsignedIntegerSelectorField,
-    _OptionFieldClassWithSignedIntegerSelectorFieldConst,
-    _VariantFieldClassWithIntegerSelectorFieldOptionConst,
-    _VariantFieldClassWithSignedIntegerSelectorFieldConst,
-    _OptionFieldClassWithUnsignedIntegerSelectorFieldConst,
-    _VariantFieldClassWithSignedIntegerSelectorFieldOption,
-    _VariantFieldClassWithUnsignedIntegerSelectorFieldConst,
-    _VariantFieldClassWithUnsignedIntegerSelectorFieldOption,
-    _VariantFieldClassWithSignedIntegerSelectorFieldOptionConst,
-    _VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst,
+    BlobFieldClassConst,
+    BoolFieldClassConst,
+    RealFieldClassConst,
+    StructureFieldClass,
+    ArrayFieldClassConst,
+    StaticBlobFieldClass,
+    DynamicBlobFieldClass,
+    EnumerationFieldClass,
+    OptionFieldClassConst,
+    StaticArrayFieldClass,
+    StringFieldClassConst,
+    DynamicArrayFieldClass,
+    IntegerFieldClassConst,
+    VariantFieldClassConst,
+    BitArrayFieldClassConst,
+    SignedIntegerFieldClass,
+    VariantFieldClassOption,
+    StructureFieldClassConst,
+    StaticBlobFieldClassConst,
+    StructureFieldClassMember,
+    UnsignedIntegerFieldClass,
+    DynamicBlobFieldClassConst,
+    EnumerationFieldClassConst,
+    StaticArrayFieldClassConst,
+    BitArrayFieldClassFlagConst,
+    DynamicArrayFieldClassConst,
+    SignedEnumerationFieldClass,
+    OptionWithSelectorFieldClass,
+    SignedIntegerFieldClassConst,
+    VariantFieldClassOptionConst,
+    DoublePrecisionRealFieldClass,
+    SinglePrecisionRealFieldClass,
+    UnsignedEnumerationFieldClass,
+    StructureFieldClassMemberConst,
+    UnsignedIntegerFieldClassConst,
+    OptionWithBoolSelectorFieldClass,
+    SignedEnumerationFieldClassConst,
+    VariantFieldClassWithoutSelector,
+    OptionFieldClassWithSelectorField,
+    OptionWithSelectorFieldClassConst,
+    DoublePrecisionRealFieldClassConst,
+    SinglePrecisionRealFieldClassConst,
+    UnsignedEnumerationFieldClassConst,
+    OptionWithIntegerSelectorFieldClass,
+    DynamicBlobFieldClassWithLengthField,
+    VariantFieldClassWithIntegerSelector,
+    DynamicArrayFieldClassWithLengthField,
+    DynamicArrayWithLengthFieldFieldClass,
+    OptionFieldClassWithBoolSelectorField,
+    OptionWithBoolSelectorFieldClassConst,
+    VariantFieldClassWithoutSelectorConst,
+    VariantFieldClassWithoutSelectorField,
+    OptionFieldClassWithSelectorFieldConst,
+    SignedEnumerationFieldClassMappingConst,
+    OptionFieldClassWithIntegerSelectorField,
+    OptionWithIntegerSelectorFieldClassConst,
+    DynamicBlobFieldClassWithLengthFieldConst,
+    OptionWithSignedIntegerSelectorFieldClass,
+    UnsignedEnumerationFieldClassMappingConst,
+    VariantFieldClassWithIntegerSelectorConst,
+    VariantFieldClassWithIntegerSelectorField,
+    DynamicArrayFieldClassWithLengthFieldConst,
+    DynamicArrayWithLengthFieldFieldClassConst,
+    OptionFieldClassWithBoolSelectorFieldConst,
+    VariantFieldClassWithoutSelectorFieldConst,
+    VariantFieldClassWithSignedIntegerSelector,
+    OptionWithUnsignedIntegerSelectorFieldClass,
+    VariantFieldClassWithUnsignedIntegerSelector,
+    OptionFieldClassWithIntegerSelectorFieldConst,
+    OptionFieldClassWithSignedIntegerSelectorField,
+    OptionWithSignedIntegerSelectorFieldClassConst,
+    VariantFieldClassWithIntegerSelectorFieldConst,
+    VariantFieldClassWithIntegerSelectorFieldOption,
+    VariantFieldClassWithSignedIntegerSelectorConst,
+    VariantFieldClassWithSignedIntegerSelectorField,
+    OptionFieldClassWithUnsignedIntegerSelectorField,
+    OptionWithUnsignedIntegerSelectorFieldClassConst,
+    VariantFieldClassWithUnsignedIntegerSelectorConst,
+    VariantFieldClassWithUnsignedIntegerSelectorField,
+    OptionFieldClassWithSignedIntegerSelectorFieldConst,
+    VariantFieldClassWithIntegerSelectorFieldOptionConst,
+    VariantFieldClassWithSignedIntegerSelectorFieldConst,
+    OptionFieldClassWithUnsignedIntegerSelectorFieldConst,
+    VariantFieldClassWithSignedIntegerSelectorFieldOption,
+    VariantFieldClassWithUnsignedIntegerSelectorFieldConst,
+    VariantFieldClassWithUnsignedIntegerSelectorFieldOption,
+    VariantFieldClassWithSignedIntegerSelectorFieldOptionConst,
+    VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst,
 )
 from bt2.interrupter import Interrupter
-from bt2.trace_class import _TraceClass, _TraceClassConst
-from bt2.stream_class import _StreamClass, _StreamClassConst
-from bt2.clock_snapshot import _ClockSnapshotConst, _UnknownClockSnapshot
-from bt2.field_location import FieldLocationScope, _FieldLocationConst
-from bt2.query_executor import QueryExecutor, _PrivateQueryExecutor
+from bt2.trace_class import TraceClass, TraceClassConst
+from bt2.stream_class import StreamClass, StreamClassConst
+from bt2.clock_snapshot import ClockSnapshotConst, UnknownClockSnapshot
+from bt2.field_location import FieldLocationConst, FieldLocationScope
+from bt2.query_executor import QueryExecutor, PrivateQueryExecutor
 from bt2.message_iterator import (
-    _UserMessageIterator,
-    _MessageIteratorConfiguration,
-    _UserComponentInputPortMessageIterator,
+    UserMessageIterator,
+    MessageIteratorConfiguration,
+    UserComponentInputPortMessageIterator,
 )
 from bt2.integer_range_set import (
     SignedIntegerRange,
     UnsignedIntegerRange,
     SignedIntegerRangeSet,
+    SignedIntegerRangeConst,
     UnsignedIntegerRangeSet,
-    _SignedIntegerRangeConst,
-    _UnsignedIntegerRangeConst,
-    _SignedIntegerRangeSetConst,
-    _UnsignedIntegerRangeSetConst,
+    UnsignedIntegerRangeConst,
+    SignedIntegerRangeSetConst,
+    UnsignedIntegerRangeSetConst,
 )
 from bt2.component_descriptor import ComponentDescriptor
 from bt2.trace_collection_message_iterator import (
@@ -335,6 +335,327 @@ from bt2.trace_collection_message_iterator import (
     AutoSourceComponentSpec,
     TraceCollectionMessageIterator,
     source_component_specs_from_auto_source_component_specs,
+)
+
+# Former names of some of the classes above.
+#
+# Before Babeltrace 2.2, the name of a class which the user may not
+# instantiate directly started with `_`. Keep those names forever for
+# backward compatibility.
+_ArrayField = ArrayField
+_ArrayFieldClass = ArrayFieldClass
+_ArrayFieldClassConst = ArrayFieldClassConst
+_ArrayFieldConst = ArrayFieldConst
+_ArrayValueConst = ArrayValueConst
+_BitArrayField = BitArrayField
+_BitArrayFieldClass = BitArrayFieldClass
+_BitArrayFieldClassConst = BitArrayFieldClassConst
+_BitArrayFieldClassFlagConst = BitArrayFieldClassFlagConst
+_BitArrayFieldConst = BitArrayFieldConst
+_BlobField = BlobField
+_BlobFieldClass = BlobFieldClass
+_BlobFieldClassConst = BlobFieldClassConst
+_BlobFieldConst = BlobFieldConst
+_BoolField = BoolField
+_BoolFieldClass = BoolFieldClass
+_BoolFieldClassConst = BoolFieldClassConst
+_BoolFieldConst = BoolFieldConst
+_BoolValueConst = BoolValueConst
+_ClockClass = ClockClass
+_ClockClassConst = ClockClassConst
+_ClockSnapshotConst = ClockSnapshotConst
+_ComponentClassConst = ComponentClassConst
+_ComponentClassErrorCause = ComponentClassErrorCause
+_ComponentConst = ComponentConst
+_ComponentErrorCause = ComponentErrorCause
+_ComponentParams = ComponentParams
+_ConnectionConst = ConnectionConst
+_CurrentArrayElementFieldPathItem = CurrentArrayElementFieldPathItem
+_CurrentOptionContentFieldPathItem = CurrentOptionContentFieldPathItem
+_DiscardedEventsMessage = DiscardedEventsMessage
+_DiscardedEventsMessageConst = DiscardedEventsMessageConst
+_DiscardedPacketsMessage = DiscardedPacketsMessage
+_DiscardedPacketsMessageConst = DiscardedPacketsMessageConst
+_DoublePrecisionRealField = DoublePrecisionRealField
+_DoublePrecisionRealFieldClass = DoublePrecisionRealFieldClass
+_DoublePrecisionRealFieldClassConst = DoublePrecisionRealFieldClassConst
+_DoublePrecisionRealFieldConst = DoublePrecisionRealFieldConst
+_DynamicArrayField = DynamicArrayField
+_DynamicArrayFieldClass = DynamicArrayFieldClass
+_DynamicArrayFieldClassConst = DynamicArrayFieldClassConst
+_DynamicArrayFieldClassWithLengthField = DynamicArrayFieldClassWithLengthField
+_DynamicArrayFieldClassWithLengthFieldConst = DynamicArrayFieldClassWithLengthFieldConst
+_DynamicArrayFieldConst = DynamicArrayFieldConst
+_DynamicArrayFieldWithLengthField = DynamicArrayFieldWithLengthField
+_DynamicArrayFieldWithLengthFieldConst = DynamicArrayFieldWithLengthFieldConst
+_DynamicArrayWithLengthFieldFieldClass = DynamicArrayWithLengthFieldFieldClass
+_DynamicArrayWithLengthFieldFieldClassConst = DynamicArrayWithLengthFieldFieldClassConst
+_DynamicBlobField = DynamicBlobField
+_DynamicBlobFieldClass = DynamicBlobFieldClass
+_DynamicBlobFieldClassConst = DynamicBlobFieldClassConst
+_DynamicBlobFieldClassWithLengthField = DynamicBlobFieldClassWithLengthField
+_DynamicBlobFieldClassWithLengthFieldConst = DynamicBlobFieldClassWithLengthFieldConst
+_DynamicBlobFieldConst = DynamicBlobFieldConst
+_DynamicBlobFieldWithLengthField = DynamicBlobFieldWithLengthField
+_DynamicBlobFieldWithLengthFieldConst = DynamicBlobFieldWithLengthFieldConst
+_EnumerationField = EnumerationField
+_EnumerationFieldClass = EnumerationFieldClass
+_EnumerationFieldClassConst = EnumerationFieldClassConst
+_EnumerationFieldConst = EnumerationFieldConst
+_Error = Error
+_ErrorCause = ErrorCause
+_Event = Event
+_EventClass = EventClass
+_EventClassConst = EventClassConst
+_EventConst = EventConst
+_EventMessage = EventMessage
+_EventMessageConst = EventMessageConst
+_Field = Field
+_FieldClass = FieldClass
+_FieldClassConst = FieldClassConst
+_FieldConst = FieldConst
+_FieldLocationConst = FieldLocationConst
+_FieldPathConst = FieldPathConst
+_FieldPathItem = FieldPathItem
+_FilterComponentClassConst = FilterComponentClassConst
+_FilterComponentConst = FilterComponentConst
+_GenericFilterComponentConst = GenericFilterComponentConst
+_GenericSinkComponentConst = GenericSinkComponentConst
+_GenericSourceComponentConst = GenericSourceComponentConst
+_IncompleteUserClass = IncompleteUserClass
+_IndexFieldPathItem = IndexFieldPathItem
+_InputPortConst = InputPortConst
+_IntegerField = IntegerField
+_IntegerFieldClass = IntegerFieldClass
+_IntegerFieldClassConst = IntegerFieldClassConst
+_IntegerFieldConst = IntegerFieldConst
+_IntegerValue = IntegerValue
+_IntegerValueConst = IntegerValueConst
+_ListenerHandle = ListenerHandle
+_MapValueConst = MapValueConst
+_MemoryError = MemoryError
+_Message = Message
+_MessageConst = MessageConst
+_MessageIteratorConfiguration = MessageIteratorConfiguration
+_MessageIteratorErrorCause = MessageIteratorErrorCause
+_MessageIteratorInactivityMessage = MessageIteratorInactivityMessage
+_MessageIteratorInactivityMessageConst = MessageIteratorInactivityMessageConst
+_OptionField = OptionField
+_OptionFieldClass = OptionFieldClass
+_OptionFieldClassConst = OptionFieldClassConst
+_OptionFieldClassWithBoolSelectorField = OptionFieldClassWithBoolSelectorField
+_OptionFieldClassWithBoolSelectorFieldConst = OptionFieldClassWithBoolSelectorFieldConst
+_OptionFieldClassWithIntegerSelectorField = OptionFieldClassWithIntegerSelectorField
+_OptionFieldClassWithIntegerSelectorFieldConst = (
+    OptionFieldClassWithIntegerSelectorFieldConst
+)
+_OptionFieldClassWithSelectorField = OptionFieldClassWithSelectorField
+_OptionFieldClassWithSelectorFieldConst = OptionFieldClassWithSelectorFieldConst
+_OptionFieldClassWithSignedIntegerSelectorField = (
+    OptionFieldClassWithSignedIntegerSelectorField
+)
+_OptionFieldClassWithSignedIntegerSelectorFieldConst = (
+    OptionFieldClassWithSignedIntegerSelectorFieldConst
+)
+_OptionFieldClassWithUnsignedIntegerSelectorField = (
+    OptionFieldClassWithUnsignedIntegerSelectorField
+)
+_OptionFieldClassWithUnsignedIntegerSelectorFieldConst = (
+    OptionFieldClassWithUnsignedIntegerSelectorFieldConst
+)
+_OptionFieldConst = OptionFieldConst
+_OptionFieldWithBoolSelectorField = OptionFieldWithBoolSelectorField
+_OptionFieldWithBoolSelectorFieldConst = OptionFieldWithBoolSelectorFieldConst
+_OptionFieldWithSignedIntegerSelectorField = OptionFieldWithSignedIntegerSelectorField
+_OptionFieldWithSignedIntegerSelectorFieldConst = (
+    OptionFieldWithSignedIntegerSelectorFieldConst
+)
+_OptionFieldWithUnsignedIntegerSelectorField = (
+    OptionFieldWithUnsignedIntegerSelectorField
+)
+_OptionFieldWithUnsignedIntegerSelectorFieldConst = (
+    OptionFieldWithUnsignedIntegerSelectorFieldConst
+)
+_OptionWithBoolSelectorFieldClass = OptionWithBoolSelectorFieldClass
+_OptionWithBoolSelectorFieldClassConst = OptionWithBoolSelectorFieldClassConst
+_OptionWithIntegerSelectorFieldClass = OptionWithIntegerSelectorFieldClass
+_OptionWithIntegerSelectorFieldClassConst = OptionWithIntegerSelectorFieldClassConst
+_OptionWithSelectorFieldClass = OptionWithSelectorFieldClass
+_OptionWithSelectorFieldClassConst = OptionWithSelectorFieldClassConst
+_OptionWithSignedIntegerSelectorFieldClass = OptionWithSignedIntegerSelectorFieldClass
+_OptionWithSignedIntegerSelectorFieldClassConst = (
+    OptionWithSignedIntegerSelectorFieldClassConst
+)
+_OptionWithUnsignedIntegerSelectorFieldClass = (
+    OptionWithUnsignedIntegerSelectorFieldClass
+)
+_OptionWithUnsignedIntegerSelectorFieldClassConst = (
+    OptionWithUnsignedIntegerSelectorFieldClassConst
+)
+_OutputPortConst = OutputPortConst
+_OverflowError = OverflowError
+_Packet = Packet
+_PacketBeginningMessage = PacketBeginningMessage
+_PacketBeginningMessageConst = PacketBeginningMessageConst
+_PacketConst = PacketConst
+_PacketEndMessage = PacketEndMessage
+_PacketEndMessageConst = PacketEndMessageConst
+_Plugin = Plugin
+_PluginProvider = PluginProvider
+_PluginProviderSet = PluginProviderSet
+_PluginSet = PluginSet
+_PrivateQueryExecutor = PrivateQueryExecutor
+_RealField = RealField
+_RealFieldClass = RealFieldClass
+_RealFieldClassConst = RealFieldClassConst
+_RealFieldConst = RealFieldConst
+_RealValueConst = RealValueConst
+_SignedEnumerationField = SignedEnumerationField
+_SignedEnumerationFieldClass = SignedEnumerationFieldClass
+_SignedEnumerationFieldClassConst = SignedEnumerationFieldClassConst
+_SignedEnumerationFieldClassMappingConst = SignedEnumerationFieldClassMappingConst
+_SignedEnumerationFieldConst = SignedEnumerationFieldConst
+_SignedIntegerField = SignedIntegerField
+_SignedIntegerFieldClass = SignedIntegerFieldClass
+_SignedIntegerFieldClassConst = SignedIntegerFieldClassConst
+_SignedIntegerFieldConst = SignedIntegerFieldConst
+_SignedIntegerRangeConst = SignedIntegerRangeConst
+_SignedIntegerRangeSetConst = SignedIntegerRangeSetConst
+_SignedIntegerValueConst = SignedIntegerValueConst
+_SinglePrecisionRealField = SinglePrecisionRealField
+_SinglePrecisionRealFieldClass = SinglePrecisionRealFieldClass
+_SinglePrecisionRealFieldClassConst = SinglePrecisionRealFieldClassConst
+_SinglePrecisionRealFieldConst = SinglePrecisionRealFieldConst
+_SinkComponentClassConst = SinkComponentClassConst
+_SinkComponentConst = SinkComponentConst
+_SourceComponentClassConst = SourceComponentClassConst
+_SourceComponentConst = SourceComponentConst
+_StaticArrayField = StaticArrayField
+_StaticArrayFieldClass = StaticArrayFieldClass
+_StaticArrayFieldClassConst = StaticArrayFieldClassConst
+_StaticArrayFieldConst = StaticArrayFieldConst
+_StaticBlobField = StaticBlobField
+_StaticBlobFieldClass = StaticBlobFieldClass
+_StaticBlobFieldClassConst = StaticBlobFieldClassConst
+_StaticBlobFieldConst = StaticBlobFieldConst
+_Stream = Stream
+_StreamBeginningMessage = StreamBeginningMessage
+_StreamBeginningMessageConst = StreamBeginningMessageConst
+_StreamClass = StreamClass
+_StreamClassConst = StreamClassConst
+_StreamConst = StreamConst
+_StreamEndMessage = StreamEndMessage
+_StreamEndMessageConst = StreamEndMessageConst
+_StringField = StringField
+_StringFieldClass = StringFieldClass
+_StringFieldClassConst = StringFieldClassConst
+_StringFieldConst = StringFieldConst
+_StringValueConst = StringValueConst
+_StructureField = StructureField
+_StructureFieldClass = StructureFieldClass
+_StructureFieldClassConst = StructureFieldClassConst
+_StructureFieldClassMember = StructureFieldClassMember
+_StructureFieldClassMemberConst = StructureFieldClassMemberConst
+_StructureFieldConst = StructureFieldConst
+_Trace = Trace
+_TraceClass = TraceClass
+_TraceClassConst = TraceClassConst
+_TraceConst = TraceConst
+_TraceEnvironment = TraceEnvironment
+_TraceEnvironmentConst = TraceEnvironmentConst
+_UnixEpochClockOrigin = UnixEpochClockOrigin
+_UnknownClockOrigin = UnknownClockOrigin
+_UnknownClockSnapshot = UnknownClockSnapshot
+_UnsignedEnumerationField = UnsignedEnumerationField
+_UnsignedEnumerationFieldClass = UnsignedEnumerationFieldClass
+_UnsignedEnumerationFieldClassConst = UnsignedEnumerationFieldClassConst
+_UnsignedEnumerationFieldClassMappingConst = UnsignedEnumerationFieldClassMappingConst
+_UnsignedEnumerationFieldConst = UnsignedEnumerationFieldConst
+_UnsignedIntegerField = UnsignedIntegerField
+_UnsignedIntegerFieldClass = UnsignedIntegerFieldClass
+_UnsignedIntegerFieldClassConst = UnsignedIntegerFieldClassConst
+_UnsignedIntegerFieldConst = UnsignedIntegerFieldConst
+_UnsignedIntegerRangeConst = UnsignedIntegerRangeConst
+_UnsignedIntegerRangeSetConst = UnsignedIntegerRangeSetConst
+_UnsignedIntegerValueConst = UnsignedIntegerValueConst
+_UserComponent = UserComponent
+_UserComponentInputPort = UserComponentInputPort
+_UserComponentInputPortMessageIterator = UserComponentInputPortMessageIterator
+_UserComponentOutputPort = UserComponentOutputPort
+_UserFilterComponent = UserFilterComponent
+_UserFilterComponentConfiguration = UserFilterComponentConfiguration
+_UserMessageIterator = UserMessageIterator
+_UserSinkComponent = UserSinkComponent
+_UserSinkComponentConfiguration = UserSinkComponentConfiguration
+_UserSourceComponent = UserSourceComponent
+_UserSourceComponentConfiguration = UserSourceComponentConfiguration
+_Value = Value
+_ValueConst = ValueConst
+_VariantField = VariantField
+_VariantFieldClass = VariantFieldClass
+_VariantFieldClassConst = VariantFieldClassConst
+_VariantFieldClassOption = VariantFieldClassOption
+_VariantFieldClassOptionConst = VariantFieldClassOptionConst
+_VariantFieldClassWithIntegerSelector = VariantFieldClassWithIntegerSelector
+_VariantFieldClassWithIntegerSelectorConst = VariantFieldClassWithIntegerSelectorConst
+_VariantFieldClassWithIntegerSelectorField = VariantFieldClassWithIntegerSelectorField
+_VariantFieldClassWithIntegerSelectorFieldConst = (
+    VariantFieldClassWithIntegerSelectorFieldConst
+)
+_VariantFieldClassWithIntegerSelectorFieldOption = (
+    VariantFieldClassWithIntegerSelectorFieldOption
+)
+_VariantFieldClassWithIntegerSelectorFieldOptionConst = (
+    VariantFieldClassWithIntegerSelectorFieldOptionConst
+)
+_VariantFieldClassWithSignedIntegerSelector = VariantFieldClassWithSignedIntegerSelector
+_VariantFieldClassWithSignedIntegerSelectorConst = (
+    VariantFieldClassWithSignedIntegerSelectorConst
+)
+_VariantFieldClassWithSignedIntegerSelectorField = (
+    VariantFieldClassWithSignedIntegerSelectorField
+)
+_VariantFieldClassWithSignedIntegerSelectorFieldConst = (
+    VariantFieldClassWithSignedIntegerSelectorFieldConst
+)
+_VariantFieldClassWithSignedIntegerSelectorFieldOption = (
+    VariantFieldClassWithSignedIntegerSelectorFieldOption
+)
+_VariantFieldClassWithSignedIntegerSelectorFieldOptionConst = (
+    VariantFieldClassWithSignedIntegerSelectorFieldOptionConst
+)
+_VariantFieldClassWithUnsignedIntegerSelector = (
+    VariantFieldClassWithUnsignedIntegerSelector
+)
+_VariantFieldClassWithUnsignedIntegerSelectorConst = (
+    VariantFieldClassWithUnsignedIntegerSelectorConst
+)
+_VariantFieldClassWithUnsignedIntegerSelectorField = (
+    VariantFieldClassWithUnsignedIntegerSelectorField
+)
+_VariantFieldClassWithUnsignedIntegerSelectorFieldConst = (
+    VariantFieldClassWithUnsignedIntegerSelectorFieldConst
+)
+_VariantFieldClassWithUnsignedIntegerSelectorFieldOption = (
+    VariantFieldClassWithUnsignedIntegerSelectorFieldOption
+)
+_VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst = (
+    VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst
+)
+_VariantFieldClassWithoutSelector = VariantFieldClassWithoutSelector
+_VariantFieldClassWithoutSelectorConst = VariantFieldClassWithoutSelectorConst
+_VariantFieldClassWithoutSelectorField = VariantFieldClassWithoutSelectorField
+_VariantFieldClassWithoutSelectorFieldConst = VariantFieldClassWithoutSelectorFieldConst
+_VariantFieldConst = VariantFieldConst
+_VariantFieldWithSignedIntegerSelectorField = VariantFieldWithSignedIntegerSelectorField
+_VariantFieldWithSignedIntegerSelectorFieldConst = (
+    VariantFieldWithSignedIntegerSelectorFieldConst
+)
+_VariantFieldWithUnsignedIntegerSelectorField = (
+    VariantFieldWithUnsignedIntegerSelectorField
+)
+_VariantFieldWithUnsignedIntegerSelectorFieldConst = (
+    VariantFieldWithUnsignedIntegerSelectorFieldConst
 )
 
 

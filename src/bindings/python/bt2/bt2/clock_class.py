@@ -67,21 +67,21 @@ class ClockOrigin:
         return self._uid
 
 
-class _UnixEpochClockOrigin(bt2_object._NoPublicInit):
+class UnixEpochClockOrigin(bt2_object._NoPublicInit):
     def _init(self):
         pass
 
 
-class _UnknownClockOrigin(bt2_object._NoPublicInit):
+class UnknownClockOrigin(bt2_object._NoPublicInit):
     def _init(self):
         pass
 
 
-unix_epoch_clock_origin = _UnixEpochClockOrigin._create()
-unknown_clock_origin = _UnknownClockOrigin._create()
+unix_epoch_clock_origin = UnixEpochClockOrigin._create()
+unknown_clock_origin = UnknownClockOrigin._create()
 
 
-class _ClockClassConst(bt2_object._SharedObject, bt2_user_attrs._WithUserAttrsConst):
+class ClockClassConst(bt2_object._SharedObject, bt2_user_attrs._WithUserAttrsConst):
     @staticmethod
     def _get_ref(ptr):
         native_bt.clock_class_get_ref(ptr)
@@ -137,7 +137,7 @@ class _ClockClassConst(bt2_object._SharedObject, bt2_user_attrs._WithUserAttrsCo
     @property
     def origin(
         self,
-    ) -> typing.Union[_UnixEpochClockOrigin, _UnknownClockOrigin, ClockOrigin]:
+    ) -> typing.Union[UnixEpochClockOrigin, UnknownClockOrigin, ClockOrigin]:
         if native_bt.clock_class_origin_is_unix_epoch(self._ptr):
             return unix_epoch_clock_origin
 
@@ -169,7 +169,7 @@ class _ClockClassConst(bt2_object._SharedObject, bt2_user_attrs._WithUserAttrsCo
         return native_bt.clock_class_cycles_to_ns_from_origin(self._ptr, cycles)
 
 
-class _ClockClass(bt2_user_attrs._WithUserAttrs, _ClockClassConst):
+class ClockClass(bt2_user_attrs._WithUserAttrs, ClockClassConst):
     @staticmethod
     def _borrow_user_attributes_ptr(ptr):
         return native_bt.clock_class_borrow_user_attributes(ptr)
@@ -227,7 +227,7 @@ class _ClockClass(bt2_user_attrs._WithUserAttrs, _ClockClassConst):
 
     def _set_origin(
         self,
-        origin: typing.Union[_UnixEpochClockOrigin, _UnknownClockOrigin, ClockOrigin],
+        origin: typing.Union[UnixEpochClockOrigin, UnknownClockOrigin, ClockOrigin],
     ):
         if origin is unix_epoch_clock_origin:
             return native_bt.clock_class_set_origin_unix_epoch(self._ptr)

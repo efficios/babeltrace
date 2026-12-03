@@ -40,7 +40,7 @@ class EventClassLogLevel(enum.Enum):
     DEBUG = native_bt.EVENT_CLASS_LOG_LEVEL_DEBUG
 
 
-class _EventClassConst(bt2_object._SharedObject, bt2_user_attrs._WithUserAttrsConst):
+class EventClassConst(bt2_object._SharedObject, bt2_user_attrs._WithUserAttrsConst):
     @staticmethod
     def _get_ref(ptr):
         native_bt.event_class_get_ref(ptr)
@@ -64,7 +64,7 @@ class _EventClassConst(bt2_object._SharedObject, bt2_user_attrs._WithUserAttrsCo
     _create_field_class_from_ptr_and_get_ref = staticmethod(
         bt2_field_class._create_field_class_from_const_ptr_and_get_ref
     )
-    _stream_class_pycls = property(lambda s: _bt2_stream_class()._StreamClassConst)
+    _stream_class_pycls = property(lambda s: _bt2_stream_class().StreamClassConst)
 
     @property
     def graph_mip_version(self) -> int:
@@ -77,7 +77,7 @@ class _EventClassConst(bt2_object._SharedObject, bt2_user_attrs._WithUserAttrsCo
         )
 
     @property
-    def stream_class(self) -> "bt2_stream_class._StreamClassConst":
+    def stream_class(self) -> "bt2_stream_class.StreamClassConst":
         return self._stream_class
 
     @property
@@ -114,7 +114,7 @@ class _EventClassConst(bt2_object._SharedObject, bt2_user_attrs._WithUserAttrsCo
     @property
     def specific_context_field_class(
         self,
-    ) -> typing.Optional[bt2_field_class._StructureFieldClassConst]:
+    ) -> typing.Optional[bt2_field_class.StructureFieldClassConst]:
         fc_ptr = self._borrow_specific_context_field_class_ptr(self._ptr)
 
         if fc_ptr is None:
@@ -125,7 +125,7 @@ class _EventClassConst(bt2_object._SharedObject, bt2_user_attrs._WithUserAttrsCo
     @property
     def payload_field_class(
         self,
-    ) -> typing.Optional[bt2_field_class._StructureFieldClassConst]:
+    ) -> typing.Optional[bt2_field_class.StructureFieldClassConst]:
         fc_ptr = self._borrow_payload_field_class_ptr(self._ptr)
 
         if fc_ptr is None:
@@ -134,7 +134,7 @@ class _EventClassConst(bt2_object._SharedObject, bt2_user_attrs._WithUserAttrsCo
         return self._create_field_class_from_ptr_and_get_ref(fc_ptr)
 
 
-class _EventClass(bt2_user_attrs._WithUserAttrs, _EventClassConst):
+class EventClass(bt2_user_attrs._WithUserAttrs, EventClassConst):
     _borrow_stream_class_ptr = staticmethod(native_bt.event_class_borrow_stream_class)
     _borrow_specific_context_field_class_ptr = staticmethod(
         native_bt.event_class_borrow_specific_context_field_class
@@ -148,14 +148,14 @@ class _EventClass(bt2_user_attrs._WithUserAttrs, _EventClassConst):
     _create_field_class_from_ptr_and_get_ref = staticmethod(
         bt2_field_class._create_field_class_from_ptr_and_get_ref
     )
-    _stream_class_pycls = property(lambda s: _bt2_stream_class()._StreamClass)
+    _stream_class_pycls = property(lambda s: _bt2_stream_class().StreamClass)
 
     @staticmethod
     def _set_user_attributes_ptr(obj_ptr, value_ptr):
         native_bt.event_class_set_user_attributes(obj_ptr, value_ptr)
 
     @property
-    def stream_class(self) -> "bt2_stream_class._StreamClass":
+    def stream_class(self) -> "bt2_stream_class.StreamClass":
         return self._stream_class
 
     def _set_namespace(self, namespace: str):
@@ -249,10 +249,10 @@ class _EventClass(bt2_user_attrs._WithUserAttrs, _EventClassConst):
 
         if specific_context_field_class is not None:
             bt2_utils._check_type(
-                specific_context_field_class, bt2_field_class._StructureFieldClass
+                specific_context_field_class, bt2_field_class.StructureFieldClass
             )
 
         if payload_field_class is not None:
             bt2_utils._check_type(
-                payload_field_class, bt2_field_class._StructureFieldClass
+                payload_field_class, bt2_field_class.StructureFieldClass
             )

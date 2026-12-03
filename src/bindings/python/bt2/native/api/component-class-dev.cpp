@@ -39,8 +39,8 @@
 
 /*
  * A Python component class (a Python class which inherits
- * `bt2._UserSourceComponent`, `bt2._UserFilterComponent`, or
- * `bt2._UserSinkComponent`) is a libbabeltrace2 component class which
+ * `bt2.UserSourceComponent`, `bt2.UserFilterComponent`, or
+ * `bt2.UserSinkComponent`) is a libbabeltrace2 component class which
  * bt2::createComponentClass() creates from the C++ component class
  * `SrcComp`, `FltComp`, or `SinkComp` below.
  *

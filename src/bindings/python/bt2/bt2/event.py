@@ -13,7 +13,7 @@ from bt2 import native_bt
 from bt2 import event_class as bt2_event_class
 
 
-class _EventConst(bt2_object._UniqueObject, typing.Mapping[str, bt2_field._FieldConst]):
+class EventConst(bt2_object._UniqueObject, typing.Mapping[str, bt2_field.FieldConst]):
     _borrow_class_ptr = staticmethod(native_bt.event_borrow_class_const)
     _borrow_common_context_field_ptr = staticmethod(
         native_bt.event_borrow_common_context_field_const
@@ -24,7 +24,7 @@ class _EventConst(bt2_object._UniqueObject, typing.Mapping[str, bt2_field._Field
     _borrow_payload_field_ptr = staticmethod(native_bt.event_borrow_payload_field_const)
     _create_field_from_ptr = staticmethod(bt2_field._create_field_from_const_ptr)
 
-    _event_class_pycls = property(lambda _: bt2_event_class._EventClassConst)
+    _event_class_pycls = property(lambda _: bt2_event_class.EventClassConst)
 
     @property
     def _cls(self):
@@ -33,7 +33,7 @@ class _EventConst(bt2_object._UniqueObject, typing.Mapping[str, bt2_field._Field
         )
 
     @property
-    def cls(self) -> bt2_event_class._EventClassConst:
+    def cls(self) -> bt2_event_class.EventClassConst:
         return self._cls
 
     @property
@@ -45,22 +45,22 @@ class _EventConst(bt2_object._UniqueObject, typing.Mapping[str, bt2_field._Field
         return self.cls.id
 
     @property
-    def packet(self) -> typing.Optional[bt2_packet._PacketConst]:
+    def packet(self) -> typing.Optional[bt2_packet.PacketConst]:
         packet_ptr = native_bt.event_borrow_packet_const(self._ptr)
 
         if packet_ptr is None:
             return
 
-        return bt2_packet._PacketConst._create_from_ptr_and_get_ref(packet_ptr)
+        return bt2_packet.PacketConst._create_from_ptr_and_get_ref(packet_ptr)
 
     @property
-    def stream(self) -> bt2_stream._StreamConst:
-        return bt2_stream._StreamConst._create_from_ptr_and_get_ref(
+    def stream(self) -> bt2_stream.StreamConst:
+        return bt2_stream.StreamConst._create_from_ptr_and_get_ref(
             native_bt.event_borrow_stream_const(self._ptr)
         )
 
     @property
-    def common_context_field(self) -> typing.Optional[bt2_field._StructureFieldConst]:
+    def common_context_field(self) -> typing.Optional[bt2_field.StructureFieldConst]:
         field_ptr = self._borrow_common_context_field_ptr(self._ptr)
 
         if field_ptr is None:
@@ -71,7 +71,7 @@ class _EventConst(bt2_object._UniqueObject, typing.Mapping[str, bt2_field._Field
         )
 
     @property
-    def specific_context_field(self) -> typing.Optional[bt2_field._StructureFieldConst]:
+    def specific_context_field(self) -> typing.Optional[bt2_field.StructureFieldConst]:
         field_ptr = self._borrow_specific_context_field_ptr(self._ptr)
 
         if field_ptr is None:
@@ -93,7 +93,7 @@ class _EventConst(bt2_object._UniqueObject, typing.Mapping[str, bt2_field._Field
         )
 
     @property
-    def payload_field(self) -> typing.Optional[bt2_field._StructureFieldConst]:
+    def payload_field(self) -> typing.Optional[bt2_field.StructureFieldConst]:
         return self._payload_field
 
     def __getitem__(self, key):
@@ -155,7 +155,7 @@ class _EventConst(bt2_object._UniqueObject, typing.Mapping[str, bt2_field._Field
         return sum(1 for _ in self)
 
 
-class _Event(_EventConst):
+class Event(EventConst):
     _borrow_class_ptr = staticmethod(native_bt.event_borrow_class)
     _borrow_common_context_field_ptr = staticmethod(
         native_bt.event_borrow_common_context_field
@@ -166,27 +166,27 @@ class _Event(_EventConst):
     _borrow_payload_field_ptr = staticmethod(native_bt.event_borrow_payload_field)
     _create_field_from_ptr = staticmethod(bt2_field._create_field_from_ptr)
 
-    _event_class_pycls = property(lambda _: bt2_event_class._EventClass)
+    _event_class_pycls = property(lambda _: bt2_event_class.EventClass)
 
     @property
-    def cls(self) -> bt2_event_class._EventClass:
+    def cls(self) -> bt2_event_class.EventClass:
         return self._cls
 
     @property
-    def packet(self) -> typing.Optional[bt2_packet._Packet]:
+    def packet(self) -> typing.Optional[bt2_packet.Packet]:
         packet_ptr = native_bt.event_borrow_packet(self._ptr)
 
         if packet_ptr is None:
             return
 
-        return bt2_packet._Packet._create_from_ptr_and_get_ref(packet_ptr)
+        return bt2_packet.Packet._create_from_ptr_and_get_ref(packet_ptr)
 
     @property
-    def stream(self) -> bt2_stream._Stream:
-        return bt2_stream._Stream._create_from_ptr_and_get_ref(
+    def stream(self) -> bt2_stream.Stream:
+        return bt2_stream.Stream._create_from_ptr_and_get_ref(
             native_bt.event_borrow_stream(self._ptr)
         )
 
     @property
-    def payload_field(self) -> typing.Optional[bt2_field._StructureField]:
+    def payload_field(self) -> typing.Optional[bt2_field.StructureField]:
         return self._payload_field

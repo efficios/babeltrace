@@ -107,7 +107,7 @@ class _BaseComponentSpec:
         self._obj = obj
 
     @property
-    def params(self) -> typing.Optional[bt2_value._Value]:
+    def params(self) -> typing.Optional[bt2_value.Value]:
         return self._params
 
     @property
@@ -120,12 +120,12 @@ class ComponentSpec(_BaseComponentSpec):
     def __init__(
         self,
         component_class: typing.Union[
-            bt2_component._SourceComponentClassConst,
-            bt2_component._FilterComponentClassConst,
-            typing.Type[bt2_component._UserSourceComponent],
-            typing.Type[bt2_component._UserFilterComponent],
+            bt2_component.SourceComponentClassConst,
+            bt2_component.FilterComponentClassConst,
+            typing.Type[bt2_component.UserSourceComponent],
+            typing.Type[bt2_component.UserFilterComponent],
         ],
-        params: bt2_component._ComponentParams = None,
+        params: bt2_component.ComponentParams = None,
         obj=None,
         logging_level: bt2_logging.LoggingLevel = bt2_logging.LoggingLevel.NONE,
     ):
@@ -138,15 +138,15 @@ class ComponentSpec(_BaseComponentSpec):
         is_cc_object = isinstance(
             component_class,
             (
-                bt2_component._SourceComponentClassConst,
-                bt2_component._FilterComponentClassConst,
+                bt2_component.SourceComponentClassConst,
+                bt2_component.FilterComponentClassConst,
             ),
         )
         is_user_cc_type = isinstance(
             component_class, bt2_component._UserComponentType
         ) and issubclass(
             component_class,
-            (bt2_component._UserSourceComponent, bt2_component._UserFilterComponent),
+            (bt2_component.UserSourceComponent, bt2_component.UserFilterComponent),
         )
 
         if not is_cc_object and not is_user_cc_type:
@@ -161,10 +161,10 @@ class ComponentSpec(_BaseComponentSpec):
     def component_class(
         self,
     ) -> typing.Union[
-        bt2_component._SourceComponentClassConst,
-        bt2_component._FilterComponentClassConst,
-        typing.Type[bt2_component._UserSourceComponent],
-        typing.Type[bt2_component._UserFilterComponent],
+        bt2_component.SourceComponentClassConst,
+        bt2_component.FilterComponentClassConst,
+        typing.Type[bt2_component.UserSourceComponent],
+        typing.Type[bt2_component.UserFilterComponent],
     ]:
         return self._component_class
 
@@ -177,17 +177,17 @@ class ComponentSpec(_BaseComponentSpec):
         cls,
         plugin_name: str,
         component_class_name: str,
-        params: bt2_component._ComponentParams = None,
+        params: bt2_component.ComponentParams = None,
         obj: object = None,
         logging_level: bt2_logging.LoggingLevel = bt2_logging.LoggingLevel.NONE,
-        plugin_set: typing.Optional[bt2_plugin._PluginSet] = None,
+        plugin_set: typing.Optional[bt2_plugin.PluginSet] = None,
     ):
         bt2_utils._check_str(plugin_name)
 
         if plugin_set is None:
             plugin_set = _find_plugins()
         else:
-            bt2_utils._check_type(plugin_set, bt2_plugin._PluginSet)
+            bt2_utils._check_type(plugin_set, bt2_plugin.PluginSet)
 
         plugin = None
 
@@ -219,7 +219,7 @@ class AutoSourceComponentSpec(_BaseComponentSpec):
     def __init__(
         self,
         input: typing.Union[str, pathlib.Path],
-        params: bt2_component._ComponentParams = None,
+        params: bt2_component.ComponentParams = None,
         obj: object = _no_obj,
         logging_level: typing.Optional[bt2_logging.LoggingLevel] = None,
     ):
@@ -270,7 +270,7 @@ def _src_comp_cls_from_plugin_set(plugin_set, plugin_name, class_name):
 # plugins using bt2.find_plugins().
 def source_component_specs_from_auto_source_component_specs(
     auto_source_comp_specs: typing.Sequence["AutoSourceComponentSpec"],
-    plugin_set: typing.Optional[bt2_plugin._PluginSet] = None,
+    plugin_set: typing.Optional[bt2_plugin.PluginSet] = None,
 ) -> typing.List["ComponentSpec"]:
     for spec in auto_source_comp_specs:
         bt2_utils._check_type(spec, AutoSourceComponentSpec)
@@ -290,7 +290,7 @@ def source_component_specs_from_auto_source_component_specs(
     if plugin_set is None:
         plugin_set = _find_plugins()
     else:
-        bt2_utils._check_type(plugin_set, bt2_plugin._PluginSet)
+        bt2_utils._check_type(plugin_set, bt2_plugin.PluginSet)
 
     comp_specs = []
     used_input_indices = set()
@@ -370,7 +370,7 @@ def _get_ns(obj):
     return int(s * 1e9)
 
 
-class _TraceCollectionMessageIteratorProxySink(bt2_component._UserSinkComponent):
+class _TraceCollectionMessageIteratorProxySink(bt2_component.UserSinkComponent):
     def __init__(self, config, params, msg_list):
         assert type(msg_list) is list
         self._msg_list = msg_list
@@ -397,7 +397,7 @@ class TraceCollectionMessageIterator(bt2_message_iterator._MessageIterator):
         stream_intersection_mode: bool = False,
         begin: typing.Union[None, numbers.Real, datetime.datetime] = None,
         end: typing.Union[None, numbers.Real, datetime.datetime] = None,
-        plugin_set: typing.Optional[bt2_plugin._PluginSet] = None,
+        plugin_set: typing.Optional[bt2_plugin.PluginSet] = None,
     ):
         bt2_utils._check_bool(stream_intersection_mode)
         self._stream_intersection_mode = stream_intersection_mode
@@ -503,7 +503,7 @@ class TraceCollectionMessageIterator(bt2_message_iterator._MessageIterator):
             if type(comp_spec) is not ComponentSpec:
                 raise TypeError(f'"{type(comp_spec)}" object is not a ComponentSpec')
 
-    def __next__(self) -> bt2_message._MessageConst:
+    def __next__(self) -> bt2_message.MessageConst:
         assert self._msg_list[0] is None
         self._graph.run_once()
         msg = self._msg_list[0]
@@ -613,7 +613,7 @@ class TraceCollectionMessageIterator(bt2_message_iterator._MessageIterator):
         if not self._connect_ports:
             return
 
-        if type(port) is bt2_port._InputPortConst:
+        if type(port) is bt2_port.InputPortConst:
             return
 
         if component not in [comp.comp for comp in self._src_comps_and_specs]:

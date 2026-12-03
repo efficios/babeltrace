@@ -25,7 +25,7 @@ def _create_from_ptr_template(ptr, object_map):
     typeid = native_bt.value_get_type(ptr)
 
     if typeid == native_bt.VALUE_TYPE_NULL:
-        _Value._put_ref(ptr)
+        Value._put_ref(ptr)
         return
 
     return object_map[typeid]._create_from_ptr(ptr)
@@ -59,30 +59,30 @@ def _create_from_const_ptr_and_get_ref(ptr):
     return _create_from_ptr_and_get_ref_template(ptr, _TYPE_TO_CONST_OBJ)
 
 
-def create_value(value: "_ConvertibleToValue") -> typing.Optional["_Value"]:
+def create_value(value: "_ConvertibleToValue") -> typing.Optional["Value"]:
     if value is None:
         # null value object
         return
 
-    if isinstance(value, (bool, _BoolValueConst)):
+    if isinstance(value, (bool, BoolValueConst)):
         return BoolValue(value)
 
-    if isinstance(value, _UnsignedIntegerValueConst):
+    if isinstance(value, UnsignedIntegerValueConst):
         return UnsignedIntegerValue(value)
 
-    if isinstance(value, (numbers.Integral, _SignedIntegerValueConst)):
+    if isinstance(value, (numbers.Integral, SignedIntegerValueConst)):
         return SignedIntegerValue(value)
 
-    if isinstance(value, (numbers.Real, _RealValueConst)):
+    if isinstance(value, (numbers.Real, RealValueConst)):
         return RealValue(value)
 
-    if isinstance(value, (str, _StringValueConst)):
+    if isinstance(value, (str, StringValueConst)):
         return StringValue(value)
 
-    if isinstance(value, (collections.abc.Sequence, _ArrayValueConst)):
+    if isinstance(value, (collections.abc.Sequence, ArrayValueConst)):
         return ArrayValue(value)
 
-    if isinstance(value, (collections.abc.Mapping, _MapValueConst)):
+    if isinstance(value, (collections.abc.Mapping, MapValueConst)):
         return MapValue(value)
 
     raise TypeError(
@@ -90,7 +90,7 @@ def create_value(value: "_ConvertibleToValue") -> typing.Optional["_Value"]:
     )
 
 
-class _ValueConst(bt2_object._SharedObject, metaclass=abc.ABCMeta):
+class ValueConst(bt2_object._SharedObject, metaclass=abc.ABCMeta):
     @staticmethod
     def _get_ref(ptr):
         native_bt.value_get_ref(ptr)
@@ -109,21 +109,21 @@ class _ValueConst(bt2_object._SharedObject, metaclass=abc.ABCMeta):
 
     def _check_create_status(self, ptr):
         if ptr is None:
-            raise bt2_error._MemoryError._create(
+            raise bt2_error.MemoryError._create(
                 f"cannot create {self._NAME.lower()} value object"
             )
 
 
-class _Value(_ValueConst):
+class Value(ValueConst):
     _create_value_from_ptr = staticmethod(_create_from_ptr)
     _create_value_from_ptr_and_get_ref = staticmethod(_create_from_ptr_and_get_ref)
 
 
 @functools.total_ordering
-class _NumericValueConst(_ValueConst):
+class _NumericValueConst(ValueConst):
     @staticmethod
     def _extract_value(other):
-        if isinstance(other, _BoolValueConst) or isinstance(other, bool):
+        if isinstance(other, BoolValueConst) or isinstance(other, bool):
             return bool(other)
 
         if isinstance(other, numbers.Integral):
@@ -216,7 +216,7 @@ class _NumericValueConst(_ValueConst):
         return self._extract_value(base) ** self._value
 
 
-class _NumericValue(_NumericValueConst, _Value):
+class _NumericValue(_NumericValueConst, Value):
     pass
 
 
@@ -259,7 +259,7 @@ class _IntegralValue(_IntegralValueConst, _NumericValue):
     pass
 
 
-class _BoolValueConst(_IntegralValueConst):
+class BoolValueConst(_IntegralValueConst):
     _NAME = "Const boolean"
 
     def __bool__(self) -> bool:
@@ -273,10 +273,10 @@ class _BoolValueConst(_IntegralValueConst):
         return native_bt.value_bool_get(self._ptr) != 0
 
 
-class BoolValue(_BoolValueConst, _IntegralValue):
+class BoolValue(BoolValueConst, _IntegralValue):
     _NAME = "Boolean"
 
-    def __init__(self, value: typing.Union[None, bool, _BoolValueConst] = None):
+    def __init__(self, value: typing.Union[None, bool, BoolValueConst] = None):
         if value is None:
             ptr = native_bt.value_bool_create()
         else:
@@ -287,12 +287,12 @@ class BoolValue(_BoolValueConst, _IntegralValue):
 
     @classmethod
     def _value_to_bool(cls, value):
-        if isinstance(value, _BoolValueConst):
+        if isinstance(value, BoolValueConst):
             value = value._value
 
         if not isinstance(value, bool):
             raise TypeError(
-                f"'{value.__class__}' object is not a 'bool', 'BoolValue', or '_BoolValueConst' object"
+                f"'{value.__class__}' object is not a 'bool', 'BoolValue', or 'BoolValueConst' object"
             )
 
         return value
@@ -303,14 +303,16 @@ class BoolValue(_BoolValueConst, _IntegralValue):
     value = property(fset=_set_value)
 
 
-class _IntegerValueConst(_IntegralValueConst):
+class IntegerValueConst(_IntegralValueConst):
     @property
     def _value(self):
         return self._get_value(self._ptr)
 
 
-class _IntegerValue(_IntegerValueConst, _IntegralValue):
-    def __init__(self, value: typing.Optional[typing.SupportsInt] = None):
+class IntegerValue(IntegerValueConst, _IntegralValue):
+    # Common part of the __init__() method of
+    # `UnsignedIntegerValue` and `SignedIntegerValue`.
+    def _init_value(self, value: typing.Optional[typing.SupportsInt]):
         if value is None:
             ptr = self._create_default_value()
         else:
@@ -334,33 +336,39 @@ class _IntegerValue(_IntegerValueConst, _IntegralValue):
     value = property(fset=_prop_set_value)
 
 
-class _UnsignedIntegerValueConst(_IntegerValueConst):
+class UnsignedIntegerValueConst(IntegerValueConst):
     _NAME = "Const unsigned integer"
     _get_value = staticmethod(native_bt.value_integer_unsigned_get)
 
 
-class UnsignedIntegerValue(_UnsignedIntegerValueConst, _IntegerValue):
+class UnsignedIntegerValue(UnsignedIntegerValueConst, IntegerValue):
     _NAME = "Unsigned integer"
     _check_int_range = staticmethod(bt2_utils._check_uint64)
     _create_default_value = staticmethod(native_bt.value_integer_unsigned_create)
     _create_value = staticmethod(native_bt.value_integer_unsigned_create_init)
     _set_value = staticmethod(native_bt.value_integer_unsigned_set)
 
+    def __init__(self, value: typing.Optional[typing.SupportsInt] = None):
+        self._init_value(value)
 
-class _SignedIntegerValueConst(_IntegerValueConst):
+
+class SignedIntegerValueConst(IntegerValueConst):
     _NAME = "Const signed integer"
     _get_value = staticmethod(native_bt.value_integer_signed_get)
 
 
-class SignedIntegerValue(_SignedIntegerValueConst, _IntegerValue):
+class SignedIntegerValue(SignedIntegerValueConst, IntegerValue):
     _NAME = "Signed integer"
     _check_int_range = staticmethod(bt2_utils._check_int64)
     _create_default_value = staticmethod(native_bt.value_integer_signed_create)
     _create_value = staticmethod(native_bt.value_integer_signed_create_init)
     _set_value = staticmethod(native_bt.value_integer_signed_set)
 
+    def __init__(self, value: typing.Optional[typing.SupportsInt] = None):
+        self._init_value(value)
 
-class _RealValueConst(_NumericValueConst, numbers.Real):
+
+class RealValueConst(_NumericValueConst, numbers.Real):
     _NAME = "Const real number"
 
     @property
@@ -368,7 +376,7 @@ class _RealValueConst(_NumericValueConst, numbers.Real):
         return native_bt.value_real_get(self._ptr)
 
 
-class RealValue(_RealValueConst, _NumericValue):
+class RealValue(RealValueConst, _NumericValue):
     _NAME = "Real number"
 
     def __init__(self, value: typing.Optional[typing.SupportsFloat] = None):
@@ -395,12 +403,12 @@ class RealValue(_RealValueConst, _NumericValue):
 
 
 @functools.total_ordering
-class _StringValueConst(typing.Sequence[str], _Value):
+class StringValueConst(typing.Sequence[str], Value):
     _NAME = "Const string"
 
     @classmethod
     def _value_to_str(cls, value):
-        if isinstance(value, _StringValueConst):
+        if isinstance(value, StringValueConst):
             value = value._value
 
         bt2_utils._check_str(value)
@@ -434,14 +442,14 @@ class _StringValueConst(typing.Sequence[str], _Value):
     def __len__(self) -> int:
         return len(self._value)
 
-    def __contains__(self, item: typing.Union[str, "_StringValueConst"]) -> bool:
+    def __contains__(self, item: typing.Union[str, "StringValueConst"]) -> bool:
         return self._value_to_str(item) in self._value
 
 
-class StringValue(_StringValueConst, _Value):
+class StringValue(StringValueConst, Value):
     _NAME = "String"
 
-    def __init__(self, value: typing.Union[None, str, _StringValueConst] = None):
+    def __init__(self, value: typing.Union[None, str, StringValueConst] = None):
         if value is None:
             ptr = native_bt.value_string_create()
         else:
@@ -457,7 +465,7 @@ class StringValue(_StringValueConst, _Value):
 
     value = property(fset=_set_value)
 
-    def __iadd__(self, value: typing.Union[str, _StringValueConst]) -> "StringValue":
+    def __iadd__(self, value: typing.Union[str, StringValueConst]) -> "StringValue":
         curvalue = self._value
         curvalue += self._value_to_str(value)
         self.value = curvalue
@@ -474,8 +482,8 @@ class _Container(_ContainerConst):
         raise NotImplementedError
 
 
-class _ArrayValueConst(
-    _ContainerConst, typing.Sequence[typing.Optional[_ValueConst]], _ValueConst
+class ArrayValueConst(
+    _ContainerConst, typing.Sequence[typing.Optional[ValueConst]], ValueConst
 ):
     _NAME = "Const array"
     _borrow_element_by_index = staticmethod(
@@ -514,7 +522,7 @@ class _ArrayValueConst(
 
         return index
 
-    def __getitem__(self, index: int) -> typing.Optional[_ValueConst]:
+    def __getitem__(self, index: int) -> typing.Optional[ValueConst]:
         index = self._check_index(index)
         return self._create_value_from_ptr_and_get_ref(
             self._borrow_element_by_index(self._ptr, index)
@@ -524,7 +532,7 @@ class _ArrayValueConst(
         return f"[{', '.join([repr(v) for v in self])}]"
 
 
-class ArrayValue(_ArrayValueConst, _Container, collections.abc.MutableSequence, _Value):
+class ArrayValue(ArrayValueConst, _Container, collections.abc.MutableSequence, Value):
     _NAME = "Array"
     _borrow_element_by_index = staticmethod(
         native_bt.value_array_borrow_element_by_index
@@ -593,14 +601,14 @@ class _MapValueKeyIterator(typing.Iterator[str]):
         return key
 
 
-class _MapValueConst(
-    _ContainerConst, typing.Mapping[str, typing.Optional[_ValueConst]], _ValueConst
+class MapValueConst(
+    _ContainerConst, typing.Mapping[str, typing.Optional[ValueConst]], ValueConst
 ):
     _NAME = "Const map"
     _borrow_entry_value_ptr = staticmethod(native_bt.value_map_borrow_entry_value_const)
 
     def __ne__(self, other) -> bool:
-        return _Value.__ne__(self, other)
+        return Value.__ne__(self, other)
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, collections.abc.Mapping):
@@ -633,7 +641,7 @@ class _MapValueConst(
         if key not in self:
             raise KeyError(key)
 
-    def __getitem__(self, key: str) -> typing.Optional[_ValueConst]:
+    def __getitem__(self, key: str) -> typing.Optional[ValueConst]:
         self._check_key(key)
         return self._create_value_from_ptr_and_get_ref(
             self._borrow_entry_value_ptr(self._ptr, key)
@@ -646,7 +654,7 @@ class _MapValueConst(
         return f"{{{', '.join([f'{k!r}: {v!r}' for k, v in self.items()])}}}"
 
 
-class MapValue(_MapValueConst, _Container, collections.abc.MutableMapping, _Value):
+class MapValue(MapValueConst, _Container, collections.abc.MutableMapping, Value):
     _NAME = "Map"
     _borrow_entry_value_ptr = staticmethod(native_bt.value_map_borrow_entry_value)
 
@@ -674,16 +682,16 @@ class MapValue(_MapValueConst, _Container, collections.abc.MutableMapping, _Valu
         bt2_utils._handle_func_status(status)
 
 
-_ConvertibleToBoolValue = typing.Union[bool, _BoolValueConst]
-_ConvertibleToSignedIntegerValue = typing.Union[int, _SignedIntegerValueConst]
-_ConvertibleToUnsignedIntegerValue = _UnsignedIntegerValueConst
-_ConvertibleToRealValue = typing.Union[float, _RealValueConst]
-_ConvertibleToStringValue = typing.Union[str, _StringValueConst]
+_ConvertibleToBoolValue = typing.Union[bool, BoolValueConst]
+_ConvertibleToSignedIntegerValue = typing.Union[int, SignedIntegerValueConst]
+_ConvertibleToUnsignedIntegerValue = UnsignedIntegerValueConst
+_ConvertibleToRealValue = typing.Union[float, RealValueConst]
+_ConvertibleToStringValue = typing.Union[str, StringValueConst]
 _ConvertibleToArrayValue = typing.Union[
-    typing.Sequence["_ConvertibleToValue"], _ArrayValueConst
+    typing.Sequence["_ConvertibleToValue"], ArrayValueConst
 ]
 _ConvertibleToMapValue = typing.Union[
-    typing.Mapping[str, "_ConvertibleToValue"], _MapValueConst
+    typing.Mapping[str, "_ConvertibleToValue"], MapValueConst
 ]
 _ConvertibleToValue = typing.Union[
     None,
@@ -707,11 +715,11 @@ _TYPE_TO_OBJ = {
 }
 
 _TYPE_TO_CONST_OBJ = {
-    native_bt.VALUE_TYPE_BOOL: _BoolValueConst,
-    native_bt.VALUE_TYPE_UNSIGNED_INTEGER: _UnsignedIntegerValueConst,
-    native_bt.VALUE_TYPE_SIGNED_INTEGER: _SignedIntegerValueConst,
-    native_bt.VALUE_TYPE_REAL: _RealValueConst,
-    native_bt.VALUE_TYPE_STRING: _StringValueConst,
-    native_bt.VALUE_TYPE_ARRAY: _ArrayValueConst,
-    native_bt.VALUE_TYPE_MAP: _MapValueConst,
+    native_bt.VALUE_TYPE_BOOL: BoolValueConst,
+    native_bt.VALUE_TYPE_UNSIGNED_INTEGER: UnsignedIntegerValueConst,
+    native_bt.VALUE_TYPE_SIGNED_INTEGER: SignedIntegerValueConst,
+    native_bt.VALUE_TYPE_REAL: RealValueConst,
+    native_bt.VALUE_TYPE_STRING: StringValueConst,
+    native_bt.VALUE_TYPE_ARRAY: ArrayValueConst,
+    native_bt.VALUE_TYPE_MAP: MapValueConst,
 }

@@ -23,8 +23,8 @@ class _WithUserAttrsBase(abc.ABC):
 # Mixin class for objects with user attributes (const version).
 class _WithUserAttrsConst(_WithUserAttrsBase):
     @property
-    def user_attributes(self) -> bt2_value._MapValueConst:
-        return bt2_value._MapValueConst._create_from_ptr_and_get_ref(
+    def user_attributes(self) -> bt2_value.MapValueConst:
+        return bt2_value.MapValueConst._create_from_ptr_and_get_ref(
             self._borrow_user_attributes_ptr(self._ptr)
         )
 

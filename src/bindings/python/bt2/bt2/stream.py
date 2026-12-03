@@ -22,7 +22,7 @@ def _bt2_trace():
     return bt2_trace
 
 
-class _StreamConst(bt2_object._SharedObject, bt2_user_attrs._WithUserAttrsConst):
+class StreamConst(bt2_object._SharedObject, bt2_user_attrs._WithUserAttrsConst):
     @staticmethod
     def _get_ref(ptr):
         native_bt.stream_get_ref(ptr)
@@ -38,11 +38,11 @@ class _StreamConst(bt2_object._SharedObject, bt2_user_attrs._WithUserAttrsConst)
         return native_bt.stream_borrow_user_attributes_const(ptr)
 
     _borrow_trace_ptr = staticmethod(native_bt.stream_borrow_trace_const)
-    _stream_class_pycls = bt2_stream_class._StreamClassConst
-    _trace_pycls = property(lambda _: _bt2_trace()._TraceConst)
+    _stream_class_pycls = bt2_stream_class.StreamClassConst
+    _trace_pycls = property(lambda _: _bt2_trace().TraceConst)
 
     @property
-    def cls(self) -> bt2_stream_class._StreamClassConst:
+    def cls(self) -> bt2_stream_class.StreamClassConst:
         return self._stream_class_pycls._create_from_ptr_and_get_ref(
             self._borrow_class_ptr(self._ptr)
         )
@@ -56,13 +56,13 @@ class _StreamConst(bt2_object._SharedObject, bt2_user_attrs._WithUserAttrsConst)
         return native_bt.stream_get_id(self._ptr)
 
     @property
-    def trace(self) -> "bt2_trace._TraceConst":
+    def trace(self) -> "bt2_trace.TraceConst":
         return self._trace_pycls._create_from_ptr_and_get_ref(
             self._borrow_trace_ptr(self._ptr)
         )
 
 
-class _Stream(bt2_user_attrs._WithUserAttrs, _StreamConst):
+class Stream(bt2_user_attrs._WithUserAttrs, StreamConst):
     _borrow_class_ptr = staticmethod(native_bt.stream_borrow_class)
 
     @staticmethod
@@ -70,10 +70,10 @@ class _Stream(bt2_user_attrs._WithUserAttrs, _StreamConst):
         return native_bt.stream_borrow_user_attributes(ptr)
 
     _borrow_trace_ptr = staticmethod(native_bt.stream_borrow_trace)
-    _stream_class_pycls = bt2_stream_class._StreamClass
-    _trace_pycls = property(lambda _: _bt2_trace()._Trace)
+    _stream_class_pycls = bt2_stream_class.StreamClass
+    _trace_pycls = property(lambda _: _bt2_trace().Trace)
 
-    def create_packet(self) -> bt2_packet._Packet:
+    def create_packet(self) -> bt2_packet.Packet:
         if not self.cls.supports_packets:
             raise ValueError(
                 "cannot create packet: stream class does not support packets"
@@ -82,9 +82,9 @@ class _Stream(bt2_user_attrs._WithUserAttrs, _StreamConst):
         packet_ptr = native_bt.packet_create(self._ptr)
 
         if packet_ptr is None:
-            raise bt2_error._MemoryError._create("cannot create packet object")
+            raise bt2_error.MemoryError._create("cannot create packet object")
 
-        return bt2_packet._Packet._create_from_ptr(packet_ptr)
+        return bt2_packet.Packet._create_from_ptr(packet_ptr)
 
     @staticmethod
     def _set_user_attributes_ptr(obj_ptr, value_ptr):

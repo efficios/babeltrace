@@ -185,7 +185,7 @@ def test_exc_chaining():
     assert isinstance(exc[1], bt2._ErrorCause)
     assert isinstance(exc[2], bt2._ComponentErrorCause)
     assert exc[2].component_class_name == "_SinkWithExceptionChaining"
-    assert "bt2._Error" in exc[2].message
+    assert "bt2.Error" in exc[2].message
     assert isinstance(exc[3], bt2._ComponentErrorCause)
     assert exc[3].component_class_name == "_SinkWithExceptionChaining"
     assert "ValueError: oops" in exc[3].message
@@ -213,7 +213,7 @@ def test_exc_chaining_error_caused_by_other_exc():
     assert "ValueError: extra context" in exc[2].message
     assert isinstance(exc[3], bt2._ComponentErrorCause)
     assert exc[3].component_class_name == "_SinkWithErrorCausedByOtherExc"
-    assert "bt2._Error" in exc[3].message
+    assert "bt2.Error" in exc[3].message
     assert isinstance(exc[4], bt2._ErrorCause)
 
 
@@ -239,7 +239,7 @@ def test_raise_error_again():
     assert len(exc) == 2
     assert isinstance(exc[0], bt2._ComponentErrorCause)
     assert exc[0].component_class_name == "_SinkRaisingError"
-    assert "_Error" in exc[0].message
+    assert "bt2.error.Error" in exc[0].message
     assert "User message iterator is failing" in exc[0].message
     assert isinstance(exc[1], bt2._ErrorCause)
 

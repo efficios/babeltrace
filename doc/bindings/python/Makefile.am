@@ -44,7 +44,8 @@ SPHINX_SRC = \
 	$(SPHINX_SOURCE_DIR)/common.rst \
 	$(SPHINX_SOURCE_DIR)/index.rst \
 	$(SPHINX_SOURCE_DIR)/installation.rst \
-	$(SPHINX_SOURCE_DIR)/examples.rst
+	$(SPHINX_SOURCE_DIR)/examples.rst \
+	$(SPHINX_SOURCE_DIR)/classes.rst
 
 $(SPHINX_HTML_TARGET): $(SPHINX_SRC)
 	$(SPHINXBUILD) -b html -E $(SPHINX_SOURCE_DIR) $(SPHINX_BUILD_HTML_DIR)

@@ -10,38 +10,38 @@ from bt2 import native_bt
 
 
 def _is_source_comp_cls(comp_cls):
-    if isinstance(comp_cls, bt2_component._SourceComponentClassConst):
+    if isinstance(comp_cls, bt2_component.SourceComponentClassConst):
         return True
 
     try:
-        return issubclass(comp_cls, bt2_component._UserSourceComponent)
+        return issubclass(comp_cls, bt2_component.UserSourceComponent)
     except Exception:
         return False
 
 
 def _is_filter_comp_cls(comp_cls):
-    if isinstance(comp_cls, bt2_component._FilterComponentClassConst):
+    if isinstance(comp_cls, bt2_component.FilterComponentClassConst):
         return True
 
     try:
-        return issubclass(comp_cls, bt2_component._UserFilterComponent)
+        return issubclass(comp_cls, bt2_component.UserFilterComponent)
     except Exception:
         return False
 
 
 def _is_sink_comp_cls(comp_cls):
-    if isinstance(comp_cls, bt2_component._SinkComponentClassConst):
+    if isinstance(comp_cls, bt2_component.SinkComponentClassConst):
         return True
 
     try:
-        return issubclass(comp_cls, bt2_component._UserSinkComponent)
+        return issubclass(comp_cls, bt2_component.UserSinkComponent)
     except Exception:
         return False
 
 
 class ComponentDescriptor:
     def __init__(
-        self, component_class, params: bt2_component._ComponentParams = None, obj=None
+        self, component_class, params: bt2_component.ComponentParams = None, obj=None
     ):
         if (
             not _is_source_comp_cls(component_class)
@@ -66,7 +66,7 @@ class ComponentDescriptor:
         return self._comp_cls
 
     @property
-    def params(self) -> typing.Optional[bt2_value._Value]:
+    def params(self) -> typing.Optional[bt2_value.Value]:
         return self._params
 
     @property

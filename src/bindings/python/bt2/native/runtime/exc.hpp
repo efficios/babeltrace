@@ -96,13 +96,13 @@ template <typename... ArgTs>
  *     Nothing (already set)
  *
  * `bt2::MemoryError`:
- *     `bt2._MemoryError`
+ *     `bt2.MemoryError`
  *
  * `bt2::OverflowError`:
- *     `bt2._OverflowError`
+ *     `bt2.OverflowError`
  *
  * `bt2::Error`:
- *     `bt2._Error` (takes the current thread error)
+ *     `bt2.Error` (takes the current thread error)
  *
  * `bt2::TryAgain`:
  *     `bt2.TryAgain`
@@ -127,7 +127,7 @@ void setPyErrFromCurCppExc() noexcept;
  * error of the current thread using the actor of `logger`, and then
  * clears the Python error indicator.
  *
- * If the oldest exception of the chain is a `bt2._Error`, first moves
+ * If the oldest exception of the chain is a `bt2.Error`, first moves
  * the libbabeltrace2 error which it wraps back as the error of the
  * current thread.
  *
@@ -160,7 +160,7 @@ void logErrorAndAppendCausesFromCurPyExc(const bt2c::Logger& logger) noexcept;
  * `bt2.UnknownObject`:
  *     `bt2::UnknownObject`
  *
- * `bt2._MemoryError`:
+ * `bt2.MemoryError`:
  *     `bt2::MemoryError`, after calling
  *     logErrorAndAppendCausesFromCurPyExc() with `logger`.
  *

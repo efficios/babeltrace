@@ -52,21 +52,21 @@ class _IntegerRange(_IntegerRangeConst):
         self._init(lower, upper)
 
 
-class _SignedIntegerRangeConst(_IntegerRangeConst):
+class SignedIntegerRangeConst(_IntegerRangeConst):
     _is_type = staticmethod(bt2_utils._is_int64)
     _check_type = staticmethod(bt2_utils._check_int64)
 
 
-class SignedIntegerRange(_SignedIntegerRangeConst, _IntegerRange):
+class SignedIntegerRange(SignedIntegerRangeConst, _IntegerRange):
     pass
 
 
-class _UnsignedIntegerRangeConst(_IntegerRangeConst):
+class UnsignedIntegerRangeConst(_IntegerRangeConst):
     _is_type = staticmethod(bt2_utils._is_uint64)
     _check_type = staticmethod(bt2_utils._check_uint64)
 
 
-class UnsignedIntegerRange(_UnsignedIntegerRangeConst, _IntegerRange):
+class UnsignedIntegerRange(UnsignedIntegerRangeConst, _IntegerRange):
     pass
 
 
@@ -120,7 +120,7 @@ class _IntegerRangeSet(_IntegerRangeSetConst, collections.abc.MutableSet):
         ptr = self._create_range_set()
 
         if ptr is None:
-            raise bt2_error._MemoryError._create("cannot create range set object")
+            raise bt2_error.MemoryError._create("cannot create range set object")
 
         self._init(ptr)
 
@@ -148,7 +148,7 @@ class _IntegerRangeSet(_IntegerRangeSetConst, collections.abc.MutableSet):
         raise NotImplementedError
 
 
-class _SignedIntegerRangeSetConst(_IntegerRangeSetConst):
+class SignedIntegerRangeSetConst(_IntegerRangeSetConst):
     @staticmethod
     def _get_ref(ptr):
         native_bt.integer_range_set_signed_get_ref(ptr)
@@ -166,16 +166,16 @@ class _SignedIntegerRangeSetConst(_IntegerRangeSetConst):
     _range_get_lower = staticmethod(native_bt.integer_range_signed_get_lower)
     _range_get_upper = staticmethod(native_bt.integer_range_signed_get_upper)
     _is_equal = staticmethod(native_bt.integer_range_set_signed_is_equal)
-    _range_pycls = _SignedIntegerRangeConst
+    _range_pycls = SignedIntegerRangeConst
 
 
-class SignedIntegerRangeSet(_SignedIntegerRangeSetConst, _IntegerRangeSet):
+class SignedIntegerRangeSet(SignedIntegerRangeSetConst, _IntegerRangeSet):
     _create_range_set = staticmethod(native_bt.integer_range_set_signed_create)
     _add_range = staticmethod(native_bt.integer_range_set_signed_add_range)
     _range_pycls = SignedIntegerRange
 
 
-class _UnsignedIntegerRangeSetConst(_IntegerRangeSetConst):
+class UnsignedIntegerRangeSetConst(_IntegerRangeSetConst):
     @staticmethod
     def _get_ref(ptr):
         native_bt.integer_range_set_unsigned_get_ref(ptr)
@@ -193,10 +193,10 @@ class _UnsignedIntegerRangeSetConst(_IntegerRangeSetConst):
     _range_get_lower = staticmethod(native_bt.integer_range_unsigned_get_lower)
     _range_get_upper = staticmethod(native_bt.integer_range_unsigned_get_upper)
     _is_equal = staticmethod(native_bt.integer_range_set_unsigned_is_equal)
-    _range_pycls = _UnsignedIntegerRangeConst
+    _range_pycls = UnsignedIntegerRangeConst
 
 
-class UnsignedIntegerRangeSet(_UnsignedIntegerRangeSetConst, _IntegerRangeSet):
+class UnsignedIntegerRangeSet(UnsignedIntegerRangeSetConst, _IntegerRangeSet):
     _create_range_set = staticmethod(native_bt.integer_range_set_unsigned_create)
     _add_range = staticmethod(native_bt.integer_range_set_unsigned_add_range)
     _range_pycls = UnsignedIntegerRange

@@ -17,7 +17,7 @@ class FieldLocationScope(enum.Enum):
     EVENT_PAYLOAD = native_bt.FIELD_LOCATION_SCOPE_EVENT_PAYLOAD
 
 
-class _FieldLocationConst(bt2_object._SharedObject, typing.Sequence[str]):
+class FieldLocationConst(bt2_object._SharedObject, typing.Sequence[str]):
     @staticmethod
     def _get_ref(ptr):
         native_bt.field_location_get_ref(ptr)

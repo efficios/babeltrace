@@ -35,6 +35,7 @@ bindings documentation (version |version|).
 
    installation
    examples
+   classes
 
 What's Babeltrace 2?
 --------------------

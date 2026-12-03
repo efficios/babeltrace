@@ -250,7 +250,7 @@ There are three error situations:
 The adapted function returns the status as is: it's not a {cpp}
 exception. The Python layer checks it with
 `bt2.utils._handle_func_status()` which, for example, raises
-`bt2._Error` for `__BT_FUNC_STATUS_ERROR`.
+`bt2.Error` for `__BT_FUNC_STATUS_ERROR`.
 
 A precondition violation isn't an error: it fails an assertion (see
 <<preconds,Preconditions>>).
@@ -278,13 +278,13 @@ returns `nullptr` to the interpreter.
 |(already set)
 
 |bt2::MemoryError
-|`bt2._MemoryError`
+|`bt2.MemoryError`
 
 |bt2::OverflowError
-|`bt2._OverflowError`
+|`bt2.OverflowError`
 
 |bt2::Error
-|`bt2._Error`
+|`bt2.Error`
 
 |bt2::TryAgain
 |`bt2.TryAgain`
@@ -307,8 +307,8 @@ returns `nullptr` to the interpreter.
 
 [IMPORTANT]
 ====
-`bt2._Error`, as well as its `bt2._MemoryError` and
-`bt2._OverflowError` subclasses, takes the error of the current thread
+`bt2.Error`, as well as its `bt2.MemoryError` and
+`bt2.OverflowError` subclasses, takes the error of the current thread
 on construction and asserts that there's one.
 
 Therefore, before throwing `bt2::Error`, `bt2::MemoryError`, or
@@ -384,11 +384,11 @@ This function:
 . Logs the whole Python exception chain with `__LOGGER__` at the error
   level.
 
-. If the oldest exception of the chain is a `bt2._Error`, moves the
+. If the oldest exception of the chain is a `bt2.Error`, moves the
   libbabeltrace2 error which it wraps back as the error of the current
   thread.
 +
-The `bt2._Error` doesn't release its error afterwards: its `_ptr`
+The `bt2.Error` doesn't release its error afterwards: its `_ptr`
 attribute becomes `None`.
 +
 This is what keeps the causes of the complete call chain when
@@ -397,7 +397,7 @@ libbabeltrace2 calls Python code which calls libbabeltrace2 again.
 . Appends one cause per exception of the chain, from the oldest, to
   the error of the current thread with the actor of `__LOGGER__`.
 +
-For a `bt2._Error`, the cause only contains its traceback and message,
+For a `bt2.Error`, the cause only contains its traceback and message,
 not its own causes (already part of the error of the current thread).
 
 . Clears the Python error indicator.
@@ -436,7 +436,7 @@ method and the "consume" sink component method may end)
 |bt2::UnknownObject
 |`+*_UNKNOWN_OBJECT+` (query method)
 
-|bt2._MemoryError
+|bt2.MemoryError
 |bt2::MemoryError
 |`+*_MEMORY_ERROR+`
 
@@ -456,8 +456,8 @@ clears the Python error indicator.
 == Python component classes
 
 A Python component class (a Python class which inherits
-`bt2._UserSourceComponent`, `bt2._UserFilterComponent`, or
-`bt2._UserSinkComponent`) is a libbabeltrace2 component class which
+`bt2.UserSourceComponent`, `bt2.UserFilterComponent`, or
+`bt2.UserSinkComponent`) is a libbabeltrace2 component class which
 `bt2::createComponentClass()` creates, with the name, description, and
 help text of the Python class, from one of the {cpp} component classes
 of `api/component-class-dev.cpp`:

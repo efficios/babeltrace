@@ -99,7 +99,7 @@ component)::
     import bt2
 
     for msg in bt2.TraceCollectionMessageIterator('/path/to/trace'):
-        if type(msg) is bt2._EventMessageConst:
+        if type(msg) is bt2.EventMessageConst:
             print(msg.event.name)
 
 .. _examples_tcmi_autodisc:
@@ -138,8 +138,8 @@ each trace event, the example prints its name::
 
     # Iterate the trace messages.
     for msg in msg_it:
-        # `bt2._EventMessageConst` is the Python type of an event message.
-        if type(msg) is bt2._EventMessageConst:
+        # `bt2.EventMessageConst` is the Python type of an event message.
+        if type(msg) is bt2.EventMessageConst:
             # An event message holds a trace event.
             event = msg.event
 
@@ -217,8 +217,8 @@ name::
 
     # Iterate the trace messages.
     for msg in msg_it:
-        # `bt2._EventMessageConst` is the Python type of an event message.
-        if type(msg) is bt2._EventMessageConst:
+        # `bt2.EventMessageConst` is the Python type of an event message.
+        if type(msg) is bt2.EventMessageConst:
             # Print event's name.
             print(msg.event.name)
 
@@ -289,28 +289,22 @@ The :ref:`examples_tcmi_autodisc` and :ref:`examples_tcmi_expl` examples
 show that a :class:`bt2.TraceCollectionMessageIterator` iterates the
 time-sorted *messages* of one or more traces.
 
-One specific type of message is :class:`bt2._EventMessageConst`, which
+One specific type of message is :class:`bt2.EventMessageConst`, which
 holds a trace event object.
 
 .. note::
 
-   Everything you can find in the :mod:`bt2` package is publicly
-   accessible.
-
-   Names which start with ``_`` (underscore), like
-   :class:`bt2._EventMessageConst`, indicate that you can't
-   *instantiate* such a class (you cannot call the class). However, the
-   type itself remains public so that you can use its name to check an
-   object's type:
+   You can't instantiate :class:`bt2.EventMessageConst` yourself (see
+   :ref:`classes`), but you can use its name to check an object's type:
 
    .. code-block:: python
 
-       if type(msg) is bt2._EventMessageConst:
+       if type(msg) is bt2.EventMessageConst:
            # ...
 
    .. code-block:: python
 
-       if isinstance(field, bt2._IntegerFieldConst):
+       if isinstance(field, bt2.IntegerFieldConst):
            # ...
 
 Access an event object's field by using the event as a simple mapping
@@ -327,9 +321,9 @@ packet's context, if any::
 
     # Iterate the trace messages.
     for msg in msg_it:
-        # `bt2._EventMessageConst` is the Python type of an event message.
+        # `bt2.EventMessageConst` is the Python type of an event message.
         # Only keep such messages.
-        if type(msg) is not bt2._EventMessageConst:
+        if type(msg) is not bt2.EventMessageConst:
             continue
 
         # An event message holds a trace event.
@@ -381,16 +375,16 @@ Output example:
 If you need to access a specific field, use:
 
 Event payload
-  :attr:`bt2._EventConst.payload_field` property.
+  :attr:`bt2.EventConst.payload_field` property.
 
 Event specific context
-  :attr:`bt2._EventConst.specific_context_field` property.
+  :attr:`bt2.EventConst.specific_context_field` property.
 
 Event common context
-  :attr:`bt2._EventConst.common_context_field` property.
+  :attr:`bt2.EventConst.common_context_field` property.
 
 Packet context
-  :attr:`bt2._PacketConst.context_field` property.
+  :attr:`bt2.PacketConst.context_field` property.
 
 Use Python's ``in`` operator to verify if:
 
@@ -418,8 +412,8 @@ value of the ``fd`` payload field if it's available::
 
     # Iterate the trace messages.
     for msg in msg_it:
-        # `bt2._EventMessageConst` is the Python type of an event message.
-        if type(msg) is bt2._EventMessageConst:
+        # `bt2.EventMessageConst` is the Python type of an event message.
+        if type(msg) is bt2.EventMessageConst:
             # Check if the `fd` event payload field exists.
             if 'fd' in msg.event.payload_field:
                 # Print the `fd` event payload field's value.
@@ -484,8 +478,8 @@ any)::
 
     # Iterate the trace messages.
     for msg in msg_it:
-        # `bt2._EventMessageConst` is the Python type of an event message.
-        if type(msg) is bt2._EventMessageConst:
+        # `bt2.EventMessageConst` is the Python type of an event message.
+        if type(msg) is bt2.EventMessageConst:
             # Get event message's default clock snapshot's ns from origin
             # value.
             ns_from_origin = msg.default_clock_snapshot.ns_from_origin
@@ -558,9 +552,9 @@ of the top |~| 5 running processes on CPU |~| 0 during the whole trace.
     last_ns_from_origin = None
 
     for msg in msg_it:
-        # `bt2._EventMessageConst` is the Python type of an event message.
+        # `bt2.EventMessageConst` is the Python type of an event message.
         # Only keep such messages.
-        if type(msg) is not bt2._EventMessageConst:
+        if type(msg) is not bt2.EventMessageConst:
             continue
 
         # An event message holds a trace event.
@@ -654,9 +648,9 @@ its payload field class's first-level members.
 
     # Get the message iterator's first stream beginning message.
     for msg in msg_it:
-        # `bt2._StreamBeginningMessageConst` is the Python type of a stream
+        # `bt2.StreamBeginningMessageConst` is the Python type of a stream
         # beginning message.
-        if type(msg) is bt2._StreamBeginningMessageConst:
+        if type(msg) is bt2.StreamBeginningMessageConst:
             break
 
     # A stream beginning message holds a stream.
@@ -667,14 +661,14 @@ its payload field class's first-level members.
 
     # The stream class object offers a mapping interface (like a read-only
     # `dict`), where keys are event class IDs and values are
-    # `bt2._EventClassConst` objects.
+    # `bt2.EventClassConst` objects.
     for event_class in stream_class.values():
         print('{}:'.format(event_class.name))
 
         # The `payload_field_class` property of an event class returns a
-        # `bt2._StructureFieldClassConst` object. This object offers a
+        # `bt2.StructureFieldClassConst` object. This object offers a
         # mapping interface, where keys are member names and values are
-        # `bt2._StructureFieldClassMemberConst` objects.
+        # `bt2.StructureFieldClassMemberConst` objects.
         for member in event_class.payload_field_class.values():
             fmt = '  {}: `{}.{}`'
             print(fmt.format(member.name, bt2.__name__,
@@ -691,24 +685,24 @@ Output example:
 .. code-block:: text
 
     sched_migrate_task:
-      comm: `bt2._StringFieldClassConst`
-      tid: `bt2._SignedIntegerFieldClassConst`
-      prio: `bt2._SignedIntegerFieldClassConst`
-      orig_cpu: `bt2._SignedIntegerFieldClassConst`
-      dest_cpu: `bt2._SignedIntegerFieldClassConst`
+      comm: `bt2.StringFieldClassConst`
+      tid: `bt2.SignedIntegerFieldClassConst`
+      prio: `bt2.SignedIntegerFieldClassConst`
+      orig_cpu: `bt2.SignedIntegerFieldClassConst`
+      dest_cpu: `bt2.SignedIntegerFieldClassConst`
     sched_switch:
-      prev_comm: `bt2._StringFieldClassConst`
-      prev_tid: `bt2._SignedIntegerFieldClassConst`
-      prev_prio: `bt2._SignedIntegerFieldClassConst`
-      prev_state: `bt2._SignedIntegerFieldClassConst`
-      next_comm: `bt2._StringFieldClassConst`
-      next_tid: `bt2._SignedIntegerFieldClassConst`
-      next_prio: `bt2._SignedIntegerFieldClassConst`
+      prev_comm: `bt2.StringFieldClassConst`
+      prev_tid: `bt2.SignedIntegerFieldClassConst`
+      prev_prio: `bt2.SignedIntegerFieldClassConst`
+      prev_state: `bt2.SignedIntegerFieldClassConst`
+      next_comm: `bt2.StringFieldClassConst`
+      next_tid: `bt2.SignedIntegerFieldClassConst`
+      next_prio: `bt2.SignedIntegerFieldClassConst`
     sched_wakeup_new:
-      comm: `bt2._StringFieldClassConst`
-      tid: `bt2._SignedIntegerFieldClassConst`
-      prio: `bt2._SignedIntegerFieldClassConst`
-      target_cpu: `bt2._SignedIntegerFieldClassConst`
+      comm: `bt2.StringFieldClassConst`
+      tid: `bt2.SignedIntegerFieldClassConst`
+      prio: `bt2.SignedIntegerFieldClassConst`
+      target_cpu: `bt2.SignedIntegerFieldClassConst`
 
 .. _examples_graph:
 

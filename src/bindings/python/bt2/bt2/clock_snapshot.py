@@ -11,10 +11,10 @@ from bt2 import clock_class as bt2_clock_class
 
 
 @functools.total_ordering
-class _ClockSnapshotConst(bt2_object._UniqueObject):
+class ClockSnapshotConst(bt2_object._UniqueObject):
     @property
-    def clock_class(self) -> bt2_clock_class._ClockClassConst:
-        return bt2_clock_class._ClockClassConst._create_from_ptr_and_get_ref(
+    def clock_class(self) -> bt2_clock_class.ClockClassConst:
+        return bt2_clock_class.ClockClassConst._create_from_ptr_and_get_ref(
             native_bt.clock_snapshot_borrow_clock_class_const(self._ptr)
         )
 
@@ -39,6 +39,6 @@ class _ClockSnapshotConst(bt2_object._UniqueObject):
         return self.value < int(other)
 
 
-class _UnknownClockSnapshot(bt2_object._NoPublicInit):
+class UnknownClockSnapshot(bt2_object._NoPublicInit):
     def _init(self):
         pass

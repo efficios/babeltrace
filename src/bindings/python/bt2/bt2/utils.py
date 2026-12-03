@@ -4,6 +4,7 @@
 
 
 import typing
+import builtins
 
 from bt2 import error as bt2_error
 from bt2 import object as bt2_object
@@ -19,7 +20,7 @@ class UnknownObject(Exception):
     pass
 
 
-class _OverflowError(bt2_error._Error, OverflowError):
+class OverflowError(bt2_error.Error, builtins.OverflowError):
     pass
 
 
@@ -61,8 +62,8 @@ _Type = typing.TypeVar("_Type")
 # Format the name of type `cls` for use in error messages.
 #
 # Types from the `bt2` package are formatted with the `bt2.Foo` form, to
-# avoid printing the name of internal modules (e.g. `bt2._StructureFieldClass`,
-# instead of `bt2.field_class._StructureFieldClass`).
+# avoid printing the name of internal modules (e.g. `bt2.StructureFieldClass`,
+# instead of `bt2.field_class.StructureFieldClass`).
 #
 # Types from other modules keep their natural qualified name (`uuid.UUID`),
 # except for built-ins, which are shown unqualified (`int`, not
@@ -180,10 +181,10 @@ def _handle_func_status(status, msg=None):
 
     if status == native_bt.__BT_FUNC_STATUS_ERROR:
         assert msg is not None
-        raise bt2_error._Error._create(msg)
+        raise bt2_error.Error._create(msg)
     elif status == native_bt.__BT_FUNC_STATUS_MEMORY_ERROR:
         assert msg is not None
-        raise bt2_error._MemoryError._create(msg)
+        raise bt2_error.MemoryError._create(msg)
     elif status == native_bt.__BT_FUNC_STATUS_END:
         if msg is None:
             raise Stop
@@ -195,7 +196,7 @@ def _handle_func_status(status, msg=None):
         else:
             raise TryAgain(msg)
     elif status == native_bt.__BT_FUNC_STATUS_OVERFLOW_ERROR:
-        raise _OverflowError._create(msg)
+        raise OverflowError._create(msg)
     elif status == native_bt.__BT_FUNC_STATUS_UNKNOWN_OBJECT:
         if msg is None:
             raise UnknownObject
@@ -205,7 +206,7 @@ def _handle_func_status(status, msg=None):
         assert False
 
 
-class _ListenerHandle(bt2_object._NoPublicInit):
+class ListenerHandle(bt2_object._NoPublicInit):
     def _init(self, addr):
         self._addr = addr
         self._listener_id = None

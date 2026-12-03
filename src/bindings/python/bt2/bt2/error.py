@@ -27,7 +27,7 @@ def _create_error_cause_from_ptr(ptr):
     return _ACTOR_TYPE_TO_CLS[native_bt.error_cause_get_actor_type(ptr)]._create(ptr)
 
 
-class _ErrorCause(bt2_object._NoPublicInit):
+class ErrorCause(bt2_object._NoPublicInit):
     def _init(self, ptr):
         self._message = native_bt.error_cause_get_message(ptr)
         self._module_name = native_bt.error_cause_get_module_name(ptr)
@@ -55,7 +55,7 @@ class _ErrorCause(bt2_object._NoPublicInit):
         return self._line_number
 
 
-class _ComponentErrorCause(_ErrorCause):
+class ComponentErrorCause(ErrorCause):
     def _init(self, ptr):
         super()._init(ptr)
         self._component_name = native_bt.error_cause_component_actor_get_component_name(
@@ -86,7 +86,7 @@ class _ComponentErrorCause(_ErrorCause):
         return self._plugin_name
 
 
-class _ComponentClassErrorCause(_ErrorCause):
+class ComponentClassErrorCause(ErrorCause):
     def _init(self, ptr):
         super()._init(ptr)
         self._component_class_type = ComponentClassType(
@@ -112,7 +112,7 @@ class _ComponentClassErrorCause(_ErrorCause):
         return self._plugin_name
 
 
-class _MessageIteratorErrorCause(_ErrorCause):
+class MessageIteratorErrorCause(ErrorCause):
     def _init(self, ptr):
         super()._init(ptr)
         self._component_name = (
@@ -155,14 +155,14 @@ class _MessageIteratorErrorCause(_ErrorCause):
 
 
 _ACTOR_TYPE_TO_CLS = {
-    native_bt.ERROR_CAUSE_ACTOR_TYPE_UNKNOWN: _ErrorCause,
-    native_bt.ERROR_CAUSE_ACTOR_TYPE_COMPONENT: _ComponentErrorCause,
-    native_bt.ERROR_CAUSE_ACTOR_TYPE_COMPONENT_CLASS: _ComponentClassErrorCause,
-    native_bt.ERROR_CAUSE_ACTOR_TYPE_MESSAGE_ITERATOR: _MessageIteratorErrorCause,
+    native_bt.ERROR_CAUSE_ACTOR_TYPE_UNKNOWN: ErrorCause,
+    native_bt.ERROR_CAUSE_ACTOR_TYPE_COMPONENT: ComponentErrorCause,
+    native_bt.ERROR_CAUSE_ACTOR_TYPE_COMPONENT_CLASS: ComponentClassErrorCause,
+    native_bt.ERROR_CAUSE_ACTOR_TYPE_MESSAGE_ITERATOR: MessageIteratorErrorCause,
 }
 
 
-class _Error(bt2_object._NoPublicInit, Exception, abc.Sequence):
+class Error(bt2_object._NoPublicInit, Exception, abc.Sequence):
     """
     Babeltrace API call error.
 
@@ -219,7 +219,7 @@ class _Error(bt2_object._NoPublicInit, Exception, abc.Sequence):
         if getattr(self, "_ptr", None) is not None:
             native_bt.error_release(self._ptr)
 
-    def __getitem__(self, index: int) -> _ErrorCause:
+    def __getitem__(self, index: int) -> ErrorCause:
         return self._causes[index]
 
     def __len__(self) -> int:
@@ -229,5 +229,5 @@ class _Error(bt2_object._NoPublicInit, Exception, abc.Sequence):
         return self._str
 
 
-class _MemoryError(_Error):
+class MemoryError(Error):
     """Raised when an operation fails due to memory issues."""

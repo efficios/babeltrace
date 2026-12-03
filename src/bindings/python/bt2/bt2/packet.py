@@ -19,7 +19,7 @@ def _bt2_stream():
     return bt2_stream
 
 
-class _PacketConst(bt2_object._SharedObject):
+class PacketConst(bt2_object._SharedObject):
     @staticmethod
     def _get_ref(ptr):
         native_bt.packet_get_ref(ptr)
@@ -34,13 +34,13 @@ class _PacketConst(bt2_object._SharedObject):
     _create_field_from_ptr = staticmethod(bt2_field._create_field_from_const_ptr)
 
     @property
-    def stream(self) -> "bt2_stream._StreamConst":
-        return _bt2_stream()._StreamConst._create_from_ptr_and_get_ref(
+    def stream(self) -> "bt2_stream.StreamConst":
+        return _bt2_stream().StreamConst._create_from_ptr_and_get_ref(
             native_bt.packet_borrow_stream_const(self._ptr)
         )
 
     @property
-    def context_field(self) -> typing.Optional[bt2_field._StructureFieldConst]:
+    def context_field(self) -> typing.Optional[bt2_field.StructureFieldConst]:
         field_ptr = self._borrow_context_field_ptr(self._ptr)
 
         if field_ptr is None:
@@ -51,12 +51,12 @@ class _PacketConst(bt2_object._SharedObject):
         )
 
 
-class _Packet(_PacketConst):
+class Packet(PacketConst):
     _borrow_context_field_ptr = staticmethod(native_bt.packet_borrow_context_field)
     _create_field_from_ptr = staticmethod(bt2_field._create_field_from_ptr)
 
     @property
-    def stream(self) -> "bt2_stream._Stream":
-        return _bt2_stream()._Stream._create_from_ptr_and_get_ref(
+    def stream(self) -> "bt2_stream.Stream":
+        return _bt2_stream().Stream._create_from_ptr_and_get_ref(
             native_bt.packet_borrow_stream(self._ptr)
         )

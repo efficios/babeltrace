@@ -19,14 +19,12 @@ if typing.TYPE_CHECKING:
     from bt2 import component as bt2_component
 
 
-class _MessageIterator(typing.Iterator[bt2_message._MessageConst]):
-    def __next__(self) -> bt2_message._MessageConst:
+class _MessageIterator(typing.Iterator[bt2_message.MessageConst]):
+    def __next__(self) -> bt2_message.MessageConst:
         raise NotImplementedError
 
 
-class _UserComponentInputPortMessageIterator(
-    bt2_object._SharedObject, _MessageIterator
-):
+class UserComponentInputPortMessageIterator(bt2_object._SharedObject, _MessageIterator):
     @staticmethod
     def _get_ref(ptr):
         native_bt.message_iterator_get_ref(ptr)
@@ -42,7 +40,7 @@ class _UserComponentInputPortMessageIterator(
         obj._at = 0
         return obj
 
-    def __next__(self) -> bt2_message._MessageConst:
+    def __next__(self) -> bt2_message.MessageConst:
         if len(self._current_msgs) == self._at:
             self._current_msgs = native_bt.message_iterator_next(self._ptr)
             self._at = 0
@@ -82,7 +80,7 @@ class _UserComponentInputPortMessageIterator(
         return native_bt.message_iterator_can_seek_forward(self._ptr)
 
 
-class _MessageIteratorConfiguration(bt2_object._NoPublicInit):
+class MessageIteratorConfiguration(bt2_object._NoPublicInit):
     def _init(self, ptr):
         self._ptr = ptr
 
@@ -101,25 +99,25 @@ class _MessageIteratorConfiguration(bt2_object._NoPublicInit):
 #
 # Its purpose is to feed the messages that should go out through this output
 # port.
-class _UserMessageIterator(_MessageIterator):
+class UserMessageIterator(_MessageIterator):
     def _bt_init_from_native(self, bt_ptr, config_ptr, self_output_port_ptr):
         self._bt_ptr = bt_ptr
         self_output_port = bt2_port._create_self_from_ptr_and_get_ref(
             self_output_port_ptr, native_bt.PORT_TYPE_OUTPUT
         )
         self.__init__(
-            _MessageIteratorConfiguration._create(config_ptr), self_output_port
+            MessageIteratorConfiguration._create(config_ptr), self_output_port
         )
 
     def __init__(self, config, self_output_port):
         pass
 
     @property
-    def _component(self) -> "bt2_component._UserComponent":
+    def _component(self) -> "bt2_component.UserComponent":
         return native_bt.self_message_iterator_get_component_data(self._bt_ptr)
 
     @property
-    def _port(self) -> bt2_port._UserComponentOutputPort:
+    def _port(self) -> bt2_port.UserComponentOutputPort:
         return bt2_port._create_self_from_ptr_and_get_ref(
             native_bt.self_message_iterator_borrow_port(self._bt_ptr),
             native_bt.PORT_TYPE_OUTPUT,
@@ -136,7 +134,7 @@ class _UserMessageIterator(_MessageIterator):
     def _user_finalize(self):
         pass
 
-    def __next__(self) -> bt2_message._MessageConst:
+    def __next__(self) -> bt2_message.MessageConst:
         raise bt2_utils.Stop
 
     def _bt_next_from_native(self):
@@ -148,7 +146,7 @@ class _UserMessageIterator(_MessageIterator):
         except Exception:
             raise
 
-        bt2_utils._check_type(msg, bt2_message._MessageConst)
+        bt2_utils._check_type(msg, bt2_message.MessageConst)
 
         # The reference we return will be given to the message array.
         # However, the `msg` Python object may stay alive, if the user has kept
@@ -194,14 +192,14 @@ class _UserMessageIterator(_MessageIterator):
         self._user_seek_ns_from_origin(ns_from_origin)
 
     def _create_message_iterator(
-        self, input_port: bt2_port._UserComponentInputPort
-    ) -> _UserComponentInputPortMessageIterator:
-        bt2_utils._check_type(input_port, bt2_port._UserComponentInputPort)
+        self, input_port: bt2_port.UserComponentInputPort
+    ) -> UserComponentInputPortMessageIterator:
+        bt2_utils._check_type(input_port, bt2_port.UserComponentInputPort)
 
         if not input_port.is_connected:
             raise ValueError("input port is not connected")
 
-        return _UserComponentInputPortMessageIterator._create_from_ptr(
+        return UserComponentInputPortMessageIterator._create_from_ptr(
             native_bt.message_iterator_create_from_message_iterator(
                 self._bt_ptr, input_port._ptr
             )
@@ -209,16 +207,16 @@ class _UserMessageIterator(_MessageIterator):
 
     def _create_event_message(
         self,
-        event_class: bt2_event_class._EventClassConst,
-        parent: typing.Union[bt2_stream._StreamConst, bt2_packet._PacketConst],
+        event_class: bt2_event_class.EventClassConst,
+        parent: typing.Union[bt2_stream.StreamConst, bt2_packet.PacketConst],
         default_clock_snapshot: typing.Optional[int] = None,
-    ) -> bt2_message._EventMessage:
-        bt2_utils._check_type(event_class, bt2_event_class._EventClass)
+    ) -> bt2_message.EventMessage:
+        bt2_utils._check_type(event_class, bt2_event_class.EventClass)
 
         if event_class.stream_class.supports_packets:
-            bt2_utils._check_type(parent, bt2_packet._Packet)
+            bt2_utils._check_type(parent, bt2_packet.Packet)
         else:
-            bt2_utils._check_type(parent, bt2_stream._Stream)
+            bt2_utils._check_type(parent, bt2_stream.Stream)
 
         if default_clock_snapshot is not None:
             if event_class.stream_class.default_clock_class is None:
@@ -252,40 +250,40 @@ class _UserMessageIterator(_MessageIterator):
                 )
 
         if ptr is None:
-            raise bt2_error._MemoryError._create("cannot create event message object")
+            raise bt2_error.MemoryError._create("cannot create event message object")
 
-        return bt2_message._EventMessage._create_from_ptr(ptr)
+        return bt2_message.EventMessage._create_from_ptr(ptr)
 
     def _create_message_iterator_inactivity_message(
-        self, clock_class: bt2_clock_class._ClockClassConst, clock_snapshot: int
-    ) -> bt2_message._MessageIteratorInactivityMessage:
-        bt2_utils._check_type(clock_class, bt2_clock_class._ClockClass)
+        self, clock_class: bt2_clock_class.ClockClassConst, clock_snapshot: int
+    ) -> bt2_message.MessageIteratorInactivityMessage:
+        bt2_utils._check_type(clock_class, bt2_clock_class.ClockClass)
         bt2_utils._check_uint64(clock_snapshot)
         ptr = native_bt.message_message_iterator_inactivity_create(
             self._bt_ptr, clock_class._ptr, clock_snapshot
         )
 
         if ptr is None:
-            raise bt2_error._MemoryError._create(
+            raise bt2_error.MemoryError._create(
                 "cannot create inactivity message object"
             )
 
-        return bt2_message._MessageIteratorInactivityMessage._create_from_ptr(ptr)
+        return bt2_message.MessageIteratorInactivityMessage._create_from_ptr(ptr)
 
     def _create_stream_beginning_message(
         self,
-        stream: bt2_stream._StreamConst,
+        stream: bt2_stream.StreamConst,
         default_clock_snapshot: typing.Optional[int] = None,
-    ) -> bt2_message._StreamBeginningMessage:
-        bt2_utils._check_type(stream, bt2_stream._Stream)
+    ) -> bt2_message.StreamBeginningMessage:
+        bt2_utils._check_type(stream, bt2_stream.Stream)
 
         ptr = native_bt.message_stream_beginning_create(self._bt_ptr, stream._ptr)
         if ptr is None:
-            raise bt2_error._MemoryError._create(
+            raise bt2_error.MemoryError._create(
                 "cannot create stream beginning message object"
             )
 
-        msg = bt2_message._StreamBeginningMessage._create_from_ptr(ptr)
+        msg = bt2_message.StreamBeginningMessage._create_from_ptr(ptr)
 
         if default_clock_snapshot is not None:
             msg._set_default_clock_snapshot(default_clock_snapshot)
@@ -294,18 +292,18 @@ class _UserMessageIterator(_MessageIterator):
 
     def _create_stream_end_message(
         self,
-        stream: bt2_stream._StreamConst,
+        stream: bt2_stream.StreamConst,
         default_clock_snapshot: typing.Optional[int] = None,
-    ) -> bt2_message._StreamEndMessage:
-        bt2_utils._check_type(stream, bt2_stream._Stream)
+    ) -> bt2_message.StreamEndMessage:
+        bt2_utils._check_type(stream, bt2_stream.Stream)
 
         ptr = native_bt.message_stream_end_create(self._bt_ptr, stream._ptr)
         if ptr is None:
-            raise bt2_error._MemoryError._create(
+            raise bt2_error.MemoryError._create(
                 "cannot create stream end message object"
             )
 
-        msg = bt2_message._StreamEndMessage._create_from_ptr(ptr)
+        msg = bt2_message.StreamEndMessage._create_from_ptr(ptr)
 
         if default_clock_snapshot is not None:
             msg._set_default_clock_snapshot(default_clock_snapshot)
@@ -314,10 +312,10 @@ class _UserMessageIterator(_MessageIterator):
 
     def _create_packet_beginning_message(
         self,
-        packet: bt2_packet._PacketConst,
+        packet: bt2_packet.PacketConst,
         default_clock_snapshot: typing.Optional[int] = None,
-    ) -> bt2_message._PacketBeginningMessage:
-        bt2_utils._check_type(packet, bt2_packet._Packet)
+    ) -> bt2_message.PacketBeginningMessage:
+        bt2_utils._check_type(packet, bt2_packet.Packet)
 
         if packet.stream.cls.packets_have_beginning_default_clock_snapshot:
             if default_clock_snapshot is None:
@@ -338,18 +336,18 @@ class _UserMessageIterator(_MessageIterator):
             ptr = native_bt.message_packet_beginning_create(self._bt_ptr, packet._ptr)
 
         if ptr is None:
-            raise bt2_error._MemoryError._create(
+            raise bt2_error.MemoryError._create(
                 "cannot create packet beginning message object"
             )
 
-        return bt2_message._PacketBeginningMessage._create_from_ptr(ptr)
+        return bt2_message.PacketBeginningMessage._create_from_ptr(ptr)
 
     def _create_packet_end_message(
         self,
-        packet: bt2_packet._PacketConst,
+        packet: bt2_packet.PacketConst,
         default_clock_snapshot: typing.Optional[int] = None,
-    ) -> bt2_message._PacketEndMessage:
-        bt2_utils._check_type(packet, bt2_packet._Packet)
+    ) -> bt2_message.PacketEndMessage:
+        bt2_utils._check_type(packet, bt2_packet.Packet)
 
         if packet.stream.cls.packets_have_end_default_clock_snapshot:
             if default_clock_snapshot is None:
@@ -370,20 +368,20 @@ class _UserMessageIterator(_MessageIterator):
             ptr = native_bt.message_packet_end_create(self._bt_ptr, packet._ptr)
 
         if ptr is None:
-            raise bt2_error._MemoryError._create(
+            raise bt2_error.MemoryError._create(
                 "cannot create packet end message object"
             )
 
-        return bt2_message._PacketEndMessage._create_from_ptr(ptr)
+        return bt2_message.PacketEndMessage._create_from_ptr(ptr)
 
     def _create_discarded_events_message(
         self,
-        stream: bt2_stream._StreamConst,
+        stream: bt2_stream.StreamConst,
         count: typing.Optional[int] = None,
         beg_clock_snapshot: typing.Optional[int] = None,
         end_clock_snapshot: typing.Optional[int] = None,
-    ) -> bt2_message._DiscardedEventsMessage:
-        bt2_utils._check_type(stream, bt2_stream._Stream)
+    ) -> bt2_message.DiscardedEventsMessage:
+        bt2_utils._check_type(stream, bt2_stream.Stream)
 
         if not stream.cls.supports_discarded_events:
             raise ValueError("stream class does not support discarded events")
@@ -416,11 +414,11 @@ class _UserMessageIterator(_MessageIterator):
             ptr = native_bt.message_discarded_events_create(self._bt_ptr, stream._ptr)
 
         if ptr is None:
-            raise bt2_error._MemoryError._create(
+            raise bt2_error.MemoryError._create(
                 "cannot discarded events message object"
             )
 
-        msg = bt2_message._DiscardedEventsMessage._create_from_ptr(ptr)
+        msg = bt2_message.DiscardedEventsMessage._create_from_ptr(ptr)
 
         if count is not None:
             msg._set_count(count)
@@ -429,12 +427,12 @@ class _UserMessageIterator(_MessageIterator):
 
     def _create_discarded_packets_message(
         self,
-        stream: bt2_stream._StreamConst,
+        stream: bt2_stream.StreamConst,
         count: typing.Optional[int] = None,
         beg_clock_snapshot: typing.Optional[int] = None,
         end_clock_snapshot: typing.Optional[int] = None,
-    ) -> bt2_message._DiscardedPacketsMessage:
-        bt2_utils._check_type(stream, bt2_stream._Stream)
+    ) -> bt2_message.DiscardedPacketsMessage:
+        bt2_utils._check_type(stream, bt2_stream.Stream)
 
         if not stream.cls.supports_discarded_packets:
             raise ValueError("stream class does not support discarded packets")
@@ -467,11 +465,11 @@ class _UserMessageIterator(_MessageIterator):
             ptr = native_bt.message_discarded_packets_create(self._bt_ptr, stream._ptr)
 
         if ptr is None:
-            raise bt2_error._MemoryError._create(
+            raise bt2_error.MemoryError._create(
                 "cannot discarded packets message object"
             )
 
-        msg = bt2_message._DiscardedPacketsMessage._create_from_ptr(ptr)
+        msg = bt2_message.DiscardedPacketsMessage._create_from_ptr(ptr)
 
         if count is not None:
             msg._set_count(count)

@@ -20,7 +20,7 @@ def _obj_type_from_field_class_ptr_template(type_map, ptr):
     return type_map[native_bt.field_class_get_type(ptr)]
 
 
-def _obj_type_from_field_class_ptr(ptr) -> "_FieldClass":
+def _obj_type_from_field_class_ptr(ptr) -> "FieldClass":
     return _obj_type_from_field_class_ptr_template(_FIELD_CLASS_TYPE_TO_OBJ, ptr)
 
 
@@ -53,7 +53,7 @@ class IntegerDisplayBase(enum.IntEnum):
     HEXADECIMAL = native_bt.FIELD_CLASS_INTEGER_PREFERRED_DISPLAY_BASE_HEXADECIMAL
 
 
-class _FieldClassConst(bt2_object._SharedObject, bt2_user_attrs._WithUserAttrsConst):
+class FieldClassConst(bt2_object._SharedObject, bt2_user_attrs._WithUserAttrsConst):
     @staticmethod
     def _get_ref(ptr):
         native_bt.field_class_get_ref(ptr)
@@ -71,7 +71,7 @@ class _FieldClassConst(bt2_object._SharedObject, bt2_user_attrs._WithUserAttrsCo
         return native_bt.field_class_get_graph_mip_version(self._ptr)
 
 
-class _FieldClass(bt2_user_attrs._WithUserAttrs, _FieldClassConst):
+class FieldClass(bt2_user_attrs._WithUserAttrs, FieldClassConst):
     @staticmethod
     def _borrow_user_attributes_ptr(ptr):
         return native_bt.field_class_borrow_user_attributes(ptr)
@@ -81,15 +81,15 @@ class _FieldClass(bt2_user_attrs._WithUserAttrs, _FieldClassConst):
         native_bt.field_class_set_user_attributes(obj_ptr, value_ptr)
 
 
-class _BoolFieldClassConst(_FieldClassConst):
+class BoolFieldClassConst(FieldClassConst):
     _NAME = "Const boolean"
 
 
-class _BoolFieldClass(_BoolFieldClassConst, _FieldClass):
+class BoolFieldClass(BoolFieldClassConst, FieldClass):
     _NAME = "Boolean"
 
 
-class _BitArrayFieldClassFlagConst(bt2_object._NoPublicInit):
+class BitArrayFieldClassFlagConst(bt2_object._NoPublicInit):
     def _init(self, ptr):
         self._label = native_bt.field_class_bit_array_flag_get_label(ptr)
         self._ranges = (
@@ -103,12 +103,12 @@ class _BitArrayFieldClassFlagConst(bt2_object._NoPublicInit):
         return self._label
 
     @property
-    def ranges(self) -> bt2_integer_range_set._UnsignedIntegerRangeSetConst:
+    def ranges(self) -> bt2_integer_range_set.UnsignedIntegerRangeSetConst:
         return self._ranges
 
 
-class _BitArrayFieldClassConst(
-    _FieldClassConst, typing.Mapping[str, _BitArrayFieldClassFlagConst]
+class BitArrayFieldClassConst(
+    FieldClassConst, typing.Mapping[str, BitArrayFieldClassFlagConst]
 ):
     _NAME = "Const bit array"
 
@@ -118,7 +118,7 @@ class _BitArrayFieldClassConst(
 
     def active_flags_for_value_as_integer(
         self, value_as_integer: int
-    ) -> typing.List[_BitArrayFieldClassFlagConst]:
+    ) -> typing.List[BitArrayFieldClassFlagConst]:
         bt2_utils._check_mip_ge(self, "Bit array field class flags", 1)
         bt2_utils._check_uint64(value_as_integer)
         labels = (
@@ -142,7 +142,7 @@ class _BitArrayFieldClassConst(
                 )
             )
 
-    def __getitem__(self, label: str) -> _BitArrayFieldClassFlagConst:
+    def __getitem__(self, label: str) -> BitArrayFieldClassFlagConst:
         bt2_utils._check_mip_ge(self, "Bit array field class flags", 1)
         bt2_utils._check_str(label)
         flag_ptr = native_bt.field_class_bit_array_borrow_flag_by_label_const(
@@ -152,21 +152,21 @@ class _BitArrayFieldClassConst(
         if flag_ptr is None:
             raise KeyError(label)
 
-        return _BitArrayFieldClassFlagConst._create(flag_ptr)
+        return BitArrayFieldClassFlagConst._create(flag_ptr)
 
 
-class _BitArrayFieldClass(_BitArrayFieldClassConst, _FieldClass):
+class BitArrayFieldClass(BitArrayFieldClassConst, FieldClass):
     _NAME = "Bit array"
 
     def add_flag(
         self,
         label: str,
-        index_ranges: bt2_integer_range_set._UnsignedIntegerRangeSetConst,
+        index_ranges: bt2_integer_range_set.UnsignedIntegerRangeSetConst,
     ):
         bt2_utils._check_mip_ge(self, "Bit array field class flags", 1)
         bt2_utils._check_str(label)
         bt2_utils._check_type(
-            index_ranges, bt2_integer_range_set._UnsignedIntegerRangeSetConst
+            index_ranges, bt2_integer_range_set.UnsignedIntegerRangeSetConst
         )
 
         if label in self:
@@ -187,16 +187,16 @@ class _BitArrayFieldClass(_BitArrayFieldClassConst, _FieldClass):
     def __iadd__(
         self,
         mappings: typing.Iterable[
-            typing.Tuple[str, bt2_integer_range_set._UnsignedIntegerRangeSetConst]
+            typing.Tuple[str, bt2_integer_range_set.UnsignedIntegerRangeSetConst]
         ],
-    ) -> "_BitArrayFieldClass":
+    ) -> "BitArrayFieldClass":
         for label, ranges in mappings:
             self.add_flag(label, ranges)
 
         return self
 
 
-class _IntegerFieldClassConst(_FieldClassConst):
+class IntegerFieldClassConst(FieldClassConst):
     @property
     def field_value_range(self) -> int:
         return native_bt.field_class_integer_get_field_value_range(self._ptr)
@@ -208,7 +208,7 @@ class _IntegerFieldClassConst(_FieldClassConst):
         )
 
 
-class _IntegerFieldClass(_FieldClass, _IntegerFieldClassConst):
+class IntegerFieldClass(FieldClass, IntegerFieldClassConst):
     def _set_field_value_range(self, size):
         bt2_utils._check_int(size)
 
@@ -225,47 +225,47 @@ class _IntegerFieldClass(_FieldClass, _IntegerFieldClassConst):
         native_bt.field_class_integer_set_preferred_display_base(self._ptr, base.value)
 
 
-class _UnsignedIntegerFieldClassConst(_IntegerFieldClassConst, _FieldClassConst):
+class UnsignedIntegerFieldClassConst(IntegerFieldClassConst, FieldClassConst):
     _NAME = "Const unsigned integer"
 
 
-class _UnsignedIntegerFieldClass(
-    _UnsignedIntegerFieldClassConst, _IntegerFieldClass, _FieldClass
+class UnsignedIntegerFieldClass(
+    UnsignedIntegerFieldClassConst, IntegerFieldClass, FieldClass
 ):
     _NAME = "Unsigned integer"
 
 
-class _SignedIntegerFieldClassConst(_IntegerFieldClassConst, _FieldClassConst):
+class SignedIntegerFieldClassConst(IntegerFieldClassConst, FieldClassConst):
     _NAME = "Const signed integer"
 
 
-class _SignedIntegerFieldClass(
-    _SignedIntegerFieldClassConst, _IntegerFieldClass, _FieldClass
+class SignedIntegerFieldClass(
+    SignedIntegerFieldClassConst, IntegerFieldClass, FieldClass
 ):
     _NAME = "Signed integer"
 
 
-class _RealFieldClassConst(_FieldClassConst):
+class RealFieldClassConst(FieldClassConst):
     pass
 
 
-class _SinglePrecisionRealFieldClassConst(_RealFieldClassConst):
+class SinglePrecisionRealFieldClassConst(RealFieldClassConst):
     _NAME = "Const single-precision real"
 
 
-class _DoublePrecisionRealFieldClassConst(_RealFieldClassConst):
+class DoublePrecisionRealFieldClassConst(RealFieldClassConst):
     _NAME = "Const double-precision real"
 
 
-class _RealFieldClass(_FieldClass, _RealFieldClassConst):
+class RealFieldClass(FieldClass, RealFieldClassConst):
     pass
 
 
-class _SinglePrecisionRealFieldClass(_RealFieldClass):
+class SinglePrecisionRealFieldClass(RealFieldClass):
     _NAME = "Single-precision real"
 
 
-class _DoublePrecisionRealFieldClass(_RealFieldClass):
+class DoublePrecisionRealFieldClass(RealFieldClass):
     _NAME = "Double-precision real"
 
 
@@ -289,8 +289,8 @@ class _EnumerationFieldClassMapping(bt2_object._NoPublicInit):
         return self._ranges
 
 
-class _UnsignedEnumerationFieldClassMappingConst(_EnumerationFieldClassMapping):
-    _range_set_pycls = bt2_integer_range_set._UnsignedIntegerRangeSetConst
+class UnsignedEnumerationFieldClassMappingConst(_EnumerationFieldClassMapping):
+    _range_set_pycls = bt2_integer_range_set.UnsignedIntegerRangeSetConst
     _as_enumeration_field_class_mapping_ptr = staticmethod(
         native_bt.field_class_enumeration_unsigned_mapping_as_mapping_const
     )
@@ -299,8 +299,8 @@ class _UnsignedEnumerationFieldClassMappingConst(_EnumerationFieldClassMapping):
     )
 
 
-class _SignedEnumerationFieldClassMappingConst(_EnumerationFieldClassMapping):
-    _range_set_pycls = bt2_integer_range_set._SignedIntegerRangeSetConst
+class SignedEnumerationFieldClassMappingConst(_EnumerationFieldClassMapping):
+    _range_set_pycls = bt2_integer_range_set.SignedIntegerRangeSetConst
     _as_enumeration_field_class_mapping_ptr = staticmethod(
         native_bt.field_class_enumeration_signed_mapping_as_mapping_const
     )
@@ -309,8 +309,8 @@ class _SignedEnumerationFieldClassMappingConst(_EnumerationFieldClassMapping):
     )
 
 
-class _EnumerationFieldClassConst(
-    _IntegerFieldClassConst, typing.Mapping[str, _EnumerationFieldClassMapping]
+class EnumerationFieldClassConst(
+    IntegerFieldClassConst, typing.Mapping[str, _EnumerationFieldClassMapping]
 ):
     def __len__(self) -> int:
         return native_bt.field_class_enumeration_get_mapping_count(self._ptr)
@@ -339,7 +339,7 @@ class _EnumerationFieldClassConst(
         return self._mapping_pycls._create(mapping_ptr)
 
 
-class _EnumerationFieldClass(_EnumerationFieldClassConst, _IntegerFieldClass):
+class EnumerationFieldClass(EnumerationFieldClassConst, IntegerFieldClass):
     def _add_mapping(
         self, label: str, ranges: bt2_integer_range_set._IntegerRangeSetConst
     ):
@@ -359,15 +359,15 @@ class _EnumerationFieldClass(_EnumerationFieldClassConst, _IntegerFieldClass):
         mappings: typing.Iterable[
             typing.Tuple[str, bt2_integer_range_set._IntegerRangeSetConst]
         ],
-    ) -> "_EnumerationFieldClass":
+    ) -> "EnumerationFieldClass":
         for label, ranges in mappings:
             self.add_mapping(label, ranges)
 
         return self
 
 
-class _UnsignedEnumerationFieldClassConst(
-    _EnumerationFieldClassConst, _UnsignedIntegerFieldClassConst
+class UnsignedEnumerationFieldClassConst(
+    EnumerationFieldClassConst, UnsignedIntegerFieldClassConst
 ):
     _NAME = "Const unsigned enumeration"
     _borrow_mapping_ptr_by_label = staticmethod(
@@ -376,17 +376,17 @@ class _UnsignedEnumerationFieldClassConst(
     _borrow_mapping_ptr_by_index = staticmethod(
         native_bt.field_class_enumeration_unsigned_borrow_mapping_by_index_const
     )
-    _mapping_pycls = property(lambda _: _UnsignedEnumerationFieldClassMappingConst)
+    _mapping_pycls = property(lambda _: UnsignedEnumerationFieldClassMappingConst)
     _get_mapping_labels_for_value = staticmethod(
         native_bt.field_class_enumeration_unsigned_get_mapping_labels_for_value
     )
     _check_int_type = staticmethod(bt2_utils._check_uint64)
 
 
-class _UnsignedEnumerationFieldClass(
-    _UnsignedEnumerationFieldClassConst,
-    _EnumerationFieldClass,
-    _UnsignedIntegerFieldClass,
+class UnsignedEnumerationFieldClass(
+    UnsignedEnumerationFieldClassConst,
+    EnumerationFieldClass,
+    UnsignedIntegerFieldClass,
 ):
     _NAME = "Unsigned enumeration"
     _range_set_pycls = bt2_integer_range_set.UnsignedIntegerRangeSet
@@ -395,24 +395,24 @@ class _UnsignedEnumerationFieldClass(
     )
 
     def add_mapping(
-        self, label: str, ranges: bt2_integer_range_set._UnsignedIntegerRangeSetConst
+        self, label: str, ranges: bt2_integer_range_set.UnsignedIntegerRangeSetConst
     ):
         self._add_mapping(label, ranges)
 
     def __iadd__(
         self,
         mappings: typing.Iterable[
-            typing.Tuple[str, bt2_integer_range_set._UnsignedIntegerRangeSetConst]
+            typing.Tuple[str, bt2_integer_range_set.UnsignedIntegerRangeSetConst]
         ],
-    ) -> "_UnsignedEnumerationFieldClass":
+    ) -> "UnsignedEnumerationFieldClass":
         for label, ranges in mappings:
             self.add_mapping(label, ranges)
 
         return self
 
 
-class _SignedEnumerationFieldClassConst(
-    _EnumerationFieldClassConst, _SignedIntegerFieldClassConst
+class SignedEnumerationFieldClassConst(
+    EnumerationFieldClassConst, SignedIntegerFieldClassConst
 ):
     _NAME = "Const signed enumeration"
     _borrow_mapping_ptr_by_label = staticmethod(
@@ -421,15 +421,15 @@ class _SignedEnumerationFieldClassConst(
     _borrow_mapping_ptr_by_index = staticmethod(
         native_bt.field_class_enumeration_signed_borrow_mapping_by_index_const
     )
-    _mapping_pycls = property(lambda _: _SignedEnumerationFieldClassMappingConst)
+    _mapping_pycls = property(lambda _: SignedEnumerationFieldClassMappingConst)
     _get_mapping_labels_for_value = staticmethod(
         native_bt.field_class_enumeration_signed_get_mapping_labels_for_value
     )
     _check_int_type = staticmethod(bt2_utils._check_int64)
 
 
-class _SignedEnumerationFieldClass(
-    _SignedEnumerationFieldClassConst, _EnumerationFieldClass, _SignedIntegerFieldClass
+class SignedEnumerationFieldClass(
+    SignedEnumerationFieldClassConst, EnumerationFieldClass, SignedIntegerFieldClass
 ):
     _NAME = "Signed enumeration"
     _range_set_pycls = bt2_integer_range_set.SignedIntegerRangeSet
@@ -438,31 +438,31 @@ class _SignedEnumerationFieldClass(
     )
 
     def add_mapping(
-        self, label: str, ranges: bt2_integer_range_set._SignedIntegerRangeSetConst
+        self, label: str, ranges: bt2_integer_range_set.SignedIntegerRangeSetConst
     ):
         self._add_mapping(label, ranges)
 
     def __iadd__(
         self,
         mappings: typing.Iterable[
-            typing.Tuple[str, bt2_integer_range_set._SignedIntegerRangeSetConst]
+            typing.Tuple[str, bt2_integer_range_set.SignedIntegerRangeSetConst]
         ],
-    ) -> "_SignedEnumerationFieldClass":
+    ) -> "SignedEnumerationFieldClass":
         for label, ranges in mappings:
             self.add_mapping(label, ranges)
 
         return self
 
 
-class _StringFieldClassConst(_FieldClassConst):
+class StringFieldClassConst(FieldClassConst):
     _NAME = "Const string"
 
 
-class _StringFieldClass(_StringFieldClassConst, _FieldClass):
+class StringFieldClass(StringFieldClassConst, FieldClass):
     _NAME = "String"
 
 
-class _StructureFieldClassMemberConst(
+class StructureFieldClassMemberConst(
     bt2_object._NoPublicInit, bt2_user_attrs._WithUserAttrsConst
 ):
     @property
@@ -491,14 +491,14 @@ class _StructureFieldClassMemberConst(
         return native_bt.field_class_structure_member_get_name(self._member_ptr)
 
     @property
-    def field_class(self) -> _FieldClassConst:
+    def field_class(self) -> FieldClassConst:
         return self._create_field_class_from_ptr_and_get_ref(
             self._borrow_field_class_ptr(self._member_ptr)
         )
 
 
-class _StructureFieldClassMember(
-    bt2_user_attrs._WithUserAttrs, _StructureFieldClassMemberConst
+class StructureFieldClassMember(
+    bt2_user_attrs._WithUserAttrs, StructureFieldClassMemberConst
 ):
     _borrow_field_class_ptr = staticmethod(
         native_bt.field_class_structure_member_borrow_field_class
@@ -517,8 +517,8 @@ class _StructureFieldClassMember(
         native_bt.field_class_structure_member_set_user_attributes(obj_ptr, value_ptr)
 
 
-class _StructureFieldClassConst(
-    _FieldClassConst, typing.Mapping[str, _StructureFieldClassMemberConst]
+class StructureFieldClassConst(
+    FieldClassConst, typing.Mapping[str, StructureFieldClassMemberConst]
 ):
     _NAME = "Const structure"
     _borrow_member_ptr_by_index = staticmethod(
@@ -528,13 +528,13 @@ class _StructureFieldClassConst(
         native_bt.field_class_structure_borrow_member_by_name_const
     )
     _structure_member_field_class_pycls = property(
-        lambda _: _StructureFieldClassMemberConst
+        lambda _: StructureFieldClassMemberConst
     )
 
     def __len__(self) -> int:
         return native_bt.field_class_structure_get_member_count(self._ptr)
 
-    def __getitem__(self, key: str) -> _StructureFieldClassMemberConst:
+    def __getitem__(self, key: str) -> StructureFieldClassMemberConst:
         if not isinstance(key, str):
             raise TypeError(
                 f"key must be a 'str' object, got '{key.__class__.__name__}'"
@@ -553,7 +553,7 @@ class _StructureFieldClassConst(
                 self._borrow_member_ptr_by_index(self._ptr, idx)
             )
 
-    def member_at_index(self, index: int) -> _StructureFieldClassMemberConst:
+    def member_at_index(self, index: int) -> StructureFieldClassMemberConst:
         bt2_utils._check_uint64(index)
 
         if index >= len(self):
@@ -564,7 +564,7 @@ class _StructureFieldClassConst(
         )
 
 
-class _StructureFieldClass(_StructureFieldClassConst, _FieldClass):
+class StructureFieldClass(StructureFieldClassConst, FieldClass):
     _NAME = "Structure"
     _borrow_member_ptr_by_index = staticmethod(
         native_bt.field_class_structure_borrow_member_by_index
@@ -572,16 +572,16 @@ class _StructureFieldClass(_StructureFieldClassConst, _FieldClass):
     _borrow_member_ptr_by_name = staticmethod(
         native_bt.field_class_structure_borrow_member_by_name
     )
-    _structure_member_field_class_pycls = property(lambda _: _StructureFieldClassMember)
+    _structure_member_field_class_pycls = property(lambda _: StructureFieldClassMember)
 
     def append_member(
         self,
         name: str,
-        field_class: _FieldClass,
+        field_class: FieldClass,
         user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
     ):
         bt2_utils._check_str(name)
-        bt2_utils._check_type(field_class, _FieldClass)
+        bt2_utils._check_type(field_class, FieldClass)
 
         if name in self:
             raise ValueError(f"duplicate member name '{name}'")
@@ -603,15 +603,15 @@ class _StructureFieldClass(_StructureFieldClassConst, _FieldClass):
         self,
         members: typing.Iterable[
             typing.Union[
-                typing.Tuple[str, _FieldClass],
+                typing.Tuple[str, FieldClass],
                 typing.Tuple[
                     str,
-                    _FieldClass,
-                    typing.Optional[bt2_value._MapValueConst],
+                    FieldClass,
+                    typing.Optional[bt2_value.MapValueConst],
                 ],
             ]
         ],
-    ) -> "_StructureFieldClass":
+    ) -> "StructureFieldClass":
         for member in members:
             if len(member) == 2:
                 name, field_class = member
@@ -626,7 +626,7 @@ class _StructureFieldClass(_StructureFieldClassConst, _FieldClass):
         return self
 
 
-class _OptionFieldClassConst(_FieldClassConst):
+class OptionFieldClassConst(FieldClassConst):
     _NAME = "Const option"
     _create_field_class_from_ptr_and_get_ref = staticmethod(
         _create_field_class_from_const_ptr_and_get_ref
@@ -636,16 +636,16 @@ class _OptionFieldClassConst(_FieldClassConst):
     )
 
     @property
-    def field_class(self) -> _FieldClassConst:
+    def field_class(self) -> FieldClassConst:
         elem_fc_ptr = self._borrow_field_class_ptr(self._ptr)
         return self._create_field_class_from_ptr_and_get_ref(elem_fc_ptr)
 
 
-class _OptionFieldClassWithSelectorFieldConst(_OptionFieldClassConst):
+class OptionFieldClassWithSelectorFieldConst(OptionFieldClassConst):
     _NAME = "Const option (with selector)"
 
     @property
-    def selector_field_path(self) -> typing.Optional[bt2_field_path._FieldPathConst]:
+    def selector_field_path(self) -> typing.Optional[bt2_field_path.FieldPathConst]:
         bt2_utils._check_mip_eq(self, "Selector field path", 0)
 
         ptr = native_bt.field_class_option_with_selector_field_borrow_selector_field_path_const(
@@ -654,24 +654,24 @@ class _OptionFieldClassWithSelectorFieldConst(_OptionFieldClassConst):
         if ptr is None:
             return
 
-        return bt2_field_path._FieldPathConst._create_from_ptr_and_get_ref(ptr)
+        return bt2_field_path.FieldPathConst._create_from_ptr_and_get_ref(ptr)
 
     @property
-    def selector_field_location(self) -> bt2_field_location._FieldLocationConst:
+    def selector_field_location(self) -> bt2_field_location.FieldLocationConst:
         bt2_utils._check_mip_ge(self, "Selector field location", 1)
 
-        return bt2_field_location._FieldLocationConst._create_from_ptr_and_get_ref(
+        return bt2_field_location.FieldLocationConst._create_from_ptr_and_get_ref(
             native_bt.field_class_option_with_selector_field_borrow_selector_field_location_const(
                 self._ptr
             )
         )
 
 
-_OptionWithSelectorFieldClassConst = _OptionFieldClassWithSelectorFieldConst
+OptionWithSelectorFieldClassConst = OptionFieldClassWithSelectorFieldConst
 
 
-class _OptionFieldClassWithBoolSelectorFieldConst(
-    _OptionFieldClassWithSelectorFieldConst
+class OptionFieldClassWithBoolSelectorFieldConst(
+    OptionFieldClassWithSelectorFieldConst
 ):
     _NAME = "Const option (with boolean selector)"
 
@@ -684,11 +684,11 @@ class _OptionFieldClassWithBoolSelectorFieldConst(
         )
 
 
-_OptionWithBoolSelectorFieldClassConst = _OptionFieldClassWithBoolSelectorFieldConst
+OptionWithBoolSelectorFieldClassConst = OptionFieldClassWithBoolSelectorFieldConst
 
 
-class _OptionFieldClassWithIntegerSelectorFieldConst(
-    _OptionFieldClassWithSelectorFieldConst
+class OptionFieldClassWithIntegerSelectorFieldConst(
+    OptionFieldClassWithSelectorFieldConst
 ):
     _NAME = "Const option (with integer selector)"
 
@@ -699,42 +699,40 @@ class _OptionFieldClassWithIntegerSelectorFieldConst(
         )
 
 
-_OptionWithIntegerSelectorFieldClassConst = (
-    _OptionFieldClassWithIntegerSelectorFieldConst
-)
+OptionWithIntegerSelectorFieldClassConst = OptionFieldClassWithIntegerSelectorFieldConst
 
 
-class _OptionFieldClassWithUnsignedIntegerSelectorFieldConst(
-    _OptionFieldClassWithIntegerSelectorFieldConst
+class OptionFieldClassWithUnsignedIntegerSelectorFieldConst(
+    OptionFieldClassWithIntegerSelectorFieldConst
 ):
     _NAME = "Const option (with unsigned integer selector)"
-    _range_set_pycls = bt2_integer_range_set._UnsignedIntegerRangeSetConst
+    _range_set_pycls = bt2_integer_range_set.UnsignedIntegerRangeSetConst
     _borrow_selector_ranges_ptr = staticmethod(
         native_bt.field_class_option_with_selector_field_integer_unsigned_borrow_selector_ranges_const
     )
 
 
-_OptionWithUnsignedIntegerSelectorFieldClassConst = (
-    _OptionFieldClassWithUnsignedIntegerSelectorFieldConst
+OptionWithUnsignedIntegerSelectorFieldClassConst = (
+    OptionFieldClassWithUnsignedIntegerSelectorFieldConst
 )
 
 
-class _OptionFieldClassWithSignedIntegerSelectorFieldConst(
-    _OptionFieldClassWithIntegerSelectorFieldConst
+class OptionFieldClassWithSignedIntegerSelectorFieldConst(
+    OptionFieldClassWithIntegerSelectorFieldConst
 ):
     _NAME = "Const option (with signed integer selector)"
-    _range_set_pycls = bt2_integer_range_set._SignedIntegerRangeSetConst
+    _range_set_pycls = bt2_integer_range_set.SignedIntegerRangeSetConst
     _borrow_selector_ranges_ptr = staticmethod(
         native_bt.field_class_option_with_selector_field_integer_signed_borrow_selector_ranges_const
     )
 
 
-_OptionWithSignedIntegerSelectorFieldClassConst = (
-    _OptionFieldClassWithSignedIntegerSelectorFieldConst
+OptionWithSignedIntegerSelectorFieldClassConst = (
+    OptionFieldClassWithSignedIntegerSelectorFieldConst
 )
 
 
-class _OptionFieldClass(_OptionFieldClassConst, _FieldClass):
+class OptionFieldClass(OptionFieldClassConst, FieldClass):
     _NAME = "Option"
     _borrow_field_class_ptr = staticmethod(
         native_bt.field_class_option_borrow_field_class
@@ -744,17 +742,17 @@ class _OptionFieldClass(_OptionFieldClassConst, _FieldClass):
     )
 
 
-class _OptionFieldClassWithSelectorField(
-    _OptionFieldClassWithSelectorFieldConst, _OptionFieldClass
+class OptionFieldClassWithSelectorField(
+    OptionFieldClassWithSelectorFieldConst, OptionFieldClass
 ):
     _NAME = "Option (with selector)"
 
 
-_OptionWithSelectorFieldClass = _OptionFieldClassWithSelectorField
+OptionWithSelectorFieldClass = OptionFieldClassWithSelectorField
 
 
-class _OptionFieldClassWithBoolSelectorField(
-    _OptionFieldClassWithBoolSelectorFieldConst, _OptionFieldClassWithSelectorField
+class OptionFieldClassWithBoolSelectorField(
+    OptionFieldClassWithBoolSelectorFieldConst, OptionFieldClassWithSelectorField
 ):
     _NAME = "Option (with boolean selector)"
 
@@ -765,43 +763,43 @@ class _OptionFieldClassWithBoolSelectorField(
         )
 
 
-_OptionWithBoolSelectorFieldClass = _OptionFieldClassWithBoolSelectorField
+OptionWithBoolSelectorFieldClass = OptionFieldClassWithBoolSelectorField
 
 
-class _OptionFieldClassWithIntegerSelectorField(
-    _OptionFieldClassWithIntegerSelectorFieldConst, _OptionFieldClassWithSelectorField
+class OptionFieldClassWithIntegerSelectorField(
+    OptionFieldClassWithIntegerSelectorFieldConst, OptionFieldClassWithSelectorField
 ):
     _NAME = "Option (with integer selector)"
 
 
-_OptionWithIntegerSelectorFieldClass = _OptionFieldClassWithIntegerSelectorField
+OptionWithIntegerSelectorFieldClass = OptionFieldClassWithIntegerSelectorField
 
 
-class _OptionFieldClassWithUnsignedIntegerSelectorField(
-    _OptionFieldClassWithUnsignedIntegerSelectorFieldConst,
-    _OptionFieldClassWithIntegerSelectorField,
+class OptionFieldClassWithUnsignedIntegerSelectorField(
+    OptionFieldClassWithUnsignedIntegerSelectorFieldConst,
+    OptionFieldClassWithIntegerSelectorField,
 ):
     _NAME = "Option (with unsigned integer selector)"
 
 
-_OptionWithUnsignedIntegerSelectorFieldClass = (
-    _OptionFieldClassWithUnsignedIntegerSelectorField
+OptionWithUnsignedIntegerSelectorFieldClass = (
+    OptionFieldClassWithUnsignedIntegerSelectorField
 )
 
 
-class _OptionFieldClassWithSignedIntegerSelectorField(
-    _OptionFieldClassWithSignedIntegerSelectorFieldConst,
-    _OptionFieldClassWithIntegerSelectorField,
+class OptionFieldClassWithSignedIntegerSelectorField(
+    OptionFieldClassWithSignedIntegerSelectorFieldConst,
+    OptionFieldClassWithIntegerSelectorField,
 ):
     _NAME = "Option (with signed integer selector)"
 
 
-_OptionWithSignedIntegerSelectorFieldClass = (
-    _OptionFieldClassWithSignedIntegerSelectorField
+OptionWithSignedIntegerSelectorFieldClass = (
+    OptionFieldClassWithSignedIntegerSelectorField
 )
 
 
-class _VariantFieldClassOptionConst(
+class VariantFieldClassOptionConst(
     bt2_object._NoPublicInit, bt2_user_attrs._WithUserAttrsConst
 ):
     @property
@@ -830,14 +828,14 @@ class _VariantFieldClassOptionConst(
         return native_bt.field_class_variant_option_get_name(self._opt_ptr)
 
     @property
-    def field_class(self) -> _FieldClassConst:
+    def field_class(self) -> FieldClassConst:
         return self._create_field_class_from_ptr_and_get_ref(
             self._borrow_field_class_ptr(self._opt_ptr)
         )
 
 
-class _VariantFieldClassOption(
-    bt2_user_attrs._WithUserAttrs, _VariantFieldClassOptionConst
+class VariantFieldClassOption(
+    bt2_user_attrs._WithUserAttrs, VariantFieldClassOptionConst
 ):
     _create_field_class_from_ptr_and_get_ref = staticmethod(
         _create_field_class_from_ptr_and_get_ref
@@ -855,8 +853,8 @@ class _VariantFieldClassOption(
         native_bt.field_class_variant_option_set_user_attributes(obj_ptr, value_ptr)
 
 
-class _VariantFieldClassWithIntegerSelectorFieldOptionConst(
-    _VariantFieldClassOptionConst
+class VariantFieldClassWithIntegerSelectorFieldOptionConst(
+    VariantFieldClassOptionConst
 ):
     # `ptr` is a variant field class option with an integer selector
     # field (specific option).
@@ -871,14 +869,14 @@ class _VariantFieldClassWithIntegerSelectorFieldOptionConst(
         )
 
 
-class _VariantFieldClassWithIntegerSelectorFieldOption(
-    _VariantFieldClassWithIntegerSelectorFieldOptionConst, _VariantFieldClassOption
+class VariantFieldClassWithIntegerSelectorFieldOption(
+    VariantFieldClassWithIntegerSelectorFieldOptionConst, VariantFieldClassOption
 ):
     pass
 
 
-class _VariantFieldClassWithSignedIntegerSelectorFieldOptionConst(
-    _VariantFieldClassWithIntegerSelectorFieldOptionConst
+class VariantFieldClassWithSignedIntegerSelectorFieldOptionConst(
+    VariantFieldClassWithIntegerSelectorFieldOptionConst
 ):
     _as_option_ptr = staticmethod(
         native_bt.field_class_variant_with_selector_field_integer_signed_option_as_option_const
@@ -886,18 +884,18 @@ class _VariantFieldClassWithSignedIntegerSelectorFieldOptionConst(
     _borrow_ranges_ptr = staticmethod(
         native_bt.field_class_variant_with_selector_field_integer_signed_option_borrow_ranges_const
     )
-    _range_set_pycls = bt2_integer_range_set._SignedIntegerRangeSetConst
+    _range_set_pycls = bt2_integer_range_set.SignedIntegerRangeSetConst
 
 
-class _VariantFieldClassWithSignedIntegerSelectorFieldOption(
-    _VariantFieldClassWithSignedIntegerSelectorFieldOptionConst,
-    _VariantFieldClassWithIntegerSelectorFieldOption,
+class VariantFieldClassWithSignedIntegerSelectorFieldOption(
+    VariantFieldClassWithSignedIntegerSelectorFieldOptionConst,
+    VariantFieldClassWithIntegerSelectorFieldOption,
 ):
     pass
 
 
-class _VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst(
-    _VariantFieldClassWithIntegerSelectorFieldOptionConst
+class VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst(
+    VariantFieldClassWithIntegerSelectorFieldOptionConst
 ):
     _as_option_ptr = staticmethod(
         native_bt.field_class_variant_with_selector_field_integer_unsigned_option_as_option_const
@@ -905,19 +903,19 @@ class _VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst(
     _borrow_ranges_ptr = staticmethod(
         native_bt.field_class_variant_with_selector_field_integer_unsigned_option_borrow_ranges_const
     )
-    _range_set_pycls = bt2_integer_range_set._UnsignedIntegerRangeSetConst
+    _range_set_pycls = bt2_integer_range_set.UnsignedIntegerRangeSetConst
 
 
-class _VariantFieldClassWithUnsignedIntegerSelectorFieldOption(
-    _VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst,
-    _VariantFieldClassWithIntegerSelectorFieldOption,
+class VariantFieldClassWithUnsignedIntegerSelectorFieldOption(
+    VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst,
+    VariantFieldClassWithIntegerSelectorFieldOption,
 ):
     pass
 
 
-class _VariantFieldClassConst(
-    _FieldClassConst,
-    typing.Mapping[typing.Union[str, int], _VariantFieldClassOptionConst],
+class VariantFieldClassConst(
+    FieldClassConst,
+    typing.Mapping[typing.Union[str, int], VariantFieldClassOptionConst],
 ):
     _NAME = "Const variant"
     _borrow_option_ptr_by_name = staticmethod(
@@ -947,8 +945,8 @@ class _VariantFieldClassConst(
             key = bt2_utils._check_int(key)
             return self._option_at_index(key)
 
-    def __getitem__(self, key: typing.Union[str, int]) -> _VariantFieldClassOptionConst:
-        return _VariantFieldClassOptionConst._create(self, self._getitem(key))
+    def __getitem__(self, key: typing.Union[str, int]) -> VariantFieldClassOptionConst:
+        return VariantFieldClassOptionConst._create(self, self._getitem(key))
 
     def __iter__(
         self,
@@ -972,8 +970,8 @@ class _VariantFieldClassConst(
 
         return self._borrow_option_ptr_by_index(self._ptr, index)
 
-    def option_at_index(self, index: int) -> _VariantFieldClassOptionConst:
-        return _VariantFieldClassOptionConst._create(self, self._option_at_index(index))
+    def option_at_index(self, index: int) -> VariantFieldClassOptionConst:
+        return VariantFieldClassOptionConst._create(self, self._option_at_index(index))
 
     def _option_with_name(self, name: str):
         bt2_utils._check_str(name)
@@ -981,16 +979,16 @@ class _VariantFieldClassConst(
 
     def option_with_name(
         self, name: str
-    ) -> typing.Optional[_VariantFieldClassOptionConst]:
+    ) -> typing.Optional[VariantFieldClassOptionConst]:
         opt_ptr = self._option_with_name(name)
 
         if opt_ptr is None:
             return None
 
-        return _VariantFieldClassOptionConst._create(self, opt_ptr)
+        return VariantFieldClassOptionConst._create(self, opt_ptr)
 
 
-class _VariantFieldClass(_VariantFieldClassConst, _FieldClass, collections.abc.Mapping):
+class VariantFieldClass(VariantFieldClassConst, FieldClass, collections.abc.Mapping):
     _NAME = "Variant"
     _borrow_option_ptr_by_name = staticmethod(
         native_bt.field_class_variant_borrow_option_by_name
@@ -998,46 +996,46 @@ class _VariantFieldClass(_VariantFieldClassConst, _FieldClass, collections.abc.M
     _borrow_option_ptr_by_index = staticmethod(
         native_bt.field_class_variant_borrow_option_by_index
     )
-    _variant_option_pycls = _VariantFieldClassOption
+    _variant_option_pycls = VariantFieldClassOption
 
-    def __getitem__(self, key: typing.Union[str, int]) -> _VariantFieldClassOption:
-        return _VariantFieldClassOption._create(self, self._getitem(key))
+    def __getitem__(self, key: typing.Union[str, int]) -> VariantFieldClassOption:
+        return VariantFieldClassOption._create(self, self._getitem(key))
 
-    def option_at_index(self, index: int) -> _VariantFieldClassOption:
-        return _VariantFieldClassOption._create(self, self._option_at_index(index))
+    def option_at_index(self, index: int) -> VariantFieldClassOption:
+        return VariantFieldClassOption._create(self, self._option_at_index(index))
 
-    def option_with_name(self, name: str) -> typing.Optional[_VariantFieldClassOption]:
+    def option_with_name(self, name: str) -> typing.Optional[VariantFieldClassOption]:
         opt_ptr = self._option_with_name(name)
 
         if opt_ptr is None:
             return None
 
-        return _VariantFieldClassOption._create(self, opt_ptr)
+        return VariantFieldClassOption._create(self, opt_ptr)
 
 
-class _VariantFieldClassWithoutSelectorFieldConst(_VariantFieldClassConst):
+class VariantFieldClassWithoutSelectorFieldConst(VariantFieldClassConst):
     _NAME = "Const variant (without selector)"
 
 
-_VariantFieldClassWithoutSelectorConst = _VariantFieldClassWithoutSelectorFieldConst
+VariantFieldClassWithoutSelectorConst = VariantFieldClassWithoutSelectorFieldConst
 
 
-class _VariantFieldClassWithoutSelectorField(
-    _VariantFieldClassWithoutSelectorFieldConst, _VariantFieldClass
+class VariantFieldClassWithoutSelectorField(
+    VariantFieldClassWithoutSelectorFieldConst, VariantFieldClass
 ):
     _NAME = "Variant (without selector)"
 
     def append_option(
         self,
         name: typing.Optional[str],
-        field_class: _FieldClass,
+        field_class: FieldClass,
         user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
     ):
         # Name is mandatory in MIP 0
         if self.graph_mip_version == 0 or name is not None:
             bt2_utils._check_str(name)
 
-        bt2_utils._check_type(field_class, _FieldClass)
+        bt2_utils._check_type(field_class, FieldClass)
 
         if name is not None and self._option_with_name(name) is not None:
             raise ValueError(f"duplicate option name '{name}'")
@@ -1059,15 +1057,15 @@ class _VariantFieldClassWithoutSelectorField(
         self,
         options: typing.Iterable[
             typing.Union[
-                typing.Tuple[typing.Optional[str], _FieldClass],
+                typing.Tuple[typing.Optional[str], FieldClass],
                 typing.Tuple[
                     typing.Optional[str],
-                    _FieldClass,
-                    typing.Optional[bt2_value._MapValueConst],
+                    FieldClass,
+                    typing.Optional[bt2_value.MapValueConst],
                 ],
             ]
         ],
-    ) -> "_VariantFieldClassWithoutSelectorField":
+    ) -> "VariantFieldClassWithoutSelectorField":
         for option in options:
             if len(option) == 2:
                 name, field_class = option
@@ -1082,40 +1080,40 @@ class _VariantFieldClassWithoutSelectorField(
         return self
 
 
-_VariantFieldClassWithoutSelector = _VariantFieldClassWithoutSelectorField
+VariantFieldClassWithoutSelector = VariantFieldClassWithoutSelectorField
 
 
-class _VariantFieldClassWithIntegerSelectorFieldConst(_VariantFieldClassConst):
+class VariantFieldClassWithIntegerSelectorFieldConst(VariantFieldClassConst):
     _NAME = "Const variant (with selector)"
 
     def __getitem__(
         self, key: typing.Union[str, int]
-    ) -> _VariantFieldClassWithIntegerSelectorFieldOptionConst:
-        return _VariantFieldClassWithIntegerSelectorFieldOptionConst._create(
+    ) -> VariantFieldClassWithIntegerSelectorFieldOptionConst:
+        return VariantFieldClassWithIntegerSelectorFieldOptionConst._create(
             self, self._getitem(key)
         )
 
     def option_at_index(
         self, index: int
-    ) -> _VariantFieldClassWithIntegerSelectorFieldOptionConst:
-        return _VariantFieldClassWithIntegerSelectorFieldOptionConst._create(
+    ) -> VariantFieldClassWithIntegerSelectorFieldOptionConst:
+        return VariantFieldClassWithIntegerSelectorFieldOptionConst._create(
             self, self._option_at_index(index)
         )
 
     def option_with_name(
         self, name: str
-    ) -> typing.Optional[_VariantFieldClassWithIntegerSelectorFieldOptionConst]:
+    ) -> typing.Optional[VariantFieldClassWithIntegerSelectorFieldOptionConst]:
         opt_ptr = self._option_with_name(name)
 
         if opt_ptr is None:
             return None
 
-        return _VariantFieldClassWithIntegerSelectorFieldOptionConst._create(
+        return VariantFieldClassWithIntegerSelectorFieldOptionConst._create(
             self, opt_ptr
         )
 
     @property
-    def selector_field_path(self) -> typing.Optional[bt2_field_path._FieldPathConst]:
+    def selector_field_path(self) -> typing.Optional[bt2_field_path.FieldPathConst]:
         bt2_utils._check_mip_eq(self, "Selector field path", 0)
 
         ptr = native_bt.field_class_variant_with_selector_field_borrow_selector_field_path_const(
@@ -1125,57 +1123,57 @@ class _VariantFieldClassWithIntegerSelectorFieldConst(_VariantFieldClassConst):
         if ptr is None:
             return
 
-        return bt2_field_path._FieldPathConst._create_from_ptr_and_get_ref(ptr)
+        return bt2_field_path.FieldPathConst._create_from_ptr_and_get_ref(ptr)
 
     @property
-    def selector_field_location(self) -> bt2_field_location._FieldLocationConst:
+    def selector_field_location(self) -> bt2_field_location.FieldLocationConst:
         bt2_utils._check_mip_ge(self, "Selector field location", 1)
 
-        return bt2_field_location._FieldLocationConst._create_from_ptr_and_get_ref(
+        return bt2_field_location.FieldLocationConst._create_from_ptr_and_get_ref(
             native_bt.field_class_variant_with_selector_field_borrow_selector_field_location_const(
                 self._ptr
             )
         )
 
 
-_VariantFieldClassWithIntegerSelectorConst = (
-    _VariantFieldClassWithIntegerSelectorFieldConst
+VariantFieldClassWithIntegerSelectorConst = (
+    VariantFieldClassWithIntegerSelectorFieldConst
 )
 
 
-class _VariantFieldClassWithIntegerSelectorField(
-    _VariantFieldClassWithIntegerSelectorFieldConst, _VariantFieldClass
+class VariantFieldClassWithIntegerSelectorField(
+    VariantFieldClassWithIntegerSelectorFieldConst, VariantFieldClass
 ):
     _NAME = "Variant (with selector)"
 
     def __getitem__(
         self, key: typing.Union[str, int]
-    ) -> _VariantFieldClassWithIntegerSelectorFieldOption:
-        return _VariantFieldClassWithIntegerSelectorFieldOption._create(
+    ) -> VariantFieldClassWithIntegerSelectorFieldOption:
+        return VariantFieldClassWithIntegerSelectorFieldOption._create(
             self, self._getitem(key)
         )
 
     def option_at_index(
         self, index: int
-    ) -> _VariantFieldClassWithIntegerSelectorFieldOption:
-        return _VariantFieldClassWithIntegerSelectorFieldOption._create(
+    ) -> VariantFieldClassWithIntegerSelectorFieldOption:
+        return VariantFieldClassWithIntegerSelectorFieldOption._create(
             self, self._option_at_index(index)
         )
 
     def option_with_name(
         self, name: str
-    ) -> typing.Optional[_VariantFieldClassWithIntegerSelectorFieldOption]:
+    ) -> typing.Optional[VariantFieldClassWithIntegerSelectorFieldOption]:
         opt_ptr = self._option_with_name(name)
 
         if opt_ptr is None:
             return None
 
-        return _VariantFieldClassWithIntegerSelectorFieldOption._create(self, opt_ptr)
+        return VariantFieldClassWithIntegerSelectorFieldOption._create(self, opt_ptr)
 
     def _append_option(
         self,
         name: typing.Optional[str],
-        field_class: _FieldClass,
+        field_class: FieldClass,
         ranges: bt2_integer_range_set._IntegerRangeSetConst,
         user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
     ):
@@ -1183,7 +1181,7 @@ class _VariantFieldClassWithIntegerSelectorField(
         if self.graph_mip_version == 0 or name is not None:
             bt2_utils._check_str(name)
 
-        bt2_utils._check_type(field_class, _FieldClass)
+        bt2_utils._check_type(field_class, FieldClass)
         bt2_utils._check_type(ranges, self._variant_option_pycls._range_set_pycls)
 
         if name is not None and self._option_with_name(name) is not None:
@@ -1211,14 +1209,14 @@ class _VariantFieldClassWithIntegerSelectorField(
             typing.Union[
                 typing.Tuple[
                     typing.Optional[str],
-                    _FieldClass,
+                    FieldClass,
                     bt2_integer_range_set._IntegerRangeSetConst,
                 ],
                 typing.Tuple[
                     typing.Optional[str],
-                    _FieldClass,
+                    FieldClass,
                     bt2_integer_range_set._IntegerRangeSetConst,
-                    typing.Optional[bt2_value._MapValueConst],
+                    typing.Optional[bt2_value.MapValueConst],
                 ],
             ],
         ],
@@ -1237,16 +1235,14 @@ class _VariantFieldClassWithIntegerSelectorField(
         return self
 
 
-_VariantFieldClassWithIntegerSelector = _VariantFieldClassWithIntegerSelectorField
+VariantFieldClassWithIntegerSelector = VariantFieldClassWithIntegerSelectorField
 
 
-class _VariantFieldClassWithUnsignedIntegerSelectorFieldConst(
-    _VariantFieldClassWithIntegerSelectorFieldConst
+class VariantFieldClassWithUnsignedIntegerSelectorFieldConst(
+    VariantFieldClassWithIntegerSelectorFieldConst
 ):
     _NAME = "Const variant (with unsigned integer selector)"
-    _variant_option_pycls = (
-        _VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst
-    )
+    _variant_option_pycls = VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst
     _borrow_option_ptr_by_name = staticmethod(
         native_bt.field_class_variant_with_selector_field_integer_unsigned_borrow_option_by_name_const
     )
@@ -1254,47 +1250,47 @@ class _VariantFieldClassWithUnsignedIntegerSelectorFieldConst(
         native_bt.field_class_variant_with_selector_field_integer_unsigned_borrow_option_by_index_const
     )
     _as_option_ptr = staticmethod(
-        _VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst._as_option_ptr
+        VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst._as_option_ptr
     )
 
     def __getitem__(
         self, key: typing.Union[str, int]
-    ) -> _VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst:
-        return _VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst._create(
+    ) -> VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst:
+        return VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst._create(
             self, self._getitem(key)
         )
 
     def option_at_index(
         self, index: int
-    ) -> _VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst:
-        return _VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst._create(
+    ) -> VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst:
+        return VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst._create(
             self, self._option_at_index(index)
         )
 
     def option_with_name(
         self, name: str
-    ) -> typing.Optional[_VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst]:
+    ) -> typing.Optional[VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst]:
         opt_ptr = self._option_with_name(name)
 
         if opt_ptr is None:
             return None
 
-        return _VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst._create(
+        return VariantFieldClassWithUnsignedIntegerSelectorFieldOptionConst._create(
             self, opt_ptr
         )
 
 
-_VariantFieldClassWithUnsignedIntegerSelectorConst = (
-    _VariantFieldClassWithUnsignedIntegerSelectorFieldConst
+VariantFieldClassWithUnsignedIntegerSelectorConst = (
+    VariantFieldClassWithUnsignedIntegerSelectorFieldConst
 )
 
 
-class _VariantFieldClassWithUnsignedIntegerSelectorField(
-    _VariantFieldClassWithUnsignedIntegerSelectorFieldConst,
-    _VariantFieldClassWithIntegerSelectorField,
+class VariantFieldClassWithUnsignedIntegerSelectorField(
+    VariantFieldClassWithUnsignedIntegerSelectorFieldConst,
+    VariantFieldClassWithIntegerSelectorField,
 ):
     _NAME = "Variant (with unsigned integer selector)"
-    _variant_option_pycls = _VariantFieldClassWithUnsignedIntegerSelectorFieldOption
+    _variant_option_pycls = VariantFieldClassWithUnsignedIntegerSelectorFieldOption
     _as_option_ptr = staticmethod(_variant_option_pycls._as_option_ptr)
     _append_option_ptr = staticmethod(
         native_bt.field_class_variant_with_selector_field_integer_unsigned_append_option
@@ -1302,35 +1298,35 @@ class _VariantFieldClassWithUnsignedIntegerSelectorField(
 
     def __getitem__(
         self, key: typing.Union[str, int]
-    ) -> _VariantFieldClassWithUnsignedIntegerSelectorFieldOption:
-        return _VariantFieldClassWithUnsignedIntegerSelectorFieldOption._create(
+    ) -> VariantFieldClassWithUnsignedIntegerSelectorFieldOption:
+        return VariantFieldClassWithUnsignedIntegerSelectorFieldOption._create(
             self, self._getitem(key)
         )
 
     def option_at_index(
         self, index: int
-    ) -> _VariantFieldClassWithUnsignedIntegerSelectorFieldOption:
-        return _VariantFieldClassWithUnsignedIntegerSelectorFieldOption._create(
+    ) -> VariantFieldClassWithUnsignedIntegerSelectorFieldOption:
+        return VariantFieldClassWithUnsignedIntegerSelectorFieldOption._create(
             self, self._option_at_index(index)
         )
 
     def option_with_name(
         self, name: str
-    ) -> typing.Optional[_VariantFieldClassWithUnsignedIntegerSelectorFieldOption]:
+    ) -> typing.Optional[VariantFieldClassWithUnsignedIntegerSelectorFieldOption]:
         opt_ptr = self._option_with_name(name)
 
         if opt_ptr is None:
             return None
 
-        return _VariantFieldClassWithUnsignedIntegerSelectorFieldOption._create(
+        return VariantFieldClassWithUnsignedIntegerSelectorFieldOption._create(
             self, opt_ptr
         )
 
     def append_option(
         self,
         name: typing.Optional[str],
-        field_class: _FieldClass,
-        ranges: bt2_integer_range_set._UnsignedIntegerRangeSetConst,
+        field_class: FieldClass,
+        ranges: bt2_integer_range_set.UnsignedIntegerRangeSetConst,
         user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
     ):
         return self._append_option(name, field_class, ranges, user_attributes)
@@ -1341,14 +1337,14 @@ class _VariantFieldClassWithUnsignedIntegerSelectorField(
             typing.Union[
                 typing.Tuple[
                     typing.Optional[str],
-                    _FieldClass,
-                    bt2_integer_range_set._UnsignedIntegerRangeSetConst,
+                    FieldClass,
+                    bt2_integer_range_set.UnsignedIntegerRangeSetConst,
                 ],
                 typing.Tuple[
                     typing.Optional[str],
-                    _FieldClass,
-                    bt2_integer_range_set._UnsignedIntegerRangeSetConst,
-                    typing.Optional[bt2_value._MapValueConst],
+                    FieldClass,
+                    bt2_integer_range_set.UnsignedIntegerRangeSetConst,
+                    typing.Optional[bt2_value.MapValueConst],
                 ],
             ],
         ],
@@ -1356,16 +1352,16 @@ class _VariantFieldClassWithUnsignedIntegerSelectorField(
         return self._iadd(options)
 
 
-_VariantFieldClassWithUnsignedIntegerSelector = (
-    _VariantFieldClassWithUnsignedIntegerSelectorField
+VariantFieldClassWithUnsignedIntegerSelector = (
+    VariantFieldClassWithUnsignedIntegerSelectorField
 )
 
 
-class _VariantFieldClassWithSignedIntegerSelectorFieldConst(
-    _VariantFieldClassWithIntegerSelectorFieldConst
+class VariantFieldClassWithSignedIntegerSelectorFieldConst(
+    VariantFieldClassWithIntegerSelectorFieldConst
 ):
     _NAME = "Const variant (with signed integer selector)"
-    _variant_option_pycls = _VariantFieldClassWithSignedIntegerSelectorFieldOptionConst
+    _variant_option_pycls = VariantFieldClassWithSignedIntegerSelectorFieldOptionConst
     _borrow_option_ptr_by_name = staticmethod(
         native_bt.field_class_variant_with_selector_field_integer_signed_borrow_option_by_name_const
     )
@@ -1373,47 +1369,47 @@ class _VariantFieldClassWithSignedIntegerSelectorFieldConst(
         native_bt.field_class_variant_with_selector_field_integer_signed_borrow_option_by_index_const
     )
     _as_option_ptr = staticmethod(
-        _VariantFieldClassWithSignedIntegerSelectorFieldOptionConst._as_option_ptr
+        VariantFieldClassWithSignedIntegerSelectorFieldOptionConst._as_option_ptr
     )
 
     def __getitem__(
         self, key: typing.Union[str, int]
-    ) -> _VariantFieldClassWithSignedIntegerSelectorFieldOptionConst:
-        return _VariantFieldClassWithSignedIntegerSelectorFieldOptionConst._create(
+    ) -> VariantFieldClassWithSignedIntegerSelectorFieldOptionConst:
+        return VariantFieldClassWithSignedIntegerSelectorFieldOptionConst._create(
             self, self._getitem(key)
         )
 
     def option_at_index(
         self, index: int
-    ) -> _VariantFieldClassWithSignedIntegerSelectorFieldOptionConst:
-        return _VariantFieldClassWithSignedIntegerSelectorFieldOptionConst._create(
+    ) -> VariantFieldClassWithSignedIntegerSelectorFieldOptionConst:
+        return VariantFieldClassWithSignedIntegerSelectorFieldOptionConst._create(
             self, self._option_at_index(index)
         )
 
     def option_with_name(
         self, name: str
-    ) -> typing.Optional[_VariantFieldClassWithSignedIntegerSelectorFieldOptionConst]:
+    ) -> typing.Optional[VariantFieldClassWithSignedIntegerSelectorFieldOptionConst]:
         opt_ptr = self._option_with_name(name)
 
         if opt_ptr is None:
             return None
 
-        return _VariantFieldClassWithSignedIntegerSelectorFieldOptionConst._create(
+        return VariantFieldClassWithSignedIntegerSelectorFieldOptionConst._create(
             self, opt_ptr
         )
 
 
-_VariantFieldClassWithSignedIntegerSelectorConst = (
-    _VariantFieldClassWithSignedIntegerSelectorFieldConst
+VariantFieldClassWithSignedIntegerSelectorConst = (
+    VariantFieldClassWithSignedIntegerSelectorFieldConst
 )
 
 
-class _VariantFieldClassWithSignedIntegerSelectorField(
-    _VariantFieldClassWithSignedIntegerSelectorFieldConst,
-    _VariantFieldClassWithIntegerSelectorField,
+class VariantFieldClassWithSignedIntegerSelectorField(
+    VariantFieldClassWithSignedIntegerSelectorFieldConst,
+    VariantFieldClassWithIntegerSelectorField,
 ):
     _NAME = "Variant (with signed integer selector)"
-    _variant_option_pycls = _VariantFieldClassWithSignedIntegerSelectorFieldOption
+    _variant_option_pycls = VariantFieldClassWithSignedIntegerSelectorFieldOption
     _as_option_ptr = staticmethod(_variant_option_pycls._as_option_ptr)
     _append_option_ptr = staticmethod(
         native_bt.field_class_variant_with_selector_field_integer_signed_append_option
@@ -1421,35 +1417,35 @@ class _VariantFieldClassWithSignedIntegerSelectorField(
 
     def __getitem__(
         self, key: typing.Union[str, int]
-    ) -> _VariantFieldClassWithSignedIntegerSelectorFieldOption:
-        return _VariantFieldClassWithSignedIntegerSelectorFieldOption._create(
+    ) -> VariantFieldClassWithSignedIntegerSelectorFieldOption:
+        return VariantFieldClassWithSignedIntegerSelectorFieldOption._create(
             self, self._getitem(key)
         )
 
     def option_at_index(
         self, index: int
-    ) -> _VariantFieldClassWithSignedIntegerSelectorFieldOption:
-        return _VariantFieldClassWithSignedIntegerSelectorFieldOption._create(
+    ) -> VariantFieldClassWithSignedIntegerSelectorFieldOption:
+        return VariantFieldClassWithSignedIntegerSelectorFieldOption._create(
             self, self._option_at_index(index)
         )
 
     def option_with_name(
         self, name: str
-    ) -> typing.Optional[_VariantFieldClassWithSignedIntegerSelectorFieldOption]:
+    ) -> typing.Optional[VariantFieldClassWithSignedIntegerSelectorFieldOption]:
         opt_ptr = self._option_with_name(name)
 
         if opt_ptr is None:
             return None
 
-        return _VariantFieldClassWithSignedIntegerSelectorFieldOption._create(
+        return VariantFieldClassWithSignedIntegerSelectorFieldOption._create(
             self, opt_ptr
         )
 
     def append_option(
         self,
         name: typing.Optional[str],
-        field_class: _FieldClass,
-        ranges: bt2_integer_range_set._SignedIntegerRangeSetConst,
+        field_class: FieldClass,
+        ranges: bt2_integer_range_set.SignedIntegerRangeSetConst,
         user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
     ):
         return self._append_option(name, field_class, ranges, user_attributes)
@@ -1460,14 +1456,14 @@ class _VariantFieldClassWithSignedIntegerSelectorField(
             typing.Union[
                 typing.Tuple[
                     typing.Optional[str],
-                    _FieldClass,
-                    bt2_integer_range_set._SignedIntegerRangeSetConst,
+                    FieldClass,
+                    bt2_integer_range_set.SignedIntegerRangeSetConst,
                 ],
                 typing.Tuple[
                     typing.Optional[str],
-                    _FieldClass,
-                    bt2_integer_range_set._SignedIntegerRangeSetConst,
-                    typing.Optional[bt2_value._MapValueConst],
+                    FieldClass,
+                    bt2_integer_range_set.SignedIntegerRangeSetConst,
+                    typing.Optional[bt2_value.MapValueConst],
                 ],
             ],
         ],
@@ -1475,12 +1471,12 @@ class _VariantFieldClassWithSignedIntegerSelectorField(
         return self._iadd(options)
 
 
-_VariantFieldClassWithSignedIntegerSelector = (
-    _VariantFieldClassWithSignedIntegerSelectorField
+VariantFieldClassWithSignedIntegerSelector = (
+    VariantFieldClassWithSignedIntegerSelectorField
 )
 
 
-class _ArrayFieldClassConst(_FieldClassConst):
+class ArrayFieldClassConst(FieldClassConst):
     _create_field_class_from_ptr_and_get_ref = staticmethod(
         _create_field_class_from_const_ptr_and_get_ref
     )
@@ -1489,12 +1485,12 @@ class _ArrayFieldClassConst(_FieldClassConst):
     )
 
     @property
-    def element_field_class(self) -> _FieldClassConst:
+    def element_field_class(self) -> FieldClassConst:
         elem_fc_ptr = self._borrow_element_field_class(self._ptr)
         return self._create_field_class_from_ptr_and_get_ref(elem_fc_ptr)
 
 
-class _ArrayFieldClass(_ArrayFieldClassConst, _FieldClass):
+class ArrayFieldClass(ArrayFieldClassConst, FieldClass):
     _create_field_class_from_ptr_and_get_ref = staticmethod(
         _create_field_class_from_ptr_and_get_ref
     )
@@ -1503,7 +1499,7 @@ class _ArrayFieldClass(_ArrayFieldClassConst, _FieldClass):
     )
 
 
-class _StaticArrayFieldClassConst(_ArrayFieldClassConst):
+class StaticArrayFieldClassConst(ArrayFieldClassConst):
     _NAME = "Const static array"
 
     @property
@@ -1511,19 +1507,19 @@ class _StaticArrayFieldClassConst(_ArrayFieldClassConst):
         return native_bt.field_class_array_static_get_length(self._ptr)
 
 
-class _StaticArrayFieldClass(_StaticArrayFieldClassConst, _ArrayFieldClass):
+class StaticArrayFieldClass(StaticArrayFieldClassConst, ArrayFieldClass):
     _NAME = "Static array"
 
 
-class _DynamicArrayFieldClassConst(_ArrayFieldClassConst):
+class DynamicArrayFieldClassConst(ArrayFieldClassConst):
     _NAME = "Const dynamic array"
 
 
-class _DynamicArrayFieldClassWithLengthFieldConst(_DynamicArrayFieldClassConst):
+class DynamicArrayFieldClassWithLengthFieldConst(DynamicArrayFieldClassConst):
     _NAME = "Const dynamic array (with length field)"
 
     @property
-    def length_field_path(self) -> typing.Optional[bt2_field_path._FieldPathConst]:
+    def length_field_path(self) -> typing.Optional[bt2_field_path.FieldPathConst]:
         bt2_utils._check_mip_eq(self, "Length field path", 0)
 
         ptr = native_bt.field_class_array_dynamic_with_length_field_borrow_length_field_path_const(
@@ -1532,44 +1528,42 @@ class _DynamicArrayFieldClassWithLengthFieldConst(_DynamicArrayFieldClassConst):
         if ptr is None:
             return
 
-        return bt2_field_path._FieldPathConst._create_from_ptr_and_get_ref(ptr)
+        return bt2_field_path.FieldPathConst._create_from_ptr_and_get_ref(ptr)
 
     @property
-    def length_field_location(self) -> bt2_field_location._FieldLocationConst:
+    def length_field_location(self) -> bt2_field_location.FieldLocationConst:
         bt2_utils._check_mip_ge(self, "Length field location", 1)
 
-        return bt2_field_location._FieldLocationConst._create_from_ptr_and_get_ref(
+        return bt2_field_location.FieldLocationConst._create_from_ptr_and_get_ref(
             native_bt.field_class_array_dynamic_with_length_field_borrow_length_field_location_const(
                 self._ptr
             )
         )
 
 
-_DynamicArrayWithLengthFieldFieldClassConst = (
-    _DynamicArrayFieldClassWithLengthFieldConst
-)
+DynamicArrayWithLengthFieldFieldClassConst = DynamicArrayFieldClassWithLengthFieldConst
 
 
-class _DynamicArrayFieldClass(_DynamicArrayFieldClassConst, _ArrayFieldClass):
+class DynamicArrayFieldClass(DynamicArrayFieldClassConst, ArrayFieldClass):
     _NAME = "Dynamic array"
 
 
-class _DynamicArrayFieldClassWithLengthField(
-    _DynamicArrayFieldClassWithLengthFieldConst, _DynamicArrayFieldClass
+class DynamicArrayFieldClassWithLengthField(
+    DynamicArrayFieldClassWithLengthFieldConst, DynamicArrayFieldClass
 ):
     _NAME = "Dynamic array (with length field)"
 
 
-_DynamicArrayWithLengthFieldFieldClass = _DynamicArrayFieldClassWithLengthField
+DynamicArrayWithLengthFieldFieldClass = DynamicArrayFieldClassWithLengthField
 
 
-class _BlobFieldClassConst(_FieldClassConst):
+class BlobFieldClassConst(FieldClassConst):
     @property
     def media_type(self) -> str:
         return native_bt.field_class_blob_get_media_type(self._ptr)
 
 
-class _BlobFieldClass(_BlobFieldClassConst, _FieldClass):
+class BlobFieldClass(BlobFieldClassConst, FieldClass):
     def _set_media_type(self, media_type: str):
         bt2_utils._check_str(media_type)
         bt2_utils._handle_func_status(
@@ -1577,88 +1571,88 @@ class _BlobFieldClass(_BlobFieldClassConst, _FieldClass):
         )
 
 
-class _StaticBlobFieldClassConst(_BlobFieldClassConst):
+class StaticBlobFieldClassConst(BlobFieldClassConst):
     @property
     def length(self) -> int:
         return native_bt.field_class_blob_static_get_length(self._ptr)
 
 
-class _StaticBlobFieldClass(_StaticBlobFieldClassConst, _BlobFieldClass):
+class StaticBlobFieldClass(StaticBlobFieldClassConst, BlobFieldClass):
     pass
 
 
-class _DynamicBlobFieldClassConst(_BlobFieldClassConst):
+class DynamicBlobFieldClassConst(BlobFieldClassConst):
     pass
 
 
-class _DynamicBlobFieldClass(_DynamicBlobFieldClassConst, _BlobFieldClass):
+class DynamicBlobFieldClass(DynamicBlobFieldClassConst, BlobFieldClass):
     pass
 
 
-class _DynamicBlobFieldClassWithLengthFieldConst(_DynamicBlobFieldClassConst):
+class DynamicBlobFieldClassWithLengthFieldConst(DynamicBlobFieldClassConst):
     @property
-    def length_field_location(self) -> bt2_field_location._FieldLocationConst:
-        return bt2_field_location._FieldLocationConst._create_from_ptr_and_get_ref(
+    def length_field_location(self) -> bt2_field_location.FieldLocationConst:
+        return bt2_field_location.FieldLocationConst._create_from_ptr_and_get_ref(
             native_bt.field_class_blob_dynamic_with_length_field_borrow_length_field_location_const(
                 self._ptr
             )
         )
 
 
-class _DynamicBlobFieldClassWithLengthField(
-    _DynamicBlobFieldClassWithLengthFieldConst, _DynamicBlobFieldClass
+class DynamicBlobFieldClassWithLengthField(
+    DynamicBlobFieldClassWithLengthFieldConst, DynamicBlobFieldClass
 ):
     pass
 
 
 _FIELD_CLASS_TYPE_TO_CONST_OBJ = {
-    native_bt.FIELD_CLASS_TYPE_BOOL: _BoolFieldClassConst,
-    native_bt.FIELD_CLASS_TYPE_BIT_ARRAY: _BitArrayFieldClassConst,
-    native_bt.FIELD_CLASS_TYPE_UNSIGNED_INTEGER: _UnsignedIntegerFieldClassConst,
-    native_bt.FIELD_CLASS_TYPE_SIGNED_INTEGER: _SignedIntegerFieldClassConst,
-    native_bt.FIELD_CLASS_TYPE_SINGLE_PRECISION_REAL: _SinglePrecisionRealFieldClassConst,
-    native_bt.FIELD_CLASS_TYPE_DOUBLE_PRECISION_REAL: _DoublePrecisionRealFieldClassConst,
-    native_bt.FIELD_CLASS_TYPE_UNSIGNED_ENUMERATION: _UnsignedEnumerationFieldClassConst,
-    native_bt.FIELD_CLASS_TYPE_SIGNED_ENUMERATION: _SignedEnumerationFieldClassConst,
-    native_bt.FIELD_CLASS_TYPE_STRING: _StringFieldClassConst,
-    native_bt.FIELD_CLASS_TYPE_STRUCTURE: _StructureFieldClassConst,
-    native_bt.FIELD_CLASS_TYPE_STATIC_ARRAY: _StaticArrayFieldClassConst,
-    native_bt.FIELD_CLASS_TYPE_DYNAMIC_ARRAY_WITHOUT_LENGTH_FIELD: _DynamicArrayFieldClassConst,
-    native_bt.FIELD_CLASS_TYPE_DYNAMIC_ARRAY_WITH_LENGTH_FIELD: _DynamicArrayFieldClassWithLengthFieldConst,
-    native_bt.FIELD_CLASS_TYPE_OPTION_WITHOUT_SELECTOR_FIELD: _OptionFieldClassConst,
-    native_bt.FIELD_CLASS_TYPE_OPTION_WITH_BOOL_SELECTOR_FIELD: _OptionFieldClassWithBoolSelectorFieldConst,
-    native_bt.FIELD_CLASS_TYPE_OPTION_WITH_UNSIGNED_INTEGER_SELECTOR_FIELD: _OptionFieldClassWithUnsignedIntegerSelectorFieldConst,
-    native_bt.FIELD_CLASS_TYPE_OPTION_WITH_SIGNED_INTEGER_SELECTOR_FIELD: _OptionFieldClassWithSignedIntegerSelectorFieldConst,
-    native_bt.FIELD_CLASS_TYPE_VARIANT_WITHOUT_SELECTOR_FIELD: _VariantFieldClassWithoutSelectorConst,
-    native_bt.FIELD_CLASS_TYPE_VARIANT_WITH_UNSIGNED_INTEGER_SELECTOR_FIELD: _VariantFieldClassWithUnsignedIntegerSelectorConst,
-    native_bt.FIELD_CLASS_TYPE_VARIANT_WITH_SIGNED_INTEGER_SELECTOR_FIELD: _VariantFieldClassWithSignedIntegerSelectorConst,
-    native_bt.FIELD_CLASS_TYPE_STATIC_BLOB: _StaticBlobFieldClassConst,
-    native_bt.FIELD_CLASS_TYPE_DYNAMIC_BLOB_WITHOUT_LENGTH_FIELD: _DynamicBlobFieldClassConst,
-    native_bt.FIELD_CLASS_TYPE_DYNAMIC_BLOB_WITH_LENGTH_FIELD: _DynamicBlobFieldClassWithLengthFieldConst,
+    native_bt.FIELD_CLASS_TYPE_BOOL: BoolFieldClassConst,
+    native_bt.FIELD_CLASS_TYPE_BIT_ARRAY: BitArrayFieldClassConst,
+    native_bt.FIELD_CLASS_TYPE_UNSIGNED_INTEGER: UnsignedIntegerFieldClassConst,
+    native_bt.FIELD_CLASS_TYPE_SIGNED_INTEGER: SignedIntegerFieldClassConst,
+    native_bt.FIELD_CLASS_TYPE_SINGLE_PRECISION_REAL: SinglePrecisionRealFieldClassConst,
+    native_bt.FIELD_CLASS_TYPE_DOUBLE_PRECISION_REAL: DoublePrecisionRealFieldClassConst,
+    native_bt.FIELD_CLASS_TYPE_UNSIGNED_ENUMERATION: UnsignedEnumerationFieldClassConst,
+    native_bt.FIELD_CLASS_TYPE_SIGNED_ENUMERATION: SignedEnumerationFieldClassConst,
+    native_bt.FIELD_CLASS_TYPE_STRING: StringFieldClassConst,
+    native_bt.FIELD_CLASS_TYPE_STRUCTURE: StructureFieldClassConst,
+    native_bt.FIELD_CLASS_TYPE_STATIC_ARRAY: StaticArrayFieldClassConst,
+    native_bt.FIELD_CLASS_TYPE_DYNAMIC_ARRAY_WITHOUT_LENGTH_FIELD: DynamicArrayFieldClassConst,
+    native_bt.FIELD_CLASS_TYPE_DYNAMIC_ARRAY_WITH_LENGTH_FIELD: DynamicArrayFieldClassWithLengthFieldConst,
+    native_bt.FIELD_CLASS_TYPE_OPTION_WITHOUT_SELECTOR_FIELD: OptionFieldClassConst,
+    native_bt.FIELD_CLASS_TYPE_OPTION_WITH_BOOL_SELECTOR_FIELD: OptionFieldClassWithBoolSelectorFieldConst,
+    native_bt.FIELD_CLASS_TYPE_OPTION_WITH_UNSIGNED_INTEGER_SELECTOR_FIELD: OptionFieldClassWithUnsignedIntegerSelectorFieldConst,
+    native_bt.FIELD_CLASS_TYPE_OPTION_WITH_SIGNED_INTEGER_SELECTOR_FIELD: OptionFieldClassWithSignedIntegerSelectorFieldConst,
+    native_bt.FIELD_CLASS_TYPE_VARIANT_WITHOUT_SELECTOR_FIELD: VariantFieldClassWithoutSelectorConst,
+    native_bt.FIELD_CLASS_TYPE_VARIANT_WITH_UNSIGNED_INTEGER_SELECTOR_FIELD: VariantFieldClassWithUnsignedIntegerSelectorConst,
+    native_bt.FIELD_CLASS_TYPE_VARIANT_WITH_SIGNED_INTEGER_SELECTOR_FIELD: VariantFieldClassWithSignedIntegerSelectorConst,
+    native_bt.FIELD_CLASS_TYPE_STATIC_BLOB: StaticBlobFieldClassConst,
+    native_bt.FIELD_CLASS_TYPE_DYNAMIC_BLOB_WITHOUT_LENGTH_FIELD: DynamicBlobFieldClassConst,
+    native_bt.FIELD_CLASS_TYPE_DYNAMIC_BLOB_WITH_LENGTH_FIELD: DynamicBlobFieldClassWithLengthFieldConst,
 }
 
 _FIELD_CLASS_TYPE_TO_OBJ = {
-    native_bt.FIELD_CLASS_TYPE_BOOL: _BoolFieldClass,
-    native_bt.FIELD_CLASS_TYPE_BIT_ARRAY: _BitArrayFieldClass,
-    native_bt.FIELD_CLASS_TYPE_UNSIGNED_INTEGER: _UnsignedIntegerFieldClass,
-    native_bt.FIELD_CLASS_TYPE_SIGNED_INTEGER: _SignedIntegerFieldClass,
-    native_bt.FIELD_CLASS_TYPE_SINGLE_PRECISION_REAL: _SinglePrecisionRealFieldClass,
-    native_bt.FIELD_CLASS_TYPE_DOUBLE_PRECISION_REAL: _DoublePrecisionRealFieldClass,
-    native_bt.FIELD_CLASS_TYPE_UNSIGNED_ENUMERATION: _UnsignedEnumerationFieldClass,
-    native_bt.FIELD_CLASS_TYPE_SIGNED_ENUMERATION: _SignedEnumerationFieldClass,
-    native_bt.FIELD_CLASS_TYPE_STRING: _StringFieldClass,
-    native_bt.FIELD_CLASS_TYPE_STRUCTURE: _StructureFieldClass,
-    native_bt.FIELD_CLASS_TYPE_STATIC_ARRAY: _StaticArrayFieldClass,
-    native_bt.FIELD_CLASS_TYPE_DYNAMIC_ARRAY_WITHOUT_LENGTH_FIELD: _DynamicArrayFieldClass,
-    native_bt.FIELD_CLASS_TYPE_DYNAMIC_ARRAY_WITH_LENGTH_FIELD: _DynamicArrayFieldClassWithLengthField,
-    native_bt.FIELD_CLASS_TYPE_OPTION_WITHOUT_SELECTOR_FIELD: _OptionFieldClass,
-    native_bt.FIELD_CLASS_TYPE_OPTION_WITH_BOOL_SELECTOR_FIELD: _OptionFieldClassWithBoolSelectorField,
-    native_bt.FIELD_CLASS_TYPE_OPTION_WITH_UNSIGNED_INTEGER_SELECTOR_FIELD: _OptionFieldClassWithUnsignedIntegerSelectorField,
-    native_bt.FIELD_CLASS_TYPE_OPTION_WITH_SIGNED_INTEGER_SELECTOR_FIELD: _OptionFieldClassWithSignedIntegerSelectorField,
-    native_bt.FIELD_CLASS_TYPE_VARIANT_WITHOUT_SELECTOR_FIELD: _VariantFieldClassWithoutSelector,
-    native_bt.FIELD_CLASS_TYPE_VARIANT_WITH_UNSIGNED_INTEGER_SELECTOR_FIELD: _VariantFieldClassWithUnsignedIntegerSelector,
-    native_bt.FIELD_CLASS_TYPE_VARIANT_WITH_SIGNED_INTEGER_SELECTOR_FIELD: _VariantFieldClassWithSignedIntegerSelector,
-    native_bt.FIELD_CLASS_TYPE_STATIC_BLOB: _StaticBlobFieldClass,
-    native_bt.FIELD_CLASS_TYPE_DYNAMIC_BLOB_WITHOUT_LENGTH_FIELD: _DynamicBlobFieldClass,
-    native_bt.FIELD_CLASS_TYPE_DYNAMIC_BLOB_WITH_LENGTH_FIELD: _DynamicBlobFieldClassWithLengthField,
+    native_bt.FIELD_CLASS_TYPE_BOOL: BoolFieldClass,
+    native_bt.FIELD_CLASS_TYPE_BIT_ARRAY: BitArrayFieldClass,
+    native_bt.FIELD_CLASS_TYPE_UNSIGNED_INTEGER: UnsignedIntegerFieldClass,
+    native_bt.FIELD_CLASS_TYPE_SIGNED_INTEGER: SignedIntegerFieldClass,
+    native_bt.FIELD_CLASS_TYPE_SINGLE_PRECISION_REAL: SinglePrecisionRealFieldClass,
+    native_bt.FIELD_CLASS_TYPE_DOUBLE_PRECISION_REAL: DoublePrecisionRealFieldClass,
+    native_bt.FIELD_CLASS_TYPE_UNSIGNED_ENUMERATION: UnsignedEnumerationFieldClass,
+    native_bt.FIELD_CLASS_TYPE_SIGNED_ENUMERATION: SignedEnumerationFieldClass,
+    native_bt.FIELD_CLASS_TYPE_STRING: StringFieldClass,
+    native_bt.FIELD_CLASS_TYPE_STRUCTURE: StructureFieldClass,
+    native_bt.FIELD_CLASS_TYPE_STATIC_ARRAY: StaticArrayFieldClass,
+    native_bt.FIELD_CLASS_TYPE_DYNAMIC_ARRAY_WITHOUT_LENGTH_FIELD: DynamicArrayFieldClass,
+    native_bt.FIELD_CLASS_TYPE_DYNAMIC_ARRAY_WITH_LENGTH_FIELD: DynamicArrayFieldClassWithLengthField,
+    native_bt.FIELD_CLASS_TYPE_OPTION_WITHOUT_SELECTOR_FIELD: OptionFieldClass,
+    native_bt.FIELD_CLASS_TYPE_OPTION_WITH_BOOL_SELECTOR_FIELD: OptionFieldClassWithBoolSelectorField,
+    native_bt.FIELD_CLASS_TYPE_OPTION_WITH_UNSIGNED_INTEGER_SELECTOR_FIELD: OptionFieldClassWithUnsignedIntegerSelectorField,
+    native_bt.FIELD_CLASS_TYPE_OPTION_WITH_SIGNED_INTEGER_SELECTOR_FIELD: OptionFieldClassWithSignedIntegerSelectorField,
+    native_bt.FIELD_CLASS_TYPE_VARIANT_WITHOUT_SELECTOR_FIELD: VariantFieldClassWithoutSelector,
+    native_bt.FIELD_CLASS_TYPE_VARIANT_WITH_UNSIGNED_INTEGER_SELECTOR_FIELD: VariantFieldClassWithUnsignedIntegerSelector,
+    native_bt.FIELD_CLASS_TYPE_VARIANT_WITH_SIGNED_INTEGER_SELECTOR_FIELD: VariantFieldClassWithSignedIntegerSelector,
+    native_bt.FIELD_CLASS_TYPE_STATIC_BLOB: StaticBlobFieldClass,
+    native_bt.FIELD_CLASS_TYPE_DYNAMIC_BLOB_WITHOUT_LENGTH_FIELD: DynamicBlobFieldClass,
+    native_bt.FIELD_CLASS_TYPE_DYNAMIC_BLOB_WITH_LENGTH_FIELD: DynamicBlobFieldClassWithLengthField,
 }

@@ -48,7 +48,7 @@ def test_comp_spec_create_sink_from_name():
 def test_comp_spec_create_sink_from_object(pretty_comp_cls):
     with pytest.raises(
         TypeError,
-        match="'_SinkComponentClassConst' is not a source or filter component class",
+        match="'SinkComponentClassConst' is not a source or filter component class",
     ):
         bt2.ComponentSpec(pretty_comp_cls)
 

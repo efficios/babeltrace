@@ -26,14 +26,14 @@ from bt2 import integer_range_set as bt2_integer_range_set
 def _trace_class_destruction_listener_from_native(
     user_listener, handle, trace_class_ptr
 ):
-    user_listener(_TraceClassConst._create_from_ptr_and_get_ref(trace_class_ptr))
+    user_listener(TraceClassConst._create_from_ptr_and_get_ref(trace_class_ptr))
     handle._invalidate()
 
 
-class _TraceClassConst(
+class TraceClassConst(
     bt2_object._SharedObject,
     bt2_user_attrs._WithUserAttrsConst,
-    typing.Mapping[int, bt2_stream_class._StreamClassConst],
+    typing.Mapping[int, bt2_stream_class.StreamClassConst],
 ):
     @staticmethod
     def _get_ref(ptr):
@@ -54,7 +54,7 @@ class _TraceClassConst(
     def _borrow_user_attributes_ptr(ptr):
         return native_bt.trace_class_borrow_user_attributes_const(ptr)
 
-    _stream_class_pycls = bt2_stream_class._StreamClassConst
+    _stream_class_pycls = bt2_stream_class.StreamClassConst
 
     # Number of stream classes in this trace class.
 
@@ -92,7 +92,7 @@ class _TraceClassConst(
         if not callable(listener):
             raise TypeError("'listener' parameter is not callable")
 
-        handle = bt2_utils._ListenerHandle._create(self.addr)
+        handle = bt2_utils.ListenerHandle._create(self.addr)
 
         native_callable = functools.partial(
             _trace_class_destruction_listener_from_native, listener, handle
@@ -109,7 +109,7 @@ class _TraceClassConst(
         return handle
 
     def remove_destruction_listener(self, listener_handle):
-        bt2_utils._check_type(listener_handle, bt2_utils._ListenerHandle)
+        bt2_utils._check_type(listener_handle, bt2_utils.ListenerHandle)
 
         if listener_handle._addr != self.addr:
             raise ValueError(
@@ -131,13 +131,13 @@ class _TraceClassConst(
         listener_handle._invalidate()
 
 
-_FieldClassT = typing.TypeVar("_FieldClassT", bound="bt2_field_class._FieldClass")
+_FieldClassT = typing.TypeVar("_FieldClassT", bound="bt2_field_class.FieldClass")
 _IntegerFieldClassT = typing.TypeVar(
-    "_IntegerFieldClassT", bound="bt2_field_class._IntegerFieldClass"
+    "_IntegerFieldClassT", bound="bt2_field_class.IntegerFieldClass"
 )
 
 
-class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
+class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
     _borrow_stream_class_ptr_by_index = staticmethod(
         native_bt.trace_class_borrow_stream_class_by_index
     )
@@ -149,7 +149,7 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
     def _borrow_user_attributes_ptr(ptr):
         return native_bt.trace_class_borrow_user_attributes(ptr)
 
-    _stream_class_pycls = bt2_stream_class._StreamClass
+    _stream_class_pycls = bt2_stream_class.StreamClass
 
     # Instantiate a trace of this class.
 
@@ -163,13 +163,13 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
         ] = None,
         namespace: typing.Optional[str] = None,
         uid: typing.Optional[str] = None,
-    ) -> bt2_trace._Trace:
+    ) -> bt2_trace.Trace:
         trace_ptr = native_bt.trace_create(self._ptr)
 
         if trace_ptr is None:
-            raise bt2_error._MemoryError._create("cannot create trace class object")
+            raise bt2_error.MemoryError._create("cannot create trace class object")
 
-        trace = bt2_trace._Trace._create_from_ptr(trace_ptr)
+        trace = bt2_trace.Trace._create_from_ptr(trace_ptr)
 
         if namespace is not None:
             trace._set_namespace(namespace)
@@ -198,12 +198,12 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
         name: typing.Optional[str] = None,
         user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
         packet_context_field_class: typing.Optional[
-            bt2_field_class._StructureFieldClass
+            bt2_field_class.StructureFieldClass
         ] = None,
         event_common_context_field_class: typing.Optional[
-            bt2_field_class._StructureFieldClass
+            bt2_field_class.StructureFieldClass
         ] = None,
-        default_clock_class: typing.Optional[bt2_clock_class._ClockClass] = None,
+        default_clock_class: typing.Optional[bt2_clock_class.ClockClass] = None,
         assigns_automatic_event_class_id: bool = True,
         assigns_automatic_stream_id: bool = True,
         supports_packets: bool = False,
@@ -215,9 +215,9 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
         discarded_packets_have_default_clock_snapshots: bool = False,
         namespace: typing.Optional[str] = None,
         uid: typing.Optional[str] = None,
-    ) -> bt2_stream_class._StreamClass:
+    ) -> bt2_stream_class.StreamClass:
         # Validate parameters before we create the object.
-        bt2_stream_class._StreamClass._validate_create_params(
+        bt2_stream_class.StreamClass._validate_create_params(
             name,
             user_attributes,
             packet_context_field_class,
@@ -250,7 +250,7 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
             bt2_utils._check_uint64(id)
             sc_ptr = native_bt.stream_class_create_with_id(self._ptr, id)
 
-        sc = bt2_stream_class._StreamClass._create_from_ptr(sc_ptr)
+        sc = bt2_stream_class.StreamClass._create_from_ptr(sc_ptr)
 
         if namespace is not None:
             sc._set_namespace(namespace)
@@ -308,7 +308,7 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
 
     def create_field_location(
         self, root_scope: bt2_field_location.FieldLocationScope, items: typing.List[str]
-    ) -> bt2_field_location._FieldLocationConst:
+    ) -> bt2_field_location.FieldLocationConst:
         bt2_utils._check_mip_ge(self, "Field location", 1)
         bt2_utils._check_type(root_scope, bt2_field_location.FieldLocationScope)
         bt2_utils._check_type(items, list)
@@ -320,7 +320,7 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
             bt2_utils._check_str(item)
 
         ptr = native_bt.field_location_create(self._ptr, root_scope.value, items)
-        return bt2_field_location._FieldLocationConst._create_from_ptr(ptr)
+        return bt2_field_location.FieldLocationConst._create_from_ptr(ptr)
 
     # Field class creation methods.
 
@@ -332,7 +332,7 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
         expected_type: typing.Type[_FieldClassT],
     ) -> _FieldClassT:
         if ptr is None:
-            raise bt2_error._MemoryError._create(
+            raise bt2_error.MemoryError._create(
                 f"cannot create {type_name} field class"
             )
 
@@ -346,12 +346,12 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
 
     def create_bool_field_class(
         self, user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None
-    ) -> bt2_field_class._BoolFieldClass:
+    ) -> bt2_field_class.BoolFieldClass:
         return self._check_and_wrap_field_class(
             native_bt.field_class_bool_create(self._ptr),
             "boolean",
             user_attributes,
-            bt2_field_class._BoolFieldClass,
+            bt2_field_class.BoolFieldClass,
         )
 
     def create_bit_array_field_class(
@@ -362,11 +362,11 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
             typing.Iterable[
                 typing.Tuple[
                     str,
-                    bt2_integer_range_set._UnsignedIntegerRangeSetConst,
+                    bt2_integer_range_set.UnsignedIntegerRangeSetConst,
                 ]
             ]
         ] = None,
-    ) -> bt2_field_class._BitArrayFieldClass:
+    ) -> bt2_field_class.BitArrayFieldClass:
         bt2_utils._check_uint64(length)
 
         if length < 1 or length > 64:
@@ -378,7 +378,7 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
             native_bt.field_class_bit_array_create(self._ptr, length),
             "bit array",
             user_attributes,
-            bt2_field_class._BitArrayFieldClass,
+            bt2_field_class.BitArrayFieldClass,
         )
 
         if flags:
@@ -414,14 +414,14 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
             bt2_field_class.IntegerDisplayBase
         ] = None,
         user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
-    ) -> bt2_field_class._SignedIntegerFieldClass:
+    ) -> bt2_field_class.SignedIntegerFieldClass:
         return self._create_integer_field_class(
             native_bt.field_class_integer_signed_create,
             "signed integer",
             field_value_range,
             preferred_display_base,
             user_attributes,
-            bt2_field_class._SignedIntegerFieldClass,
+            bt2_field_class.SignedIntegerFieldClass,
         )
 
     def create_unsigned_integer_field_class(
@@ -431,14 +431,14 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
             bt2_field_class.IntegerDisplayBase
         ] = None,
         user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
-    ) -> bt2_field_class._UnsignedIntegerFieldClass:
+    ) -> bt2_field_class.UnsignedIntegerFieldClass:
         return self._create_integer_field_class(
             native_bt.field_class_integer_unsigned_create,
             "unsigned integer",
             field_value_range,
             preferred_display_base,
             user_attributes,
-            bt2_field_class._UnsignedIntegerFieldClass,
+            bt2_field_class.UnsignedIntegerFieldClass,
         )
 
     def create_signed_enumeration_field_class(
@@ -450,17 +450,17 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
         user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
         mappings: typing.Optional[
             typing.Iterable[
-                typing.Tuple[str, bt2_integer_range_set._SignedIntegerRangeSetConst]
+                typing.Tuple[str, bt2_integer_range_set.SignedIntegerRangeSetConst]
             ]
         ] = None,
-    ) -> bt2_field_class._SignedEnumerationFieldClass:
+    ) -> bt2_field_class.SignedEnumerationFieldClass:
         fc = self._create_integer_field_class(
             native_bt.field_class_enumeration_signed_create,
             "signed enumeration",
             field_value_range,
             preferred_display_base,
             user_attributes,
-            bt2_field_class._SignedEnumerationFieldClass,
+            bt2_field_class.SignedEnumerationFieldClass,
         )
 
         if mappings is not None:
@@ -477,17 +477,17 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
         user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
         mappings: typing.Optional[
             typing.Iterable[
-                typing.Tuple[str, bt2_integer_range_set._UnsignedIntegerRangeSetConst]
+                typing.Tuple[str, bt2_integer_range_set.UnsignedIntegerRangeSetConst]
             ]
         ] = None,
-    ) -> bt2_field_class._UnsignedEnumerationFieldClass:
+    ) -> bt2_field_class.UnsignedEnumerationFieldClass:
         fc = self._create_integer_field_class(
             native_bt.field_class_enumeration_unsigned_create,
             "unsigned enumeration",
             field_value_range,
             preferred_display_base,
             user_attributes,
-            bt2_field_class._UnsignedEnumerationFieldClass,
+            bt2_field_class.UnsignedEnumerationFieldClass,
         )
 
         if mappings:
@@ -497,22 +497,22 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
 
     def create_single_precision_real_field_class(
         self, user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None
-    ) -> bt2_field_class._SinglePrecisionRealFieldClass:
+    ) -> bt2_field_class.SinglePrecisionRealFieldClass:
         return self._check_and_wrap_field_class(
             native_bt.field_class_real_single_precision_create(self._ptr),
             "single-precision real",
             user_attributes,
-            bt2_field_class._SinglePrecisionRealFieldClass,
+            bt2_field_class.SinglePrecisionRealFieldClass,
         )
 
     def create_double_precision_real_field_class(
         self, user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None
-    ) -> bt2_field_class._DoublePrecisionRealFieldClass:
+    ) -> bt2_field_class.DoublePrecisionRealFieldClass:
         return self._check_and_wrap_field_class(
             native_bt.field_class_real_double_precision_create(self._ptr),
             "double-precision real",
             user_attributes,
-            bt2_field_class._DoublePrecisionRealFieldClass,
+            bt2_field_class.DoublePrecisionRealFieldClass,
         )
 
     def create_structure_field_class(
@@ -521,21 +521,21 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
         members: typing.Optional[
             typing.Iterable[
                 typing.Union[
-                    typing.Tuple[str, bt2_field_class._FieldClass],
+                    typing.Tuple[str, bt2_field_class.FieldClass],
                     typing.Tuple[
                         str,
-                        bt2_field_class._FieldClass,
-                        typing.Optional[bt2_value._MapValueConst],
+                        bt2_field_class.FieldClass,
+                        typing.Optional[bt2_value.MapValueConst],
                     ],
                 ]
             ]
         ] = None,
-    ) -> bt2_field_class._StructureFieldClass:
+    ) -> bt2_field_class.StructureFieldClass:
         fc = self._check_and_wrap_field_class(
             native_bt.field_class_structure_create(self._ptr),
             "structure",
             user_attributes,
-            bt2_field_class._StructureFieldClass,
+            bt2_field_class.StructureFieldClass,
         )
 
         if members is not None:
@@ -545,76 +545,76 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
 
     def create_string_field_class(
         self, user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None
-    ) -> bt2_field_class._StringFieldClass:
+    ) -> bt2_field_class.StringFieldClass:
         return self._check_and_wrap_field_class(
             native_bt.field_class_string_create(self._ptr),
             "string",
             user_attributes,
-            bt2_field_class._StringFieldClass,
+            bt2_field_class.StringFieldClass,
         )
 
     def create_static_array_field_class(
         self,
-        elem_fc: bt2_field_class._FieldClass,
+        elem_fc: bt2_field_class.FieldClass,
         length: int,
         user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
-    ) -> bt2_field_class._StaticArrayFieldClass:
-        bt2_utils._check_type(elem_fc, bt2_field_class._FieldClass)
+    ) -> bt2_field_class.StaticArrayFieldClass:
+        bt2_utils._check_type(elem_fc, bt2_field_class.FieldClass)
         bt2_utils._check_uint64(length)
         return self._check_and_wrap_field_class(
             native_bt.field_class_array_static_create(self._ptr, elem_fc._ptr, length),
             "static array",
             user_attributes,
-            bt2_field_class._StaticArrayFieldClass,
+            bt2_field_class.StaticArrayFieldClass,
         )
 
     @typing.overload
     def create_dynamic_array_field_class(
         self,
-        elem_fc: bt2_field_class._FieldClass,
+        elem_fc: bt2_field_class.FieldClass,
         length_fc: None = None,
         user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
         length_field_location: typing.Optional[
-            bt2_field_location._FieldLocationConst
+            bt2_field_location.FieldLocationConst
         ] = None,
-    ) -> bt2_field_class._DynamicArrayFieldClass: ...
+    ) -> bt2_field_class.DynamicArrayFieldClass: ...
 
     @typing.overload
     def create_dynamic_array_field_class(
         self,
-        elem_fc: bt2_field_class._FieldClass,
-        length_fc: bt2_field_class._UnsignedIntegerFieldClass,
+        elem_fc: bt2_field_class.FieldClass,
+        length_fc: bt2_field_class.UnsignedIntegerFieldClass,
         user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
-    ) -> bt2_field_class._DynamicArrayWithLengthFieldFieldClass: ...
+    ) -> bt2_field_class.DynamicArrayWithLengthFieldFieldClass: ...
 
     @typing.overload
     def create_dynamic_array_field_class(
         self,
-        elem_fc: bt2_field_class._FieldClass,
-        length_fc: bt2_field_class._UnsignedIntegerFieldClass,
+        elem_fc: bt2_field_class.FieldClass,
+        length_fc: bt2_field_class.UnsignedIntegerFieldClass,
         user_attributes: None,
-        length_field_location: typing.Optional[bt2_field_location._FieldLocationConst],
-    ) -> bt2_field_class._DynamicArrayWithLengthFieldFieldClass: ...
+        length_field_location: typing.Optional[bt2_field_location.FieldLocationConst],
+    ) -> bt2_field_class.DynamicArrayWithLengthFieldFieldClass: ...
 
     @typing.overload
     def create_dynamic_array_field_class(
         self,
-        elem_fc: bt2_field_class._FieldClass,
-        length_fc: bt2_field_class._UnsignedIntegerFieldClass,
-        user_attributes: bt2_value._MapValueConst,
-        length_field_location: typing.Optional[bt2_field_location._FieldLocationConst],
-    ) -> bt2_field_class._DynamicArrayWithLengthFieldFieldClass: ...
+        elem_fc: bt2_field_class.FieldClass,
+        length_fc: bt2_field_class.UnsignedIntegerFieldClass,
+        user_attributes: bt2_value.MapValueConst,
+        length_field_location: typing.Optional[bt2_field_location.FieldLocationConst],
+    ) -> bt2_field_class.DynamicArrayWithLengthFieldFieldClass: ...
 
     def create_dynamic_array_field_class(
         self,
-        elem_fc: bt2_field_class._FieldClass,
-        length_fc: typing.Optional[bt2_field_class._UnsignedIntegerFieldClass] = None,
+        elem_fc: bt2_field_class.FieldClass,
+        length_fc: typing.Optional[bt2_field_class.UnsignedIntegerFieldClass] = None,
         user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
         length_field_location: typing.Optional[
-            bt2_field_location._FieldLocationConst
+            bt2_field_location.FieldLocationConst
         ] = None,
-    ) -> bt2_field_class._DynamicArrayFieldClass:
-        bt2_utils._check_type(elem_fc, bt2_field_class._FieldClass)
+    ) -> bt2_field_class.DynamicArrayFieldClass:
+        bt2_utils._check_type(elem_fc, bt2_field_class.FieldClass)
 
         if self.graph_mip_version == 0:
             if length_field_location is not None:
@@ -622,13 +622,13 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
 
             if length_fc is not None:
                 bt2_utils._check_type(
-                    length_fc, bt2_field_class._UnsignedIntegerFieldClass
+                    length_fc, bt2_field_class.UnsignedIntegerFieldClass
                 )
                 length_fc_ptr = length_fc._ptr
-                expected_type = bt2_field_class._DynamicArrayWithLengthFieldFieldClass
+                expected_type = bt2_field_class.DynamicArrayWithLengthFieldFieldClass
             else:
                 length_fc_ptr = None
-                expected_type = bt2_field_class._DynamicArrayFieldClass
+                expected_type = bt2_field_class.DynamicArrayFieldClass
 
             return self._check_and_wrap_field_class(
                 native_bt.field_class_array_dynamic_create(
@@ -652,11 +652,11 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
                     ),
                     "dynamic array",
                     user_attributes,
-                    bt2_field_class._DynamicArrayFieldClass,
+                    bt2_field_class.DynamicArrayFieldClass,
                 )
             else:
                 bt2_utils._check_type(
-                    length_field_location, bt2_field_location._FieldLocationConst
+                    length_field_location, bt2_field_location.FieldLocationConst
                 )
                 return self._check_and_wrap_field_class(
                     native_bt.field_class_array_dynamic_with_length_field_location_create(
@@ -664,15 +664,15 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
                     ),
                     "dynamic array",
                     user_attributes,
-                    bt2_field_class._DynamicArrayWithLengthFieldFieldClass,
+                    bt2_field_class.DynamicArrayWithLengthFieldFieldClass,
                 )
 
     def create_option_field_class_without_selector_field(
         self,
-        content_fc: bt2_field_class._FieldClass,
+        content_fc: bt2_field_class.FieldClass,
         user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
-    ) -> bt2_field_class._OptionFieldClass:
-        bt2_utils._check_type(content_fc, bt2_field_class._FieldClass)
+    ) -> bt2_field_class.OptionFieldClass:
+        bt2_utils._check_type(content_fc, bt2_field_class.FieldClass)
         return self._check_and_wrap_field_class(
             (
                 native_bt.field_class_option_without_selector_create
@@ -681,7 +681,7 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
             )(self._ptr, content_fc._ptr),
             "option",
             user_attributes,
-            bt2_field_class._OptionFieldClass,
+            bt2_field_class.OptionFieldClass,
         )
 
     def create_option_without_selector_field_class(self, *args, **kwargs):
@@ -694,20 +694,20 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
 
     def create_option_field_class_with_bool_selector_field(
         self,
-        content_fc: bt2_field_class._FieldClass,
-        selector_fc: typing.Optional[bt2_field_class._FieldClass] = None,
+        content_fc: bt2_field_class.FieldClass,
+        selector_fc: typing.Optional[bt2_field_class.FieldClass] = None,
         selector_is_reversed: bool = False,
         user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
         selector_field_location: typing.Optional[
-            bt2_field_location._FieldLocationConst
+            bt2_field_location.FieldLocationConst
         ] = None,
-    ) -> bt2_field_class._OptionWithBoolSelectorFieldClass:
-        bt2_utils._check_type(content_fc, bt2_field_class._FieldClass)
+    ) -> bt2_field_class.OptionWithBoolSelectorFieldClass:
+        bt2_utils._check_type(content_fc, bt2_field_class.FieldClass)
         bt2_utils._check_bool(selector_is_reversed)
 
         if self.graph_mip_version == 0:
             selector_fc = bt2_utils._check_type(
-                selector_fc, bt2_field_class._BoolFieldClass
+                selector_fc, bt2_field_class.BoolFieldClass
             )
 
             if selector_field_location is not None:
@@ -719,7 +719,7 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
 
         else:
             selector_field_location = bt2_utils._check_type(
-                selector_field_location, bt2_field_location._FieldLocationConst
+                selector_field_location, bt2_field_location.FieldLocationConst
             )
 
             if selector_fc is not None:
@@ -737,7 +737,7 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
             fc_ptr,
             "option",
             user_attributes,
-            bt2_field_class._OptionWithBoolSelectorFieldClass,
+            bt2_field_class.OptionWithBoolSelectorFieldClass,
         )
         fc._set_selector_is_reversed(selector_is_reversed)
         return fc
@@ -753,45 +753,45 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
     @typing.overload
     def create_option_field_class_with_integer_selector_field(
         self,
-        content_fc: bt2_field_class._FieldClass,
-        selector_fc: bt2_field_class._UnsignedIntegerFieldClass,
-        ranges: bt2_integer_range_set._UnsignedIntegerRangeSetConst,
+        content_fc: bt2_field_class.FieldClass,
+        selector_fc: bt2_field_class.UnsignedIntegerFieldClass,
+        ranges: bt2_integer_range_set.UnsignedIntegerRangeSetConst,
         user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
-    ) -> bt2_field_class._OptionWithUnsignedIntegerSelectorFieldClass: ...
+    ) -> bt2_field_class.OptionWithUnsignedIntegerSelectorFieldClass: ...
 
     @typing.overload
     def create_option_field_class_with_integer_selector_field(
         self,
-        content_fc: bt2_field_class._FieldClass,
-        selector_fc: bt2_field_class._SignedIntegerFieldClass,
-        ranges: bt2_integer_range_set._SignedIntegerRangeSetConst,
+        content_fc: bt2_field_class.FieldClass,
+        selector_fc: bt2_field_class.SignedIntegerFieldClass,
+        ranges: bt2_integer_range_set.SignedIntegerRangeSetConst,
         user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
-    ) -> bt2_field_class._OptionWithSignedIntegerSelectorFieldClass: ...
+    ) -> bt2_field_class.OptionWithSignedIntegerSelectorFieldClass: ...
 
     def create_option_field_class_with_integer_selector_field(
         self,
-        content_fc: bt2_field_class._FieldClass,
-        selector_fc: bt2_field_class._IntegerFieldClass,
+        content_fc: bt2_field_class.FieldClass,
+        selector_fc: bt2_field_class.IntegerFieldClass,
         ranges: bt2_integer_range_set._IntegerRangeSetConst,
         user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
-    ) -> bt2_field_class._OptionWithIntegerSelectorFieldClass:
+    ) -> bt2_field_class.OptionWithIntegerSelectorFieldClass:
         bt2_utils._check_mip_eq(
             self,
-            "`_TraceClass.create_option_field_class_with_integer_selector_field()`",
+            "`TraceClass.create_option_field_class_with_integer_selector_field()`",
             0,
         )
-        bt2_utils._check_type(content_fc, bt2_field_class._FieldClass)
-        bt2_utils._check_type(selector_fc, bt2_field_class._IntegerFieldClass)
+        bt2_utils._check_type(content_fc, bt2_field_class.FieldClass)
+        bt2_utils._check_type(selector_fc, bt2_field_class.IntegerFieldClass)
 
         if len(ranges) == 0:
             raise ValueError("integer range set is empty")
 
-        if isinstance(selector_fc, bt2_field_class._UnsignedIntegerFieldClass):
+        if isinstance(selector_fc, bt2_field_class.UnsignedIntegerFieldClass):
             bt2_utils._check_type(ranges, bt2_integer_range_set.UnsignedIntegerRangeSet)
             ptr = native_bt.field_class_option_with_selector_field_integer_unsigned_create(
                 self._ptr, content_fc._ptr, selector_fc._ptr, ranges._ptr
             )
-            expected_type = bt2_field_class._OptionWithUnsignedIntegerSelectorFieldClass
+            expected_type = bt2_field_class.OptionWithUnsignedIntegerSelectorFieldClass
         else:
             bt2_utils._check_type(ranges, bt2_integer_range_set.SignedIntegerRangeSet)
             ptr = (
@@ -799,7 +799,7 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
                     self._ptr, content_fc._ptr, selector_fc._ptr, ranges._ptr
                 )
             )
-            expected_type = bt2_field_class._OptionWithSignedIntegerSelectorFieldClass
+            expected_type = bt2_field_class.OptionWithSignedIntegerSelectorFieldClass
 
         return self._check_and_wrap_field_class(
             ptr, "option", user_attributes, expected_type
@@ -817,19 +817,19 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
 
     def create_option_field_class_with_unsigned_integer_selector_field(
         self,
-        content_fc: bt2_field_class._FieldClass,
-        selector_field_location: bt2_field_location._FieldLocationConst,
-        ranges: bt2_integer_range_set._UnsignedIntegerRangeSetConst,
-        user_attributes: typing.Optional[bt2_value._MapValueConst] = None,
-    ) -> bt2_field_class._OptionWithUnsignedIntegerSelectorFieldClass:
+        content_fc: bt2_field_class.FieldClass,
+        selector_field_location: bt2_field_location.FieldLocationConst,
+        ranges: bt2_integer_range_set.UnsignedIntegerRangeSetConst,
+        user_attributes: typing.Optional[bt2_value.MapValueConst] = None,
+    ) -> bt2_field_class.OptionWithUnsignedIntegerSelectorFieldClass:
         bt2_utils._check_mip_ge(
             self,
-            "`_TraceClass.create_option_field_class_with_unsigned_integer_selector_field()`",
+            "`TraceClass.create_option_field_class_with_unsigned_integer_selector_field()`",
             1,
         )
-        bt2_utils._check_type(content_fc, bt2_field_class._FieldClass)
+        bt2_utils._check_type(content_fc, bt2_field_class.FieldClass)
         bt2_utils._check_type(
-            selector_field_location, bt2_field_location._FieldLocationConst
+            selector_field_location, bt2_field_location.FieldLocationConst
         )
         bt2_utils._check_type(ranges, bt2_integer_range_set.UnsignedIntegerRangeSet)
 
@@ -842,24 +842,24 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
             ),
             "option",
             user_attributes,
-            bt2_field_class._OptionWithUnsignedIntegerSelectorFieldClass,
+            bt2_field_class.OptionWithUnsignedIntegerSelectorFieldClass,
         )
 
     def create_option_field_class_with_signed_integer_selector_field(
         self,
-        content_fc: bt2_field_class._FieldClass,
-        selector_field_location: bt2_field_location._FieldLocationConst,
-        ranges: bt2_integer_range_set._SignedIntegerRangeSetConst,
-        user_attributes: typing.Optional[bt2_value._MapValueConst] = None,
-    ) -> bt2_field_class._OptionWithSignedIntegerSelectorFieldClass:
+        content_fc: bt2_field_class.FieldClass,
+        selector_field_location: bt2_field_location.FieldLocationConst,
+        ranges: bt2_integer_range_set.SignedIntegerRangeSetConst,
+        user_attributes: typing.Optional[bt2_value.MapValueConst] = None,
+    ) -> bt2_field_class.OptionWithSignedIntegerSelectorFieldClass:
         bt2_utils._check_mip_ge(
             self,
-            "`_TraceClass.create_option_field_class_with_signed_integer_selector_field()`",
+            "`TraceClass.create_option_field_class_with_signed_integer_selector_field()`",
             1,
         )
-        bt2_utils._check_type(content_fc, bt2_field_class._FieldClass)
+        bt2_utils._check_type(content_fc, bt2_field_class.FieldClass)
         bt2_utils._check_type(
-            selector_field_location, bt2_field_location._FieldLocationConst
+            selector_field_location, bt2_field_location.FieldLocationConst
         )
         bt2_utils._check_type(ranges, bt2_integer_range_set.SignedIntegerRangeSet)
 
@@ -872,7 +872,7 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
             ),
             "option",
             user_attributes,
-            bt2_field_class._OptionWithSignedIntegerSelectorFieldClass,
+            bt2_field_class.OptionWithSignedIntegerSelectorFieldClass,
         )
 
     @typing.overload
@@ -883,106 +883,106 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
         options: typing.Optional[
             typing.Iterable[
                 typing.Union[
-                    typing.Tuple[str, bt2_field_class._FieldClass],
+                    typing.Tuple[str, bt2_field_class.FieldClass],
                     typing.Tuple[
                         str,
-                        bt2_field_class._FieldClass,
-                        typing.Optional[bt2_value._MapValueConst],
+                        bt2_field_class.FieldClass,
+                        typing.Optional[bt2_value.MapValueConst],
                     ],
                 ]
             ]
         ] = None,
-    ) -> bt2_field_class._VariantFieldClassWithoutSelector: ...
+    ) -> bt2_field_class.VariantFieldClassWithoutSelector: ...
 
     @typing.overload
     def create_variant_field_class(
         self,
-        selector_fc: bt2_field_class._UnsignedIntegerFieldClass,
+        selector_fc: bt2_field_class.UnsignedIntegerFieldClass,
         user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
         options: typing.Optional[
             typing.Iterable[
                 typing.Union[
                     typing.Tuple[
                         str,
-                        bt2_field_class._FieldClass,
-                        bt2_integer_range_set._UnsignedIntegerRangeSetConst,
+                        bt2_field_class.FieldClass,
+                        bt2_integer_range_set.UnsignedIntegerRangeSetConst,
                     ],
                     typing.Tuple[
                         str,
-                        bt2_field_class._FieldClass,
-                        bt2_integer_range_set._UnsignedIntegerRangeSetConst,
-                        typing.Optional[bt2_value._MapValueConst],
+                        bt2_field_class.FieldClass,
+                        bt2_integer_range_set.UnsignedIntegerRangeSetConst,
+                        typing.Optional[bt2_value.MapValueConst],
                     ],
                 ]
             ]
         ] = None,
-    ) -> bt2_field_class._VariantFieldClassWithUnsignedIntegerSelector: ...
+    ) -> bt2_field_class.VariantFieldClassWithUnsignedIntegerSelector: ...
 
     @typing.overload
     def create_variant_field_class(
         self,
-        selector_fc: bt2_field_class._SignedIntegerFieldClass,
+        selector_fc: bt2_field_class.SignedIntegerFieldClass,
         user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
         options: typing.Optional[
             typing.Iterable[
                 typing.Union[
                     typing.Tuple[
                         str,
-                        bt2_field_class._FieldClass,
-                        bt2_integer_range_set._SignedIntegerRangeSetConst,
+                        bt2_field_class.FieldClass,
+                        bt2_integer_range_set.SignedIntegerRangeSetConst,
                     ],
                     typing.Tuple[
                         str,
-                        bt2_field_class._FieldClass,
-                        bt2_integer_range_set._SignedIntegerRangeSetConst,
-                        typing.Optional[bt2_value._MapValueConst],
+                        bt2_field_class.FieldClass,
+                        bt2_integer_range_set.SignedIntegerRangeSetConst,
+                        typing.Optional[bt2_value.MapValueConst],
                     ],
                 ]
             ]
         ] = None,
-    ) -> bt2_field_class._VariantFieldClassWithSignedIntegerSelector: ...
+    ) -> bt2_field_class.VariantFieldClassWithSignedIntegerSelector: ...
 
     def create_variant_field_class(
         self,
-        selector_fc: typing.Optional[bt2_field_class._IntegerFieldClass] = None,
+        selector_fc: typing.Optional[bt2_field_class.IntegerFieldClass] = None,
         user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
         options: typing.Optional[
             typing.Iterable[
                 typing.Union[
-                    typing.Tuple[str, bt2_field_class._FieldClass],
+                    typing.Tuple[str, bt2_field_class.FieldClass],
                     typing.Tuple[
                         str,
-                        bt2_field_class._FieldClass,
-                        typing.Optional[bt2_value._MapValueConst],
+                        bt2_field_class.FieldClass,
+                        typing.Optional[bt2_value.MapValueConst],
                     ],
                     typing.Tuple[
                         str,
-                        bt2_field_class._FieldClass,
+                        bt2_field_class.FieldClass,
                         bt2_integer_range_set._IntegerRangeSetConst,
                     ],
                     typing.Tuple[
                         str,
-                        bt2_field_class._FieldClass,
+                        bt2_field_class.FieldClass,
                         bt2_integer_range_set._IntegerRangeSetConst,
-                        typing.Optional[bt2_value._MapValueConst],
+                        typing.Optional[bt2_value.MapValueConst],
                     ],
                 ]
             ]
         ] = None,
-    ) -> bt2_field_class._VariantFieldClass:
-        bt2_utils._check_mip_eq(self, "`_TraceClass.create_variant_field_class()`", 0)
+    ) -> bt2_field_class.VariantFieldClass:
+        bt2_utils._check_mip_eq(self, "`TraceClass.create_variant_field_class()`", 0)
 
         if selector_fc is not None:
-            bt2_utils._check_type(selector_fc, bt2_field_class._IntegerFieldClass)
+            bt2_utils._check_type(selector_fc, bt2_field_class.IntegerFieldClass)
             selector_fc_ptr = selector_fc._ptr
             expected_type = (
-                bt2_field_class._VariantFieldClassWithUnsignedIntegerSelector
-                if isinstance(selector_fc, bt2_field_class._UnsignedIntegerFieldClass)
-                else bt2_field_class._VariantFieldClassWithSignedIntegerSelector
+                bt2_field_class.VariantFieldClassWithUnsignedIntegerSelector
+                if isinstance(selector_fc, bt2_field_class.UnsignedIntegerFieldClass)
+                else bt2_field_class.VariantFieldClassWithSignedIntegerSelector
             )
         else:
             selector_fc_ptr = None
-            expected_type = bt2_field_class._VariantFieldClassWithoutSelector
+            expected_type = bt2_field_class.VariantFieldClassWithoutSelector
 
         fc = self._check_and_wrap_field_class(
             native_bt.field_class_variant_create(self._ptr, selector_fc_ptr),
@@ -999,20 +999,20 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
 
     def create_variant_field_class_without_selector_field(
         self,
-        user_attributes: typing.Optional[bt2_value._MapValueConst] = None,
+        user_attributes: typing.Optional[bt2_value.MapValueConst] = None,
         options: typing.Optional[
             typing.Iterable[
                 typing.Union[
-                    typing.Tuple[typing.Optional[str], bt2_field_class._FieldClass],
+                    typing.Tuple[typing.Optional[str], bt2_field_class.FieldClass],
                     typing.Tuple[
                         typing.Optional[str],
-                        bt2_field_class._FieldClass,
-                        typing.Optional[bt2_value._MapValueConst],
+                        bt2_field_class.FieldClass,
+                        typing.Optional[bt2_value.MapValueConst],
                     ],
                 ]
             ]
         ] = None,
-    ) -> bt2_field_class._VariantFieldClassWithoutSelector:
+    ) -> bt2_field_class.VariantFieldClassWithoutSelector:
         bt2_utils._check_mip_ge(self, "Variant without selector field location", 1)
 
         fc = self._check_and_wrap_field_class(
@@ -1021,7 +1021,7 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
             ),
             "variant",
             user_attributes,
-            bt2_field_class._VariantFieldClassWithoutSelector,
+            bt2_field_class.VariantFieldClassWithoutSelector,
         )
 
         if options:
@@ -1032,21 +1032,21 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
     def _create_variant_field_class_with_integer_selector_field(
         self,
         create_func,
-        selector_field_location: bt2_field_location._FieldLocationConst,
-        user_attributes: typing.Optional[bt2_value._MapValueConst],
+        selector_field_location: bt2_field_location.FieldLocationConst,
+        user_attributes: typing.Optional[bt2_value.MapValueConst],
         options: typing.Optional[
             typing.Iterable[
                 typing.Union[
                     typing.Tuple[
                         typing.Optional[str],
-                        bt2_field_class._FieldClass,
+                        bt2_field_class.FieldClass,
                         bt2_integer_range_set._IntegerRangeSetConst,
                     ],
                     typing.Tuple[
                         typing.Optional[str],
-                        bt2_field_class._FieldClass,
+                        bt2_field_class.FieldClass,
                         bt2_integer_range_set._IntegerRangeSetConst,
-                        typing.Optional[bt2_value._MapValueConst],
+                        typing.Optional[bt2_value.MapValueConst],
                     ],
                 ]
             ]
@@ -1055,7 +1055,7 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
     ):
         bt2_utils._check_mip_ge(self, "Variant with selector field location", 1)
         bt2_utils._check_type(
-            selector_field_location, bt2_field_location._FieldLocationConst
+            selector_field_location, bt2_field_location.FieldLocationConst
         )
 
         fc = self._check_and_wrap_field_class(
@@ -1073,70 +1073,70 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
 
     def create_variant_field_class_with_unsigned_integer_selector_field(
         self,
-        selector_field_location: bt2_field_location._FieldLocationConst,
-        user_attributes: typing.Optional[bt2_value._MapValueConst] = None,
+        selector_field_location: bt2_field_location.FieldLocationConst,
+        user_attributes: typing.Optional[bt2_value.MapValueConst] = None,
         options: typing.Optional[
             typing.Iterable[
                 typing.Union[
                     typing.Tuple[
                         typing.Optional[str],
-                        bt2_field_class._FieldClass,
-                        bt2_integer_range_set._UnsignedIntegerRangeSetConst,
+                        bt2_field_class.FieldClass,
+                        bt2_integer_range_set.UnsignedIntegerRangeSetConst,
                     ],
                     typing.Tuple[
                         typing.Optional[str],
-                        bt2_field_class._FieldClass,
-                        bt2_integer_range_set._UnsignedIntegerRangeSetConst,
-                        typing.Optional[bt2_value._MapValueConst],
+                        bt2_field_class.FieldClass,
+                        bt2_integer_range_set.UnsignedIntegerRangeSetConst,
+                        typing.Optional[bt2_value.MapValueConst],
                     ],
                 ]
             ]
         ] = None,
-    ) -> bt2_field_class._VariantFieldClassWithUnsignedIntegerSelector:
+    ) -> bt2_field_class.VariantFieldClassWithUnsignedIntegerSelector:
         return self._create_variant_field_class_with_integer_selector_field(
             native_bt.field_class_variant_with_selector_field_location_integer_unsigned_create,
             selector_field_location,
             user_attributes,
             options,
-            bt2_field_class._VariantFieldClassWithUnsignedIntegerSelector,
+            bt2_field_class.VariantFieldClassWithUnsignedIntegerSelector,
         )
 
     def create_variant_field_class_with_signed_integer_selector_field(
         self,
-        selector_field_location: bt2_field_location._FieldLocationConst,
-        user_attributes: typing.Optional[bt2_value._MapValueConst] = None,
+        selector_field_location: bt2_field_location.FieldLocationConst,
+        user_attributes: typing.Optional[bt2_value.MapValueConst] = None,
         options: typing.Optional[
             typing.Iterable[
                 typing.Union[
                     typing.Tuple[
                         typing.Optional[str],
-                        bt2_field_class._FieldClass,
-                        bt2_integer_range_set._SignedIntegerRangeSetConst,
+                        bt2_field_class.FieldClass,
+                        bt2_integer_range_set.SignedIntegerRangeSetConst,
                     ],
                     typing.Tuple[
                         typing.Optional[str],
-                        bt2_field_class._FieldClass,
-                        bt2_integer_range_set._SignedIntegerRangeSetConst,
-                        typing.Optional[bt2_value._MapValueConst],
+                        bt2_field_class.FieldClass,
+                        bt2_integer_range_set.SignedIntegerRangeSetConst,
+                        typing.Optional[bt2_value.MapValueConst],
                     ],
                 ]
             ]
         ] = None,
-    ) -> bt2_field_class._VariantFieldClassWithSignedIntegerSelector:
+    ) -> bt2_field_class.VariantFieldClassWithSignedIntegerSelector:
         return self._create_variant_field_class_with_integer_selector_field(
             native_bt.field_class_variant_with_selector_field_location_integer_signed_create,
             selector_field_location,
             user_attributes,
             options,
-            bt2_field_class._VariantFieldClassWithSignedIntegerSelector,
+            bt2_field_class.VariantFieldClassWithSignedIntegerSelector,
         )
 
     def create_static_blob_field_class(
         self,
         length: int,
         media_type: typing.Optional[str] = None,
-        user_attributes: typing.Optional[bt2_value._MapValueConst] = None,
-    ) -> bt2_field_class._StaticBlobFieldClass:
+        user_attributes: typing.Optional[bt2_value.MapValueConst] = None,
+    ) -> bt2_field_class.StaticBlobFieldClass:
         bt2_utils._check_mip_ge(self, "Static BLOB field class", 1)
         bt2_utils._check_uint64(length)
 
@@ -1144,7 +1144,7 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
             native_bt.field_class_blob_static_create(self._ptr, length),
             "static BLOB",
             user_attributes,
-            bt2_field_class._StaticBlobFieldClass,
+            bt2_field_class.StaticBlobFieldClass,
         )
 
         if media_type is not None:
@@ -1155,11 +1155,11 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
     def create_dynamic_blob_field_class(
         self,
         length_field_location: typing.Optional[
-            bt2_field_location._FieldLocationConst
+            bt2_field_location.FieldLocationConst
         ] = None,
         media_type: typing.Optional[str] = None,
-        user_attributes: typing.Optional[bt2_value._MapValueConst] = None,
-    ) -> bt2_field_class._DynamicBlobFieldClass:
+        user_attributes: typing.Optional[bt2_value.MapValueConst] = None,
+    ) -> bt2_field_class.DynamicBlobFieldClass:
         bt2_utils._check_mip_ge(self, "Dynamic BLOB field class", 1)
 
         if length_field_location is None:
@@ -1168,15 +1168,15 @@ class _TraceClass(bt2_user_attrs._WithUserAttrs, _TraceClassConst):
                     self._ptr
                 )
             )
-            expected_type = bt2_field_class._DynamicBlobFieldClass
+            expected_type = bt2_field_class.DynamicBlobFieldClass
         else:
             bt2_utils._check_type(
-                length_field_location, bt2_field_location._FieldLocationConst
+                length_field_location, bt2_field_location.FieldLocationConst
             )
             ptr = native_bt.field_class_blob_dynamic_with_length_field_location_create(
                 self._ptr, length_field_location._ptr
             )
-            expected_type = bt2_field_class._DynamicBlobFieldClassWithLengthField
+            expected_type = bt2_field_class.DynamicBlobFieldClassWithLengthField
 
         fc = self._check_and_wrap_field_class(
             ptr, "dynamic BLOB", user_attributes, expected_type

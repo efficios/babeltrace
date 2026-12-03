@@ -23,10 +23,10 @@ def _bt2_trace_class():
     return bt2_trace_class
 
 
-class _StreamClassConst(
+class StreamClassConst(
     bt2_object._SharedObject,
     bt2_user_attrs._WithUserAttrsConst,
-    typing.Mapping[int, bt2_event_class._EventClassConst],
+    typing.Mapping[int, bt2_event_class.EventClassConst],
 ):
     @staticmethod
     def _get_ref(ptr):
@@ -60,10 +60,10 @@ class _StreamClassConst(
     def _borrow_user_attributes_ptr(ptr):
         return native_bt.stream_class_borrow_user_attributes_const(ptr)
 
-    _event_class_cls = property(lambda _: bt2_event_class._EventClassConst)
-    _trace_class_cls = property(lambda _: _bt2_trace_class()._TraceClassConst)
+    _event_class_cls = property(lambda _: bt2_event_class.EventClassConst)
+    _trace_class_cls = property(lambda _: _bt2_trace_class().TraceClassConst)
 
-    def __getitem__(self, key: int) -> bt2_event_class._EventClassConst:
+    def __getitem__(self, key: int) -> bt2_event_class.EventClassConst:
         bt2_utils._check_uint64(key)
         ec_ptr = self._borrow_event_class_ptr_by_id(self._ptr, key)
 
@@ -88,7 +88,7 @@ class _StreamClassConst(
         )
 
     @property
-    def trace_class(self) -> "bt2_trace_class._TraceClassConst":
+    def trace_class(self) -> "bt2_trace_class.TraceClassConst":
         return self._trace_class
 
     @property
@@ -154,7 +154,7 @@ class _StreamClassConst(
     @property
     def packet_context_field_class(
         self,
-    ) -> typing.Optional[bt2_field_class._StructureFieldClassConst]:
+    ) -> typing.Optional[bt2_field_class.StructureFieldClassConst]:
         fc_ptr = self._borrow_packet_context_field_class_ptr(self._ptr)
 
         if fc_ptr is None:
@@ -165,7 +165,7 @@ class _StreamClassConst(
     @property
     def event_common_context_field_class(
         self,
-    ) -> typing.Optional[bt2_field_class._StructureFieldClassConst]:
+    ) -> typing.Optional[bt2_field_class.StructureFieldClassConst]:
         fc_ptr = self._borrow_event_common_context_field_class_ptr(self._ptr)
 
         if fc_ptr is None:
@@ -174,15 +174,15 @@ class _StreamClassConst(
         return bt2_field_class._create_field_class_from_ptr_and_get_ref(fc_ptr)
 
     @property
-    def default_clock_class(self) -> typing.Optional[bt2_clock_class._ClockClassConst]:
+    def default_clock_class(self) -> typing.Optional[bt2_clock_class.ClockClassConst]:
         cc_ptr = native_bt.stream_class_borrow_default_clock_class_const(self._ptr)
         if cc_ptr is None:
             return
 
-        return bt2_clock_class._ClockClassConst._create_from_ptr_and_get_ref(cc_ptr)
+        return bt2_clock_class.ClockClassConst._create_from_ptr_and_get_ref(cc_ptr)
 
 
-class _StreamClass(bt2_user_attrs._WithUserAttrs, _StreamClassConst):
+class StreamClass(bt2_user_attrs._WithUserAttrs, StreamClassConst):
     @staticmethod
     def _get_ref(ptr):
         native_bt.stream_class_get_ref(ptr)
@@ -209,20 +209,20 @@ class _StreamClass(bt2_user_attrs._WithUserAttrs, _StreamClassConst):
     def _borrow_user_attributes_ptr(ptr):
         return native_bt.stream_class_borrow_user_attributes(ptr)
 
-    _event_class_cls = property(lambda s: bt2_event_class._EventClass)
-    _trace_class_cls = property(lambda s: _bt2_trace_class()._TraceClass)
+    _event_class_cls = property(lambda s: bt2_event_class.EventClass)
+    _trace_class_cls = property(lambda s: _bt2_trace_class().TraceClass)
 
     @property
-    def trace_class(self) -> "bt2_trace_class._TraceClass":
+    def trace_class(self) -> "bt2_trace_class.TraceClass":
         return self._trace_class
 
     @property
-    def default_clock_class(self) -> typing.Optional[bt2_clock_class._ClockClass]:
+    def default_clock_class(self) -> typing.Optional[bt2_clock_class.ClockClass]:
         cc_ptr = native_bt.stream_class_borrow_default_clock_class(self._ptr)
         if cc_ptr is None:
             return
 
-        return bt2_clock_class._ClockClass._create_from_ptr_and_get_ref(cc_ptr)
+        return bt2_clock_class.ClockClass._create_from_ptr_and_get_ref(cc_ptr)
 
     def create_event_class(
         self,
@@ -232,16 +232,16 @@ class _StreamClass(bt2_user_attrs._WithUserAttrs, _StreamClassConst):
         log_level: typing.Optional[bt2_event_class.EventClassLogLevel] = None,
         emf_uri: typing.Optional[str] = None,
         specific_context_field_class: typing.Optional[
-            bt2_field_class._StructureFieldClass
+            bt2_field_class.StructureFieldClass
         ] = None,
         payload_field_class: typing.Optional[
-            bt2_field_class._StructureFieldClass
+            bt2_field_class.StructureFieldClass
         ] = None,
         namespace: typing.Optional[str] = None,
         uid: typing.Optional[str] = None,
-    ) -> bt2_event_class._EventClass:
+    ) -> bt2_event_class.EventClass:
         # Validate parameters before we create the object.
-        bt2_event_class._EventClass._validate_create_params(
+        bt2_event_class.EventClass._validate_create_params(
             name,
             user_attributes,
             log_level,
@@ -266,7 +266,7 @@ class _StreamClass(bt2_user_attrs._WithUserAttrs, _StreamClassConst):
             bt2_utils._check_uint64(id)
             ec_ptr = native_bt.event_class_create_with_id(self._ptr, id)
 
-        event_class = bt2_event_class._EventClass._create_from_ptr(ec_ptr)
+        event_class = bt2_event_class.EventClass._create_from_ptr(ec_ptr)
 
         if namespace is not None:
             event_class._set_namespace(namespace)
@@ -396,18 +396,18 @@ class _StreamClass(bt2_user_attrs._WithUserAttrs, _StreamClassConst):
                 )
 
             bt2_utils._check_type(
-                packet_context_field_class, bt2_field_class._StructureFieldClass
+                packet_context_field_class, bt2_field_class.StructureFieldClass
             )
 
         # Event common context field class
         if event_common_context_field_class is not None:
             bt2_utils._check_type(
-                event_common_context_field_class, bt2_field_class._StructureFieldClass
+                event_common_context_field_class, bt2_field_class.StructureFieldClass
             )
 
         # Default clock class
         if default_clock_class is not None:
-            bt2_utils._check_type(default_clock_class, bt2_clock_class._ClockClass)
+            bt2_utils._check_type(default_clock_class, bt2_clock_class.ClockClass)
 
         # Assigns automatic event class id
         bt2_utils._check_bool(assigns_automatic_event_class_id)

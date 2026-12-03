@@ -7,7 +7,7 @@ from bt2 import object as bt2_object
 from bt2 import native_bt
 
 
-class _ConnectionConst(bt2_object._SharedObject):
+class ConnectionConst(bt2_object._SharedObject):
     @staticmethod
     def _get_ref(ptr):
         native_bt.connection_get_ref(ptr)
@@ -17,14 +17,14 @@ class _ConnectionConst(bt2_object._SharedObject):
         native_bt.connection_put_ref(ptr)
 
     @property
-    def downstream_port(self) -> bt2_port._InputPortConst:
+    def downstream_port(self) -> bt2_port.InputPortConst:
         return bt2_port._create_from_const_ptr_and_get_ref(
             native_bt.connection_borrow_downstream_port_const(self._ptr),
             native_bt.PORT_TYPE_INPUT,
         )
 
     @property
-    def upstream_port(self) -> bt2_port._OutputPortConst:
+    def upstream_port(self) -> bt2_port.OutputPortConst:
         return bt2_port._create_from_const_ptr_and_get_ref(
             native_bt.connection_borrow_upstream_port_const(self._ptr),
             native_bt.PORT_TYPE_OUTPUT,

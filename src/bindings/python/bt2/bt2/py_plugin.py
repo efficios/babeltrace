@@ -13,8 +13,8 @@ from bt2 import component as bt2_component
 _user_plugins = {}
 
 
-def plugin_component_class(component_class: typing.Type[bt2_component._UserComponent]):
-    if not issubclass(component_class, bt2_component._UserComponent):
+def plugin_component_class(component_class: typing.Type[bt2_component.UserComponent]):
+    if not issubclass(component_class, bt2_component.UserComponent):
         raise TypeError("component class is not a subclass of a user component class")
 
     component_class._bt_plugin_component_class = None
@@ -138,7 +138,7 @@ def _try_load_plugin_module(path):
         if not inspect.isclass(obj):
             return False
 
-        if not issubclass(obj, bt2_component._UserComponent):
+        if not issubclass(obj, bt2_component.UserComponent):
             return False
 
         if not hasattr(obj, "_bt_plugin_component_class"):

@@ -443,14 +443,14 @@ class TestBool(_TestNumeric):
     def test_create_from_int_non_zero(self):
         with pytest.raises(
             TypeError,
-            match="'<class 'int'>' object is not a 'bool', 'BoolValue', or '_BoolValueConst' object",
+            match="'<class 'int'>' object is not a 'bool', 'BoolValue', or 'BoolValueConst' object",
         ):
             bt2.BoolValue(23)
 
     def test_create_from_int_zero(self):
         with pytest.raises(
             TypeError,
-            match="'<class 'int'>' object is not a 'bool', 'BoolValue', or '_BoolValueConst' object",
+            match="'<class 'int'>' object is not a 'bool', 'BoolValue', or 'BoolValueConst' object",
         ):
             bt2.BoolValue(0)
 
@@ -471,7 +471,7 @@ class TestBool(_TestNumeric):
     def test_assign_int(self):
         with pytest.raises(
             TypeError,
-            match="'<class 'int'>' object is not a 'bool', 'BoolValue', or '_BoolValueConst' object",
+            match="'<class 'int'>' object is not a 'bool', 'BoolValue', or 'BoolValueConst' object",
         ):
             bt2.BoolValue().value = 23
 
@@ -785,7 +785,7 @@ class TestStr(_TestCopy):
     def test_const_iadd_str(self, const_val, raw_val):
         with pytest.raises(
             TypeError,
-            match=r"unsupported operand type\(s\) for \+=: '_StringValueConst' and 'str'",
+            match=r"unsupported operand type\(s\) for \+=: 'StringValueConst' and 'str'",
         ):
             const_val += "meow meow meow"
 
@@ -895,7 +895,7 @@ class TestArray(_TestCopy):
     def test_const_setitem(self, const_val):
         with pytest.raises(
             TypeError,
-            match="'_ArrayValueConst' object does not support item assignment",
+            match="'ArrayValueConst' object does not support item assignment",
         ):
             const_val[2] = 19
 
@@ -909,7 +909,7 @@ class TestArray(_TestCopy):
 
     def test_const_append(self, const_val):
         with pytest.raises(
-            AttributeError, match="'_ArrayValueConst' object has no attribute 'append'"
+            AttributeError, match="'ArrayValueConst' object has no attribute 'append'"
         ):
             const_val.append(12194)
 
@@ -933,7 +933,7 @@ class TestArray(_TestCopy):
     def test_const_iadd(self, const_val):
         with pytest.raises(
             TypeError,
-            match=r"unsupported operand type\(s\) for \+=: '_ArrayValueConst' and 'int'",
+            match=r"unsupported operand type\(s\) for \+=: 'ArrayValueConst' and 'int'",
         ):
             const_val += 12194
 
@@ -1075,7 +1075,7 @@ class TestMap(_TestCopy):
 
     def test_const_setitem_int(self, const_val):
         with pytest.raises(
-            TypeError, match="'_MapValueConst' object does not support item assignment"
+            TypeError, match="'MapValueConst' object does not support item assignment"
         ):
             const_val["pos-int"] = 19
 

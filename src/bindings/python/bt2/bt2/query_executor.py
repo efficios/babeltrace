@@ -52,16 +52,16 @@ class QueryExecutor(bt2_object._SharedObject, _QueryExecutorCommon):
 
     def __init__(
         self,
-        component_class: "bt2_component._ComponentClassConst",
+        component_class: "bt2_component.ComponentClassConst",
         object_name: str,
         params: bt2_value._ConvertibleToValue = None,
         method_obj: object = None,
     ):
-        if not isinstance(component_class, _bt2_component()._ComponentClassConst):
+        if not isinstance(component_class, _bt2_component().ComponentClassConst):
             err = False
 
             try:
-                if not issubclass(component_class, _bt2_component()._UserComponent):
+                if not issubclass(component_class, _bt2_component().UserComponent):
                     err = True
             except TypeError:
                 err = True
@@ -113,13 +113,13 @@ class QueryExecutor(bt2_object._SharedObject, _QueryExecutorCommon):
             "cannot set query executor's logging level",
         )
 
-    def query(self) -> typing.Optional[bt2_value._ValueConst]:
+    def query(self) -> typing.Optional[bt2_value.ValueConst]:
         return bt2_value._create_from_const_ptr(
             native_bt.query_executor_query(self._ptr)
         )
 
 
-class _PrivateQueryExecutor(bt2_object._NoPublicInit, _QueryExecutorCommon):
+class PrivateQueryExecutor(bt2_object._NoPublicInit, _QueryExecutorCommon):
     def _init(self, ptr):
         self._ptr = ptr
 

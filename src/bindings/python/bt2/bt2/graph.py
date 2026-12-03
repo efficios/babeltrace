@@ -47,7 +47,7 @@ class Graph(bt2_object._SharedObject):
         ptr = native_bt.graph_create(mip_version)
 
         if ptr is None:
-            raise bt2_error._MemoryError._create("cannot create graph object")
+            raise bt2_error.MemoryError._create("cannot create graph object")
 
         self._init(ptr)
 
@@ -59,73 +59,73 @@ class Graph(bt2_object._SharedObject):
     def add_component(
         self,
         component_class: typing.Union[
-            typing.Type[bt2_component._UserSourceComponent],
-            bt2_component._SourceComponentClassConst,
+            typing.Type[bt2_component.UserSourceComponent],
+            bt2_component.SourceComponentClassConst,
         ],
         name: str,
-        params: bt2_component._ComponentParams = None,
+        params: bt2_component.ComponentParams = None,
         obj: object = None,
         logging_level: bt2_logging.LoggingLevel = bt2_logging.LoggingLevel.NONE,
-    ) -> bt2_component._GenericSourceComponentConst: ...
+    ) -> bt2_component.GenericSourceComponentConst: ...
 
     @typing.overload
     def add_component(
         self,
         component_class: typing.Union[
-            typing.Type[bt2_component._UserFilterComponent],
-            bt2_component._FilterComponentClassConst,
+            typing.Type[bt2_component.UserFilterComponent],
+            bt2_component.FilterComponentClassConst,
         ],
         name: str,
-        params: bt2_component._ComponentParams = None,
+        params: bt2_component.ComponentParams = None,
         obj: object = None,
         logging_level: bt2_logging.LoggingLevel = bt2_logging.LoggingLevel.NONE,
-    ) -> bt2_component._GenericFilterComponentConst: ...
+    ) -> bt2_component.GenericFilterComponentConst: ...
 
     @typing.overload
     def add_component(
         self,
         component_class: typing.Union[
-            typing.Type[bt2_component._UserSinkComponent],
-            bt2_component._SinkComponentClassConst,
+            typing.Type[bt2_component.UserSinkComponent],
+            bt2_component.SinkComponentClassConst,
         ],
         name: str,
-        params: bt2_component._ComponentParams = None,
+        params: bt2_component.ComponentParams = None,
         obj: object = None,
         logging_level: bt2_logging.LoggingLevel = bt2_logging.LoggingLevel.NONE,
-    ) -> bt2_component._GenericSinkComponentConst: ...
+    ) -> bt2_component.GenericSinkComponentConst: ...
 
     def add_component(
         self,
         component_class: typing.Union[
-            bt2_component._ComponentClassConst,
-            typing.Type[bt2_component._UserComponent],
+            bt2_component.ComponentClassConst,
+            typing.Type[bt2_component.UserComponent],
         ],
         name: str,
-        params: bt2_component._ComponentParams = None,
+        params: bt2_component.ComponentParams = None,
         obj: object = None,
         logging_level: bt2_logging.LoggingLevel = bt2_logging.LoggingLevel.NONE,
-    ) -> bt2_component._ComponentConst:
-        if isinstance(component_class, bt2_component._SourceComponentClassConst):
+    ) -> bt2_component.ComponentConst:
+        if isinstance(component_class, bt2_component.SourceComponentClassConst):
             cc_ptr = component_class._ptr
             add_fn = native_bt.graph_add_source_component
             cc_type = native_bt.COMPONENT_CLASS_TYPE_SOURCE
-        elif isinstance(component_class, bt2_component._FilterComponentClassConst):
+        elif isinstance(component_class, bt2_component.FilterComponentClassConst):
             cc_ptr = component_class._ptr
             add_fn = native_bt.graph_add_filter_component
             cc_type = native_bt.COMPONENT_CLASS_TYPE_FILTER
-        elif isinstance(component_class, bt2_component._SinkComponentClassConst):
+        elif isinstance(component_class, bt2_component.SinkComponentClassConst):
             cc_ptr = component_class._ptr
             add_fn = native_bt.graph_add_sink_component
             cc_type = native_bt.COMPONENT_CLASS_TYPE_SINK
-        elif issubclass(component_class, bt2_component._UserSourceComponent):
+        elif issubclass(component_class, bt2_component.UserSourceComponent):
             cc_ptr = component_class._bt_cc_ptr
             add_fn = native_bt.graph_add_source_component
             cc_type = native_bt.COMPONENT_CLASS_TYPE_SOURCE
-        elif issubclass(component_class, bt2_component._UserSinkComponent):
+        elif issubclass(component_class, bt2_component.UserSinkComponent):
             cc_ptr = component_class._bt_cc_ptr
             add_fn = native_bt.graph_add_sink_component
             cc_type = native_bt.COMPONENT_CLASS_TYPE_SINK
-        elif issubclass(component_class, bt2_component._UserFilterComponent):
+        elif issubclass(component_class, bt2_component.UserFilterComponent):
             cc_ptr = component_class._bt_cc_ptr
             add_fn = native_bt.graph_add_filter_component
             cc_type = native_bt.COMPONENT_CLASS_TYPE_FILTER
@@ -160,11 +160,11 @@ class Graph(bt2_object._SharedObject):
 
     def connect_ports(
         self,
-        upstream_port: bt2_port._OutputPortConst,
-        downstream_port: bt2_port._InputPortConst,
-    ) -> bt2_connection._ConnectionConst:
-        bt2_utils._check_type(upstream_port, bt2_port._OutputPortConst)
-        bt2_utils._check_type(downstream_port, bt2_port._InputPortConst)
+        upstream_port: bt2_port.OutputPortConst,
+        downstream_port: bt2_port.InputPortConst,
+    ) -> bt2_connection.ConnectionConst:
+        bt2_utils._check_type(upstream_port, bt2_port.OutputPortConst)
+        bt2_utils._check_type(downstream_port, bt2_port.InputPortConst)
 
         # A user component port wraps a self component port pointer,
         # not a port pointer.
@@ -177,12 +177,12 @@ class Graph(bt2_object._SharedObject):
         conn_ptr = native_bt.graph_connect_ports(
             self._ptr, upstream_port._ptr, downstream_port._ptr
         )
-        return bt2_connection._ConnectionConst._create_from_ptr_and_get_ref(conn_ptr)
+        return bt2_connection.ConnectionConst._create_from_ptr_and_get_ref(conn_ptr)
 
     def add_port_added_listener(
         self,
         listener: typing.Callable[
-            [bt2_component._ComponentConst, bt2_port._PortConst], None
+            [bt2_component.ComponentConst, bt2_port._PortConst], None
         ],
     ):
         if not callable(listener):
@@ -201,7 +201,7 @@ class Graph(bt2_object._SharedObject):
             native_bt.graph_add_port_added_listener(self._ptr, listener_from_native)
             is None
         ):
-            raise bt2_error._Error._create("cannot add listener to graph object")
+            raise bt2_error.Error._create("cannot add listener to graph object")
 
     def run_once(self):
         bt2_utils._handle_func_status(

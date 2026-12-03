@@ -49,24 +49,24 @@ class _PortConst(bt2_object._SharedObject):
         return native_bt.port_get_name(self._as_port_ptr(self._ptr))
 
     @property
-    def connection(self) -> typing.Optional["bt2_connection._ConnectionConst"]:
+    def connection(self) -> typing.Optional["bt2_connection.ConnectionConst"]:
         conn_ptr = native_bt.port_borrow_connection_const(self._as_port_ptr(self._ptr))
 
         if conn_ptr is None:
             return
 
-        return _bt2_connection()._ConnectionConst._create_from_ptr_and_get_ref(conn_ptr)
+        return _bt2_connection().ConnectionConst._create_from_ptr_and_get_ref(conn_ptr)
 
     @property
     def is_connected(self) -> bool:
         return self.connection is not None
 
 
-class _InputPortConst(_PortConst):
+class InputPortConst(_PortConst):
     _as_port_ptr = staticmethod(native_bt.port_input_as_port_const)
 
 
-class _OutputPortConst(_PortConst):
+class OutputPortConst(_PortConst):
     _as_port_ptr = staticmethod(native_bt.port_output_as_port_const)
 
 
@@ -76,38 +76,38 @@ class _UserComponentPort(_PortConst):
         return native_bt.self_component_port_as_port(cls._as_self_port_ptr(ptr))
 
     @property
-    def connection(self) -> typing.Optional["bt2_connection._ConnectionConst"]:
+    def connection(self) -> typing.Optional["bt2_connection.ConnectionConst"]:
         conn_ptr = native_bt.port_borrow_connection_const(self._as_port_ptr(self._ptr))
 
         if conn_ptr is None:
             return
 
-        return _bt2_connection()._ConnectionConst._create_from_ptr_and_get_ref(conn_ptr)
+        return _bt2_connection().ConnectionConst._create_from_ptr_and_get_ref(conn_ptr)
 
     @property
     def user_data(self) -> object:
         return native_bt.self_component_port_get_data(self._as_self_port_ptr(self._ptr))
 
 
-class _UserComponentInputPort(_UserComponentPort, _InputPortConst):
+class UserComponentInputPort(_UserComponentPort, InputPortConst):
     _as_self_port_ptr = staticmethod(
         native_bt.self_component_port_input_as_self_component_port
     )
 
 
-class _UserComponentOutputPort(_UserComponentPort, _OutputPortConst):
+class UserComponentOutputPort(_UserComponentPort, OutputPortConst):
     _as_self_port_ptr = staticmethod(
         native_bt.self_component_port_output_as_self_component_port
     )
 
 
 _PORT_TYPE_TO_PYCLS = {
-    native_bt.PORT_TYPE_INPUT: _InputPortConst,
-    native_bt.PORT_TYPE_OUTPUT: _OutputPortConst,
+    native_bt.PORT_TYPE_INPUT: InputPortConst,
+    native_bt.PORT_TYPE_OUTPUT: OutputPortConst,
 }
 
 
 _PORT_TYPE_TO_USER_PYCLS = {
-    native_bt.PORT_TYPE_INPUT: _UserComponentInputPort,
-    native_bt.PORT_TYPE_OUTPUT: _UserComponentOutputPort,
+    native_bt.PORT_TYPE_INPUT: UserComponentInputPort,
+    native_bt.PORT_TYPE_OUTPUT: UserComponentOutputPort,
 }
