@@ -542,6 +542,24 @@ public:
     using ConstRangeSet = std::conditional_t<_isUnsigned, bt2::ConstUnsignedIntegerRangeSet,
                                              bt2::ConstSignedIntegerRangeSet>;
 
+    /*
+     * Name of the signedness (`unsigned` or `signed`), as found in
+     * libbabeltrace2 function names and condition IDs.
+     */
+    static constexpr auto name = _isUnsigned ? "unsigned" : "signed";
+
+    /*
+     * Unsigned or signed (depending on `SignednessV`) version of
+     * bt_field_class_variant_with_selector_field_integer_*_append_option().
+     */
+    static inline const auto variantFcAppendOption = std::invoke([] {
+        if constexpr (_isUnsigned) {
+            return bt_field_class_variant_with_selector_field_integer_unsigned_append_option;
+        } else {
+            return bt_field_class_variant_with_selector_field_integer_signed_append_option;
+        }
+    });
+
     /* Creates and returns an integer field class from `traceCls` */
     static auto createFc(const bt2::TraceClass traceCls)
     {
