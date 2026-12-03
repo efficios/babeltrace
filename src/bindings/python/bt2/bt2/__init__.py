@@ -161,9 +161,9 @@ from bt2.message import (
 )
 from bt2.version import __version__
 from bt2.component import (
+    _UserComponent,
     _ComponentConst,
     _ComponentParams,
-    _UserComponentType,
     _UserSinkComponent,
     _SinkComponentConst,
     _ComponentClassConst,
