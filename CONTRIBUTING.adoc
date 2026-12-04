@@ -2103,7 +2103,8 @@ https://clang.llvm.org/docs/ClangFormatStyleOptions.html[style] of the
 You _must_ format modified and new {cpp} files with clang-format before
 you create a contribution patch.
 
-You need clang-format{nbsp}19 to use the project's `.clang-format` file.
+You need the clang-format major version which `tools/format-cpp.sh`
+specifies to use the project's `.clang-format` file.
 
 To automatically format all the project's {cpp} files, run:
 
@@ -2117,12 +2118,19 @@ To only format the {cpp} files of a given directory:
 $ ./tools/format-cpp.sh ./src/cli
 ----
 
+By default, `tools/format-cpp.sh` uses `clang-format-__N__{nbsp}-i`,
+where `__N__` is the expected major version, if it's available, or
+`clang-format{nbsp}-i` otherwise.
+
 Use the `FORMATTER` environment variable to override the default
-formatter (`clang-format{nbsp}-i`):
+formatter:
 
 ----
-$ FORMATTER='my-clang-format-19 -i' ./tools/format-cpp.sh
+$ FORMATTER='my-clang-format -i' ./tools/format-cpp.sh
 ----
+
+Whatever the formatter, `tools/format-cpp.sh` fails if its major version
+isn't the expected one.
 
 ==== Naming
 
