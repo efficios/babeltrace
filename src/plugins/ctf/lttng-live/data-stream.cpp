@@ -34,8 +34,9 @@ Buf CtfLiveMedium::buf(const bt2c::ByteDataLen requestedOffsetInStream,
                _mLiveStreamIter.stream ? _mLiveStreamIter.stream->id() : -1,
                requestedOffsetInStream, minSize);
 
-    if (_mLiveStreamIter.has_stream_hung_up)
+    if (_mLiveStreamIter.has_stream_hung_up) {
         throw NoData {};
+    }
 
     BT_ASSERT(requestedOffsetInStream >= _mCurPktBegOffsetInStream);
     auto requestedOffsetInPacket = requestedOffsetInStream - _mCurPktBegOffsetInStream;

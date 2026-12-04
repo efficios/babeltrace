@@ -30,8 +30,9 @@ static unsigned int fls_u64(uint64_t x)
 {
     unsigned int r = 64;
 
-    if (!x)
+    if (!x) {
         return 0;
+    }
 
     if (!(x & 0xFFFFFFFF00000000ULL)) {
         x <<= 32;
@@ -64,8 +65,9 @@ static unsigned int fls_u32(uint32_t x)
 {
     unsigned int r = 32;
 
-    if (!x)
+    if (!x) {
         return 0;
+    }
     if (!(x & 0xFFFF0000U)) {
         x <<= 16;
         r -= 16;
@@ -97,8 +99,9 @@ static std::string format_byte_array(unsigned char *c, unsigned long len)
     for (unsigned long i = 0; i < len; i++) {
         snprintf(buf, sizeof(buf), "0x%X", c[i]);
         result += buf;
-        if (i != len - 1)
+        if (i != len - 1) {
             result += " ";
+        }
     }
     return result;
 }
@@ -370,12 +373,13 @@ static void run_test_signed_write(int src_i, long long src_ll)
     long long readval;
     unsigned int s, l;
 
-    if (!src_i)
+    if (!src_i) {
         nrbits_i = 0; /* The number of bits needed to represent 0 is 0. */
-    else if (src_i & 0x80000000U)
+    } else if (src_i & 0x80000000U) {
         nrbits_i = fls_u32(~src_i) + 1; /* Find least significant bit conveying sign */
-    else
+    } else {
         nrbits_i = fls_u32(src_i) + 1; /* Keep sign at 0 */
+    }
 
     /* Write from signed integer src input. */
     for (s = 0; s < CHAR_BIT * TEST_LEN; s++) {
@@ -419,12 +423,13 @@ static void run_test_signed_write(int src_i, long long src_ll)
         }
     }
 
-    if (!src_ll)
+    if (!src_ll) {
         nrbits_ll = 0; /* The number of bits needed to represent 0 is 0. */
-    else if (src_ll & 0x8000000000000000ULL)
+    } else if (src_ll & 0x8000000000000000ULL) {
         nrbits_ll = fls_u64(~src_ll) + 1; /* Find least significant bit conveying sign */
-    else
+    } else {
         nrbits_ll = fls_u64(src_ll) + 1; /* Keep sign at 0 */
+    }
 
     /* Write from signed long long src input. */
     for (s = 0; s < CHAR_BIT * TEST_LEN; s++) {
@@ -487,12 +492,13 @@ static void run_test_signed_read(int src_i, long long src_ll)
     long long readval_ll;
     unsigned int s, l;
 
-    if (!src_i)
+    if (!src_i) {
         nrbits_i = 0; /* The number of bits needed to represent 0 is 0. */
-    else if (src_i & 0x80000000U)
+    } else if (src_i & 0x80000000U) {
         nrbits_i = fls_u32(~src_i) + 1; /* Find least significant bit conveying sign */
-    else
+    } else {
         nrbits_i = fls_u32(src_i) + 1; /* Keep sign at 0 */
+    }
 
     /* Read to signed integer readval output. */
     for (s = 0; s < CHAR_BIT * TEST_LEN; s++) {
@@ -536,12 +542,14 @@ static void run_test_signed_read(int src_i, long long src_ll)
         }
     }
 
-    if (!src_ll)
+    if (!src_ll) {
         nrbits_ll = 0; /* The number of bits needed to represent 0 is 0. */
-    if (src_ll & 0x8000000000000000ULL)
+    }
+    if (src_ll & 0x8000000000000000ULL) {
         nrbits_ll = fls_u64(~src_ll) + 1; /* Find least significant bit conveying sign */
-    else
+    } else {
         nrbits_ll = fls_u64(src_ll) + 1; /* Keep sign at 0 */
+    }
 
     /* Read to signed long long readval output. */
     for (s = 0; s < CHAR_BIT * TEST_LEN; s++) {

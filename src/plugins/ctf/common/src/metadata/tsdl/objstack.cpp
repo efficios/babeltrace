@@ -60,12 +60,14 @@ static void objstack_node_free(struct objstack_node *node)
     size_t offset, len;
     char *p;
 
-    if (!node)
+    if (!node) {
         return;
+    }
     p = (char *) node;
     len = sizeof(*node) + node->len;
-    for (offset = 0; offset < len; offset++)
+    for (offset = 0; offset < len; offset++) {
         p[offset] = OBJSTACK_POISON;
+    }
     free(node);
 }
 
@@ -73,8 +75,9 @@ void objstack_destroy(struct objstack *objstack)
 {
     struct objstack_node *node, *p;
 
-    if (!objstack)
+    if (!objstack) {
         return;
+    }
     bt_list_for_each_entry_safe (node, p, &objstack->head, node) {
         bt_list_del(&node->node);
         objstack_node_free(node);
