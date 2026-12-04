@@ -2923,7 +2923,7 @@ private:
         default:
             bt_common_abort();
         };
-    };
+    }
 
     /* State handlers */
     _StateHandlingReaction _handleInitState();

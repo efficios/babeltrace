@@ -34,7 +34,7 @@ void tryCloseGIConv(const GIConv conv) noexcept
     if (conv != invalidGIConv) {
         g_iconv_close(conv);
     }
-};
+}
 
 } /* namespace */
 

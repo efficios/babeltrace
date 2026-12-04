@@ -152,7 +152,7 @@ inline const char *format_as(const lttng_viewer_get_packet_return_code code) noe
     }
 
     bt_common_abort();
-};
+}
 
 enum lttng_viewer_get_metadata_return_code
 {

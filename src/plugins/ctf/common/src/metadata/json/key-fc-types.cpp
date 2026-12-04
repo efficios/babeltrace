@@ -351,7 +351,7 @@ private:
             BT_ASSERT(fc.isSInt());
             return KeyFcType::SInt;
         }
-    };
+    }
 
     /*
      * Returns the field class (within `_mCtx`) of the scope
