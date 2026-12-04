@@ -72,7 +72,7 @@ void addFrozenValTrigger(CondTriggers& triggers, ValFactoryFunc createValFunc, T
             selfComp.createTraceClass()->createStreamClass()->defaultClockClass(*clkCls);
             tripFunc(val->libObjPtr());
         },
-        condId, mip0Only);
+        condId);
 }
 
 } /* namespace */
