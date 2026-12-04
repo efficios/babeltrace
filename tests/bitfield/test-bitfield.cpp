@@ -544,8 +544,7 @@ static void run_test_signed_read(int src_i, long long src_ll)
 
     if (!src_ll) {
         nrbits_ll = 0; /* The number of bits needed to represent 0 is 0. */
-    }
-    if (src_ll & 0x8000000000000000ULL) {
+    } else if (src_ll & 0x8000000000000000ULL) {
         nrbits_ll = fls_u64(~src_ll) + 1; /* Find least significant bit conveying sign */
     } else {
         nrbits_ll = fls_u64(src_ll) + 1; /* Keep sign at 0 */
