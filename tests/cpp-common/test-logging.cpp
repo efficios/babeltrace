@@ -275,7 +275,7 @@ TEST_CASE("bt2c::Logger::setCtxField() makes other context field values not doub
 
     logger.setCtxField("int", 37);
     logger.setCtxField("negative", -5);
-    logger.setCtxField("unsigned", 18446744073709551615ULL);
+    logger.setCtxField("unsigned", 18'446'744'073'709'551'615ULL);
     logger.setCtxField("char", 'x');
     logger.setCtxField("bool", true);
     logger.setCtxField("double", 1.5);

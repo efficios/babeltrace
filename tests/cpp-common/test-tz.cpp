@@ -148,7 +148,7 @@ TEST_CASE("bt2c::Tz::createFromStr() with a UTC offset")
 }
 
 /* 2026-01-15T12:00:00Z (EST) */
-constexpr std::time_t winterSec = 1768478400;
+constexpr std::time_t winterSec = 1'768'478'400;
 
 TEST_CASE("bt2c::Tz::createFromStr() with a time zone identifier")
 {
@@ -178,10 +178,10 @@ TEST_CASE("bt2c::Tz::createFromStr() with an invalid string")
 }
 
 /* 2026-07-15T12:00:00Z (EDT) */
-constexpr std::time_t summerSec = 1784116800;
+constexpr std::time_t summerSec = 1'784'116'800;
 
 /* 2040-07-15T12:00:00Z (EDT), after 2038 */
-constexpr std::time_t summer2040Sec = 2225966400;
+constexpr std::time_t summer2040Sec = 2'225'966'400;
 
 TEST_CASE("`bt2c::Tz` with UTC")
 {
@@ -197,7 +197,7 @@ TEST_CASE("`bt2c::Tz` with UTC")
     CHECK(tz.secFromDateTime(bt2c::DateTime {1970, 1, 1}) == 0);
 
     /* Leap second: first second of the next minute */
-    CHECK(tz.secFromDateTime(bt2c::DateTime {2016, 12, 31, 23, 59, 60}) == 1483228800);
+    CHECK(tz.secFromDateTime(bt2c::DateTime {2016, 12, 31, 23, 59, 60}) == 1'483'228'800);
 
     /* Year out of range for timegm() */
     CHECK_FALSE(tz.secFromDateTime(bt2c::DateTime {std::numeric_limits<int>::min(), 1, 1}));
@@ -206,7 +206,7 @@ TEST_CASE("`bt2c::Tz` with UTC")
     CHECK(tz.secFromDateTime(bt2c::DateTime {2040, 7, 15, 12}) == summer2040Sec);
 
     /* Greatest second of which the nanoseconds fit `std::int64_t` */
-    CHECK(tz.secFromDateTime(bt2c::DateTime {2262, 4, 11, 23, 47, 16}) == 9223372036);
+    CHECK(tz.secFromDateTime(bt2c::DateTime {2262, 4, 11, 23, 47, 16}) == 9'223'372'036);
 
 #ifndef __MINGW32__
     /*
@@ -215,7 +215,7 @@ TEST_CASE("`bt2c::Tz` with UTC")
      * On MinGW, bt_timegm() calls _mkgmtime(), which fails with a
      * date before 1970.
      */
-    CHECK(tz.secFromDateTime(bt2c::DateTime {1900, 1, 1}) == -2208988800);
+    CHECK(tz.secFromDateTime(bt2c::DateTime {1900, 1, 1}) == -2'208'988'800);
 #endif
 }
 
@@ -273,13 +273,13 @@ TEST_CASE("`bt2c::Tz` with a named time zone")
     SECTION("Date/time which occurs twice (end of DST): first occurrence")
     {
         /* 2026-11-01 01:30 EDT, that is, 2026-11-01T05:30:00Z */
-        CHECK(tz.secFromDateTime(bt2c::DateTime {2026, 11, 1, 1, 30}) == 1793511000);
+        CHECK(tz.secFromDateTime(bt2c::DateTime {2026, 11, 1, 1, 30}) == 1'793'511'000);
     }
 
     SECTION("Date/time which doesn't exist (start of DST): start of DST")
     {
         /* 2026-03-08 03:00 EDT, that is, 2026-03-08T07:00:00Z */
-        CHECK(tz.secFromDateTime(bt2c::DateTime {2026, 3, 8, 2, 30}) == 1772953200);
+        CHECK(tz.secFromDateTime(bt2c::DateTime {2026, 3, 8, 2, 30}) == 1'772'953'200);
     }
 }
 
@@ -311,13 +311,13 @@ TEST_CASE("`bt2c::Tz` with a named time zone having negative DST")
     SECTION("Date/time which occurs twice (end of IST): first occurrence")
     {
         /* 2026-10-25 01:30 IST, that is, 2026-10-25T00:30:00Z */
-        CHECK(tz->secFromDateTime(bt2c::DateTime {2026, 10, 25, 1, 30}) == 1792888200);
+        CHECK(tz->secFromDateTime(bt2c::DateTime {2026, 10, 25, 1, 30}) == 1'792'888'200);
     }
 
     SECTION("Date/time which doesn't exist (start of IST): start of IST")
     {
         /* 2026-03-29 02:00 IST, that is, 2026-03-29T01:00:00Z */
-        CHECK(tz->secFromDateTime(bt2c::DateTime {2026, 3, 29, 1, 30}) == 1774746000);
+        CHECK(tz->secFromDateTime(bt2c::DateTime {2026, 3, 29, 1, 30}) == 1'774'746'000);
     }
 }
 

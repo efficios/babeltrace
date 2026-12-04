@@ -183,7 +183,7 @@ TEST_CASE("bt2c::SafeInt::asU*()/bt2c::SafeInt::asS*() throws when the value doe
     CHECK_THROWS_WITH(bt2c::SafeS64 {-1}.asU32(), "`-1` doesn't fit a 32-bit unsigned integer");
     CHECK_THROWS_WITH(bt2c::SafeS8 {-1}.asU64(), "`-1` doesn't fit a 64-bit unsigned integer");
     CHECK_THROWS_WITH(bt2c::SafeU16 {128U}.asS8(), "`128` doesn't fit an 8-bit signed integer");
-    CHECK_THROWS_WITH(bt2c::SafeU32 {32768U}.asS16(),
+    CHECK_THROWS_WITH(bt2c::SafeU32 {32'768U}.asS16(),
                       "`32768` doesn't fit a 16-bit signed integer");
     CHECK_THROWS_WITH(bt2c::SafeS64 {i64Min}.asS32(),
                       "`-9223372036854775808` doesn't fit a 32-bit signed integer");

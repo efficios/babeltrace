@@ -79,12 +79,12 @@ TEST_CASE("bt2c::clkCyclesFromNs() at 1 GHz is exact beyond `double` precision")
 TEST_CASE("bt2c::clkCyclesFromNs() above 1 GHz")
 {
     CHECK(bt2c::clkCyclesFromNs(2'000'000'000, 1) == 2);
-    CHECK(bt2c::clkCyclesFromNs(2'000'000'000, 500) == 1'000);
+    CHECK(bt2c::clkCyclesFromNs(2'000'000'000, 500) == 1000);
 }
 
 TEST_CASE("bt2c::clkCyclesFromNs() below 1 GHz")
 {
-    CHECK(bt2c::clkCyclesFromNs(1'000, 1'000'000) == 1);
+    CHECK(bt2c::clkCyclesFromNs(1000, 1'000'000) == 1);
     CHECK(bt2c::clkCyclesFromNs(1, 1'000'000'000) == 1);
     CHECK(bt2c::clkCyclesFromNs(1, 3'000'000'000) == 3);
 }
@@ -92,10 +92,10 @@ TEST_CASE("bt2c::clkCyclesFromNs() below 1 GHz")
 TEST_CASE("bt2c::clkCyclesFromNs() truncates a fractional cycle count")
 {
     /* 0.5 cycle */
-    CHECK(bt2c::clkCyclesFromNs(1'000, 500'000) == 0);
+    CHECK(bt2c::clkCyclesFromNs(1000, 500'000) == 0);
 
     /* 1.5 cycles */
-    CHECK(bt2c::clkCyclesFromNs(1'000, 1'500'000) == 1);
+    CHECK(bt2c::clkCyclesFromNs(1000, 1'500'000) == 1);
 
     /* 2.5 cycles */
     CHECK(bt2c::clkCyclesFromNs(1, 2'500'000'000) == 2);
@@ -149,8 +149,8 @@ TEST_CASE("bt2c::clkOffsetFromSecNs() with negative seconds")
 TEST_CASE("bt2c::clkOffsetFromSecNs() converts the ns remainder to cycles at the frequency")
 {
     checkClkOffset(bt2c::clkOffsetFromSecNs(2'000'000'000, 0, 250), 0, 500);
-    checkClkOffset(bt2c::clkOffsetFromSecNs(1'000, 0, 500'000'000), 0, 500);
-    checkClkOffset(bt2c::clkOffsetFromSecNs(1'000, 0, 1'500'000'000), 1, 500);
+    checkClkOffset(bt2c::clkOffsetFromSecNs(1000, 0, 500'000'000), 0, 500);
+    checkClkOffset(bt2c::clkOffsetFromSecNs(1000, 0, 1'500'000'000), 1, 500);
 }
 
 TEST_CASE("bt2c::clkOffsetFromSecNs() reaches the extreme seconds")
@@ -171,25 +171,25 @@ TEST_CASE("bt2c::clkOffsetFromSecNs() fails when the seconds don't fit")
 
 TEST_CASE("bt2c::normalizeClkOffset() leaves a sub-frequency cycle count untouched")
 {
-    checkClkOffset(bt2c::normalizeClkOffset(1'000, bt2c::ClkOffset {5, 999}), 5, 999);
-    checkClkOffset(bt2c::normalizeClkOffset(1'000, bt2c::ClkOffset {5, 0}), 5, 0);
+    checkClkOffset(bt2c::normalizeClkOffset(1000, bt2c::ClkOffset {5, 999}), 5, 999);
+    checkClkOffset(bt2c::normalizeClkOffset(1000, bt2c::ClkOffset {5, 0}), 5, 0);
 }
 
 TEST_CASE("bt2c::normalizeClkOffset() carries exactly one second")
 {
-    checkClkOffset(bt2c::normalizeClkOffset(1'000, bt2c::ClkOffset {5, 1'000}), 6, 0);
+    checkClkOffset(bt2c::normalizeClkOffset(1000, bt2c::ClkOffset {5, 1000}), 6, 0);
 }
 
 TEST_CASE("bt2c::normalizeClkOffset() carries several whole seconds")
 {
-    checkClkOffset(bt2c::normalizeClkOffset(1'000, bt2c::ClkOffset {5, 2'500}), 7, 500);
+    checkClkOffset(bt2c::normalizeClkOffset(1000, bt2c::ClkOffset {5, 2500}), 7, 500);
     checkClkOffset(bt2c::normalizeClkOffset(1'000'000'000, bt2c::ClkOffset {0, 3'500'000'000}), 3,
                    500'000'000);
 }
 
 TEST_CASE("bt2c::normalizeClkOffset() with negative seconds")
 {
-    checkClkOffset(bt2c::normalizeClkOffset(1'000, bt2c::ClkOffset {-5, 2'500}), -3, 500);
+    checkClkOffset(bt2c::normalizeClkOffset(1000, bt2c::ClkOffset {-5, 2500}), -3, 500);
 }
 
 TEST_CASE("bt2c::normalizeClkOffset() at 1 Hz turns every cycle into a second")
@@ -201,14 +201,13 @@ TEST_CASE("bt2c::normalizeClkOffset() at 1 Hz turns every cycle into a second")
 TEST_CASE("bt2c::normalizeClkOffset() reaches the extreme seconds")
 {
     checkClkOffset(bt2c::normalizeClkOffset(1, bt2c::ClkOffset {0, s64Max}), s64Max, 0);
-    checkClkOffset(bt2c::normalizeClkOffset(1'000, bt2c::ClkOffset {s64Max - 1, 1'999}), s64Max,
-                   999);
+    checkClkOffset(bt2c::normalizeClkOffset(1000, bt2c::ClkOffset {s64Max - 1, 1999}), s64Max, 999);
     checkClkOffset(bt2c::normalizeClkOffset(2, bt2c::ClkOffset {s64Min, u64Max}), -1, 1);
 }
 
 TEST_CASE("bt2c::normalizeClkOffset() fails when the seconds don't fit")
 {
-    CHECK_THROWS_AS(bt2c::normalizeClkOffset(1'000, bt2c::ClkOffset {s64Max, 1'000}),
+    CHECK_THROWS_AS(bt2c::normalizeClkOffset(1000, bt2c::ClkOffset {s64Max, 1000}),
                     bt2c::OverflowError);
     CHECK_THROWS_AS(bt2c::normalizeClkOffset(1, bt2c::ClkOffset {s64Max, 1}), bt2c::OverflowError);
 }

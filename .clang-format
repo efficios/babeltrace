@@ -122,6 +122,9 @@ IndentWrappedFunctionNames: false
 InsertBraces: true
 InsertNewlineAtEOF: true
 InsertTrailingCommas: None
+IntegerLiteralSeparator:
+  Decimal: 3
+  DecimalMinDigits: 5
 KeepEmptyLines:
   AtEndOfFile: false
   AtStartOfBlock: false

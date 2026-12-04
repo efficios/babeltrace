@@ -673,22 +673,22 @@ TEST_CASE("{fmt} formatting of `bt2c::BitDataLen` in bits")
 {
     CHECK(fmt::format("{:b}", 0_bits) == "0b");
     CHECK(fmt::format("{:b}", 923_bits) == "923b");
-    CHECK(fmt::format("{:b}", 283492_bits) == "283492b");
+    CHECK(fmt::format("{:b}", 283'492_bits) == "283492b");
     CHECK(fmt::format("{:b}", bt2c::BitDataLen::fromBytes(1_bytes)) == "8b");
-    CHECK(fmt::format("{:b}", bt2c::BitDataLen::fromBytes(1234567890_bytes)) == "9876543120b");
+    CHECK(fmt::format("{:b}", bt2c::BitDataLen::fromBytes(1'234'567'890_bytes)) == "9876543120b");
 }
 
 TEST_CASE("{fmt} formatting of `bt2c::BitDataLen` in bytes")
 {
     CHECK(fmt::format("{:B}", 0_bits) == "0B");
-    CHECK(fmt::format("{:B}", bt2c::BitDataLen::fromBytes(193932_bytes)) == "193932B");
+    CHECK(fmt::format("{:B}", bt2c::BitDataLen::fromBytes(193'932_bytes)) == "193932B");
     CHECK(fmt::format("{:B}", 8_bits) == "1B");
 }
 
 TEST_CASE("{fmt} formatting of `bt2c::BitDataLen` in bytes with extra bits")
 {
     CHECK(fmt::format("{:B}", 3_bits) == "0B+3b");
-    CHECK(fmt::format("{:B}", bt2c::BitDataLen::fromBytes(193932_bytes) + 5_bits) == "193932B+5b");
+    CHECK(fmt::format("{:B}", bt2c::BitDataLen::fromBytes(193'932_bytes) + 5_bits) == "193932B+5b");
 }
 
 TEST_CASE("{fmt} human-readable formatting of an exact `bt2c::BitDataLen`")
@@ -736,7 +736,7 @@ TEST_CASE("{fmt} human-readable formatting of the maximum `bt2c::BitDataLen`")
 TEST_CASE("{fmt} formatting of `bt2c::BitDataLen` without a format specifier")
 {
     CHECK(fmt::format("{}", 0_bits) == "0B");
-    CHECK(fmt::format("{}", bt2c::BitDataLen::fromBytes(193932_bytes)) == "193932B");
+    CHECK(fmt::format("{}", bt2c::BitDataLen::fromBytes(193'932_bytes)) == "193932B");
     CHECK(fmt::format("{}", bt2c::BitDataLen::fromBytes(1687_bytes) + 5_bits) == "1687B+5b");
     CHECK(fmt::format("{}", 3_bits) == "0B+3b");
 }
@@ -750,7 +750,7 @@ TEST_CASE("{fmt} formatting of `bt2c::BitDataLen` with an invalid format specifi
 TEST_CASE("{fmt} formatting of `bt2c::ByteDataLen` in bytes")
 {
     CHECK(fmt::format("{:B}", 0_bytes) == "0B");
-    CHECK(fmt::format("{:B}", 193932_bytes) == "193932B");
+    CHECK(fmt::format("{:B}", 193'932_bytes) == "193932B");
     CHECK(fmt::format("{:B}", 1_KiBytes) == "1024B");
 }
 
@@ -785,7 +785,7 @@ TEST_CASE("{fmt} human-readable formatting of a `bt2c::ByteDataLen` near a unit 
 TEST_CASE("{fmt} formatting of `bt2c::ByteDataLen` without a format specifier")
 {
     CHECK(fmt::format("{}", 0_bytes) == "0B");
-    CHECK(fmt::format("{}", 193932_bytes) == "193932B");
+    CHECK(fmt::format("{}", 193'932_bytes) == "193932B");
 }
 
 TEST_CASE("{fmt} formatting of `bt2c::ByteDataLen` in bits")
@@ -795,8 +795,8 @@ TEST_CASE("{fmt} formatting of `bt2c::ByteDataLen` in bits")
     CHECK(fmt::format("{:b}", 2_bytes) == "16b");
     CHECK(fmt::format("{:b}", 9_bytes) == "72b");
     CHECK(fmt::format("{:b}", 19_bytes) == "152b");
-    CHECK(fmt::format("{:b}", 193932_bytes) == "1551456b");
-    CHECK(fmt::format("{:b}", 1234567890_bytes) == "9876543120b");
+    CHECK(fmt::format("{:b}", 193'932_bytes) == "1551456b");
+    CHECK(fmt::format("{:b}", 1'234'567'890_bytes) == "9876543120b");
 }
 
 TEST_CASE("{fmt} formatting of `bt2c::ByteDataLen` in bits doesn't overflow")

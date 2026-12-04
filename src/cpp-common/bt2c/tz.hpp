@@ -104,7 +104,7 @@ public:
      */
     static Tz createFixedOffset(const int offsetSec) noexcept
     {
-        BT_ASSERT_DBG(offsetSec > -86400 && offsetSec < 86400);
+        BT_ASSERT_DBG(offsetSec > -86'400 && offsetSec < 86'400);
         return Tz {Kind::FixedOffset, offsetSec};
     }
 

@@ -1985,7 +1985,7 @@ static enum bt_config_cli_args_status bt_config_run_from_args(int argc, const ch
         goto error;
     }
 
-    cfg->cmd_data.run.retry_duration_us = 100000;
+    cfg->cmd_data.run.retry_duration_us = 100'000;
     cfg->cmd_data.run.allow_mip_0 = true;
     cfg->cmd_data.run.allow_mip_1 = true;
     cur_base_params = bt_value_map_create();

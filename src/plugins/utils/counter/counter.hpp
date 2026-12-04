@@ -83,7 +83,7 @@ private:
 
     std::uint64_t _mLastPrintedTotal = -1ULL;
     std::uint64_t _mAt = 0;
-    std::uint64_t _mStep = 10000;
+    std::uint64_t _mStep = 10'000;
     bool _mHideZero = false;
     bt2::MessageIterator::Shared _mMsgIter;
 };

@@ -481,7 +481,7 @@ void addClkClsPreCondsTriggers(CondTriggers& triggers)
         [](const auto selfComp) {
             /* Default frequency is 1 GHz; provide an equal offset (cycles) */
             bt_clock_class_set_offset(selfComp.createClockClass()->libObjPtr(), 0,
-                                      UINT64_C(1000000000));
+                                      UINT64_C(1'000'000'000));
         },
         "clock-class-set-offset:offset-cycles-lt-frequency");
 

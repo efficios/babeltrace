@@ -64,8 +64,8 @@ TEMPLATE_TEST_CASE_SIG(
 TEMPLATE_TEST_CASE_SIG(
     "bt2c::littleEndianToNative() and bt2c::bigEndianToNative() sign-extend the byte-swapped result of a signed value",
     "[endian]", ((typename T, std::int64_t ValV, std::int64_t SwappedV), T, ValV, SwappedV),
-    (std::int16_t, 0x00ff, -256), (std::int32_t, 0x000000ff, -16777216),
-    (std::int64_t, 0x00000000000000ff, -72057594037927936LL))
+    (std::int16_t, 0x00ff, -256), (std::int32_t, 0x000000ff, -16'777'216),
+    (std::int64_t, 0x00000000000000ff, -72'057'594'037'927'936LL))
 {
     const auto val = static_cast<T>(ValV);
     const auto swapped = static_cast<T>(SwappedV);

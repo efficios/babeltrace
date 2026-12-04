@@ -73,13 +73,13 @@ TEST_CASE("Boolean value")
 TEST_CASE("Unsigned integer value")
 {
     testScalarValue<bt2::UnsignedIntegerValue>(bt2::ValueType::UnsignedInteger, std::uint64_t {0},
-                                               std::uint64_t {98765}, std::uint64_t {321456987});
+                                               std::uint64_t {98'765}, std::uint64_t {321'456'987});
 }
 
 TEST_CASE("Signed integer value")
 {
     testScalarValue<bt2::SignedIntegerValue>(bt2::ValueType::SignedInteger, std::int64_t {0},
-                                             std::int64_t {98765}, std::int64_t {-321456987});
+                                             std::int64_t {98'765}, std::int64_t {-321'456'987});
 }
 
 TEST_CASE("Real value")
@@ -179,8 +179,8 @@ TEST_CASE("Array value: append raw values")
     const auto arrayObj = bt2::ArrayValue::create();
 
     arrayObj->append(false);
-    arrayObj->append(std::uint64_t {98765});
-    arrayObj->append(std::int64_t {-10101});
+    arrayObj->append(std::uint64_t {98'765});
+    arrayObj->append(std::int64_t {-10'101});
     arrayObj->append(2.49578);
     arrayObj->append("bt_value");
     REQUIRE(arrayObj->length() == 5);
@@ -188,9 +188,9 @@ TEST_CASE("Array value: append raw values")
     REQUIRE((*arrayObj)[0].isBool());
     CHECK_FALSE(*(*arrayObj)[0].asBool());
     REQUIRE((*arrayObj)[1].isUnsignedInteger());
-    CHECK(*(*arrayObj)[1].asUnsignedInteger() == 98765);
+    CHECK(*(*arrayObj)[1].asUnsignedInteger() == 98'765);
     REQUIRE((*arrayObj)[2].isSignedInteger());
-    CHECK(*(*arrayObj)[2].asSignedInteger() == -10101);
+    CHECK(*(*arrayObj)[2].asSignedInteger() == -10'101);
     REQUIRE((*arrayObj)[3].isReal());
     CHECK(*(*arrayObj)[3].asReal() == 2.49578);
     REQUIRE((*arrayObj)[4].isString());
@@ -227,8 +227,8 @@ TEST_CASE("Array value: create with elements")
     const auto elemObj = bt2::createValue("elem");
     const auto arrayObj = bt2::ArrayValue::create({
         false,
-        std::uint64_t {98765},
-        std::int64_t {-52222},
+        std::uint64_t {98'765},
+        std::int64_t {-52'222},
         -17.34,
         "yeah",
         *elemObj,
@@ -238,9 +238,9 @@ TEST_CASE("Array value: create with elements")
     REQUIRE((*arrayObj)[0].isBool());
     CHECK_FALSE(*(*arrayObj)[0].asBool());
     REQUIRE((*arrayObj)[1].isUnsignedInteger());
-    CHECK(*(*arrayObj)[1].asUnsignedInteger() == 98765);
+    CHECK(*(*arrayObj)[1].asUnsignedInteger() == 98'765);
     REQUIRE((*arrayObj)[2].isSignedInteger());
-    CHECK(*(*arrayObj)[2].asSignedInteger() == -52222);
+    CHECK(*(*arrayObj)[2].asSignedInteger() == -52'222);
     REQUIRE((*arrayObj)[3].isReal());
     CHECK(*(*arrayObj)[3].asReal() == -17.34);
     REQUIRE((*arrayObj)[4].isString());
@@ -262,8 +262,8 @@ TEST_CASE("Map value: insert and access value objects directly")
 {
     const auto mapObj = bt2::MapValue::create();
 
-    mapObj->insert("uint", *bt2::createValue(std::uint64_t {19457}));
-    mapObj->insert("int", *bt2::createValue(std::int64_t {-12345}));
+    mapObj->insert("uint", *bt2::createValue(std::uint64_t {19'457}));
+    mapObj->insert("int", *bt2::createValue(std::int64_t {-12'345}));
     mapObj->insert("real", *bt2::createValue(5.444));
     mapObj->insert("bool", *bt2::createValue(false));
     mapObj->insert("null", bt2::NullValue {});
@@ -282,7 +282,7 @@ TEST_CASE("Map value: insert and access value objects directly")
 
         REQUIRE(obj);
         REQUIRE(obj->isUnsignedInteger());
-        CHECK(*obj->asUnsignedInteger() == 19457);
+        CHECK(*obj->asUnsignedInteger() == 19'457);
     }
 
     {
@@ -290,7 +290,7 @@ TEST_CASE("Map value: insert and access value objects directly")
 
         REQUIRE(obj);
         REQUIRE(obj->isSignedInteger());
-        CHECK(*obj->asSignedInteger() == -12345);
+        CHECK(*obj->asSignedInteger() == -12'345);
     }
 
     {
@@ -322,12 +322,12 @@ TEST_CASE("Map value: insert the current value of an entry")
     const auto mapObj = bt2::MapValue::create();
 
     /* The map value holds the only reference on the value of its entry */
-    mapObj->insert("int", *bt2::createValue(std::int64_t {-12345}));
+    mapObj->insert("int", *bt2::createValue(std::int64_t {-12'345}));
     mapObj->insert("int", *(*mapObj)["int"]);
     CHECK(mapObj->length() == 1);
     REQUIRE((*mapObj)["int"]);
     REQUIRE((*mapObj)["int"]->isSignedInteger());
-    CHECK(*(*mapObj)["int"]->asSignedInteger() == -12345);
+    CHECK(*(*mapObj)["int"]->asSignedInteger() == -12'345);
 }
 
 TEST_CASE("Map value: insert raw values")
@@ -335,14 +335,14 @@ TEST_CASE("Map value: insert raw values")
     const auto mapObj = bt2::MapValue::create();
 
     mapObj->insert("bool", true);
-    mapObj->insert("int", std::int64_t {98765});
+    mapObj->insert("int", std::int64_t {98'765});
     mapObj->insert("real", -49.0001);
     mapObj->insert("string", "bt_value");
     CHECK(mapObj->length() == 4);
     REQUIRE((*mapObj)["bool"]->isBool());
     CHECK(*(*mapObj)["bool"]->asBool());
     REQUIRE((*mapObj)["int"]->isSignedInteger());
-    CHECK(*(*mapObj)["int"]->asSignedInteger() == 98765);
+    CHECK(*(*mapObj)["int"]->asSignedInteger() == 98'765);
     REQUIRE((*mapObj)["real"]->isReal());
     CHECK(*(*mapObj)["real"]->asReal() == -49.0001);
     REQUIRE((*mapObj)["string"]->isString());
@@ -379,8 +379,8 @@ TEST_CASE("Map value: create with entries")
     const auto valObj = bt2::createValue("val");
     const auto mapObj = bt2::MapValue::create({
         {"bool", true},
-        {"uint", std::uint64_t {19457}},
-        {"int", std::int64_t {-12345}},
+        {"uint", std::uint64_t {19'457}},
+        {"int", std::int64_t {-12'345}},
         {"real", 5.444},
         {"string", "bt2"},
         {"obj", *valObj},
@@ -390,9 +390,9 @@ TEST_CASE("Map value: create with entries")
     REQUIRE((*mapObj)["bool"]->isBool());
     CHECK(*(*mapObj)["bool"]->asBool());
     REQUIRE((*mapObj)["uint"]->isUnsignedInteger());
-    CHECK(*(*mapObj)["uint"]->asUnsignedInteger() == 19457);
+    CHECK(*(*mapObj)["uint"]->asUnsignedInteger() == 19'457);
     REQUIRE((*mapObj)["int"]->isSignedInteger());
-    CHECK(*(*mapObj)["int"]->asSignedInteger() == -12345);
+    CHECK(*(*mapObj)["int"]->asSignedInteger() == -12'345);
     REQUIRE((*mapObj)["real"]->isReal());
     CHECK(*(*mapObj)["real"]->asReal() == 5.444);
     REQUIRE((*mapObj)["string"]->isString());

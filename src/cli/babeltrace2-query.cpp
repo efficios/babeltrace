@@ -60,7 +60,7 @@ bt_query_executor_query_status cli_query(const bt_component_class *comp_cls, con
             goto ok;
         case BT_QUERY_EXECUTOR_QUERY_STATUS_AGAIN:
         {
-            const uint64_t sleep_time_us = 100000;
+            const uint64_t sleep_time_us = 100'000;
 
             if (interrupter && bt_interrupter_is_set(interrupter)) {
                 set_fail_reason(fail_reason, "interrupted by user");

@@ -41,9 +41,9 @@ extern "C" {
 #define METADATA_LINE_SIZE            512
 #define SEQUENCE_TEST_LENGTH          10
 #define ARRAY_TEST_LENGTH             5
-#define PACKET_RESIZE_TEST_DEF_LENGTH 100000
+#define PACKET_RESIZE_TEST_DEF_LENGTH 100'000
 
-#define DEFAULT_CLOCK_FREQ        1000000000
+#define DEFAULT_CLOCK_FREQ        1'000'000'000
 #define DEFAULT_CLOCK_PRECISION   1
 #define DEFAULT_CLOCK_OFFSET      0
 #define DEFAULT_CLOCK_OFFSET_S    0
@@ -147,8 +147,8 @@ static void append_simple_event(struct bt_ctf_stream_class *stream_class,
     REQUIRE(bt_ctf_field_type_floating_point_get_exponent_digits(float_type) == 11);
     REQUIRE(bt_ctf_field_type_floating_point_get_mantissa_digits(float_type) == 53);
 
-    REQUIRE(bt_ctf_field_type_enumeration_add_mapping(enum_type, mapping_name_negative_test, -12345,
-                                                      0) == 0);
+    REQUIRE(bt_ctf_field_type_enumeration_add_mapping(enum_type, mapping_name_negative_test,
+                                                      -12'345, 0) == 0);
     REQUIRE(bt_ctf_field_type_enumeration_add_mapping(enum_type, "escaping; \"test\"", 1, 1) == 0);
     REQUIRE(bt_ctf_field_type_enumeration_add_mapping(enum_type, "\tanother \'escaping\'\n test\"",
                                                       2, 4) == 0);
@@ -158,7 +158,7 @@ static void append_simple_event(struct bt_ctf_stream_class *stream_class,
     REQUIRE(bt_ctf_field_type_enumeration_add_mapping(enum_type, mapping_name_test, 43, 51) == 0);
     REQUIRE(bt_ctf_field_type_enumeration_add_mapping(enum_type, "something", -500, -400) == 0);
     REQUIRE(bt_ctf_field_type_enumeration_add_mapping(enum_type, mapping_name_test, -54, -55));
-    bt_ctf_field_type_enumeration_add_mapping(enum_type, "another entry", -42000, -13000);
+    bt_ctf_field_type_enumeration_add_mapping(enum_type, "another entry", -42'000, -13'000);
 
     REQUIRE(bt_ctf_event_class_add_field(simple_event_class, enum_type, "enum_field") == 0);
 
@@ -503,9 +503,9 @@ static void append_complex_event(struct bt_ctf_stream_class *stream_class,
     bt_ctf_object_put_ref(uint_35_field);
 
     int_16_field = bt_ctf_event_get_payload(event, "int_16");
-    bt_ctf_field_integer_signed_set_value(int_16_field, -12345);
+    bt_ctf_field_integer_signed_set_value(int_16_field, -12'345);
     REQUIRE(bt_ctf_field_integer_signed_get_value(int_16_field, &ret_signed_int) == 0);
-    REQUIRE(ret_signed_int == -12345);
+    REQUIRE(ret_signed_int == -12'345);
     bt_ctf_object_put_ref(int_16_field);
 
     complex_structure_field = bt_ctf_event_get_payload(event, "complex_structure");
@@ -631,8 +631,8 @@ TEST_CASE("CTF writer: field types")
     REQUIRE(bt_ctf_field_type_integer_set_base(uint_12_type, BT_CTF_INTEGER_BASE_UNKNOWN));
     REQUIRE(bt_ctf_field_type_integer_set_base(uint_12_type, BT_CTF_INTEGER_BASE_OCTAL) == 0);
     REQUIRE(bt_ctf_field_type_integer_set_base(uint_12_type, BT_CTF_INTEGER_BASE_HEXADECIMAL) == 0);
-    REQUIRE(bt_ctf_field_type_integer_set_base(uint_12_type, (enum bt_ctf_integer_base) 457417));
-    REQUIRE(bt_ctf_field_type_integer_set_signed(uint_12_type, 952835) == 0);
+    REQUIRE(bt_ctf_field_type_integer_set_base(uint_12_type, (enum bt_ctf_integer_base) 457'417));
+    REQUIRE(bt_ctf_field_type_integer_set_signed(uint_12_type, 952'835) == 0);
     REQUIRE(bt_ctf_field_type_integer_set_signed(uint_12_type, 0) == 0);
     REQUIRE(bt_ctf_field_type_integer_get_size(uint_12_type) == 12);
     REQUIRE(bt_ctf_field_type_integer_get_signed(uint_12_type) == 0);
@@ -723,8 +723,8 @@ TEST_CASE("CTF writer: field types")
     REQUIRE(bt_ctf_field_type_integer_set_signed(uint_12_type, 0));
 
     /* Check overflows are properly tested for */
-    REQUIRE(bt_ctf_field_integer_signed_set_value(int_16, -32768) == 0);
-    REQUIRE(bt_ctf_field_integer_signed_set_value(int_16, 32767) == 0);
+    REQUIRE(bt_ctf_field_integer_signed_set_value(int_16, -32'768) == 0);
+    REQUIRE(bt_ctf_field_integer_signed_set_value(int_16, 32'767) == 0);
     REQUIRE(bt_ctf_field_integer_signed_set_value(int_16, -42) == 0);
 
     REQUIRE(bt_ctf_field_integer_unsigned_set_value(uint_12, 4095) == 0);
@@ -1220,7 +1220,7 @@ TEST_CASE("CTF writer: clock utils")
     REQUIRE(!ret);
     ret = bt_ctf_clock_set_offset(clock, 1000);
     REQUIRE(!ret);
-    ret = bt_ctf_clock_set_frequency(clock, 1000000000);
+    ret = bt_ctf_clock_set_frequency(clock, 1'000'000'000);
     REQUIRE(!ret);
     ret = bt_ctf_clock_set_frequency(clock, 1534);
     REQUIRE(!ret);
@@ -1238,9 +1238,9 @@ TEST_CASE("CTF writer: full")
     const char *clock_description = "This is a test clock";
     const char *returned_clock_name;
     const char *returned_clock_description;
-    const uint64_t frequency = 1123456789;
-    const int64_t offset_s = 13515309;
-    const int64_t offset = 1234567;
+    const uint64_t frequency = 1'123'456'789;
+    const int64_t offset_s = 13'515'309;
+    const int64_t offset = 1'234'567;
     int64_t get_offset_s, get_offset;
     const uint64_t precision = 10;
     const int is_absolute = 0xFF;
@@ -1295,9 +1295,9 @@ TEST_CASE("CTF writer: full")
     REQUIRE(bt_ctf_writer_add_environment_field(writer, "test_field", NULL));
 
     /* Test bt_ctf_trace_set_environment_field_integer */
-    REQUIRE(bt_ctf_trace_set_environment_field_integer(NULL, "test_env_int", -194875));
-    REQUIRE(bt_ctf_trace_set_environment_field_integer(trace, NULL, -194875));
-    REQUIRE(!bt_ctf_trace_set_environment_field_integer(trace, "test_env_int", -164973));
+    REQUIRE(bt_ctf_trace_set_environment_field_integer(NULL, "test_env_int", -194'875));
+    REQUIRE(bt_ctf_trace_set_environment_field_integer(trace, NULL, -194'875));
+    REQUIRE(!bt_ctf_trace_set_environment_field_integer(trace, "test_env_int", -164'973));
 
     /* Test bt_ctf_trace_set_environment_field_string */
     REQUIRE(bt_ctf_trace_set_environment_field_string(NULL, "test_env_str", "yeah"));
@@ -1306,7 +1306,7 @@ TEST_CASE("CTF writer: full")
     REQUIRE(!bt_ctf_trace_set_environment_field_string(trace, "test_env_str", "oh yeah"));
 
     /* Test environment field replacement */
-    REQUIRE(!bt_ctf_trace_set_environment_field_integer(trace, "test_env_int", 654321));
+    REQUIRE(!bt_ctf_trace_set_environment_field_integer(trace, "test_env_int", 654'321));
 
     REQUIRE(bt_ctf_writer_add_environment_field(writer, "sysname", name.sysname) == 0);
     REQUIRE(bt_ctf_writer_add_environment_field(writer, "nodename", name.nodename) == 0);
@@ -1535,7 +1535,7 @@ TEST_CASE("CTF writer: full")
         bt_ctf_field_structure_get_field_by_name(packet_header, "custom_trace_packet_header_field");
     REQUIRE(packet_header_field);
     ret_field_type = bt_ctf_field_get_type(packet_header_field);
-    REQUIRE(!bt_ctf_field_integer_unsigned_set_value(packet_header_field, 54321));
+    REQUIRE(!bt_ctf_field_integer_unsigned_set_value(packet_header_field, 54'321));
     REQUIRE(bt_ctf_stream_set_packet_header(stream1, NULL) < 0);
     REQUIRE(bt_ctf_stream_set_packet_header(NULL, packet_header) < 0);
     REQUIRE(bt_ctf_stream_set_packet_header(stream1, packet_header_field) < 0);

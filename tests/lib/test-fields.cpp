@@ -306,9 +306,9 @@ TEST_CASE("Unsigned integer field: set/get arbitrary value")
 {
     runWithField<bt2::UnsignedIntegerField>(createUIntFc,
                                             [](const bt2::UnsignedIntegerField field) {
-                                                field.value(123456789);
-                                                CHECK(field.value() == 123456789);
-                                                CHECK(*field == 123456789);
+                                                field.value(123'456'789);
+                                                CHECK(field.value() == 123'456'789);
+                                                CHECK(*field == 123'456'789);
                                             });
 }
 

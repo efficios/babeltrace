@@ -87,7 +87,7 @@ TEST_CASE("bt2c::parseJson() parses unsigned integers")
 {
     CHECK(parse("0")->asUInt().val() == 0);
     CHECK(parse("42")->asUInt().val() == 42);
-    CHECK(parse("1234567890")->asUInt().val() == 1234567890ULL);
+    CHECK(parse("1234567890")->asUInt().val() == 1'234'567'890ULL);
     CHECK(parse("18446744073709551615")->asUInt().val() ==
           std::numeric_limits<unsigned long long>::max());
 }

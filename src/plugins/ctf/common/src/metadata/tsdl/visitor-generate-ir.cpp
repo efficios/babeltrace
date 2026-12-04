@@ -3250,7 +3250,7 @@ static int auto_map_field_to_trace_clock_class(struct ctf_visitor_generate_ir *c
          */
         clock_class_to_map_to = ctf_clock_class_create();
         BT_ASSERT(clock_class_to_map_to);
-        clock_class_to_map_to->frequency = UINT64_C(1000000000);
+        clock_class_to_map_to->frequency = UINT64_C(1'000'000'000);
         g_string_assign(clock_class_to_map_to->name, "default");
         g_ptr_array_add(ctx->ctf_tc->clock_classes, clock_class_to_map_to);
         break;

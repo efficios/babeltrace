@@ -30,7 +30,7 @@
 
 #define ENV_BABELTRACE_WARN_COMMAND_NAME_DIRECTORY_CLASH                                           \
     "BABELTRACE_CLI_WARN_COMMAND_NAME_DIRECTORY_CLASH"
-#define NSEC_PER_SEC     1000000000LL
+#define NSEC_PER_SEC     1'000'000'000LL
 #define EXIT_INTERRUPTED 2
 
 enum bt_cmd_status

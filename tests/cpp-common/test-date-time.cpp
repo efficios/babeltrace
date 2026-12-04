@@ -198,8 +198,8 @@ TEST_CASE("`bt2c::Date` formatting")
 
     /* ISO 8601 expanded representation */
     CHECK(fmt::format("{}", bt2c::Date {-44, 3, 15}) == "-0044-03-15");
-    CHECK(fmt::format("{}", bt2c::Date {-12345, 3, 15}) == "-12345-03-15");
-    CHECK(fmt::format("{}", bt2c::Date {10000, 1, 1}) == "+10000-01-01");
+    CHECK(fmt::format("{}", bt2c::Date {-12'345, 3, 15}) == "-12345-03-15");
+    CHECK(fmt::format("{}", bt2c::Date {10'000, 1, 1}) == "+10000-01-01");
 }
 
 TEST_CASE("`bt2c::TimeOfDay` formatting")
