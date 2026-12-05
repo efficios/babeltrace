@@ -275,8 +275,8 @@ TEST_CASE("Bit array field: active flag labels match value")
         [](const bt2::TraceClass tc) {
             const auto fc = tc.createBitArrayFieldClass(8);
 
-            fc->addFlag("low", bt2::UnsignedIntegerRangeSet::create()->addRange(0, 0));
-            fc->addFlag("hi", bt2::UnsignedIntegerRangeSet::create()->addRange(7, 7));
+            fc->addFlag("low", *bt2::UnsignedIntegerRangeSet::create({{0, 0}}));
+            fc->addFlag("hi", *bt2::UnsignedIntegerRangeSet::create({{7, 7}}));
             return fc;
         },
         [](const bt2::BitArrayField field) {
@@ -377,9 +377,9 @@ TEST_CASE("Unsigned enumeration field: get labels for matching value")
         [](const bt2::TraceClass tc) {
             const auto fc = tc.createUnsignedEnumerationFieldClass();
 
-            fc->addMapping("zero", bt2::UnsignedIntegerRangeSet::create()->addRange(0, 0));
-            fc->addMapping("one-to-three", bt2::UnsignedIntegerRangeSet::create()->addRange(1, 3));
-            fc->addMapping("also-three", bt2::UnsignedIntegerRangeSet::create()->addRange(3, 3));
+            fc->addMapping("zero", *bt2::UnsignedIntegerRangeSet::create({{0, 0}}));
+            fc->addMapping("one-to-three", *bt2::UnsignedIntegerRangeSet::create({{1, 3}}));
+            fc->addMapping("also-three", *bt2::UnsignedIntegerRangeSet::create({{3, 3}}));
             return fc;
         },
         [](const bt2::UnsignedEnumerationField field) {
@@ -398,7 +398,7 @@ TEST_CASE("Unsigned enumeration field: no labels for unmapped value")
         [](const bt2::TraceClass tc) {
             const auto fc = tc.createUnsignedEnumerationFieldClass();
 
-            fc->addMapping("a", bt2::UnsignedIntegerRangeSet::create()->addRange(0, 0));
+            fc->addMapping("a", *bt2::UnsignedIntegerRangeSet::create({{0, 0}}));
             return fc;
         },
         [](const bt2::UnsignedEnumerationField field) {
@@ -413,9 +413,9 @@ TEST_CASE("Signed enumeration field: get labels for matching value")
         [](const bt2::TraceClass tc) {
             const auto fc = tc.createSignedEnumerationFieldClass();
 
-            fc->addMapping("neg", bt2::SignedIntegerRangeSet::create()->addRange(-10, -1));
-            fc->addMapping("zero", bt2::SignedIntegerRangeSet::create()->addRange(0, 0));
-            fc->addMapping("pos", bt2::SignedIntegerRangeSet::create()->addRange(1, 10));
+            fc->addMapping("neg", *bt2::SignedIntegerRangeSet::create({{-10, -1}}));
+            fc->addMapping("zero", *bt2::SignedIntegerRangeSet::create({{0, 0}}));
+            fc->addMapping("pos", *bt2::SignedIntegerRangeSet::create({{1, 10}}));
             return fc;
         },
         [](const bt2::SignedEnumerationField field) {
@@ -437,7 +437,7 @@ TEST_CASE("Signed enumeration field: no labels for unmapped value")
         [](const bt2::TraceClass tc) {
             const auto fc = tc.createSignedEnumerationFieldClass();
 
-            fc->addMapping("only", bt2::SignedIntegerRangeSet::create()->addRange(0, 0));
+            fc->addMapping("only", *bt2::SignedIntegerRangeSet::create({{0, 0}}));
             return fc;
         },
         [](const bt2::SignedEnumerationField field) {
@@ -847,9 +847,9 @@ TEST_CASE("Variant field (unsigned integer selector): selectOption() picks the o
             const auto variantFc = createUIntSelVariantFc(tc, *selFc);
 
             variantFc->appendOption("u", *tc.createUnsignedIntegerFieldClass(),
-                                    bt2::UnsignedIntegerRangeSet::create()->addRange(0, 0));
+                                    *bt2::UnsignedIntegerRangeSet::create({{0, 0}}));
             variantFc->appendOption("s", *tc.createSignedIntegerFieldClass(),
-                                    bt2::UnsignedIntegerRangeSet::create()->addRange(1, 1));
+                                    *bt2::UnsignedIntegerRangeSet::create({{1, 1}}));
 
             auto fc = tc.createStructureFieldClass();
 
@@ -877,9 +877,9 @@ TEST_CASE("Variant-with-signed-int-selector field: selectOption picks the option
             const auto variantFc = createSIntSelVariantFc(tc, *selFc);
 
             variantFc->appendOption("neg", *tc.createSignedIntegerFieldClass(),
-                                    bt2::SignedIntegerRangeSet::create()->addRange(-10, -1));
+                                    *bt2::SignedIntegerRangeSet::create({{-10, -1}}));
             variantFc->appendOption("pos", *tc.createUnsignedIntegerFieldClass(),
-                                    bt2::SignedIntegerRangeSet::create()->addRange(1, 10));
+                                    *bt2::SignedIntegerRangeSet::create({{1, 10}}));
 
             auto fc = tc.createStructureFieldClass();
 

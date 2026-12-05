@@ -9,6 +9,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <initializer_list>
 #include <type_traits>
 
 #include <babeltrace2/babeltrace.h>
@@ -66,20 +67,37 @@ public:
     using Value = typename Range::Value;
     using Iterator = BorrowedObjectIterator<CommonIntegerRangeSet>;
 
+    /* Range to add when creating an integer range set */
+    struct NewRange final
+    {
+        /* Lower bound of the range */
+        Value lower;
+
+        /* Upper bound of the range */
+        Value upper;
+    };
+
     explicit CommonIntegerRangeSet(LibObjT * const libObjPtr) noexcept
         : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
 
-    static Shared create()
+    static Shared create(const std::initializer_list<NewRange> ranges = {})
     {
-        return internal::sharedFromCreatedObjPtr<CommonIntegerRangeSet>(std::invoke([] {
-            if constexpr (_isUnsigned) {
-                return bt_integer_range_set_unsigned_create();
-            } else {
-                return bt_integer_range_set_signed_create();
-            }
-        }));
+        const auto rangeSet =
+            internal::sharedFromCreatedObjPtr<CommonIntegerRangeSet>(std::invoke([] {
+                if constexpr (_isUnsigned) {
+                    return bt_integer_range_set_unsigned_create();
+                } else {
+                    return bt_integer_range_set_signed_create();
+                }
+            }));
+
+        for (const auto& range : ranges) {
+            rangeSet->addRange(range.lower, range.upper);
+        }
+
+        return rangeSet;
     }
 
     /*

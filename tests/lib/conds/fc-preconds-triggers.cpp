@@ -135,13 +135,11 @@ void addVariantWithIntSelAppendOptionTriggers(CondTriggers& triggers)
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
             const auto varFc = createIntSelVariantFc<SignednessV>(*traceCls);
-            const auto ranges1 = Funcs::RangeSet::create();
-            const auto ranges2 = Funcs::RangeSet::create();
 
-            ranges1->addRange(0, 10);
-            ranges2->addRange(5, 15);
-            varFc->appendOption("a", *Funcs::createFc(*traceCls), *ranges1);
-            varFc->appendOption("b", *Funcs::createFc(*traceCls), *ranges2);
+            varFc->appendOption("a", *Funcs::createFc(*traceCls),
+                                *Funcs::RangeSet::create({{0, 10}}));
+            varFc->appendOption("b", *Funcs::createFc(*traceCls),
+                                *Funcs::RangeSet::create({{5, 15}}));
         },
         condId("ranges-do-not-overlap"));
 
@@ -150,11 +148,10 @@ void addVariantWithIntSelAppendOptionTriggers(CondTriggers& triggers)
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
             const auto varFc = createIntSelVariantFc<SignednessV>(*traceCls);
-            const auto ranges = Funcs::RangeSet::create();
 
-            ranges->addRange(0, 0);
             traceCls->createStructureFieldClass()->appendMember("v", *varFc);
-            varFc->appendOption("x", *Funcs::createFc(*traceCls), *ranges);
+            varFc->appendOption("x", *Funcs::createFc(*traceCls),
+                                *Funcs::RangeSet::create({{0, 0}}));
         },
         condId("not-frozen:field-class"));
 
@@ -163,13 +160,11 @@ void addVariantWithIntSelAppendOptionTriggers(CondTriggers& triggers)
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
             const auto varFc = createIntSelVariantFc<SignednessV>(*traceCls);
-            const auto ranges1 = Funcs::RangeSet::create();
-            const auto ranges2 = Funcs::RangeSet::create();
 
-            ranges1->addRange(0, 0);
-            ranges2->addRange(1, 1);
-            varFc->appendOption("dup", *Funcs::createFc(*traceCls), *ranges1);
-            varFc->appendOption("dup", *Funcs::createFc(*traceCls), *ranges2);
+            varFc->appendOption("dup", *Funcs::createFc(*traceCls),
+                                *Funcs::RangeSet::create({{0, 0}}));
+            varFc->appendOption("dup", *Funcs::createFc(*traceCls),
+                                *Funcs::RangeSet::create({{1, 1}}));
         },
         condId("variant-field-class-option-name-is-unique"));
 
@@ -178,12 +173,11 @@ void addVariantWithIntSelAppendOptionTriggers(CondTriggers& triggers)
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
             const auto memberFc = Funcs::createFc(*traceCls);
-            const auto ranges = Funcs::RangeSet::create();
             const auto structFc = traceCls->createStructureFieldClass();
 
-            ranges->addRange(0, 0);
             structFc->appendMember("m", *memberFc);
-            createIntSelVariantFc<SignednessV>(*traceCls)->appendOption("x", *memberFc, *ranges);
+            createIntSelVariantFc<SignednessV>(*traceCls)->appendOption(
+                "x", *memberFc, *Funcs::RangeSet::create({{0, 0}}));
         },
         condId("field-class-is-not-part-of-something"));
 }
@@ -270,11 +264,10 @@ void addOptionWithIntSelCreateTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
-            const auto ranges = Funcs::RangeSet::create();
 
-            ranges->addRange(0, 0);
             Funcs::optionFcCreate(traceCls->libObjPtr(), nullptr,
-                                  Funcs::createFc(*traceCls)->libObjPtr(), ranges->libObjPtr());
+                                  Funcs::createFc(*traceCls)->libObjPtr(),
+                                  Funcs::RangeSet::create({{0, 0}})->libObjPtr());
         },
         condId("not-null:content-field-class"), mip0Only);
 
@@ -283,12 +276,11 @@ void addOptionWithIntSelCreateTriggers(CondTriggers& triggers)
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
             const auto contentFc = Funcs::createFc(*traceCls);
-            const auto ranges = Funcs::RangeSet::create();
             const auto structFc = traceCls->createStructureFieldClass();
 
-            ranges->addRange(0, 0);
             structFc->appendMember("m", *contentFc);
-            Funcs::createOptionFc(*traceCls, *contentFc, *Funcs::createFc(*traceCls), *ranges);
+            Funcs::createOptionFc(*traceCls, *contentFc, *Funcs::createFc(*traceCls),
+                                  *Funcs::RangeSet::create({{0, 0}}));
         },
         condId("field-class-is-not-part-of-something"), mip0Only);
 }
@@ -352,11 +344,10 @@ void addOptionWithIntSelFieldLocCreateTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
-            const auto ranges = Funcs::RangeSet::create();
 
             Funcs::optionFcWithFieldLocCreate(traceCls->libObjPtr(), nullptr,
                                               createDummyFieldLoc(*traceCls)->libObjPtr(),
-                                              ranges->libObjPtr());
+                                              Funcs::RangeSet::create()->libObjPtr());
         },
         condId("integer-range-set-is-not-empty"), mip1AndUp);
 
@@ -364,12 +355,10 @@ void addOptionWithIntSelFieldLocCreateTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
-            const auto ranges = Funcs::RangeSet::create();
 
-            ranges->addRange(0, 0);
             Funcs::optionFcWithFieldLocCreate(traceCls->libObjPtr(), nullptr,
                                               createDummyFieldLoc(*traceCls)->libObjPtr(),
-                                              ranges->libObjPtr());
+                                              Funcs::RangeSet::create({{0, 0}})->libObjPtr());
         },
         condId("not-null:content-field-class"), mip1AndUp);
 
@@ -378,12 +367,11 @@ void addOptionWithIntSelFieldLocCreateTriggers(CondTriggers& triggers)
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
             const auto contentFc = Funcs::createFc(*traceCls);
-            const auto ranges = Funcs::RangeSet::create();
             const auto structFc = traceCls->createStructureFieldClass();
 
-            ranges->addRange(0, 0);
             structFc->appendMember("m", *contentFc);
-            Funcs::createOptionFc(*traceCls, *contentFc, *createDummyFieldLoc(*traceCls), *ranges);
+            Funcs::createOptionFc(*traceCls, *contentFc, *createDummyFieldLoc(*traceCls),
+                                  *Funcs::RangeSet::create({{0, 0}}));
         },
         condId("field-class-is-not-part-of-something"), mip1AndUp);
 }
@@ -637,9 +625,8 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto fc = selfComp.createTraceClass()->createBitArrayFieldClass(8);
-            const auto ranges = bt2::UnsignedIntegerRangeSet::create();
+            const auto ranges = bt2::UnsignedIntegerRangeSet::create({{0, 0}});
 
-            ranges->addRange(0, 0);
             fc->addFlag("dup", *ranges);
             fc->addFlag("dup", *ranges);
         },
@@ -657,11 +644,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
     addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
-            const auto ranges = bt2::UnsignedIntegerRangeSet::create();
-
             /* Upper bound 4 is >= length 4 */
-            ranges->addRange(4, 4);
-            selfComp.createTraceClass()->createBitArrayFieldClass(4)->addFlag("f", *ranges);
+            selfComp.createTraceClass()->createBitArrayFieldClass(4)->addFlag(
+                "f", *bt2::UnsignedIntegerRangeSet::create({{4, 4}}));
         },
         "field-class-bit-array-add-flag:bit-array-field-class-flag-bit-index-is-less-than-field-class-length",
         mip1AndUp);
@@ -1035,10 +1020,8 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto fc = selfComp.createTraceClass()->createSignedEnumerationFieldClass();
-            const auto ranges = bt2::SignedIntegerRangeSet::create();
 
-            ranges->addRange(0, 0);
-            fc->addMapping("m", *ranges);
+            fc->addMapping("m", *bt2::SignedIntegerRangeSet::create({{0, 0}}));
             bt_field_class_enumeration_unsigned_borrow_mapping_by_index_const(fc->libObjPtr(), 0);
         },
         "field-class-enumeration-unsigned-borrow-mapping-by-index-const:is-unsigned-enumeration:field-class");
@@ -1062,10 +1045,8 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto fc = selfComp.createTraceClass()->createUnsignedEnumerationFieldClass();
-            const auto ranges = bt2::UnsignedIntegerRangeSet::create();
 
-            ranges->addRange(0, 0);
-            fc->addMapping("m", *ranges);
+            fc->addMapping("m", *bt2::UnsignedIntegerRangeSet::create({{0, 0}}));
             bt_field_class_enumeration_signed_borrow_mapping_by_index_const(fc->libObjPtr(), 0);
         },
         "field-class-enumeration-signed-borrow-mapping-by-index-const:is-signed-enumeration:field-class");
@@ -1284,9 +1265,8 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto fc = selfComp.createTraceClass()->createUnsignedEnumerationFieldClass();
-            const auto ranges = bt2::UnsignedIntegerRangeSet::create();
+            const auto ranges = bt2::UnsignedIntegerRangeSet::create({{0, 0}});
 
-            ranges->addRange(0, 0);
             fc->addMapping("dup", *ranges);
             fc->addMapping("dup", *ranges);
         },
@@ -1336,9 +1316,8 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto fc = selfComp.createTraceClass()->createSignedEnumerationFieldClass();
-            const auto ranges = bt2::SignedIntegerRangeSet::create();
+            const auto ranges = bt2::SignedIntegerRangeSet::create({{0, 0}});
 
-            ranges->addRange(0, 0);
             fc->addMapping("dup", *ranges);
             fc->addMapping("dup", *ranges);
         },

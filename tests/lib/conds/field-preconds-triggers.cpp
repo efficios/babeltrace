@@ -160,10 +160,9 @@ bt2::StructureFieldClass::Shared structFcWithIntSelVariantFc(const bt2::TraceCla
             traceCls,
             *traceCls.createFieldLocation(bt2::ConstFieldLocation::Scope::EventPayload, items));
     });
-    const auto ranges = Funcs::RangeSet::create();
 
-    ranges->addRange(0, 0);
-    varFc->appendOption("a", *traceCls.createUnsignedIntegerFieldClass(), *ranges);
+    varFc->appendOption("a", *traceCls.createUnsignedIntegerFieldClass(),
+                        *Funcs::RangeSet::create({{0, 0}}));
 
     const auto fc = traceCls.createStructureFieldClass();
 

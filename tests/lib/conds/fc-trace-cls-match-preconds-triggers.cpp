@@ -30,11 +30,10 @@ void addIntSelTcMatchTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto traceCls2 = selfComp.createTraceClass();
-            const auto ranges = Funcs::RangeSet::create();
 
-            ranges->addRange(1, 10);
             Funcs::createOptionFc(*traceCls2, *Funcs::createFc(*selfComp.createTraceClass()),
-                                  *Funcs::createFc(*traceCls2), *ranges);
+                                  *Funcs::createFc(*traceCls2),
+                                  *Funcs::RangeSet::create({{1, 10}}));
         },
         optCreateCondId, mip0Only, "opt-different-tc");
 
@@ -42,11 +41,10 @@ void addIntSelTcMatchTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto traceCls1 = selfComp.createTraceClass();
-            const auto ranges = Funcs::RangeSet::create();
 
-            ranges->addRange(1, 10);
             Funcs::createOptionFc(*traceCls1, *Funcs::createFc(*traceCls1),
-                                  *Funcs::createFc(*selfComp.createTraceClass()), *ranges);
+                                  *Funcs::createFc(*selfComp.createTraceClass()),
+                                  *Funcs::RangeSet::create({{1, 10}}));
         },
         optCreateCondId, mip0Only, "sel-different-tc");
 
@@ -54,11 +52,10 @@ void addIntSelTcMatchTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto traceCls1 = selfComp.createTraceClass();
-            const auto ranges = Funcs::RangeSet::create();
 
-            ranges->addRange(1, 10);
             createIntSelVariantFc<SignednessV>(*traceCls1)
-                ->appendOption("opt", *Funcs::createFc(*selfComp.createTraceClass()), *ranges);
+                ->appendOption("opt", *Funcs::createFc(*selfComp.createTraceClass()),
+                               *Funcs::RangeSet::create({{1, 10}}));
         },
         fmt::format(
             "field-class-variant-with-selector-field-integer-{}-append-option:fcs-have-same-trace-class",
@@ -68,11 +65,10 @@ void addIntSelTcMatchTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto traceCls2 = selfComp.createTraceClass();
-            const auto ranges = Funcs::RangeSet::create();
 
-            ranges->addRange(1, 10);
             Funcs::createOptionFc(*traceCls2, *Funcs::createFc(*selfComp.createTraceClass()),
-                                  *createDummyFieldLoc(*traceCls2), *ranges);
+                                  *createDummyFieldLoc(*traceCls2),
+                                  *Funcs::RangeSet::create({{1, 10}}));
         },
         fmt::format(
             "field-class-option-with-selector-field-location-integer-{}-create:fc-has-expected-trace-class",

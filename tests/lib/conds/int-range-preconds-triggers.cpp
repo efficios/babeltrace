@@ -33,20 +33,16 @@ void addIntRangePreCondsTriggers(CondTriggers& triggers)
     addPreTrigger(
         triggers,
         [] {
-            const auto rangeSet = bt2::UnsignedIntegerRangeSet::create();
-
-            rangeSet->addRange(0, 0);
-            bt_integer_range_unsigned_is_equal(nullptr, (*rangeSet)[0].libObjPtr());
+            bt_integer_range_unsigned_is_equal(
+                nullptr, (*bt2::UnsignedIntegerRangeSet::create({{0, 0}}))[0].libObjPtr());
         },
         "integer-range-unsigned-is-equal:not-null:integer-range-a");
 
     addPreTrigger(
         triggers,
         [] {
-            const auto rangeSet = bt2::UnsignedIntegerRangeSet::create();
-
-            rangeSet->addRange(0, 0);
-            bt_integer_range_unsigned_is_equal((*rangeSet)[0].libObjPtr(), nullptr);
+            bt_integer_range_unsigned_is_equal(
+                (*bt2::UnsignedIntegerRangeSet::create({{0, 0}}))[0].libObjPtr(), nullptr);
         },
         "integer-range-unsigned-is-equal:not-null:integer-range-b");
 
@@ -67,20 +63,16 @@ void addIntRangePreCondsTriggers(CondTriggers& triggers)
     addPreTrigger(
         triggers,
         [] {
-            const auto rangeSet = bt2::SignedIntegerRangeSet::create();
-
-            rangeSet->addRange(0, 0);
-            bt_integer_range_signed_is_equal(nullptr, (*rangeSet)[0].libObjPtr());
+            bt_integer_range_signed_is_equal(
+                nullptr, (*bt2::SignedIntegerRangeSet::create({{0, 0}}))[0].libObjPtr());
         },
         "integer-range-signed-is-equal:not-null:integer-range-a");
 
     addPreTrigger(
         triggers,
         [] {
-            const auto rangeSet = bt2::SignedIntegerRangeSet::create();
-
-            rangeSet->addRange(0, 0);
-            bt_integer_range_signed_is_equal((*rangeSet)[0].libObjPtr(), nullptr);
+            bt_integer_range_signed_is_equal(
+                (*bt2::SignedIntegerRangeSet::create({{0, 0}}))[0].libObjPtr(), nullptr);
         },
         "integer-range-signed-is-equal:not-null:integer-range-b");
 }
