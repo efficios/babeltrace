@@ -2093,12 +2093,12 @@ For a given program or library, you _cannot_ have a C{nbsp}file and a
 
 === Coding style
 
-==== Whitespaces, indentation, and line breaks
+==== Formatting
 
 All the project's {cpp} files follow the
 https://clang.llvm.org/docs/ClangFormat.html[clang-format]
 https://clang.llvm.org/docs/ClangFormatStyleOptions.html[style] of the
-`.clang-format` file for whitespaces, indentation, and line breaks.
+`.clang-format` file.
 
 You _must_ format modified and new {cpp} files with clang-format before
 you create a contribution patch.
