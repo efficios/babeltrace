@@ -274,11 +274,11 @@ TEST_CASE("Bit array field: active flag labels match value")
 {
     runWithField<bt2::BitArrayField>(
         [](const bt2::TraceClass tc) {
-            const auto fc = tc.createBitArrayFieldClass(8);
-
-            fc->addFlag("low", *bt2::UnsignedIntegerRangeSet::create({{0, 0}}));
-            fc->addFlag("hi", *bt2::UnsignedIntegerRangeSet::create({{7, 7}}));
-            return fc;
+            return tc.createBitArrayFieldClass(
+                8, {
+                       {"low", *bt2::UnsignedIntegerRangeSet::create({{0, 0}})},
+                       {"hi", *bt2::UnsignedIntegerRangeSet::create({{7, 7}})},
+                   });
         },
         [](const bt2::BitArrayField field) {
             field.valueAsInteger(0b10000001);

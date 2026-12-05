@@ -617,6 +617,16 @@ public:
     using Shared = SharedFieldClass<CommonBitArrayFieldClass<LibObjT>, LibObjT>;
     using Iterator = BorrowedObjectIterator<CommonBitArrayFieldClass>;
 
+    /* Flag to add when creating a bit array field class */
+    struct NewFlag final
+    {
+        /* Label of the flag */
+        bt2c::CStringView label;
+
+        /* Bit index ranges of the flag */
+        ConstBitArrayFieldClassFlag::RangeSet ranges;
+    };
+
     explicit CommonBitArrayFieldClass(LibObjT * const libObjPtr) noexcept
         : CommonFieldClass<LibObjT> {libObjPtr}
     {

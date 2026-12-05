@@ -1213,12 +1213,20 @@ public:
             bt_field_class_bool_create(this->libObjPtr()));
     }
 
-    BitArrayFieldClass::Shared createBitArrayFieldClass(const std::uint64_t length) const
+    BitArrayFieldClass::Shared createBitArrayFieldClass(
+        const std::uint64_t length,
+        const std::initializer_list<BitArrayFieldClass::NewFlag> flags = {}) const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        return internal::sharedFromCreatedObjPtr<BitArrayFieldClass>(
+        const auto fc = internal::sharedFromCreatedObjPtr<BitArrayFieldClass>(
             bt_field_class_bit_array_create(this->libObjPtr(), length));
+
+        for (const auto& flag : flags) {
+            fc->addFlag(flag.label, flag.ranges);
+        }
+
+        return fc;
     }
 
     UnsignedIntegerFieldClass::Shared createUnsignedIntegerFieldClass() const
