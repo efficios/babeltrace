@@ -1019,10 +1019,12 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
     addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
-            const auto fc = selfComp.createTraceClass()->createSignedEnumerationFieldClass();
-
-            fc->addMapping("m", *bt2::SignedIntegerRangeSet::create({{0, 0}}));
-            bt_field_class_enumeration_unsigned_borrow_mapping_by_index_const(fc->libObjPtr(), 0);
+            bt_field_class_enumeration_unsigned_borrow_mapping_by_index_const(
+                selfComp.createTraceClass()
+                    ->createSignedEnumerationFieldClass(
+                        {{"m", *bt2::SignedIntegerRangeSet::create({{0, 0}})}})
+                    ->libObjPtr(),
+                0);
         },
         "field-class-enumeration-unsigned-borrow-mapping-by-index-const:is-unsigned-enumeration:field-class");
 
@@ -1044,10 +1046,12 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
     addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
-            const auto fc = selfComp.createTraceClass()->createUnsignedEnumerationFieldClass();
-
-            fc->addMapping("m", *bt2::UnsignedIntegerRangeSet::create({{0, 0}}));
-            bt_field_class_enumeration_signed_borrow_mapping_by_index_const(fc->libObjPtr(), 0);
+            bt_field_class_enumeration_signed_borrow_mapping_by_index_const(
+                selfComp.createTraceClass()
+                    ->createUnsignedEnumerationFieldClass(
+                        {{"m", *bt2::UnsignedIntegerRangeSet::create({{0, 0}})}})
+                    ->libObjPtr(),
+                0);
         },
         "field-class-enumeration-signed-borrow-mapping-by-index-const:is-signed-enumeration:field-class");
 

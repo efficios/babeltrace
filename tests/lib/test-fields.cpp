@@ -376,12 +376,11 @@ TEST_CASE("Unsigned enumeration field: get labels for matching value")
 {
     runWithField<bt2::UnsignedEnumerationField>(
         [](const bt2::TraceClass tc) {
-            const auto fc = tc.createUnsignedEnumerationFieldClass();
-
-            fc->addMapping("zero", *bt2::UnsignedIntegerRangeSet::create({{0, 0}}));
-            fc->addMapping("one-to-three", *bt2::UnsignedIntegerRangeSet::create({{1, 3}}));
-            fc->addMapping("also-three", *bt2::UnsignedIntegerRangeSet::create({{3, 3}}));
-            return fc;
+            return tc.createUnsignedEnumerationFieldClass({
+                {"zero", *bt2::UnsignedIntegerRangeSet::create({{0, 0}})},
+                {"one-to-three", *bt2::UnsignedIntegerRangeSet::create({{1, 3}})},
+                {"also-three", *bt2::UnsignedIntegerRangeSet::create({{3, 3}})},
+            });
         },
         [](const bt2::UnsignedEnumerationField field) {
             field.value(3);
@@ -397,10 +396,8 @@ TEST_CASE("Unsigned enumeration field: no labels for unmapped value")
 {
     runWithField<bt2::UnsignedEnumerationField>(
         [](const bt2::TraceClass tc) {
-            const auto fc = tc.createUnsignedEnumerationFieldClass();
-
-            fc->addMapping("a", *bt2::UnsignedIntegerRangeSet::create({{0, 0}}));
-            return fc;
+            return tc.createUnsignedEnumerationFieldClass(
+                {{"a", *bt2::UnsignedIntegerRangeSet::create({{0, 0}})}});
         },
         [](const bt2::UnsignedEnumerationField field) {
             field.value(99);
@@ -412,12 +409,11 @@ TEST_CASE("Signed enumeration field: get labels for matching value")
 {
     runWithField<bt2::SignedEnumerationField>(
         [](const bt2::TraceClass tc) {
-            const auto fc = tc.createSignedEnumerationFieldClass();
-
-            fc->addMapping("neg", *bt2::SignedIntegerRangeSet::create({{-10, -1}}));
-            fc->addMapping("zero", *bt2::SignedIntegerRangeSet::create({{0, 0}}));
-            fc->addMapping("pos", *bt2::SignedIntegerRangeSet::create({{1, 10}}));
-            return fc;
+            return tc.createSignedEnumerationFieldClass({
+                {"neg", *bt2::SignedIntegerRangeSet::create({{-10, -1}})},
+                {"zero", *bt2::SignedIntegerRangeSet::create({{0, 0}})},
+                {"pos", *bt2::SignedIntegerRangeSet::create({{1, 10}})},
+            });
         },
         [](const bt2::SignedEnumerationField field) {
             field.value(-5);
@@ -436,10 +432,8 @@ TEST_CASE("Signed enumeration field: no labels for unmapped value")
 {
     runWithField<bt2::SignedEnumerationField>(
         [](const bt2::TraceClass tc) {
-            const auto fc = tc.createSignedEnumerationFieldClass();
-
-            fc->addMapping("only", *bt2::SignedIntegerRangeSet::create({{0, 0}}));
-            return fc;
+            return tc.createSignedEnumerationFieldClass(
+                {{"only", *bt2::SignedIntegerRangeSet::create({{0, 0}})}});
         },
         [](const bt2::SignedEnumerationField field) {
             field.value(-99);

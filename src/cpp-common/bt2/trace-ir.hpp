@@ -1237,20 +1237,34 @@ public:
             bt_field_class_integer_signed_create(this->libObjPtr()));
     }
 
-    UnsignedEnumerationFieldClass::Shared createUnsignedEnumerationFieldClass() const
+    UnsignedEnumerationFieldClass::Shared createUnsignedEnumerationFieldClass(
+        const std::initializer_list<UnsignedEnumerationFieldClass::NewMapping> mappings = {}) const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        return internal::sharedFromCreatedObjPtr<UnsignedEnumerationFieldClass>(
+        const auto fc = internal::sharedFromCreatedObjPtr<UnsignedEnumerationFieldClass>(
             bt_field_class_enumeration_unsigned_create(this->libObjPtr()));
+
+        for (const auto& mapping : mappings) {
+            fc->addMapping(mapping.label, mapping.ranges);
+        }
+
+        return fc;
     }
 
-    SignedEnumerationFieldClass::Shared createSignedEnumerationFieldClass() const
+    SignedEnumerationFieldClass::Shared createSignedEnumerationFieldClass(
+        const std::initializer_list<SignedEnumerationFieldClass::NewMapping> mappings = {}) const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        return internal::sharedFromCreatedObjPtr<SignedEnumerationFieldClass>(
+        const auto fc = internal::sharedFromCreatedObjPtr<SignedEnumerationFieldClass>(
             bt_field_class_enumeration_signed_create(this->libObjPtr()));
+
+        for (const auto& mapping : mappings) {
+            fc->addMapping(mapping.label, mapping.ranges);
+        }
+
+        return fc;
     }
 
     FieldClass::Shared createSinglePrecisionRealFieldClass() const

@@ -996,6 +996,16 @@ public:
     using Iterator = BorrowedObjectIterator<CommonSpecificEnumerationFieldClass>;
     using Mapping = MappingT;
 
+    /* Mapping to add when creating an enumeration field class */
+    struct NewMapping final
+    {
+        /* Label of the mapping */
+        bt2c::CStringView label;
+
+        /* Ranges of the mapping */
+        typename Mapping::RangeSet ranges;
+    };
+
     explicit CommonSpecificEnumerationFieldClass(LibObjT * const libObjPtr) noexcept
         : _ThisSpecificIntegerFieldClass {libObjPtr}
     {
