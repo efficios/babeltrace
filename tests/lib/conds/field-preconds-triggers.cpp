@@ -1484,10 +1484,9 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
     addEventPayloadFieldTrigger(
         triggers,
         [](const auto traceCls) {
-            const auto varFc = createVariantFc(traceCls);
-
-            varFc->appendOption("a", *traceCls.createUnsignedIntegerFieldClass());
-            return singleMemberStructFc(traceCls, *varFc);
+            return singleMemberStructFc(
+                traceCls,
+                *createVariantFc(traceCls, {{"a", *traceCls.createUnsignedIntegerFieldClass()}}));
         },
         [](const auto libStructFieldPtr) {
             bt_field_variant_select_option_by_index(firstMember(libStructFieldPtr), 99);
@@ -1497,10 +1496,9 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
     addEventPayloadFieldTrigger(
         triggers,
         [](const auto traceCls) {
-            const auto varFc = createVariantFc(traceCls);
-
-            varFc->appendOption("a", *traceCls.createUnsignedIntegerFieldClass());
-            return singleMemberStructFc(traceCls, *varFc);
+            return singleMemberStructFc(
+                traceCls,
+                *createVariantFc(traceCls, {{"a", *traceCls.createUnsignedIntegerFieldClass()}}));
         },
         [](const auto libStructFieldPtr) {
             bt_field_variant_borrow_selected_option_field(firstMember(libStructFieldPtr));
@@ -1510,10 +1508,9 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
     addEventPayloadFieldTrigger(
         triggers,
         [](const auto traceCls) {
-            const auto varFc = createVariantFc(traceCls);
-
-            varFc->appendOption("a", *traceCls.createUnsignedIntegerFieldClass());
-            return singleMemberStructFc(traceCls, *varFc);
+            return singleMemberStructFc(
+                traceCls,
+                *createVariantFc(traceCls, {{"a", *traceCls.createUnsignedIntegerFieldClass()}}));
         },
         [](const auto libStructFieldPtr) {
             bt_field_variant_borrow_selected_option_field_const(firstMember(libStructFieldPtr));
@@ -1523,10 +1520,9 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
     addEventPayloadFieldTrigger(
         triggers,
         [](const auto traceCls) {
-            const auto varFc = createVariantFc(traceCls);
-
-            varFc->appendOption("a", *traceCls.createUnsignedIntegerFieldClass());
-            return singleMemberStructFc(traceCls, *varFc);
+            return singleMemberStructFc(
+                traceCls,
+                *createVariantFc(traceCls, {{"a", *traceCls.createUnsignedIntegerFieldClass()}}));
         },
         [](const auto libStructFieldPtr) {
             bt_field_variant_borrow_selected_option_class_const(firstMember(libStructFieldPtr));
@@ -1536,10 +1532,9 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
     addEventPayloadFieldTrigger(
         triggers,
         [](const auto traceCls) {
-            const auto varFc = createVariantFc(traceCls);
-
-            varFc->appendOption("a", *traceCls.createUnsignedIntegerFieldClass());
-            return singleMemberStructFc(traceCls, *varFc);
+            return singleMemberStructFc(
+                traceCls,
+                *createVariantFc(traceCls, {{"a", *traceCls.createUnsignedIntegerFieldClass()}}));
         },
         [](const auto libStructFieldPtr) {
             bt_field_variant_get_selected_option_index(firstMember(libStructFieldPtr));
@@ -1693,10 +1688,7 @@ void addFieldPreCondsTriggers(CondTriggers& triggers)
     addNotFrozenFieldTrigger(
         triggers,
         [](const auto traceCls) {
-            const auto varFc = createVariantFc(traceCls);
-
-            varFc->appendOption("a", *traceCls.createUnsignedIntegerFieldClass());
-            return varFc;
+            return createVariantFc(traceCls, {{"a", *traceCls.createUnsignedIntegerFieldClass()}});
         },
         [](const auto libFieldPtr) {
             bt_field_variant_select_option_by_index(libFieldPtr, 0);

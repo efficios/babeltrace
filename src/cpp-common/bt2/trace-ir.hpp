@@ -9,6 +9,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <initializer_list>
 #include <optional>
 #include <type_traits>
 #include <vector>
@@ -1460,21 +1461,28 @@ public:
                 selectorFieldLocation.libObjPtr(), ranges.libObjPtr()));
     }
 
-    VariantWithoutSelectorFieldClass::Shared createVariantFieldClass() const
+    VariantWithoutSelectorFieldClass::Shared createVariantFieldClass(
+        const std::initializer_list<VariantWithoutSelectorFieldClass::NewOption> options = {}) const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        return internal::sharedFromCreatedObjPtr<VariantWithoutSelectorFieldClass>(
+        const auto fc = internal::sharedFromCreatedObjPtr<VariantWithoutSelectorFieldClass>(
             bt_field_class_variant_create(this->libObjPtr(), nullptr));
+
+        this->_appendVariantOptions(*fc, options);
+        return fc;
     }
 
-    VariantWithoutSelectorFieldClass::Shared
-    createVariantWithoutSelectorFieldLocationFieldClass() const
+    VariantWithoutSelectorFieldClass::Shared createVariantWithoutSelectorFieldLocationFieldClass(
+        const std::initializer_list<VariantWithoutSelectorFieldClass::NewOption> options = {}) const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        return internal::sharedFromCreatedObjPtr<VariantWithoutSelectorFieldClass>(
+        const auto fc = internal::sharedFromCreatedObjPtr<VariantWithoutSelectorFieldClass>(
             bt_field_class_variant_without_selector_field_location_create(this->libObjPtr()));
+
+        this->_appendVariantOptions(*fc, options);
+        return fc;
     }
 
     VariantWithUnsignedIntegerSelectorFieldClass::Shared
@@ -1574,6 +1582,15 @@ public:
     }
 
 private:
+    static void _appendVariantOptions(
+        const VariantWithoutSelectorFieldClass fc,
+        const std::initializer_list<VariantWithoutSelectorFieldClass::NewOption> options)
+    {
+        for (const auto& option : options) {
+            fc.appendOption(option.name, option.fieldClass, option.userAttributes);
+        }
+    }
+
     template <typename ObjT>
     typename ObjT::Shared
     _createVariantWithIntegerSelectorFieldClass(const IntegerFieldClass selectorFieldClass) const

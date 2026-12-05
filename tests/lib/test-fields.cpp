@@ -793,12 +793,11 @@ TEST_CASE("Variant field (no selector): selectOption() picks the option")
 {
     runWithField<bt2::VariantField>(
         [](const bt2::TraceClass tc) {
-            const auto vfc = createVariantFc(tc);
-
-            vfc->appendOption("u", *tc.createUnsignedIntegerFieldClass());
-            vfc->appendOption("s", *tc.createStringFieldClass());
-            vfc->appendOption("b", *tc.createBoolFieldClass());
-            return vfc;
+            return createVariantFc(tc, {
+                                           {"u", *tc.createUnsignedIntegerFieldClass()},
+                                           {"s", *tc.createStringFieldClass()},
+                                           {"b", *tc.createBoolFieldClass()},
+                                       });
         },
         [](const bt2::VariantField field) {
             field.selectOption(1);
@@ -812,11 +811,10 @@ TEST_CASE("Variant field (no selector): switching options")
 {
     runWithField<bt2::VariantField>(
         [](const bt2::TraceClass tc) {
-            const auto fc = createVariantFc(tc);
-
-            fc->appendOption("u", *tc.createUnsignedIntegerFieldClass());
-            fc->appendOption("s", *tc.createSignedIntegerFieldClass());
-            return fc;
+            return createVariantFc(tc, {
+                                           {"u", *tc.createUnsignedIntegerFieldClass()},
+                                           {"s", *tc.createSignedIntegerFieldClass()},
+                                       });
         },
         [](const bt2::VariantField field) {
             field.selectOption(0);

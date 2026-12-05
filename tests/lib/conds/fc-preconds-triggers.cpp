@@ -2771,10 +2771,10 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
-            const auto varFc = createVariantFc(*traceCls);
+            const auto varFc =
+                createVariantFc(*traceCls, {{"o", *traceCls->createUnsignedIntegerFieldClass()}});
             const auto val = bt_value_map_create();
 
-            varFc->appendOption("o", *traceCls->createUnsignedIntegerFieldClass());
             traceCls->createStructureFieldClass()->appendMember("v", *varFc);
             /* The variant FC option is now frozen. */
             bt_field_class_variant_option_set_user_attributes(
@@ -2787,11 +2787,14 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
-            const auto varFc = createVariantFc(*traceCls);
 
-            varFc->appendOption("o", *traceCls->createUnsignedIntegerFieldClass());
             bt_field_class_variant_option_set_user_attributes(
-                bt_field_class_variant_borrow_option_by_index(varFc->libObjPtr(), 0), nullptr);
+                bt_field_class_variant_borrow_option_by_index(
+                    createVariantFc(*traceCls,
+                                    {{"o", *traceCls->createUnsignedIntegerFieldClass()}})
+                        ->libObjPtr(),
+                    0),
+                nullptr);
         },
         "field-class-variant-option-set-user-attributes:not-null:user-attributes-value-object");
 
@@ -2799,12 +2802,15 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
-            const auto varFc = createVariantFc(*traceCls);
             const auto val = bt_value_bool_create();
 
-            varFc->appendOption("o", *traceCls->createUnsignedIntegerFieldClass());
             bt_field_class_variant_option_set_user_attributes(
-                bt_field_class_variant_borrow_option_by_index(varFc->libObjPtr(), 0), val);
+                bt_field_class_variant_borrow_option_by_index(
+                    createVariantFc(*traceCls,
+                                    {{"o", *traceCls->createUnsignedIntegerFieldClass()}})
+                        ->libObjPtr(),
+                    0),
+                val);
             bt_value_put_ref(val);
         },
         "field-class-variant-option-set-user-attributes:is-map-value:user-attributes");

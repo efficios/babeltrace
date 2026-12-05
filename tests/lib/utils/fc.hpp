@@ -7,6 +7,8 @@
 #ifndef BABELTRACE_TESTS_LIB_UTILS_FC_HPP
 #define BABELTRACE_TESTS_LIB_UTILS_FC_HPP
 
+#include <initializer_list>
+
 #include "cpp-common/bt2/field-class.hpp"
 #include "cpp-common/bt2/trace-ir.hpp"
 
@@ -17,14 +19,16 @@
  */
 
 /*
- * Returns a variant field class without a selector, created
- * from `traceCls`.
+ * Returns a variant field class without a selector having the options
+ * `options`, created from `traceCls`.
  */
-inline bt2::VariantWithoutSelectorFieldClass::Shared createVariantFc(const bt2::TraceClass traceCls)
+inline bt2::VariantWithoutSelectorFieldClass::Shared createVariantFc(
+    const bt2::TraceClass traceCls,
+    const std::initializer_list<bt2::VariantWithoutSelectorFieldClass::NewOption> options = {})
 {
     return traceCls.graphMipVersion() == 0 ?
-               traceCls.createVariantFieldClass() :
-               traceCls.createVariantWithoutSelectorFieldLocationFieldClass();
+               traceCls.createVariantFieldClass(options) :
+               traceCls.createVariantWithoutSelectorFieldLocationFieldClass(options);
 }
 
 /*

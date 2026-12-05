@@ -2016,6 +2016,19 @@ class CommonVariantWithoutSelectorFieldClass : public CommonVariantFieldClass<Li
 public:
     using Shared = SharedFieldClass<CommonVariantWithoutSelectorFieldClass<LibObjT>, LibObjT>;
 
+    /* Option to append when creating a variant field class */
+    struct NewOption final
+    {
+        /* Name of the option (may be `nullptr`) */
+        bt2c::CStringView name;
+
+        /* Field class of the option */
+        FieldClass fieldClass;
+
+        /* User attributes of the option */
+        OptionalBorrowedObject<ConstMapValue> userAttributes = {};
+    };
+
     explicit CommonVariantWithoutSelectorFieldClass(LibObjT * const libObjPtr) noexcept
         : CommonVariantFieldClass<LibObjT> {libObjPtr}
     {
@@ -2033,8 +2046,9 @@ public:
     {
     }
 
-    CommonVariantWithoutSelectorFieldClass appendOption(const char * const name,
-                                                        const FieldClass fc) const
+    CommonVariantWithoutSelectorFieldClass
+    appendOption(const char * const name, const FieldClass fc,
+                 const OptionalBorrowedObject<ConstMapValue> userAttrs = {}) const
     {
         static_assert(!std::is_const_v<LibObjT>,
                       "Not available with `bt2::ConstVariantWithoutSelectorFieldClass`.");
@@ -2047,19 +2061,25 @@ public:
             throw MemoryError {};
         }
 
+        if (userAttrs) {
+            (*this)[this->length() - 1].userAttributes(*userAttrs);
+        }
+
         return *this;
     }
 
-    CommonVariantWithoutSelectorFieldClass appendOption(const bt2c::CStringView name,
-                                                        const FieldClass fc) const
+    CommonVariantWithoutSelectorFieldClass
+    appendOption(const bt2c::CStringView name, const FieldClass fc,
+                 const OptionalBorrowedObject<ConstMapValue> userAttrs = {}) const
     {
-        return this->appendOption(name.data(), fc);
+        return this->appendOption(name.data(), fc, userAttrs);
     }
 
-    CommonVariantWithoutSelectorFieldClass appendOption(const std::optional<std::string>& name,
-                                                        const FieldClass fc) const
+    CommonVariantWithoutSelectorFieldClass
+    appendOption(const std::optional<std::string>& name, const FieldClass fc,
+                 const OptionalBorrowedObject<ConstMapValue> userAttrs = {}) const
     {
-        return this->appendOption(name ? name->data() : nullptr, fc);
+        return this->appendOption(name ? name->data() : nullptr, fc, userAttrs);
     }
 };
 
