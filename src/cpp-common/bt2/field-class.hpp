@@ -1191,6 +1191,19 @@ public:
     using Member =
         internal::DepType<LibObjT, StructureFieldClassMember, ConstStructureFieldClassMember>;
 
+    /* Member to append when creating a structure field class */
+    struct NewMember final
+    {
+        /* Name of the member */
+        bt2c::CStringView name;
+
+        /* Field class of the member */
+        FieldClass fieldClass;
+
+        /* User attributes of the member */
+        OptionalBorrowedObject<ConstMapValue> userAttributes = {};
+    };
+
     explicit CommonStructureFieldClass(LibObjT * const libObjPtr) noexcept
         : CommonFieldClass<LibObjT> {libObjPtr}
     {
@@ -1206,7 +1219,9 @@ public:
     {
     }
 
-    CommonStructureFieldClass appendMember(const bt2c::CStringView name, const FieldClass fc) const
+    CommonStructureFieldClass
+    appendMember(const bt2c::CStringView name, const FieldClass fc,
+                 const OptionalBorrowedObject<ConstMapValue> userAttrs = {}) const
     {
         static_assert(!std::is_const_v<LibObjT>,
                       "Not available with `bt2::ConstStructureFieldClass`.");
@@ -1216,6 +1231,10 @@ public:
 
         if (status == BT_FIELD_CLASS_STRUCTURE_APPEND_MEMBER_STATUS_MEMORY_ERROR) {
             throw MemoryError {};
+        }
+
+        if (userAttrs) {
+            (*this)[this->length() - 1].userAttributes(*userAttrs);
         }
 
         return *this;

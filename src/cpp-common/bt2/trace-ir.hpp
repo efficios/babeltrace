@@ -1352,12 +1352,19 @@ public:
                 this->libObjPtr(), lengthFieldLocation.libObjPtr()));
     }
 
-    StructureFieldClass::Shared createStructureFieldClass() const
+    StructureFieldClass::Shared createStructureFieldClass(
+        const std::initializer_list<StructureFieldClass::NewMember> members = {}) const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        return internal::sharedFromCreatedObjPtr<StructureFieldClass>(
+        const auto fc = internal::sharedFromCreatedObjPtr<StructureFieldClass>(
             bt_field_class_structure_create(this->libObjPtr()));
+
+        for (const auto& member : members) {
+            fc->appendMember(member.name, member.fieldClass, member.userAttributes);
+        }
+
+        return fc;
     }
 
     OptionFieldClass::Shared createOptionFieldClass(const FieldClass optionalFieldClass) const

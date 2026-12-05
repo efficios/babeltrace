@@ -44,14 +44,14 @@ void addFieldPathPreCondsTriggers(CondTriggers& triggers)
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
             const auto streamCls = traceCls->createStreamClass();
-            const auto payloadFc = traceCls->createStructureFieldClass();
             const auto lenFc = traceCls->createUnsignedIntegerFieldClass();
             const auto dynArrayFc = traceCls->createDynamicArrayFieldClass(
                 *traceCls->createUnsignedIntegerFieldClass(), *lenFc);
 
-            payloadFc->appendMember("len", *lenFc);
-            payloadFc->appendMember("arr", *dynArrayFc);
-            streamCls->createEventClass()->payloadFieldClass(*payloadFc);
+            streamCls->createEventClass()->payloadFieldClass(*traceCls->createStructureFieldClass({
+                {"len", *lenFc},
+                {"arr", *dynArrayFc},
+            }));
 
             const auto fieldPath =
                 bt_field_class_array_dynamic_with_length_field_borrow_length_field_path_const(
@@ -79,19 +79,21 @@ void addFieldPathPreCondsTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
-            const auto payloadFc = traceCls->createStructureFieldClass();
             const auto outerLenFc = traceCls->createUnsignedIntegerFieldClass();
-            const auto elemFc = traceCls->createStructureFieldClass();
             const auto innerLenFc = traceCls->createUnsignedIntegerFieldClass();
             const auto innerDynArrayFc = traceCls->createDynamicArrayFieldClass(
                 *traceCls->createUnsignedIntegerFieldClass(), *innerLenFc);
 
-            elemFc->appendMember("len", *innerLenFc);
-            elemFc->appendMember("arr", *innerDynArrayFc);
-            payloadFc->appendMember("len", *outerLenFc);
-            payloadFc->appendMember("arr",
-                                    *traceCls->createDynamicArrayFieldClass(*elemFc, *outerLenFc));
-            traceCls->createStreamClass()->createEventClass()->payloadFieldClass(*payloadFc);
+            traceCls->createStreamClass()->createEventClass()->payloadFieldClass(
+                *traceCls->createStructureFieldClass({
+                    {"len", *outerLenFc},
+                    {"arr",
+                     *traceCls->createDynamicArrayFieldClass(*traceCls->createStructureFieldClass({
+                                                                 {"len", *innerLenFc},
+                                                                 {"arr", *innerDynArrayFc},
+                                                             }),
+                                                             *outerLenFc)},
+                }));
 
             const auto fieldPath =
                 bt_field_class_array_dynamic_with_length_field_borrow_length_field_path_const(

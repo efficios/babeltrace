@@ -593,14 +593,17 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
             const auto streamCls = createBasicStreamCls(selfComp);
             const auto traceCls = streamCls->traceClass();
             const auto lenFc = traceCls.createUnsignedIntegerFieldClass();
-            const auto ctxFc = traceCls.createStructureFieldClass();
 
-            /* Length field class comes after the dynamic array field class */
-            ctxFc->appendMember("array", *traceCls.createDynamicArrayFieldClass(
-                                             *traceCls.createUnsignedIntegerFieldClass(), *lenFc));
-            ctxFc->appendMember("length", *lenFc);
-            bt_stream_class_set_packet_context_field_class(streamCls->libObjPtr(),
-                                                           ctxFc->libObjPtr());
+            bt_stream_class_set_packet_context_field_class(
+                streamCls->libObjPtr(),
+                traceCls
+                    .createStructureFieldClass({
+                        /* Length field class comes after the dynamic array field class */
+                        {"array", *traceCls.createDynamicArrayFieldClass(
+                                      *traceCls.createUnsignedIntegerFieldClass(), *lenFc)},
+                        {"length", *lenFc},
+                    })
+                    ->libObjPtr());
         },
         "stream-class-set-packet-context-field-class:valid-field-class", mip0Only);
 
@@ -642,14 +645,17 @@ void addStreamClsPreCondsTriggers(CondTriggers& triggers)
             const auto streamCls = createBasicStreamCls(selfComp);
             const auto traceCls = streamCls->traceClass();
             const auto lenFc = traceCls.createUnsignedIntegerFieldClass();
-            const auto ctxFc = traceCls.createStructureFieldClass();
 
-            /* Length field class comes after the dynamic array field class */
-            ctxFc->appendMember("array", *traceCls.createDynamicArrayFieldClass(
-                                             *traceCls.createUnsignedIntegerFieldClass(), *lenFc));
-            ctxFc->appendMember("length", *lenFc);
-            bt_stream_class_set_event_common_context_field_class(streamCls->libObjPtr(),
-                                                                 ctxFc->libObjPtr());
+            bt_stream_class_set_event_common_context_field_class(
+                streamCls->libObjPtr(),
+                traceCls
+                    .createStructureFieldClass({
+                        /* Length field class comes after the dynamic array field class */
+                        {"array", *traceCls.createDynamicArrayFieldClass(
+                                      *traceCls.createUnsignedIntegerFieldClass(), *lenFc)},
+                        {"length", *lenFc},
+                    })
+                    ->libObjPtr());
         },
         "stream-class-set-event-common-context-field-class:valid-field-class", mip0Only);
 

@@ -2700,10 +2700,10 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
-            const auto structFc = traceCls->createStructureFieldClass();
+            const auto structFc = traceCls->createStructureFieldClass(
+                {{"m", *traceCls->createUnsignedIntegerFieldClass()}});
             const auto val = bt_value_map_create();
 
-            structFc->appendMember("m", *traceCls->createUnsignedIntegerFieldClass());
             traceCls->createStructureFieldClass()->appendMember("s", *structFc);
             /* `structFc`'s member is now frozen. */
             bt_field_class_structure_member_set_user_attributes(
@@ -2716,11 +2716,15 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
-            const auto structFc = traceCls->createStructureFieldClass();
 
-            structFc->appendMember("m", *traceCls->createUnsignedIntegerFieldClass());
             bt_field_class_structure_member_set_user_attributes(
-                bt_field_class_structure_borrow_member_by_index(structFc->libObjPtr(), 0), nullptr);
+                bt_field_class_structure_borrow_member_by_index(
+                    traceCls
+                        ->createStructureFieldClass(
+                            {{"m", *traceCls->createUnsignedIntegerFieldClass()}})
+                        ->libObjPtr(),
+                    0),
+                nullptr);
         },
         "field-class-structure-member-set-user-attributes:not-null:user-attributes-value-object");
 
@@ -2728,12 +2732,16 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
-            const auto structFc = traceCls->createStructureFieldClass();
             const auto val = bt_value_bool_create();
 
-            structFc->appendMember("m", *traceCls->createUnsignedIntegerFieldClass());
             bt_field_class_structure_member_set_user_attributes(
-                bt_field_class_structure_borrow_member_by_index(structFc->libObjPtr(), 0), val);
+                bt_field_class_structure_borrow_member_by_index(
+                    traceCls
+                        ->createStructureFieldClass(
+                            {{"m", *traceCls->createUnsignedIntegerFieldClass()}})
+                        ->libObjPtr(),
+                    0),
+                val);
             bt_value_put_ref(val);
         },
         "field-class-structure-member-set-user-attributes:is-map-value:user-attributes");

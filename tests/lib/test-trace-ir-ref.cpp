@@ -50,12 +50,11 @@ unsigned long long getRefCount(const bt2::BorrowedObject<LibObjT> obj)
 
 bt2::StructureFieldClass::Shared createIntegerStruct(const bt2::TraceClass tc)
 {
-    const auto structure = tc.createStructureFieldClass();
-
-    structure->appendMember("payload_8", *tc.createUnsignedIntegerFieldClass());
-    structure->appendMember("payload_16", *tc.createUnsignedIntegerFieldClass());
-    structure->appendMember("payload_32", *tc.createUnsignedIntegerFieldClass());
-    return structure;
+    return tc.createStructureFieldClass({
+        {"payload_8", *tc.createUnsignedIntegerFieldClass()},
+        {"payload_16", *tc.createUnsignedIntegerFieldClass()},
+        {"payload_32", *tc.createUnsignedIntegerFieldClass()},
+    });
 }
 
 bt2::EventClass::Shared createSimpleEc(const bt2::StreamClass sc, const char * const name)
@@ -480,10 +479,8 @@ class SetCurValRunIn final : public RunIn
 
         SECTION("Structure field class member user attributes")
         {
-            const auto structFc = tc->createStructureFieldClass();
-
-            structFc->appendMember("member", *tc->createUnsignedIntegerFieldClass());
-            checkUserAttrs((*structFc)[0]);
+            checkUserAttrs((*tc->createStructureFieldClass(
+                {{"member", *tc->createUnsignedIntegerFieldClass()}}))[0]);
         }
 
         SECTION("Trace user attributes")

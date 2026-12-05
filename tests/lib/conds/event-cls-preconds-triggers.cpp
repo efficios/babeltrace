@@ -347,15 +347,16 @@ void addEventClsPreCondsTriggers(CondTriggers& triggers)
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
             const auto lenFc = traceCls->createUnsignedIntegerFieldClass();
-            const auto contextFc = traceCls->createStructureFieldClass();
 
-            contextFc->appendMember("array",
-                                    *traceCls->createDynamicArrayFieldClass(
-                                        *traceCls->createUnsignedIntegerFieldClass(), *lenFc));
-            contextFc->appendMember("length", *lenFc);
             bt_event_class_set_specific_context_field_class(
                 traceCls->createStreamClass()->createEventClass()->libObjPtr(),
-                contextFc->libObjPtr());
+                traceCls
+                    ->createStructureFieldClass({
+                        {"array", *traceCls->createDynamicArrayFieldClass(
+                                      *traceCls->createUnsignedIntegerFieldClass(), *lenFc)},
+                        {"length", *lenFc},
+                    })
+                    ->libObjPtr());
         },
         "event-class-set-specific-context-field-class:valid-field-class", mip0Only);
 
@@ -398,15 +399,16 @@ void addEventClsPreCondsTriggers(CondTriggers& triggers)
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
             const auto lenFc = traceCls->createUnsignedIntegerFieldClass();
-            const auto payloadFc = traceCls->createStructureFieldClass();
 
-            payloadFc->appendMember("array",
-                                    *traceCls->createDynamicArrayFieldClass(
-                                        *traceCls->createUnsignedIntegerFieldClass(), *lenFc));
-            payloadFc->appendMember("length", *lenFc);
             bt_event_class_set_payload_field_class(
                 traceCls->createStreamClass()->createEventClass()->libObjPtr(),
-                payloadFc->libObjPtr());
+                traceCls
+                    ->createStructureFieldClass({
+                        {"array", *traceCls->createDynamicArrayFieldClass(
+                                      *traceCls->createUnsignedIntegerFieldClass(), *lenFc)},
+                        {"length", *lenFc},
+                    })
+                    ->libObjPtr());
         },
         "event-class-set-payload-field-class:valid-field-class", mip0Only);
 

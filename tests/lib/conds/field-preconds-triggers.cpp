@@ -113,10 +113,7 @@ void addFrozenPacketCtxFieldTrigger(CondTriggers& triggers, BuildFcFunc buildPac
 bt2::StructureFieldClass::Shared singleMemberStructFc(const bt2::TraceClass traceCls,
                                                       const bt2::FieldClass memberFc)
 {
-    const auto fc = traceCls.createStructureFieldClass();
-
-    fc->appendMember("f", memberFc);
-    return fc;
+    return traceCls.createStructureFieldClass({{"f", memberFc}});
 }
 
 /*
@@ -164,11 +161,10 @@ bt2::StructureFieldClass::Shared structFcWithIntSelVariantFc(const bt2::TraceCla
     varFc->appendOption("a", *traceCls.createUnsignedIntegerFieldClass(),
                         *Funcs::RangeSet::create({{0, 0}}));
 
-    const auto fc = traceCls.createStructureFieldClass();
-
-    fc->appendMember("sel", *selFc);
-    fc->appendMember("f", *varFc);
-    return fc;
+    return traceCls.createStructureFieldClass({
+        {"sel", *selFc},
+        {"f", *varFc},
+    });
 }
 
 /*

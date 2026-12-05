@@ -77,10 +77,7 @@ void runWithField(std::function<bt2::FieldClass::Shared(bt2::TraceClass)> classF
 {
     runWithStructField(
         [classFunc = std::move(classFunc)](const bt2::TraceClass tc) {
-            auto pc = tc.createStructureFieldClass();
-
-            pc->appendMember("f", *classFunc(tc));
-            return pc;
+            return tc.createStructureFieldClass({{"f", *classFunc(tc)}});
         },
         [testFunc = std::move(testFunc)](const bt2::StructureField structField) {
             testFunc((*structField["f"]).template as<FieldT>());
@@ -598,12 +595,11 @@ TEST_CASE("Structure field: length matches member count")
 {
     runWithField<bt2::StructureField>(
         [](const bt2::TraceClass tc) {
-            auto fc = tc.createStructureFieldClass();
-
-            fc->appendMember("a", *tc.createUnsignedIntegerFieldClass());
-            fc->appendMember("b", *tc.createStringFieldClass());
-            fc->appendMember("c", *tc.createBoolFieldClass());
-            return fc;
+            return tc.createStructureFieldClass({
+                {"a", *tc.createUnsignedIntegerFieldClass()},
+                {"b", *tc.createStringFieldClass()},
+                {"c", *tc.createBoolFieldClass()},
+            });
         },
         [](const bt2::StructureField field) {
             CHECK(field.length() == 3);
@@ -614,11 +610,10 @@ TEST_CASE("Structure field: member access by index")
 {
     runWithField<bt2::StructureField>(
         [](const bt2::TraceClass tc) {
-            auto fc = tc.createStructureFieldClass();
-
-            fc->appendMember("count", *tc.createUnsignedIntegerFieldClass());
-            fc->appendMember("name", *tc.createStringFieldClass());
-            return fc;
+            return tc.createStructureFieldClass({
+                {"count", *tc.createUnsignedIntegerFieldClass()},
+                {"name", *tc.createStringFieldClass()},
+            });
         },
         [](const bt2::StructureField field) {
             field[0].asUnsignedInteger().value(42);
@@ -633,11 +628,10 @@ TEST_CASE("Structure field: member access by name")
 {
     runWithField<bt2::StructureField>(
         [](const bt2::TraceClass tc) {
-            auto fc = tc.createStructureFieldClass();
-
-            fc->appendMember("count", *tc.createUnsignedIntegerFieldClass());
-            fc->appendMember("name", *tc.createStringFieldClass());
-            return fc;
+            return tc.createStructureFieldClass({
+                {"count", *tc.createUnsignedIntegerFieldClass()},
+                {"name", *tc.createStringFieldClass()},
+            });
         },
         [](const bt2::StructureField field) {
             (*field["count"]).asUnsignedInteger().value(42);
@@ -652,10 +646,7 @@ TEST_CASE("Structure field: lookup of unknown member returns empty optional")
 {
     runWithField<bt2::StructureField>(
         [](const bt2::TraceClass tc) {
-            auto fc = tc.createStructureFieldClass();
-
-            fc->appendMember("only", *tc.createBoolFieldClass());
-            return fc;
+            return tc.createStructureFieldClass({{"only", *tc.createBoolFieldClass()}});
         },
         [](const bt2::StructureField field) {
             CHECK(field["nope"].hasObject() == false);
@@ -780,13 +771,11 @@ TEST_CASE("Option field (bool selector): hasField() independent of selector")
     runWithStructField(
         [](const bt2::TraceClass tc) {
             const auto selFc = tc.createBoolFieldClass();
-            const auto optFc =
-                createBoolSelOptionFc(tc, *tc.createSignedIntegerFieldClass(), *selFc);
-            auto pc = tc.createStructureFieldClass();
 
-            pc->appendMember("sel", *selFc);
-            pc->appendMember("opt", *optFc);
-            return pc;
+            return tc.createStructureFieldClass({
+                {"sel", *selFc},
+                {"opt", *createBoolSelOptionFc(tc, *tc.createSignedIntegerFieldClass(), *selFc)},
+            });
         },
         [](const bt2::StructureField sf) {
             (*sf["sel"]).asBool().value(true);
@@ -851,11 +840,10 @@ TEST_CASE("Variant field (unsigned integer selector): selectOption() picks the o
             variantFc->appendOption("s", *tc.createSignedIntegerFieldClass(),
                                     *bt2::UnsignedIntegerRangeSet::create({{1, 1}}));
 
-            auto fc = tc.createStructureFieldClass();
-
-            fc->appendMember("sel", *selFc);
-            fc->appendMember("var", *variantFc);
-            return fc;
+            return tc.createStructureFieldClass({
+                {"sel", *selFc},
+                {"var", *variantFc},
+            });
         },
         [](const bt2::StructureField structField) {
             (*structField["sel"]).asUnsignedInteger().value(1);
@@ -881,11 +869,10 @@ TEST_CASE("Variant-with-signed-int-selector field: selectOption picks the option
             variantFc->appendOption("pos", *tc.createUnsignedIntegerFieldClass(),
                                     *bt2::SignedIntegerRangeSet::create({{1, 10}}));
 
-            auto fc = tc.createStructureFieldClass();
-
-            fc->appendMember("sel", *selFc);
-            fc->appendMember("var", *variantFc);
-            return fc;
+            return tc.createStructureFieldClass({
+                {"sel", *selFc},
+                {"var", *variantFc},
+            });
         },
         [](const bt2::StructureField structField) {
             (*structField["sel"]).asSignedInteger().value(-3);
