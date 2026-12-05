@@ -13,19 +13,23 @@
 #include "cpp-common/bt2/integer-range-set.hpp"
 #include "cpp-common/bt2/trace-ir.hpp"
 
+#include "catch2/catch_message.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "utils/fc.hpp"
+#include "utils/mip-version-range.hpp"
 #include "utils/run-in.hpp"
 
 namespace {
 
 /*
- * Builds a trace IR with one event class whose payload field class is
- * the structure field class which `buildFn` returns, and then runs
- * `testFunc` against the payload field of a single instantiated event.
+ * For each MIP version of `mipVersions`, builds a trace IR with one
+ * event class whose payload field class is the structure field class
+ * which `buildFn` returns, and then runs `testFunc` against the payload
+ * field of a single instantiated event.
  */
 void runWithStructField(std::function<bt2::StructureFieldClass::Shared(bt2::TraceClass)> buildFunc,
                         std::function<void(bt2::StructureField)> testFunc,
-                        const std::uint64_t mipVersion = 0)
+                        const MipVersionRange mipVersions = allMipVersions)
 {
     class Impl final : public RunIn
     {
@@ -56,7 +60,10 @@ void runWithStructField(std::function<bt2::StructureFieldClass::Shared(bt2::Trac
 
     Impl impl {std::move(buildFunc), std::move(testFunc)};
 
-    runIn(impl, mipVersion);
+    for (const auto mipVersion : mipVersions) {
+        INFO("MIP version " << mipVersion);
+        runIn(impl, mipVersion);
+    }
 }
 
 /*
@@ -65,7 +72,8 @@ void runWithStructField(std::function<bt2::StructureFieldClass::Shared(bt2::Trac
  */
 template <typename FieldT>
 void runWithField(std::function<bt2::FieldClass::Shared(bt2::TraceClass)> classFunc,
-                  std::function<void(FieldT)> testFunc, const std::uint64_t mipVersion = 0)
+                  std::function<void(FieldT)> testFunc,
+                  const MipVersionRange mipVersions = allMipVersions)
 {
     runWithStructField(
         [classFunc = std::move(classFunc)](const bt2::TraceClass tc) {
@@ -77,7 +85,7 @@ void runWithField(std::function<bt2::FieldClass::Shared(bt2::TraceClass)> classF
         [testFunc = std::move(testFunc)](const bt2::StructureField structField) {
             testFunc((*structField["f"]).template as<FieldT>());
         },
-        mipVersion);
+        mipVersions);
 }
 
 bt2::FieldClass::Shared createBoolFc(const bt2::TraceClass tc)
@@ -113,6 +121,66 @@ bt2::FieldClass::Shared createDoublePrecisionRealFc(const bt2::TraceClass tc)
 bt2::FieldClass::Shared createStringFc(const bt2::TraceClass tc)
 {
     return tc.createStringFieldClass();
+}
+
+/*
+ * Returns the location of the `sel` member of the event payload
+ * structure field, created from `tc`.
+ */
+bt2::ConstFieldLocation::Shared createSelFieldLoc(const bt2::TraceClass tc)
+{
+    const char * const items[] = {"sel"};
+
+    return tc.createFieldLocation(bt2::ConstFieldLocation::Scope::EventPayload, items);
+}
+
+/*
+ * Returns an option field class having a boolean selector and the
+ * optional field class `optionalFc`, created from `tc`.
+ *
+ * With MIP 0, the selector field class is `selFc`. With MIP 1+, the
+ * selector field is the `sel` member of the event payload.
+ */
+bt2::OptionWithBoolSelectorFieldClass::Shared
+createBoolSelOptionFc(const bt2::TraceClass tc, const bt2::FieldClass optionalFc,
+                      const bt2::FieldClass selFc)
+{
+    return tc.graphMipVersion() == 0 ?
+               tc.createOptionWithBoolSelectorFieldClass(optionalFc, selFc) :
+               tc.createOptionWithBoolSelectorFieldLocationFieldClass(optionalFc,
+                                                                      *createSelFieldLoc(tc));
+}
+
+/*
+ * Returns a variant field class having an unsigned integer selector,
+ * created from `tc`.
+ *
+ * With MIP 0, the selector field class is `selFc`. With MIP 1+, the
+ * selector field is the `sel` member of the event payload.
+ */
+bt2::VariantWithUnsignedIntegerSelectorFieldClass::Shared
+createUIntSelVariantFc(const bt2::TraceClass tc, const bt2::IntegerFieldClass selFc)
+{
+    return tc.graphMipVersion() == 0 ?
+               tc.createVariantWithUnsignedIntegerSelectorFieldClass(selFc) :
+               tc.createVariantWithUnsignedIntegerSelectorFieldLocationFieldClass(
+                   *createSelFieldLoc(tc));
+}
+
+/*
+ * Returns a variant field class having a signed integer selector,
+ * created from `tc`.
+ *
+ * With MIP 0, the selector field class is `selFc`. With MIP 1+, the
+ * selector field is the `sel` member of the event payload.
+ */
+bt2::VariantWithSignedIntegerSelectorFieldClass::Shared
+createSIntSelVariantFc(const bt2::TraceClass tc, const bt2::IntegerFieldClass selFc)
+{
+    return tc.graphMipVersion() == 0 ?
+               tc.createVariantWithSignedIntegerSelectorFieldClass(selFc) :
+               tc.createVariantWithSignedIntegerSelectorFieldLocationFieldClass(
+                   *createSelFieldLoc(tc));
 }
 
 } /* namespace */
@@ -198,7 +266,7 @@ TEST_CASE("Bit array field: active flag labels with no flags")
             field.valueAsInteger(0xff);
             CHECK(field.activeFlagLabels().length() == 0);
         },
-        1);
+        mip1AndUp);
 }
 
 TEST_CASE("Bit array field: active flag labels match value")
@@ -223,7 +291,7 @@ TEST_CASE("Bit array field: active flag labels match value")
 
             CHECK(((l0 == "low" && l1 == "hi") || (l0 == "hi" && l1 == "low")));
         },
-        1);
+        mip1AndUp);
 }
 
 TEST_CASE("Unsigned integer field: zero round-trips")
@@ -638,7 +706,7 @@ TEST_CASE("Dynamic array field: initial length is zero")
 {
     runWithField<bt2::DynamicArrayField>(
         [](const bt2::TraceClass tc) {
-            return tc.createDynamicArrayFieldClass(*tc.createSignedIntegerFieldClass());
+            return createDynArrayWithoutLenFc(tc, *tc.createSignedIntegerFieldClass());
         },
         [](const bt2::DynamicArrayField field) {
             CHECK(field.length() == 0);
@@ -649,7 +717,7 @@ TEST_CASE("Dynamic array field: set length grows array")
 {
     runWithField<bt2::DynamicArrayField>(
         [](const bt2::TraceClass tc) {
-            return tc.createDynamicArrayFieldClass(*tc.createSignedIntegerFieldClass());
+            return createDynArrayWithoutLenFc(tc, *tc.createSignedIntegerFieldClass());
         },
         [](const bt2::DynamicArrayField field) {
             field.length(5);
@@ -669,7 +737,7 @@ TEST_CASE("Dynamic array field: set length to zero")
 {
     runWithField<bt2::DynamicArrayField>(
         [](const bt2::TraceClass tc) {
-            return tc.createDynamicArrayFieldClass(*tc.createBoolFieldClass());
+            return createDynArrayWithoutLenFc(tc, *tc.createBoolFieldClass());
         },
         [](const bt2::DynamicArrayField field) {
             field.length(3);
@@ -682,7 +750,7 @@ TEST_CASE("Option field: `hasField(true)` makes inner field accessible")
 {
     runWithField<bt2::OptionField>(
         [](const bt2::TraceClass tc) {
-            return tc.createOptionFieldClass(*tc.createUnsignedIntegerFieldClass());
+            return createOptionWithoutSelFc(tc, *tc.createUnsignedIntegerFieldClass());
         },
         [](const bt2::OptionField field) {
             field.hasField(true);
@@ -697,7 +765,7 @@ TEST_CASE("Option field: `hasField(false)` hides inner field")
 {
     runWithField<bt2::OptionField>(
         [](const bt2::TraceClass tc) {
-            return tc.createOptionFieldClass(*tc.createUnsignedIntegerFieldClass());
+            return createOptionWithoutSelFc(tc, *tc.createUnsignedIntegerFieldClass());
         },
         [](const bt2::OptionField field) {
             field.hasField(true);
@@ -712,8 +780,8 @@ TEST_CASE("Option field (bool selector): hasField() independent of selector")
     runWithStructField(
         [](const bt2::TraceClass tc) {
             const auto selFc = tc.createBoolFieldClass();
-            const auto optFc = tc.createOptionWithBoolSelectorFieldClass(
-                *tc.createSignedIntegerFieldClass(), *selFc);
+            const auto optFc =
+                createBoolSelOptionFc(tc, *tc.createSignedIntegerFieldClass(), *selFc);
             auto pc = tc.createStructureFieldClass();
 
             pc->appendMember("sel", *selFc);
@@ -736,7 +804,7 @@ TEST_CASE("Variant field (no selector): selectOption() picks the option")
 {
     runWithField<bt2::VariantField>(
         [](const bt2::TraceClass tc) {
-            const auto vfc = tc.createVariantFieldClass();
+            const auto vfc = createVariantFc(tc);
 
             vfc->appendOption("u", *tc.createUnsignedIntegerFieldClass());
             vfc->appendOption("s", *tc.createStringFieldClass());
@@ -755,7 +823,7 @@ TEST_CASE("Variant field (no selector): switching options")
 {
     runWithField<bt2::VariantField>(
         [](const bt2::TraceClass tc) {
-            const auto fc = tc.createVariantFieldClass();
+            const auto fc = createVariantFc(tc);
 
             fc->appendOption("u", *tc.createUnsignedIntegerFieldClass());
             fc->appendOption("s", *tc.createSignedIntegerFieldClass());
@@ -776,7 +844,7 @@ TEST_CASE("Variant field (unsigned integer selector): selectOption() picks the o
     runWithStructField(
         [](const bt2::TraceClass tc) {
             const auto selFc = tc.createUnsignedIntegerFieldClass();
-            const auto variantFc = tc.createVariantWithUnsignedIntegerSelectorFieldClass(*selFc);
+            const auto variantFc = createUIntSelVariantFc(tc, *selFc);
 
             variantFc->appendOption("u", *tc.createUnsignedIntegerFieldClass(),
                                     bt2::UnsignedIntegerRangeSet::create()->addRange(0, 0));
@@ -806,7 +874,7 @@ TEST_CASE("Variant-with-signed-int-selector field: selectOption picks the option
     runWithStructField(
         [](const bt2::TraceClass tc) {
             const auto selFc = tc.createSignedIntegerFieldClass();
-            const auto variantFc = tc.createVariantWithSignedIntegerSelectorFieldClass(*selFc);
+            const auto variantFc = createSIntSelVariantFc(tc, *selFc);
 
             variantFc->appendOption("neg", *tc.createSignedIntegerFieldClass(),
                                     bt2::SignedIntegerRangeSet::create()->addRange(-10, -1));
@@ -840,7 +908,7 @@ TEST_CASE("Static BLOB field: length is fixed")
         [](const bt2::BlobField field) {
             CHECK(field.length() == 8);
         },
-        1);
+        mip1AndUp);
 }
 
 TEST_CASE("Static BLOB field: write and read bytes")
@@ -867,7 +935,7 @@ TEST_CASE("Static BLOB field: write and read bytes")
             CHECK(+field.data()[2] == 0x56);
             CHECK(+field.data()[3] == 0x78);
         },
-        1);
+        mip1AndUp);
 }
 
 TEST_CASE("Dynamic BLOB field: initial length is zero")
@@ -879,7 +947,7 @@ TEST_CASE("Dynamic BLOB field: initial length is zero")
         [](const bt2::DynamicBlobField field) {
             CHECK(field.length() == 0);
         },
-        1);
+        mip1AndUp);
 }
 
 TEST_CASE("Dynamic BLOB field: set length and write bytes")
@@ -901,7 +969,7 @@ TEST_CASE("Dynamic BLOB field: set length and write bytes")
             CHECK(+field.data()[1] == 0xcd);
             CHECK(+field.data()[2] == 0xef);
         },
-        1);
+        mip1AndUp);
 }
 
 TEST_CASE("Dynamic BLOB field: `length(0)` clears")
@@ -915,5 +983,5 @@ TEST_CASE("Dynamic BLOB field: `length(0)` clears")
             field.length(0);
             CHECK(field.length() == 0);
         },
-        1);
+        mip1AndUp);
 }
