@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstdint>
 #include <functional>
+#include <initializer_list>
 #include <limits>
 
 #include "cpp-common/bt2/field-class.hpp"
@@ -149,35 +150,38 @@ createBoolSelOptionFc(const bt2::TraceClass tc, const bt2::FieldClass optionalFc
 }
 
 /*
- * Returns a variant field class having an unsigned integer selector,
- * created from `tc`.
+ * Returns a variant field class having an unsigned integer selector and
+ * the options `options`, created from `tc`.
  *
  * With MIP 0, the selector field class is `selFc`. With MIP 1+, the
  * selector field is the `sel` member of the event payload.
  */
-bt2::VariantWithUnsignedIntegerSelectorFieldClass::Shared
-createUIntSelVariantFc(const bt2::TraceClass tc, const bt2::UnsignedIntegerFieldClass selFc)
+bt2::VariantWithUnsignedIntegerSelectorFieldClass::Shared createUIntSelVariantFc(
+    const bt2::TraceClass tc, const bt2::UnsignedIntegerFieldClass selFc,
+    const std::initializer_list<bt2::VariantWithUnsignedIntegerSelectorFieldClass::NewOption>
+        options)
 {
     return tc.graphMipVersion() == 0 ?
-               tc.createVariantWithUnsignedIntegerSelectorFieldClass(selFc) :
+               tc.createVariantWithUnsignedIntegerSelectorFieldClass(selFc, options) :
                tc.createVariantWithUnsignedIntegerSelectorFieldLocationFieldClass(
-                   *createSelFieldLoc(tc));
+                   *createSelFieldLoc(tc), options);
 }
 
 /*
- * Returns a variant field class having a signed integer selector,
- * created from `tc`.
+ * Returns a variant field class having a signed integer selector and
+ * the options `options`, created from `tc`.
  *
  * With MIP 0, the selector field class is `selFc`. With MIP 1+, the
  * selector field is the `sel` member of the event payload.
  */
-bt2::VariantWithSignedIntegerSelectorFieldClass::Shared
-createSIntSelVariantFc(const bt2::TraceClass tc, const bt2::SignedIntegerFieldClass selFc)
+bt2::VariantWithSignedIntegerSelectorFieldClass::Shared createSIntSelVariantFc(
+    const bt2::TraceClass tc, const bt2::SignedIntegerFieldClass selFc,
+    const std::initializer_list<bt2::VariantWithSignedIntegerSelectorFieldClass::NewOption> options)
 {
     return tc.graphMipVersion() == 0 ?
-               tc.createVariantWithSignedIntegerSelectorFieldClass(selFc) :
+               tc.createVariantWithSignedIntegerSelectorFieldClass(selFc, options) :
                tc.createVariantWithSignedIntegerSelectorFieldLocationFieldClass(
-                   *createSelFieldLoc(tc));
+                   *createSelFieldLoc(tc), options);
 }
 
 } /* namespace */
@@ -831,16 +835,17 @@ TEST_CASE("Variant field (unsigned integer selector): selectOption() picks the o
     runWithStructField(
         [](const bt2::TraceClass tc) {
             const auto selFc = tc.createUnsignedIntegerFieldClass();
-            const auto variantFc = createUIntSelVariantFc(tc, *selFc);
-
-            variantFc->appendOption("u", *tc.createUnsignedIntegerFieldClass(),
-                                    *bt2::UnsignedIntegerRangeSet::create({{0, 0}}));
-            variantFc->appendOption("s", *tc.createSignedIntegerFieldClass(),
-                                    *bt2::UnsignedIntegerRangeSet::create({{1, 1}}));
 
             return tc.createStructureFieldClass({
                 {"sel", *selFc},
-                {"var", *variantFc},
+                {"var",
+                 *createUIntSelVariantFc(tc, *selFc,
+                                         {
+                                             {"u", *tc.createUnsignedIntegerFieldClass(),
+                                              *bt2::UnsignedIntegerRangeSet::create({{0, 0}})},
+                                             {"s", *tc.createSignedIntegerFieldClass(),
+                                              *bt2::UnsignedIntegerRangeSet::create({{1, 1}})},
+                                         })},
             });
         },
         [](const bt2::StructureField structField) {
@@ -860,16 +865,17 @@ TEST_CASE("Variant-with-signed-int-selector field: selectOption picks the option
     runWithStructField(
         [](const bt2::TraceClass tc) {
             const auto selFc = tc.createSignedIntegerFieldClass();
-            const auto variantFc = createSIntSelVariantFc(tc, *selFc);
-
-            variantFc->appendOption("neg", *tc.createSignedIntegerFieldClass(),
-                                    *bt2::SignedIntegerRangeSet::create({{-10, -1}}));
-            variantFc->appendOption("pos", *tc.createUnsignedIntegerFieldClass(),
-                                    *bt2::SignedIntegerRangeSet::create({{1, 10}}));
 
             return tc.createStructureFieldClass({
                 {"sel", *selFc},
-                {"var", *variantFc},
+                {"var",
+                 *createSIntSelVariantFc(tc, *selFc,
+                                         {
+                                             {"neg", *tc.createSignedIntegerFieldClass(),
+                                              *bt2::SignedIntegerRangeSet::create({{-10, -1}})},
+                                             {"pos", *tc.createUnsignedIntegerFieldClass(),
+                                              *bt2::SignedIntegerRangeSet::create({{1, 10}})},
+                                         })},
             });
         },
         [](const bt2::StructureField structField) {

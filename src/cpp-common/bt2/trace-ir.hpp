@@ -1487,40 +1487,62 @@ public:
 
     VariantWithUnsignedIntegerSelectorFieldClass::Shared
     createVariantWithUnsignedIntegerSelectorFieldClass(
-        const UnsignedIntegerFieldClass selectorFieldClass) const
+        const UnsignedIntegerFieldClass selectorFieldClass,
+        const std::initializer_list<VariantWithUnsignedIntegerSelectorFieldClass::NewOption>
+            options = {}) const
     {
         return this->_createVariantWithIntegerSelectorFieldClass<
-            VariantWithUnsignedIntegerSelectorFieldClass>(selectorFieldClass);
+            VariantWithUnsignedIntegerSelectorFieldClass>(selectorFieldClass, options);
     }
 
     VariantWithUnsignedIntegerSelectorFieldClass::Shared
     createVariantWithUnsignedIntegerSelectorFieldLocationFieldClass(
-        const ConstFieldLocation selectorFieldLocation) const
+        const ConstFieldLocation selectorFieldLocation,
+        const std::initializer_list<VariantWithUnsignedIntegerSelectorFieldClass::NewOption>
+            options = {}) const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        return internal::sharedFromCreatedObjPtr<VariantWithUnsignedIntegerSelectorFieldClass>(
-            bt_field_class_variant_with_selector_field_location_integer_unsigned_create(
-                this->libObjPtr(), selectorFieldLocation.libObjPtr()));
+        const auto fc =
+            internal::sharedFromCreatedObjPtr<VariantWithUnsignedIntegerSelectorFieldClass>(
+                bt_field_class_variant_with_selector_field_location_integer_unsigned_create(
+                    this->libObjPtr(), selectorFieldLocation.libObjPtr()));
+
+        for (const auto& option : options) {
+            fc->appendOption(option.name, option.fieldClass, option.ranges, option.userAttributes);
+        }
+
+        return fc;
     }
 
     VariantWithSignedIntegerSelectorFieldClass::Shared
     createVariantWithSignedIntegerSelectorFieldClass(
-        const SignedIntegerFieldClass selectorFieldClass) const
+        const SignedIntegerFieldClass selectorFieldClass,
+        const std::initializer_list<VariantWithSignedIntegerSelectorFieldClass::NewOption> options =
+            {}) const
     {
         return this->_createVariantWithIntegerSelectorFieldClass<
-            VariantWithSignedIntegerSelectorFieldClass>(selectorFieldClass);
+            VariantWithSignedIntegerSelectorFieldClass>(selectorFieldClass, options);
     }
 
     VariantWithSignedIntegerSelectorFieldClass::Shared
     createVariantWithSignedIntegerSelectorFieldLocationFieldClass(
-        const ConstFieldLocation selectorFieldLocation) const
+        const ConstFieldLocation selectorFieldLocation,
+        const std::initializer_list<VariantWithSignedIntegerSelectorFieldClass::NewOption> options =
+            {}) const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        return internal::sharedFromCreatedObjPtr<VariantWithSignedIntegerSelectorFieldClass>(
-            bt_field_class_variant_with_selector_field_location_integer_signed_create(
-                this->libObjPtr(), selectorFieldLocation.libObjPtr()));
+        const auto fc =
+            internal::sharedFromCreatedObjPtr<VariantWithSignedIntegerSelectorFieldClass>(
+                bt_field_class_variant_with_selector_field_location_integer_signed_create(
+                    this->libObjPtr(), selectorFieldLocation.libObjPtr()));
+
+        for (const auto& option : options) {
+            fc->appendOption(option.name, option.fieldClass, option.ranges, option.userAttributes);
+        }
+
+        return fc;
     }
 
     CommonTraceClass assignsAutomaticStreamClassId(const bool val) const noexcept
@@ -1592,13 +1614,20 @@ private:
     }
 
     template <typename ObjT>
-    typename ObjT::Shared
-    _createVariantWithIntegerSelectorFieldClass(const IntegerFieldClass selectorFieldClass) const
+    typename ObjT::Shared _createVariantWithIntegerSelectorFieldClass(
+        const IntegerFieldClass selectorFieldClass,
+        const std::initializer_list<typename ObjT::NewOption> options) const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        return internal::sharedFromCreatedObjPtr<ObjT>(
+        const auto fc = internal::sharedFromCreatedObjPtr<ObjT>(
             bt_field_class_variant_create(this->libObjPtr(), selectorFieldClass.libObjPtr()));
+
+        for (const auto& option : options) {
+            fc->appendOption(option.name, option.fieldClass, option.ranges, option.userAttributes);
+        }
+
+        return fc;
     }
 };
 

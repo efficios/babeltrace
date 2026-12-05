@@ -2173,6 +2173,22 @@ public:
     using Iterator =
         BorrowedObjectIterator<CommonVariantWithSpecificIntegerSelectorFieldClass<LibObjT, Option>>;
 
+    /* Option to append when creating a variant field class */
+    struct NewOption final
+    {
+        /* Name of the option (may be `nullptr`) */
+        bt2c::CStringView name;
+
+        /* Field class of the option */
+        FieldClass fieldClass;
+
+        /* Selector ranges of the option */
+        typename Option::RangeSet ranges;
+
+        /* User attributes of the option */
+        OptionalBorrowedObject<ConstMapValue> userAttributes = {};
+    };
+
     explicit CommonVariantWithSpecificIntegerSelectorFieldClass(LibObjT * const libObjPtr) noexcept
         : CommonVariantWithSelectorFieldClass<LibObjT> {libObjPtr}
     {
@@ -2221,7 +2237,8 @@ public:
 
     CommonVariantWithSpecificIntegerSelectorFieldClass
     appendOption(const char * const name, const FieldClass fc,
-                 const typename Option::RangeSet ranges) const
+                 const typename Option::RangeSet ranges,
+                 const OptionalBorrowedObject<ConstMapValue> userAttrs = {}) const
     {
         static_assert(!std::is_const_v<LibObjT>,
                       "Not available with `bt2::ConstVariantWith*IntegerSelectorFieldClass`.");
@@ -2241,21 +2258,32 @@ public:
             throw MemoryError {};
         }
 
+        if (userAttrs) {
+            /*
+             * `Option` is a const-only wrapper: borrow the generic
+             * (mutable) variant field class option to set its user
+             * attributes.
+             */
+            this->asVariant()[this->length() - 1].userAttributes(*userAttrs);
+        }
+
         return *this;
     }
 
     CommonVariantWithSpecificIntegerSelectorFieldClass
     appendOption(const bt2c::CStringView name, const FieldClass fc,
-                 const typename Option::RangeSet ranges) const
+                 const typename Option::RangeSet ranges,
+                 const OptionalBorrowedObject<ConstMapValue> userAttrs = {}) const
     {
-        return this->appendOption(name.data(), fc, ranges);
+        return this->appendOption(name.data(), fc, ranges, userAttrs);
     }
 
     CommonVariantWithSpecificIntegerSelectorFieldClass
     appendOption(const std::optional<std::string>& name, const FieldClass fc,
-                 const typename Option::RangeSet ranges) const
+                 const typename Option::RangeSet ranges,
+                 const OptionalBorrowedObject<ConstMapValue> userAttrs = {}) const
     {
-        return this->appendOption(name ? name->data() : nullptr, fc, ranges);
+        return this->appendOption(name ? name->data() : nullptr, fc, ranges, userAttrs);
     }
 
     Iterator begin() const noexcept
