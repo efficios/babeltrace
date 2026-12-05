@@ -476,7 +476,7 @@ inline void addRunInMsgIterNextPostTrigger(CondTriggers& triggers,
  */
 inline bt2::ConstFieldLocation::Shared createDummyFieldLoc(const bt2::TraceClass traceCls)
 {
-    const char * const items[] = {"sel"};
+    const char * const items[] = {"dummy"};
 
     return traceCls.createFieldLocation(bt2::ConstFieldLocation::Scope::PacketContext,
                                         bt2s::span<const char * const> {items, 1});

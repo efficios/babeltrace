@@ -4,8 +4,6 @@
  * Copyright (C) 2026 EfficiOS Inc.
  */
 
-#include <array>
-
 #include "cpp-common/bt2/integer-range-set.hpp"
 #include "cpp-common/vendor/fmt/core.h"
 
@@ -212,8 +210,7 @@ void addFcTcMatchTriggers(CondTriggers& triggers)
 
             traceCls2->createOptionWithBoolSelectorFieldLocationFieldClass(
                 *selfComp.createTraceClass()->createUnsignedIntegerFieldClass(),
-                *traceCls2->createFieldLocation(bt2::ConstFieldLocation::Scope::PacketContext,
-                                                std::array<const char *, 1> {"len"}));
+                *createDummyFieldLoc(*traceCls2));
         },
         "field-class-option-with-selector-field-location-bool-create:fc-has-expected-trace-class",
         mip1AndUp);
@@ -227,9 +224,7 @@ void addFcTcMatchTriggers(CondTriggers& triggers)
             ranges->addRange(1, 10);
             traceCls2->createOptionWithUnsignedIntegerSelectorFieldLocationFieldClass(
                 *selfComp.createTraceClass()->createUnsignedIntegerFieldClass(),
-                *traceCls2->createFieldLocation(bt2::ConstFieldLocation::Scope::PacketContext,
-                                                std::array<const char *, 1> {"sel"}),
-                *ranges);
+                *createDummyFieldLoc(*traceCls2), *ranges);
         },
         "field-class-option-with-selector-field-location-integer-unsigned-create:fc-has-expected-trace-class",
         mip1AndUp);
@@ -243,9 +238,7 @@ void addFcTcMatchTriggers(CondTriggers& triggers)
             ranges->addRange(1, 10);
             traceCls2->createOptionWithSignedIntegerSelectorFieldLocationFieldClass(
                 *selfComp.createTraceClass()->createSignedIntegerFieldClass(),
-                *traceCls2->createFieldLocation(bt2::ConstFieldLocation::Scope::PacketContext,
-                                                std::array<const char *, 1> {"sel"}),
-                *ranges);
+                *createDummyFieldLoc(*traceCls2), *ranges);
         },
         "field-class-option-with-selector-field-location-integer-signed-create:fc-has-expected-trace-class",
         mip1AndUp);
@@ -257,8 +250,7 @@ void addFcTcMatchTriggers(CondTriggers& triggers)
 
             traceCls2->createDynamicArrayWithLengthFieldLocationFieldClass(
                 *selfComp.createTraceClass()->createUnsignedIntegerFieldClass(),
-                *traceCls2->createFieldLocation(bt2::ConstFieldLocation::Scope::PacketContext,
-                                                std::array<const char *, 1> {"len"}));
+                *createDummyFieldLoc(*traceCls2));
         },
         "field-class-array-dynamic-with-length-field-location-create:fc-has-expected-trace-class",
         mip1AndUp);

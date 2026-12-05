@@ -10,7 +10,6 @@
 
 #include "cpp-common/bt2/integer-range-set.hpp"
 #include "cpp-common/bt2/mip.hpp"
-#include "cpp-common/bt2s/span.hpp"
 #include "cpp-common/vendor/fmt/core.h"
 
 #include "conds-triggers.hpp"
@@ -1301,13 +1300,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
-            const char * const items[] = {"sel"};
-            const auto fieldLoc =
-                traceCls->createFieldLocation(bt2::ConstFieldLocation::Scope::PacketContext,
-                                              bt2s::span<const char * const> {items, 1});
 
             bt_field_class_option_with_selector_field_location_bool_create(
-                traceCls->libObjPtr(), nullptr, fieldLoc->libObjPtr());
+                traceCls->libObjPtr(), nullptr, createDummyFieldLoc(*traceCls)->libObjPtr());
         },
         "field-class-option-with-selector-field-location-bool-create:not-null:content-field-class",
         mip1AndUp);
@@ -1317,14 +1312,11 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
             const auto contentFc = traceCls->createUnsignedIntegerFieldClass();
-            const char * const items[] = {"sel"};
-            const auto fieldLoc =
-                traceCls->createFieldLocation(bt2::ConstFieldLocation::Scope::PacketContext,
-                                              bt2s::span<const char * const> {items, 1});
             const auto structFc = traceCls->createStructureFieldClass();
 
             structFc->appendMember("m", *contentFc);
-            traceCls->createOptionWithBoolSelectorFieldLocationFieldClass(*contentFc, *fieldLoc);
+            traceCls->createOptionWithBoolSelectorFieldLocationFieldClass(
+                *contentFc, *createDummyFieldLoc(*traceCls));
         },
         "field-class-option-with-selector-field-location-bool-create:field-class-is-not-part-of-something",
         mip1AndUp);
@@ -1468,13 +1460,10 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
-            const char * const items[] = {"sel"};
-            const auto fieldLoc =
-                traceCls->createFieldLocation(bt2::ConstFieldLocation::Scope::PacketContext,
-                                              bt2s::span<const char * const> {items, 1});
 
             bt_field_class_option_with_selector_field_location_integer_unsigned_create(
-                traceCls->libObjPtr(), nullptr, fieldLoc->libObjPtr(), nullptr);
+                traceCls->libObjPtr(), nullptr, createDummyFieldLoc(*traceCls)->libObjPtr(),
+                nullptr);
         },
         "field-class-option-with-selector-field-location-integer-unsigned-create:not-null:integer-range-set",
         mip1AndUp);
@@ -1483,14 +1472,11 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
-            const char * const items[] = {"sel"};
-            const auto fieldLoc =
-                traceCls->createFieldLocation(bt2::ConstFieldLocation::Scope::PacketContext,
-                                              bt2s::span<const char * const> {items, 1});
             const auto ranges = bt2::UnsignedIntegerRangeSet::create();
 
             bt_field_class_option_with_selector_field_location_integer_unsigned_create(
-                traceCls->libObjPtr(), nullptr, fieldLoc->libObjPtr(), ranges->libObjPtr());
+                traceCls->libObjPtr(), nullptr, createDummyFieldLoc(*traceCls)->libObjPtr(),
+                ranges->libObjPtr());
         },
         "field-class-option-with-selector-field-location-integer-unsigned-create:integer-range-set-is-not-empty",
         mip1AndUp);
@@ -1499,15 +1485,12 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
-            const char * const items[] = {"sel"};
-            const auto fieldLoc =
-                traceCls->createFieldLocation(bt2::ConstFieldLocation::Scope::PacketContext,
-                                              bt2s::span<const char * const> {items, 1});
             const auto ranges = bt2::UnsignedIntegerRangeSet::create();
 
             ranges->addRange(0, 0);
             bt_field_class_option_with_selector_field_location_integer_unsigned_create(
-                traceCls->libObjPtr(), nullptr, fieldLoc->libObjPtr(), ranges->libObjPtr());
+                traceCls->libObjPtr(), nullptr, createDummyFieldLoc(*traceCls)->libObjPtr(),
+                ranges->libObjPtr());
         },
         "field-class-option-with-selector-field-location-integer-unsigned-create:not-null:content-field-class",
         mip1AndUp);
@@ -1517,17 +1500,13 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
             const auto contentFc = traceCls->createUnsignedIntegerFieldClass();
-            const char * const items[] = {"sel"};
-            const auto fieldLoc =
-                traceCls->createFieldLocation(bt2::ConstFieldLocation::Scope::PacketContext,
-                                              bt2s::span<const char * const> {items, 1});
             const auto ranges = bt2::UnsignedIntegerRangeSet::create();
             const auto structFc = traceCls->createStructureFieldClass();
 
             ranges->addRange(0, 0);
             structFc->appendMember("m", *contentFc);
             traceCls->createOptionWithUnsignedIntegerSelectorFieldLocationFieldClass(
-                *contentFc, *fieldLoc, *ranges);
+                *contentFc, *createDummyFieldLoc(*traceCls), *ranges);
         },
         "field-class-option-with-selector-field-location-integer-unsigned-create:field-class-is-not-part-of-something",
         mip1AndUp);
@@ -1671,13 +1650,10 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
-            const char * const items[] = {"sel"};
-            const auto fieldLoc =
-                traceCls->createFieldLocation(bt2::ConstFieldLocation::Scope::PacketContext,
-                                              bt2s::span<const char * const> {items, 1});
 
             bt_field_class_option_with_selector_field_location_integer_signed_create(
-                traceCls->libObjPtr(), nullptr, fieldLoc->libObjPtr(), nullptr);
+                traceCls->libObjPtr(), nullptr, createDummyFieldLoc(*traceCls)->libObjPtr(),
+                nullptr);
         },
         "field-class-option-with-selector-field-location-integer-signed-create:not-null:integer-range-set",
         mip1AndUp);
@@ -1686,14 +1662,11 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
-            const char * const items[] = {"sel"};
-            const auto fieldLoc =
-                traceCls->createFieldLocation(bt2::ConstFieldLocation::Scope::PacketContext,
-                                              bt2s::span<const char * const> {items, 1});
             const auto ranges = bt2::SignedIntegerRangeSet::create();
 
             bt_field_class_option_with_selector_field_location_integer_signed_create(
-                traceCls->libObjPtr(), nullptr, fieldLoc->libObjPtr(), ranges->libObjPtr());
+                traceCls->libObjPtr(), nullptr, createDummyFieldLoc(*traceCls)->libObjPtr(),
+                ranges->libObjPtr());
         },
         "field-class-option-with-selector-field-location-integer-signed-create:integer-range-set-is-not-empty",
         mip1AndUp);
@@ -1702,15 +1675,12 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
-            const char * const items[] = {"sel"};
-            const auto fieldLoc =
-                traceCls->createFieldLocation(bt2::ConstFieldLocation::Scope::PacketContext,
-                                              bt2s::span<const char * const> {items, 1});
             const auto ranges = bt2::SignedIntegerRangeSet::create();
 
             ranges->addRange(0, 0);
             bt_field_class_option_with_selector_field_location_integer_signed_create(
-                traceCls->libObjPtr(), nullptr, fieldLoc->libObjPtr(), ranges->libObjPtr());
+                traceCls->libObjPtr(), nullptr, createDummyFieldLoc(*traceCls)->libObjPtr(),
+                ranges->libObjPtr());
         },
         "field-class-option-with-selector-field-location-integer-signed-create:not-null:content-field-class",
         mip1AndUp);
@@ -1720,17 +1690,13 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
             const auto contentFc = traceCls->createSignedIntegerFieldClass();
-            const char * const items[] = {"sel"};
-            const auto fieldLoc =
-                traceCls->createFieldLocation(bt2::ConstFieldLocation::Scope::PacketContext,
-                                              bt2s::span<const char * const> {items, 1});
             const auto ranges = bt2::SignedIntegerRangeSet::create();
             const auto structFc = traceCls->createStructureFieldClass();
 
             ranges->addRange(0, 0);
             structFc->appendMember("m", *contentFc);
             traceCls->createOptionWithSignedIntegerSelectorFieldLocationFieldClass(
-                *contentFc, *fieldLoc, *ranges);
+                *contentFc, *createDummyFieldLoc(*traceCls), *ranges);
         },
         "field-class-option-with-selector-field-location-integer-signed-create:field-class-is-not-part-of-something",
         mip1AndUp);
@@ -1783,13 +1749,11 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
             const auto contentFc = traceCls->createUnsignedIntegerFieldClass();
-            const char * const items[] = {"sel"};
-            const auto fieldLoc =
-                traceCls->createFieldLocation(bt2::ConstFieldLocation::Scope::PacketContext,
-                                              bt2s::span<const char * const> {items, 1});
 
             bt_field_class_option_with_selector_field_borrow_selector_field_path_const(
-                traceCls->createOptionWithBoolSelectorFieldLocationFieldClass(*contentFc, *fieldLoc)
+                traceCls
+                    ->createOptionWithBoolSelectorFieldLocationFieldClass(
+                        *contentFc, *createDummyFieldLoc(*traceCls))
                     ->libObjPtr());
         },
         "field-class-option-with-selector-field-borrow-selector-field-path-const:mip-version-is-valid",
@@ -2617,13 +2581,11 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
-            const char * const items[] = {"sel"};
-            const auto fieldLoc =
-                traceCls->createFieldLocation(bt2::ConstFieldLocation::Scope::PacketContext,
-                                              bt2s::span<const char * const> {items, 1});
 
             bt_field_class_variant_with_selector_field_borrow_selector_field_path_const(
-                traceCls->createVariantWithUnsignedIntegerSelectorFieldLocationFieldClass(*fieldLoc)
+                traceCls
+                    ->createVariantWithUnsignedIntegerSelectorFieldLocationFieldClass(
+                        *createDummyFieldLoc(*traceCls))
                     ->libObjPtr());
         },
         "field-class-variant-with-selector-field-borrow-selector-field-path-const:mip-version-is-valid",
@@ -2890,13 +2852,9 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
-            const char * const items[] = {"len"};
-            const auto fieldLoc =
-                traceCls->createFieldLocation(bt2::ConstFieldLocation::Scope::PacketContext,
-                                              bt2s::span<const char * const> {items, 1});
 
             bt_field_class_array_dynamic_with_length_field_location_create(
-                traceCls->libObjPtr(), nullptr, fieldLoc->libObjPtr());
+                traceCls->libObjPtr(), nullptr, createDummyFieldLoc(*traceCls)->libObjPtr());
         },
         "field-class-array-dynamic-with-length-field-location-create:not-null:element-field-class",
         mip1AndUp);
@@ -2906,14 +2864,11 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
             const auto elemFc = traceCls->createUnsignedIntegerFieldClass();
-            const char * const items[] = {"len"};
-            const auto fieldLoc =
-                traceCls->createFieldLocation(bt2::ConstFieldLocation::Scope::PacketContext,
-                                              bt2s::span<const char * const> {items, 1});
             const auto structFc = traceCls->createStructureFieldClass();
 
             structFc->appendMember("m", *elemFc);
-            traceCls->createDynamicArrayWithLengthFieldLocationFieldClass(*elemFc, *fieldLoc);
+            traceCls->createDynamicArrayWithLengthFieldLocationFieldClass(
+                *elemFc, *createDummyFieldLoc(*traceCls));
         },
         "field-class-array-dynamic-with-length-field-location-create:field-class-is-not-part-of-something",
         mip1AndUp);
@@ -2944,15 +2899,12 @@ void addFcPreCondsTriggers(CondTriggers& triggers)
         triggers,
         [](const auto selfComp) {
             const auto traceCls = selfComp.createTraceClass();
-            const char * const items[] = {"len"};
-            const auto fieldLoc =
-                traceCls->createFieldLocation(bt2::ConstFieldLocation::Scope::PacketContext,
-                                              bt2s::span<const char * const> {items, 1});
 
             bt_field_class_array_dynamic_with_length_field_borrow_length_field_path_const(
                 traceCls
                     ->createDynamicArrayWithLengthFieldLocationFieldClass(
-                        *traceCls->createUnsignedIntegerFieldClass(), *fieldLoc)
+                        *traceCls->createUnsignedIntegerFieldClass(),
+                        *createDummyFieldLoc(*traceCls))
                     ->libObjPtr());
         },
         "field-class-array-dynamic-with-length-field-borrow-length-field-path-const:mip-version-is-valid",
