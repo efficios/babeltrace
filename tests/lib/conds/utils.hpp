@@ -25,6 +25,7 @@
 #include "cpp-common/bt2s/span.hpp"
 #include "cpp-common/vendor/fmt/core.h"
 
+#include "../utils/fc.hpp"
 #include "../utils/mip-version-range.hpp"
 #include "../utils/run-in.hpp"
 
@@ -479,41 +480,6 @@ inline bt2::ConstFieldLocation::Shared createDummyFieldLoc(const bt2::TraceClass
 
     return traceCls.createFieldLocation(bt2::ConstFieldLocation::Scope::PacketContext,
                                         bt2s::span<const char * const> {items, 1});
-}
-
-/*
- * Returns a variant field class without a selector, created from
- * `traceCls`.
- */
-inline bt2::VariantWithoutSelectorFieldClass::Shared createVariantFc(const bt2::TraceClass traceCls)
-{
-    return traceCls.graphMipVersion() == 0 ?
-               traceCls.createVariantFieldClass() :
-               traceCls.createVariantWithoutSelectorFieldLocationFieldClass();
-}
-
-/*
- * Returns an option field class without a selector field, having the
- * optional field class `optionalFc`, created from `traceCls`.
- */
-inline bt2::OptionFieldClass::Shared createOptionWithoutSelFc(const bt2::TraceClass traceCls,
-                                                              const bt2::FieldClass optionalFc)
-{
-    return traceCls.graphMipVersion() == 0 ?
-               traceCls.createOptionFieldClass(optionalFc) :
-               traceCls.createOptionWithoutSelectorFieldLocationFieldClass(optionalFc);
-}
-
-/*
- * Returns a dynamic array field class without a length field, having
- * the element field class `elemFc`, created from `traceCls`.
- */
-inline bt2::ArrayFieldClass::Shared createDynArrayWithoutLenFc(const bt2::TraceClass traceCls,
-                                                               const bt2::FieldClass elemFc)
-{
-    return traceCls.graphMipVersion() == 0 ?
-               traceCls.createDynamicArrayFieldClass(elemFc) :
-               traceCls.createDynamicArrayWithoutLengthFieldLocationFieldClass(elemFc);
 }
 
 /*

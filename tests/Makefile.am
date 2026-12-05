@@ -1283,6 +1283,7 @@ endif # ENABLE_ZLIB
 
 noinst_LTLIBRARIES += lib/utils/liblib-utils.la
 lib_utils_liblib_utils_la_SOURCES = \
+	lib/utils/fc.hpp \
 	lib/utils/mip-version-range.hpp \
 	lib/utils/run-in.cpp \
 	lib/utils/run-in.hpp
