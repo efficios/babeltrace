@@ -34,6 +34,8 @@
    found in the Linux kernel headers to enable people familiar with
    the latter find their way in these sources as well.  */
 
+#include <stddef.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -129,7 +131,7 @@ bt_list_splice (struct bt_list_head *add, struct bt_list_head *head)
 
 /* Get typed element from list at a given position.  */
 #define bt_list_entry(ptr, type, member) \
-  ((type *) ((char *) (ptr) - (uintptr_t) (&((type *) 0)->member)))
+  ((type *) ((char *) (ptr) - offsetof(type, member)))
 
 
 
