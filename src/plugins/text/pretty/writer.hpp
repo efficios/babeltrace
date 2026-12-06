@@ -11,7 +11,6 @@
 
 #include <algorithm>
 #include <array>
-#include <cctype>
 #include <cstdint>
 #include <cstring>
 #include <ctime>
@@ -939,7 +938,7 @@ private:
             }
 
             /* Standard characters */
-            if (!std::iscntrl(static_cast<unsigned char>(ch))) {
+            if (static_cast<unsigned char>(ch) >= 0x20 && ch != 0x7f) {
                 _mBuf.push_back(ch);
                 continue;
             }
