@@ -203,9 +203,7 @@ bt2::Value::Shared support_info_query(const bt2::ConstValue params, const bt2c::
          * 1.8 trace as it would need a directory with at least 1 metadata file
          * and 1 data stream file.
          */
-        const auto result = bt2::MapValue::create();
-        result->insert("weight", 0.0f);
-        return result;
+        return bt2::MapValue::create({{"weight", 0.0}});
     }
 
     const auto input = params["input"]->asString().value();

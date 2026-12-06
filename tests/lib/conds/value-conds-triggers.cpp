@@ -62,13 +62,9 @@ void addFrozenValTrigger(CondTriggers& triggers, ValFactoryFunc createValFunc, T
         [createValFunc = std::move(createValFunc),
          tripFunc = std::move(tripFunc)](const auto selfComp) {
             const auto val = createValFunc();
-            const auto wrapperVal = bt2::MapValue::create();
-
-            wrapperVal->insert("v", *val);
-
             const auto clkCls = selfComp.createClockClass();
 
-            clkCls->userAttributes(*wrapperVal);
+            clkCls->userAttributes(*bt2::MapValue::create({{"v", *val}}));
             selfComp.createTraceClass()->createStreamClass()->defaultClockClass(*clkCls);
             tripFunc(val->libObjPtr());
         },
@@ -658,10 +654,7 @@ void addValueCondsTriggers(CondTriggers& triggers)
     addPreTrigger(
         triggers,
         [] {
-            const auto arrayVal = bt2::ArrayValue::create();
-
-            arrayVal->append(*bt2::BoolValue::create());
-
+            const auto arrayVal = bt2::ArrayValue::create({*bt2::BoolValue::create()});
             const auto elemVal = bt2::BoolValue::create();
 
             withCurrentThreadError([&] {
@@ -680,10 +673,8 @@ void addValueCondsTriggers(CondTriggers& triggers)
     addPreTrigger(
         triggers,
         [] {
-            const auto arrayVal = bt2::ArrayValue::create();
-
-            arrayVal->append(*bt2::BoolValue::create());
-            bt_value_array_set_element_by_index(arrayVal->libObjPtr(), 0, nullptr);
+            bt_value_array_set_element_by_index(
+                bt2::ArrayValue::create({*bt2::BoolValue::create()})->libObjPtr(), 0, nullptr);
         },
         "value-array-set-element-by-index:not-null:element-value-object");
 
@@ -698,10 +689,7 @@ void addValueCondsTriggers(CondTriggers& triggers)
     addFrozenValTrigger(
         triggers,
         [] {
-            const auto arrayVal = bt2::ArrayValue::create();
-
-            arrayVal->append(*bt2::BoolValue::create());
-            return arrayVal;
+            return bt2::ArrayValue::create({*bt2::BoolValue::create()});
         },
         [](const auto libArrayValPtr) {
             bt_value_array_set_element_by_index(libArrayValPtr, 0,
@@ -1204,10 +1192,8 @@ void addValueCondsTriggers(CondTriggers& triggers)
 
     triggers.emplace_back(makeSimpleTrigger(
         [] {
-            const auto mapVal = bt2::MapValue::create();
-
-            mapVal->insert("k", false);
-            bt_value_map_foreach_entry(mapVal->libObjPtr(), appendErrorCauseAndReturnOk, nullptr);
+            bt_value_map_foreach_entry(bt2::MapValue::create({{"k", false}})->libObjPtr(),
+                                       appendErrorCauseAndReturnOk, nullptr);
         },
         CondTrigger::Type::Post, "value-map-foreach-entry-func:no-error-if-no-error-status"));
 
@@ -1248,11 +1234,8 @@ void addValueCondsTriggers(CondTriggers& triggers)
 
     triggers.emplace_back(makeSimpleTrigger(
         [] {
-            const auto mapVal = bt2::MapValue::create();
-
-            mapVal->insert("k", false);
-            bt_value_map_foreach_entry_const(mapVal->libObjPtr(), appendErrorCauseAndReturnOkConst,
-                                             nullptr);
+            bt_value_map_foreach_entry_const(bt2::MapValue::create({{"k", false}})->libObjPtr(),
+                                             appendErrorCauseAndReturnOkConst, nullptr);
         },
         CondTrigger::Type::Post, "value-map-foreach-entry-const-func:no-error-if-no-error-status"));
 

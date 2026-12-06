@@ -9,7 +9,10 @@
 
 #include <cstdint>
 #include <functional>
+#include <initializer_list>
 #include <type_traits>
+#include <utility>
+#include <variant>
 
 #include <babeltrace2/babeltrace.h>
 
@@ -374,6 +377,60 @@ using Value = CommonValue<bt_value>;
 using ConstValue = CommonValue<const bt_value>;
 
 /*
+ * Value to append or insert when creating an array or a map value.
+ *
+ * Implicitly constructible from what CommonArrayValue::append() and
+ * CommonMapValue::insert() accept: a value object or a raw value.
+ */
+class NewValue final
+{
+public:
+    NewValue(const Value val) noexcept
+        : _mVal {std::in_place_type<Value>, val}
+    {
+    }
+
+    NewValue(const bool rawVal) noexcept
+        : _mVal {std::in_place_type<bool>, rawVal}
+    {
+    }
+
+    NewValue(const std::uint64_t rawVal) noexcept
+        : _mVal {std::in_place_type<std::uint64_t>, rawVal}
+    {
+    }
+
+    NewValue(const std::int64_t rawVal) noexcept
+        : _mVal {std::in_place_type<std::int64_t>, rawVal}
+    {
+    }
+
+    NewValue(const double rawVal) noexcept
+        : _mVal {std::in_place_type<double>, rawVal}
+    {
+    }
+
+    NewValue(const char * const rawVal) noexcept
+        : _mVal {std::in_place_type<const char *>, rawVal}
+    {
+    }
+
+    NewValue(const bt2c::CStringView rawVal) noexcept
+        : _mVal {std::in_place_type<const char *>, rawVal.data()}
+    {
+    }
+
+    template <typename FuncT>
+    void visit(FuncT&& func) const
+    {
+        std::visit(std::forward<FuncT>(func), _mVal);
+    }
+
+private:
+    std::variant<Value, bool, std::uint64_t, std::int64_t, double, const char *> _mVal;
+};
+
+/*
  * Wraps a value of type `BT_VALUE_TYPE_NULL`.
  *
  * Template for:
@@ -723,9 +780,18 @@ public:
         BT_ASSERT_DBG(this->isArray());
     }
 
-    static Shared create()
+    static Shared create(const std::initializer_list<NewValue> elems = {})
     {
-        return internal::sharedFromCreatedObjPtr<CommonArrayValue>(bt_value_array_create());
+        const auto arrayVal =
+            internal::sharedFromCreatedObjPtr<CommonArrayValue>(bt_value_array_create());
+
+        for (const auto& elem : elems) {
+            elem.visit([&arrayVal](const auto val) {
+                arrayVal->append(val);
+            });
+        }
+
+        return arrayVal;
     }
 
     /*
@@ -937,15 +1003,34 @@ class CommonMapValue final : public CommonValue<LibObjT>
 public:
     using Shared = SharedValue<CommonMapValue<LibObjT>, LibObjT>;
 
+    /* Entry to insert when creating a map value */
+    struct NewEntry final
+    {
+        /* Key of the entry */
+        bt2c::CStringView key;
+
+        /* Value of the entry */
+        NewValue value;
+    };
+
     explicit CommonMapValue(LibObjT * const libObjPtr) noexcept
         : CommonValue<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isMap());
     }
 
-    static Shared create()
+    static Shared create(const std::initializer_list<NewEntry> entries = {})
     {
-        return internal::sharedFromCreatedObjPtr<CommonMapValue>(bt_value_map_create());
+        const auto mapVal =
+            internal::sharedFromCreatedObjPtr<CommonMapValue>(bt_value_map_create());
+
+        for (const auto& entry : entries) {
+            entry.value.visit([&mapVal, &entry](const auto val) {
+                mapVal->insert(entry.key, val);
+            });
+        }
+
+        return mapVal;
     }
 
     /*

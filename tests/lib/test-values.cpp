@@ -151,11 +151,9 @@ TEST_CASE("Array value: append and index value objects")
 
 TEST_CASE("Array value: set element by index")
 {
-    const auto arrayObj = bt2::ArrayValue::create();
+    const auto arrayObj =
+        bt2::ArrayValue::create({std::int64_t {0}, std::int64_t {0}, std::int64_t {0}});
 
-    arrayObj->append(*bt2::createValue(std::int64_t {0}));
-    arrayObj->append(*bt2::createValue(std::int64_t {0}));
-    arrayObj->append(*bt2::createValue(std::int64_t {0}));
     REQUIRE(bt_value_array_set_element_by_index(
                 arrayObj->libObjPtr(), 1, bt2::createValue(std::int64_t {1001})->libObjPtr()) ==
             BT_VALUE_ARRAY_SET_ELEMENT_BY_INDEX_STATUS_OK);
@@ -222,6 +220,32 @@ TEST_CASE("Array value: append empty containers")
     CHECK((*arrayObj)[0].asArray().isEmpty());
     REQUIRE((*arrayObj)[1].isMap());
     CHECK((*arrayObj)[1].asMap().isEmpty());
+}
+
+TEST_CASE("Array value: create with elements")
+{
+    const auto elemObj = bt2::createValue("elem");
+    const auto arrayObj = bt2::ArrayValue::create({
+        false,
+        std::uint64_t {98765},
+        std::int64_t {-52222},
+        -17.34,
+        "yeah",
+        *elemObj,
+    });
+
+    REQUIRE(arrayObj->length() == 6);
+    REQUIRE((*arrayObj)[0].isBool());
+    CHECK_FALSE(*(*arrayObj)[0].asBool());
+    REQUIRE((*arrayObj)[1].isUnsignedInteger());
+    CHECK(*(*arrayObj)[1].asUnsignedInteger() == 98765);
+    REQUIRE((*arrayObj)[2].isSignedInteger());
+    CHECK(*(*arrayObj)[2].asSignedInteger() == -52222);
+    REQUIRE((*arrayObj)[3].isReal());
+    CHECK(*(*arrayObj)[3].asReal() == -17.34);
+    REQUIRE((*arrayObj)[4].isString());
+    CHECK((*arrayObj)[4].asString().value() == "yeah");
+    CHECK((*arrayObj)[5].libObjPtr() == elemObj->libObjPtr());
 }
 
 TEST_CASE("Map value: initial state")
@@ -350,12 +374,36 @@ TEST_CASE("Map value: insert empty containers")
     CHECK((*mapObj)["map"]->asMap().isEmpty());
 }
 
+TEST_CASE("Map value: create with entries")
+{
+    const auto valObj = bt2::createValue("val");
+    const auto mapObj = bt2::MapValue::create({
+        {"bool", true},
+        {"uint", std::uint64_t {19457}},
+        {"int", std::int64_t {-12345}},
+        {"real", 5.444},
+        {"string", "bt2"},
+        {"obj", *valObj},
+    });
+
+    REQUIRE(mapObj->length() == 6);
+    REQUIRE((*mapObj)["bool"]->isBool());
+    CHECK(*(*mapObj)["bool"]->asBool());
+    REQUIRE((*mapObj)["uint"]->isUnsignedInteger());
+    CHECK(*(*mapObj)["uint"]->asUnsignedInteger() == 19457);
+    REQUIRE((*mapObj)["int"]->isSignedInteger());
+    CHECK(*(*mapObj)["int"]->asSignedInteger() == -12345);
+    REQUIRE((*mapObj)["real"]->isReal());
+    CHECK(*(*mapObj)["real"]->asReal() == 5.444);
+    REQUIRE((*mapObj)["string"]->isString());
+    CHECK((*mapObj)["string"]->asString().value() == "bt2");
+    CHECK((*mapObj)["obj"]->libObjPtr() == valObj->libObjPtr());
+}
+
 TEST_CASE("Map value: bt2::MapValue::hasEntry() works")
 {
-    const auto mapObj = bt2::MapValue::create();
+    const auto mapObj = bt2::MapValue::create({{"key1", true}, {"key2", std::int64_t {42}}});
 
-    mapObj->insert("key1", true);
-    mapObj->insert("key2", std::int64_t {42});
     CHECK(mapObj->hasEntry("key1"));
     CHECK(mapObj->hasEntry("key2"));
     CHECK_FALSE(mapObj->hasEntry("nonexistent"));
@@ -363,11 +411,11 @@ TEST_CASE("Map value: bt2::MapValue::hasEntry() works")
 
 TEST_CASE("Map value: bt2::MapValue::forEach() works")
 {
-    const auto mapObj = bt2::MapValue::create();
-
-    mapObj->insert("bool", true);
-    mapObj->insert("int", std::int64_t {42});
-    mapObj->insert("string", "hello");
+    const auto mapObj = bt2::MapValue::create({
+        {"bool", true},
+        {"int", std::int64_t {42}},
+        {"string", "hello"},
+    });
 
     std::size_t count = 0;
     bool foundBool = false;
@@ -400,18 +448,17 @@ TEST_CASE("Map value: bt2::MapValue::forEach() works")
 
 TEST_CASE("Map value: extend")
 {
-    const auto baseMap = bt2::MapValue::create();
-
-    baseMap->insert("file", true);
-    baseMap->insert("edit", false);
-    baseMap->insert("selection", std::int64_t {17});
-    baseMap->insert("find", std::int64_t {-34});
-
-    const auto extensionMap = bt2::MapValue::create();
-
-    extensionMap->insert("edit", true);
-    extensionMap->insert("find", std::int64_t {101});
-    extensionMap->insert("project", -404.0);
+    const auto baseMap = bt2::MapValue::create({
+        {"file", true},
+        {"edit", false},
+        {"selection", std::int64_t {17}},
+        {"find", std::int64_t {-34}},
+    });
+    const auto extensionMap = bt2::MapValue::create({
+        {"edit", true},
+        {"find", std::int64_t {101}},
+        {"project", -404.0},
+    });
 
     const auto extendedMap = baseMap->copy();
 
@@ -508,11 +555,8 @@ TEST_CASE("Value equality: array")
     array2->append(std::int64_t {23});
     array2->append(false);
 
-    const auto array3 = bt2::ArrayValue::create();
+    const auto array3 = bt2::ArrayValue::create({std::int64_t {23}, 14.2, false});
 
-    array3->append(std::int64_t {23});
-    array3->append(14.2);
-    array3->append(false);
     CHECK(bt2::NullValue {} != *array1);
     CHECK(*array1 != *array2);
     CHECK(*array1 == *array3);
@@ -531,11 +575,12 @@ TEST_CASE("Value equality: map")
     map2->insert("two", std::int64_t {23});
     map2->insert("three", false);
 
-    const auto map3 = bt2::MapValue::create();
+    const auto map3 = bt2::MapValue::create({
+        {"three", false},
+        {"one", std::int64_t {23}},
+        {"two", 14.2},
+    });
 
-    map3->insert("three", false);
-    map3->insert("one", std::int64_t {23});
-    map3->insert("two", 14.2);
     CHECK(bt2::NullValue {} != *map1);
     CHECK(*map1 != *map2);
     CHECK(*map1 == *map3);
@@ -555,17 +600,12 @@ TEST_CASE("Value copy")
     const auto signedIntegerObj = bt2::createValue(std::int64_t {-47});
     const auto realObj = bt2::createValue(-3.1416);
     const auto stringObj = bt2::createValue("test");
-    auto arrayObj = bt2::ArrayValue::create();
-    auto mapObj = bt2::MapValue::create();
-
-    arrayObj->append(*boolObj);
-    arrayObj->append(*unsignedIntegerObj);
-    arrayObj->append(*signedIntegerObj);
-    arrayObj->append(*realObj);
-    arrayObj->append(bt2::NullValue {});
-
-    mapObj->insert("array", *arrayObj);
-    mapObj->insert("string", *stringObj);
+    const auto arrayObj = bt2::ArrayValue::create(
+        {*boolObj, *unsignedIntegerObj, *signedIntegerObj, *realObj, bt2::NullValue {}});
+    const auto mapObj = bt2::MapValue::create({
+        {"array", *arrayObj},
+        {"string", *stringObj},
+    });
 
     const auto mapCopyObj = mapObj->copy();
 
