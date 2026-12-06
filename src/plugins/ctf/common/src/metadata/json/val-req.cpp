@@ -44,6 +44,8 @@ protected:
 
     void _validate(const bt2c::JsonVal& jsonVal) const override
     {
+        bt2c::JsonValHasTypeReq::_validate(jsonVal);
+
         const auto val = *jsonVal.asUInt();
 
         if (!this->_isPowOfTwo(val)) {

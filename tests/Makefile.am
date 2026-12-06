@@ -234,6 +234,7 @@ EXTRA_DIST = \
 	plugins/src.ctf.fs/fail/metadata/ctf-1.8-int-align-too-large.mctf \
 	plugins/src.ctf.fs/fail/metadata/ctf-1.8-struct-align-not-pow-of-two.mctf \
 	plugins/src.ctf.fs/fail/metadata/ctf-1.8-struct-align-too-large.mctf \
+	plugins/src.ctf.fs/fail/metadata/ctf-2-align-not-uint.mctf \
 	plugins/src.ctf.fs/fail/metadata/ctf-2-align-too-large.mctf \
 	plugins/src.ctf.fs/fail/metadata/ctf-2-min-align-too-large.mctf \
 	plugins/src.ctf.fs/fail/metadata/ctf-2-no-data-stream-cls.mctf \

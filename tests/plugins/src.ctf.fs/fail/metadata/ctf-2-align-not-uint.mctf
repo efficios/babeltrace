@@ -1,0 +1,28 @@
+--- metadata
+[
+{
+  "type": "preamble",
+  "version": 2
+},
+{
+  "type": "data-stream-class"
+},
+{
+  "type": "event-record-class",
+  "payload-field-class": {
+    "type": "structure",
+    "member-classes": [{
+      "name": "v",
+      "field-class": {
+        "type": "fixed-length-unsigned-integer",
+        "length": 8,
+        "alignment": 1.5,
+        "byte-order": "little-endian"
+      }
+    }]
+  }
+}
+]
+
+--- @error
+Expecting an unsigned integer.
