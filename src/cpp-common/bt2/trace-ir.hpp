@@ -1189,6 +1189,14 @@ public:
         return this->createFieldLocation(scope, ptrItems);
     }
 
+    ConstFieldLocation::Shared
+    createFieldLocation(const ConstFieldLocation::Scope scope,
+                        const std::initializer_list<const char *> items) const
+    {
+        return this->createFieldLocation(
+            scope, bt2s::span<const char * const> {items.begin(), items.size()});
+    }
+
     StreamClass::Shared createStreamClass() const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");

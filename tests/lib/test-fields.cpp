@@ -127,9 +127,7 @@ bt2::FieldClass::Shared createStringFc(const bt2::TraceClass tc)
  */
 bt2::ConstFieldLocation::Shared createSelFieldLoc(const bt2::TraceClass tc)
 {
-    const char * const items[] = {"sel"};
-
-    return tc.createFieldLocation(bt2::ConstFieldLocation::Scope::EventPayload, items);
+    return tc.createFieldLocation(bt2::ConstFieldLocation::Scope::EventPayload, {"sel"});
 }
 
 /*

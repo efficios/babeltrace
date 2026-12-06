@@ -7,7 +7,6 @@
 #include <babeltrace2/babeltrace.h>
 
 #include "cpp-common/bt2/field-location.hpp"
-#include "cpp-common/bt2s/span.hpp"
 
 #include "conds-triggers.hpp"
 #include "utils.hpp"
@@ -59,10 +58,8 @@ void addFieldLocPreCondsTriggers(CondTriggers& triggers)
     addRunInCompInitTrigger(
         triggers,
         [](const auto selfComp) {
-            const char * const items[] = {"field"};
             const auto fieldLoc = selfComp.createTraceClass()->createFieldLocation(
-                bt2::ConstFieldLocation::Scope::PacketContext,
-                bt2s::span<const char * const> {items, 1});
+                bt2::ConstFieldLocation::Scope::PacketContext, {"field"});
 
             bt_field_location_get_item_by_index(fieldLoc->libObjPtr(), 1);
         },

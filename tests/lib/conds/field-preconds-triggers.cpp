@@ -151,11 +151,9 @@ bt2::StructureFieldClass::Shared structFcWithIntSelVariantFc(const bt2::TraceCla
             return Funcs::createVarFc(traceCls, *selFc);
         }
 
-        constexpr const char *items[] = {"sel"};
-
         return Funcs::createVarFc(
             traceCls,
-            *traceCls.createFieldLocation(bt2::ConstFieldLocation::Scope::EventPayload, items));
+            *traceCls.createFieldLocation(bt2::ConstFieldLocation::Scope::EventPayload, {"sel"}));
     });
 
     varFc->appendOption("a", *traceCls.createUnsignedIntegerFieldClass(),
