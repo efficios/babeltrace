@@ -9,6 +9,8 @@ import mctf
 import pytest
 import bt_tests_utils as btu
 
+_TEST_DATA_DIR = btu.this_src_dir(__file__)
+
 
 # Attach to a live session, output with `sink.text.details`, and assert
 # the output matches `expect`.
@@ -119,14 +121,13 @@ def _convert_attach_expect_error(
 )
 def test_list_sessions(
     live_comp_cls,
-    test_data_dir,
     start_lttng_live_server,
     session_config,
     max_minor_version,
     expected_sessions,
 ):
     server = start_lttng_live_server(
-        test_data_dir / session_config,
+        _TEST_DATA_DIR / session_config,
         trace_path_prefix=btu.CTF_TRACES_DIR,
         max_minor_version=max_minor_version,
     )
@@ -273,7 +274,6 @@ def test_list_sessions(
 )
 def test_attach(
     live_comp_cls,
-    test_data_dir,
     start_lttng_live_server,
     session_config,
     expected_file,
@@ -283,7 +283,7 @@ def test_attach(
     max_query_data_response_size,
 ):
     server = start_lttng_live_server(
-        test_data_dir / session_config,
+        _TEST_DATA_DIR / session_config,
         trace_path_prefix=btu.CTF_TRACES_DIR,
         max_minor_version=max_minor_version,
         max_query_data_response_size=max_query_data_response_size,
@@ -291,7 +291,7 @@ def test_attach(
     _convert_attach(
         live_comp_cls,
         server.session_url(session_name),
-        test_data_dir / expected_file,
+        _TEST_DATA_DIR / expected_file,
         mip_version,
     )
 
@@ -311,7 +311,6 @@ def test_attach(
 def test_compare_to_ctf_fs(
     live_comp_cls,
     details_comp_cls,
-    test_data_dir,
     start_lttng_live_server,
     session_config,
 ):
@@ -333,7 +332,7 @@ def test_compare_to_ctf_fs(
         expected = output_path.read_text(encoding="utf-8")
 
     server = start_lttng_live_server(
-        test_data_dir / session_config,
+        _TEST_DATA_DIR / session_config,
         trace_path_prefix=btu.CTF_TRACES_DIR,
         max_minor_version=4,
     )
@@ -350,14 +349,13 @@ def test_compare_to_ctf_fs(
 # value slots in CTF message iterators.
 def test_stored_values(
     live_comp_cls,
-    test_data_dir,
     start_lttng_live_server,
 ):
     # btu.materialize_mctf() materializes into
     # `<cache>/<N>/stored-values/`, therefore the parent directory is a
     # valid prefix containing just one session.
     server = start_lttng_live_server(
-        test_data_dir / "stored-values.json",
+        _TEST_DATA_DIR / "stored-values.json",
         trace_path_prefix=btu.materialize_mctf(
             btu.CTF_TRACES_DIR / "1/live/stored-values.mctf"
         ).path.parent,
@@ -366,7 +364,7 @@ def test_stored_values(
     _convert_attach(
         live_comp_cls,
         server.session_url("stored-values"),
-        test_data_dir / "stored-values.expect",
+        _TEST_DATA_DIR / "stored-values.expect",
         0,
     )
 
@@ -375,9 +373,7 @@ def test_stored_values(
 #
 # This requires the LTTng live consumer to check for new announced
 # streams when it receives inactivity beacons.
-def test_new_stream_during_inactivity(
-    live_comp_cls, test_data_dir, start_lttng_live_server, tmp_path
-):
+def test_new_stream_during_inactivity(live_comp_cls, start_lttng_live_server, tmp_path):
     # Generate test traces from `.mctf` files.
     #
     # Session name must appear in trace paths, hence the `new-streams`
@@ -394,14 +390,14 @@ def test_new_stream_during_inactivity(
     )
 
     server = start_lttng_live_server(
-        test_data_dir / "new-streams.json",
+        _TEST_DATA_DIR / "new-streams.json",
         trace_path_prefix=tmp_path / "new-streams",
         max_minor_version=4,
     )
     _convert_attach(
         live_comp_cls,
         server.session_url("new-streams"),
-        test_data_dir / "new-streams.expect",
+        _TEST_DATA_DIR / "new-streams.expect",
         0,
     )
 
@@ -411,11 +407,10 @@ def test_new_stream_during_inactivity(
 def test_invalid_metadata(
     live_comp_cls,
     dummy_comp_cls,
-    test_data_dir,
     start_lttng_live_server,
 ):
     server = start_lttng_live_server(
-        test_data_dir / "invalid-metadata.json",
+        _TEST_DATA_DIR / "invalid-metadata.json",
         trace_path_prefix=btu.CTF_TRACES_DIR,
         max_minor_version=4,
     )
@@ -437,12 +432,11 @@ def test_invalid_metadata(
 def test_attach_bad_session_list_reply(
     live_comp_cls,
     dummy_comp_cls,
-    test_data_dir,
     start_lttng_live_server,
     bad_v215_session_list_reply_case,
 ):
     server = start_lttng_live_server(
-        test_data_dir / "base.json",
+        _TEST_DATA_DIR / "base.json",
         trace_path_prefix=btu.CTF_TRACES_DIR,
         max_minor_version=15,
         **bad_v215_session_list_reply_case.server_options,
@@ -461,11 +455,10 @@ def test_attach_bad_session_list_reply(
 def test_data_packet_len_too_large(
     live_comp_cls,
     dummy_comp_cls,
-    test_data_dir,
     start_lttng_live_server,
 ):
     server = start_lttng_live_server(
-        test_data_dir / "base.json",
+        _TEST_DATA_DIR / "base.json",
         trace_path_prefix=btu.CTF_TRACES_DIR,
         extra_data_response_len=64,
         max_minor_version=4,

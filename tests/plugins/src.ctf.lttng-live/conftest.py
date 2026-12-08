@@ -16,11 +16,6 @@ def live_comp_cls() -> bt2.SourceComponentClassConst:
     return btu.plugin_by_name("ctf").source_component_classes["lttng-live"]
 
 
-@pytest.fixture(scope="module")
-def test_data_dir():
-    return btu.this_src_dir(__file__)
-
-
 # A case for the validation of a session within a v2.15 protocol session
 # list reply: the server options making it announce a bogus session
 # (zero or oversized hostname/name length, unknown trace format), paired

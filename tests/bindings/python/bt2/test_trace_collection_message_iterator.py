@@ -567,19 +567,9 @@ def ascd_params_log_level_env(monkeypatch):
     )
 
 
-@pytest.fixture(scope="session")
-def dir_a():
-    return _ASCD_PARAMS_LOG_LEVEL_DIR / "dir-a"
-
-
-@pytest.fixture(scope="session")
-def dir_b():
-    return _ASCD_PARAMS_LOG_LEVEL_DIR / "dir-b"
-
-
-@pytest.fixture(scope="session")
-def dir_ab():
-    return _ASCD_PARAMS_LOG_LEVEL_DIR / "dir-ab"
+_ASCD_DIR_A = _ASCD_PARAMS_LOG_LEVEL_DIR / "dir-a"
+_ASCD_DIR_B = _ASCD_PARAMS_LOG_LEVEL_DIR / "dir-b"
+_ASCD_DIR_AB = _ASCD_PARAMS_LOG_LEVEL_DIR / "dir-ab"
 
 
 _ASCD_QUERY_LOG_LEVEL_DIR = (
@@ -601,20 +591,19 @@ def _assert_reported(capsys, expected):
     assert sorted(capsys.readouterr().out.splitlines()) == sorted(expected)
 
 
-def _two_comps_from_one_spec(dir_ab, params, obj=None, logging_level=None):
+def _two_comps_from_one_spec(params, obj=None, logging_level=None):
     specs = [
         bt2.AutoSourceComponentSpec(
-            dir_ab, params=params, obj=obj, logging_level=logging_level
+            _ASCD_DIR_AB, params=params, obj=obj, logging_level=logging_level
         )
     ]
     bt2.TraceCollectionMessageIterator(specs)
 
 
-def test_ascd_params_two_comps_from_one_spec(ascd_params_log_level_env, dir_ab, capsys):
+def test_ascd_params_two_comps_from_one_spec(ascd_params_log_level_env, capsys):
     # Both components instantiated from the single `AutoSourceComponentSpec`
     # receive its parameters.
     _two_comps_from_one_spec(
-        dir_ab,
         params={"test-allo": "madame", "what": "test-params"},
     )
 
@@ -627,11 +616,11 @@ def test_ascd_params_two_comps_from_one_spec(ascd_params_log_level_env, dir_ab, 
     )
 
 
-def test_ascd_obj_two_comps_from_one_spec(ascd_params_log_level_env, dir_ab, capsys):
+def test_ascd_obj_two_comps_from_one_spec(ascd_params_log_level_env, capsys):
     # Both components instantiated from the single `AutoSourceComponentSpec`
     # receive its Python object.
     the_obj = object()
-    _two_comps_from_one_spec(dir_ab, params={"what": "python-obj"}, obj=the_obj)
+    _two_comps_from_one_spec(params={"what": "python-obj"}, obj=the_obj)
 
     _assert_reported(
         capsys,
@@ -642,13 +631,10 @@ def test_ascd_obj_two_comps_from_one_spec(ascd_params_log_level_env, dir_ab, cap
     )
 
 
-def test_ascd_log_level_two_comps_from_one_spec(
-    ascd_params_log_level_env, dir_ab, capsys
-):
+def test_ascd_log_level_two_comps_from_one_spec(ascd_params_log_level_env, capsys):
     # Both components instantiated from the single `AutoSourceComponentSpec`
     # receive its log level.
     _two_comps_from_one_spec(
-        dir_ab,
         params={"what": "log-level"},
         logging_level=bt2.LoggingLevel.DEBUG,
     )
@@ -663,8 +649,6 @@ def test_ascd_log_level_two_comps_from_one_spec(
 
 
 def _two_comps_from_two_specs(
-    dir_a,
-    dir_b,
     params_a=None,
     params_b=None,
     obj_a=None,
@@ -674,13 +658,13 @@ def _two_comps_from_two_specs(
 ):
     specs = [
         bt2.AutoSourceComponentSpec(
-            dir_a,
+            _ASCD_DIR_A,
             params=params_a,
             obj=obj_a,
             logging_level=logging_level_a,
         ),
         bt2.AutoSourceComponentSpec(
-            dir_b,
+            _ASCD_DIR_B,
             params=params_b,
             obj=obj_b,
             logging_level=logging_level_b,
@@ -689,14 +673,10 @@ def _two_comps_from_two_specs(
     bt2.TraceCollectionMessageIterator(specs)
 
 
-def test_ascd_params_two_comps_from_two_specs(
-    ascd_params_log_level_env, dir_a, dir_b, capsys
-):
+def test_ascd_params_two_comps_from_two_specs(ascd_params_log_level_env, capsys):
     # Each component receives the parameters of the
     # `AutoSourceComponentSpec` it comes from.
     _two_comps_from_two_specs(
-        dir_a,
-        dir_b,
         params_a={"test-allo": "madame", "what": "test-params"},
         params_b={"test-bonjour": "monsieur", "what": "test-params"},
     )
@@ -710,16 +690,12 @@ def test_ascd_params_two_comps_from_two_specs(
     )
 
 
-def test_ascd_obj_two_comps_from_two_specs(
-    ascd_params_log_level_env, dir_a, dir_b, capsys
-):
+def test_ascd_obj_two_comps_from_two_specs(ascd_params_log_level_env, capsys):
     # Each component receives the Python object of the
     # `AutoSourceComponentSpec` it comes from.
     obj_a = object()
     obj_b = object()
     _two_comps_from_two_specs(
-        dir_a,
-        dir_b,
         params_a={"what": "python-obj"},
         params_b={"what": "python-obj"},
         obj_a=obj_a,
@@ -735,14 +711,10 @@ def test_ascd_obj_two_comps_from_two_specs(
     )
 
 
-def test_ascd_log_level_two_comps_from_two_specs(
-    ascd_params_log_level_env, dir_a, dir_b, capsys
-):
+def test_ascd_log_level_two_comps_from_two_specs(ascd_params_log_level_env, capsys):
     # Each component receives the log level of the `AutoSourceComponentSpec`
     # it comes from.
     _two_comps_from_two_specs(
-        dir_a,
-        dir_b,
         params_a={"what": "log-level"},
         params_b={"what": "log-level"},
         logging_level_a=bt2.LoggingLevel.DEBUG,
@@ -759,8 +731,6 @@ def test_ascd_log_level_two_comps_from_two_specs(
 
 
 def _one_comp_from_one_spec_one_comp_from_both_1(
-    dir_a,
-    dir_ab,
     params_a=None,
     params_ab=None,
     obj_a=None,
@@ -770,13 +740,13 @@ def _one_comp_from_one_spec_one_comp_from_both_1(
 ):
     specs = [
         bt2.AutoSourceComponentSpec(
-            dir_a,
+            _ASCD_DIR_A,
             params=params_a,
             obj=obj_a,
             logging_level=logging_level_a,
         ),
         bt2.AutoSourceComponentSpec(
-            dir_ab,
+            _ASCD_DIR_AB,
             params=params_ab,
             obj=obj_ab,
             logging_level=logging_level_ab,
@@ -786,14 +756,12 @@ def _one_comp_from_one_spec_one_comp_from_both_1(
 
 
 def test_ascd_params_one_comp_from_one_spec_one_comp_from_both_1(
-    ascd_params_log_level_env, dir_a, dir_ab, capsys
+    ascd_params_log_level_env, capsys
 ):
     # `TestSourceA` comes from both `AutoSourceComponentSpec`s, so it receives
     # the merged parameters, while `TestSourceB` only receives those of the
     # second one.
     _one_comp_from_one_spec_one_comp_from_both_1(
-        dir_a,
-        dir_ab,
         params_a={"test-allo": "madame", "what": "test-params"},
         params_ab={"test-bonjour": "monsieur", "what": "test-params"},
     )
@@ -808,7 +776,7 @@ def test_ascd_params_one_comp_from_one_spec_one_comp_from_both_1(
 
 
 def test_ascd_obj_one_comp_from_one_spec_one_comp_from_both_1(
-    ascd_params_log_level_env, dir_a, dir_ab, capsys
+    ascd_params_log_level_env, capsys
 ):
     # `TestSourceA` comes from both `AutoSourceComponentSpec`s, so the Python
     # object of the second one overrides the one of the first: neither
@@ -817,8 +785,6 @@ def test_ascd_obj_one_comp_from_one_spec_one_comp_from_both_1(
     obj_ab = object()
 
     _one_comp_from_one_spec_one_comp_from_both_1(
-        dir_a,
-        dir_ab,
         params_a={"what": "python-obj"},
         params_ab={"what": "python-obj"},
         obj_a=obj_a,
@@ -835,13 +801,11 @@ def test_ascd_obj_one_comp_from_one_spec_one_comp_from_both_1(
 
 
 def test_ascd_log_level_one_comp_from_one_spec_one_comp_from_both_1(
-    ascd_params_log_level_env, dir_a, dir_ab, capsys
+    ascd_params_log_level_env, capsys
 ):
     # `TestSourceA` comes from both `AutoSourceComponentSpec`s, so the log
     # level of the second one overrides the one of the first.
     _one_comp_from_one_spec_one_comp_from_both_1(
-        dir_a,
-        dir_ab,
         params_a={"what": "log-level"},
         params_ab={"what": "log-level"},
         logging_level_a=bt2.LoggingLevel.DEBUG,
@@ -858,8 +822,6 @@ def test_ascd_log_level_one_comp_from_one_spec_one_comp_from_both_1(
 
 
 def _one_comp_from_one_spec_one_comp_from_both_2(
-    dir_ab,
-    dir_a,
     params_ab=None,
     params_a=None,
     obj_ab=None,
@@ -869,13 +831,13 @@ def _one_comp_from_one_spec_one_comp_from_both_2(
 ):
     specs = [
         bt2.AutoSourceComponentSpec(
-            dir_ab,
+            _ASCD_DIR_AB,
             params=params_ab,
             obj=obj_ab,
             logging_level=logging_level_ab,
         ),
         bt2.AutoSourceComponentSpec(
-            dir_a,
+            _ASCD_DIR_A,
             params=params_a,
             obj=obj_a,
             logging_level=logging_level_a,
@@ -885,14 +847,12 @@ def _one_comp_from_one_spec_one_comp_from_both_2(
 
 
 def test_ascd_params_one_comp_from_one_spec_one_comp_from_both_2(
-    ascd_params_log_level_env, dir_a, dir_ab, capsys
+    ascd_params_log_level_env, capsys
 ):
     # Same as above, with the `AutoSourceComponentSpec`s in the other order:
     # `TestSourceA` comes from both, so it receives the merged parameters,
     # with those of the second one winning.
     _one_comp_from_one_spec_one_comp_from_both_2(
-        dir_ab,
-        dir_a,
         params_ab={
             "test-bonjour": "madame",
             "test-salut": "les amis",
@@ -911,7 +871,7 @@ def test_ascd_params_one_comp_from_one_spec_one_comp_from_both_2(
 
 
 def test_ascd_obj_one_comp_from_one_spec_one_comp_from_both_2(
-    ascd_params_log_level_env, dir_a, dir_ab, capsys
+    ascd_params_log_level_env, capsys
 ):
     # `TestSourceA` comes from both `AutoSourceComponentSpec`s, so the Python
     # object of the second one wins, while `TestSourceB` receives the one of
@@ -919,8 +879,6 @@ def test_ascd_obj_one_comp_from_one_spec_one_comp_from_both_2(
     obj_ab = object()
     obj_a = object()
     _one_comp_from_one_spec_one_comp_from_both_2(
-        dir_ab,
-        dir_a,
         params_ab={"what": "python-obj"},
         params_a={"what": "python-obj"},
         obj_ab=obj_ab,
@@ -937,14 +895,12 @@ def test_ascd_obj_one_comp_from_one_spec_one_comp_from_both_2(
 
 
 def test_ascd_log_level_one_comp_from_one_spec_one_comp_from_both_2(
-    ascd_params_log_level_env, dir_a, dir_ab, capsys
+    ascd_params_log_level_env, capsys
 ):
     # `TestSourceA` comes from both `AutoSourceComponentSpec`s, so the log
     # level of the second one wins, while `TestSourceB` receives the one of
     # the first.
     _one_comp_from_one_spec_one_comp_from_both_2(
-        dir_ab,
-        dir_a,
         params_ab={"what": "log-level"},
         params_a={"what": "log-level"},
         logging_level_ab=bt2.LoggingLevel.DEBUG,
@@ -960,14 +916,18 @@ def test_ascd_log_level_one_comp_from_one_spec_one_comp_from_both_2(
     )
 
 
-def test_ascd_obj_override_with_none(ascd_params_log_level_env, dir_a, dir_ab, capsys):
+def test_ascd_obj_override_with_none(ascd_params_log_level_env, capsys):
     # `TestSourceA` comes from both `AutoSourceComponentSpec`s, and the second
     # one explicitly overrides the Python object with `None`, so `TestSourceA`
     # receives `None` while `TestSourceB` receives `obj_ab`.
     obj_ab = object()
     specs = [
-        bt2.AutoSourceComponentSpec(dir_ab, params={"what": "python-obj"}, obj=obj_ab),
-        bt2.AutoSourceComponentSpec(dir_a, params={"what": "python-obj"}, obj=None),
+        bt2.AutoSourceComponentSpec(
+            _ASCD_DIR_AB, params={"what": "python-obj"}, obj=obj_ab
+        ),
+        bt2.AutoSourceComponentSpec(
+            _ASCD_DIR_A, params={"what": "python-obj"}, obj=None
+        ),
     ]
     bt2.TraceCollectionMessageIterator(specs)
 
@@ -980,16 +940,16 @@ def test_ascd_obj_override_with_none(ascd_params_log_level_env, dir_a, dir_ab, c
     )
 
 
-def test_ascd_obj_no_override_with_no_obj(
-    ascd_params_log_level_env, dir_a, dir_ab, capsys
-):
+def test_ascd_obj_no_override_with_no_obj(ascd_params_log_level_env, capsys):
     # The second `AutoSourceComponentSpec` doesn't specify a Python object at
     # all, so it doesn't override the one of the first: both components
     # receive `obj_ab`.
     obj_ab = object()
     specs = [
-        bt2.AutoSourceComponentSpec(dir_ab, params={"what": "python-obj"}, obj=obj_ab),
-        bt2.AutoSourceComponentSpec(dir_a, params={"what": "python-obj"}),
+        bt2.AutoSourceComponentSpec(
+            _ASCD_DIR_AB, params={"what": "python-obj"}, obj=obj_ab
+        ),
+        bt2.AutoSourceComponentSpec(_ASCD_DIR_A, params={"what": "python-obj"}),
     ]
     bt2.TraceCollectionMessageIterator(specs)
 

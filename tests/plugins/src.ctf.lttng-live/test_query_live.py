@@ -5,6 +5,8 @@ import bt2
 import pytest
 import bt_tests_utils as btu
 
+_TEST_DATA_DIR = btu.this_src_dir(__file__)
+
 
 @pytest.mark.parametrize(
     "query_name",
@@ -24,12 +26,11 @@ def test_no_params(live_comp_cls, query_name):
 # See `bad_v215_session_list_reply_case()` for the various cases.
 def test_list_sessions_bad_reply(
     live_comp_cls,
-    test_data_dir,
     start_lttng_live_server,
     bad_v215_session_list_reply_case,
 ):
     server = start_lttng_live_server(
-        test_data_dir / "base.json",
+        _TEST_DATA_DIR / "base.json",
         trace_path_prefix=btu.CTF_TRACES_DIR,
         max_minor_version=15,
         **bad_v215_session_list_reply_case.server_options,
