@@ -8,6 +8,7 @@
 #define BABELTRACE_CPP_COMMON_BT2_FIELD_CLASS_HPP
 
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <type_traits>
 
@@ -739,46 +740,6 @@ struct TypeDescr<ConstIntegerFieldClass> : public IntegerFieldClassTypeDescr
 {
 };
 
-template <typename LibObjT>
-struct ConstEnumerationFieldClassMappingSpec;
-
-/* Functions specific to unsigned enumeration field class mappings */
-template <>
-struct ConstEnumerationFieldClassMappingSpec<
-    const bt_field_class_enumeration_unsigned_mapping> final
-{
-    static const bt_integer_range_set_unsigned *
-    ranges(const bt_field_class_enumeration_unsigned_mapping * const libObjPtr) noexcept
-    {
-        return bt_field_class_enumeration_unsigned_mapping_borrow_ranges_const(libObjPtr);
-    }
-
-    static const char *
-    label(const bt_field_class_enumeration_unsigned_mapping * const libObjPtr) noexcept
-    {
-        return bt_field_class_enumeration_mapping_get_label(
-            bt_field_class_enumeration_unsigned_mapping_as_mapping_const(libObjPtr));
-    }
-};
-
-/* Functions specific to signed enumeration field class mappings */
-template <>
-struct ConstEnumerationFieldClassMappingSpec<const bt_field_class_enumeration_signed_mapping> final
-{
-    static const bt_integer_range_set_signed *
-    ranges(const bt_field_class_enumeration_signed_mapping * const libObjPtr) noexcept
-    {
-        return bt_field_class_enumeration_signed_mapping_borrow_ranges_const(libObjPtr);
-    }
-
-    static const char *
-    label(const bt_field_class_enumeration_signed_mapping * const libObjPtr) noexcept
-    {
-        return bt_field_class_enumeration_mapping_get_label(
-            bt_field_class_enumeration_signed_mapping_as_mapping_const(libObjPtr));
-    }
-};
-
 } /* namespace internal */
 
 template <typename LibObjT>
@@ -787,12 +748,14 @@ class ConstEnumerationFieldClassMapping final : public BorrowedObject<LibObjT>
 private:
     using typename BorrowedObject<LibObjT>::_ThisBorrowedObject;
 
+    static constexpr auto _isUnsigned =
+        std::is_same_v<LibObjT, const bt_field_class_enumeration_unsigned_mapping>;
+
 public:
     using typename BorrowedObject<LibObjT>::LibObjPtr;
 
-    using RangeSet = std::conditional_t<
-        std::is_same_v<LibObjT, const bt_field_class_enumeration_unsigned_mapping>,
-        ConstUnsignedIntegerRangeSet, ConstSignedIntegerRangeSet>;
+    using RangeSet =
+        std::conditional_t<_isUnsigned, ConstUnsignedIntegerRangeSet, ConstSignedIntegerRangeSet>;
 
     explicit ConstEnumerationFieldClassMapping(const LibObjPtr libObjPtr) noexcept
         : _ThisBorrowedObject {libObjPtr}
@@ -813,13 +776,24 @@ public:
 
     RangeSet ranges() const noexcept
     {
-        return RangeSet {
-            internal::ConstEnumerationFieldClassMappingSpec<LibObjT>::ranges(this->libObjPtr())};
+        if constexpr (_isUnsigned) {
+            return RangeSet {
+                bt_field_class_enumeration_unsigned_mapping_borrow_ranges_const(this->libObjPtr())};
+        } else {
+            return RangeSet {
+                bt_field_class_enumeration_signed_mapping_borrow_ranges_const(this->libObjPtr())};
+        }
     }
 
     bt2c::CStringView label() const noexcept
     {
-        return internal::ConstEnumerationFieldClassMappingSpec<LibObjT>::label(this->libObjPtr());
+        if constexpr (_isUnsigned) {
+            return bt_field_class_enumeration_mapping_get_label(
+                bt_field_class_enumeration_unsigned_mapping_as_mapping_const(this->libObjPtr()));
+        } else {
+            return bt_field_class_enumeration_mapping_get_label(
+                bt_field_class_enumeration_signed_mapping_as_mapping_const(this->libObjPtr()));
+        }
     }
 };
 
@@ -828,61 +802,6 @@ using ConstUnsignedEnumerationFieldClassMapping =
 
 using ConstSignedEnumerationFieldClassMapping =
     ConstEnumerationFieldClassMapping<const bt_field_class_enumeration_signed_mapping>;
-
-namespace internal {
-
-template <typename MappingT>
-struct CommonEnumerationFieldClassSpec;
-
-/* Functions specific to unsigned enumeration field classes */
-template <>
-struct CommonEnumerationFieldClassSpec<ConstUnsignedEnumerationFieldClassMapping> final
-{
-    static const bt_field_class_enumeration_unsigned_mapping *
-    mappingByIndex(const bt_field_class * const libObjPtr, const std::uint64_t index) noexcept
-    {
-        return bt_field_class_enumeration_unsigned_borrow_mapping_by_index_const(libObjPtr, index);
-    }
-
-    static const bt_field_class_enumeration_unsigned_mapping *
-    mappingByLabel(const bt_field_class * const libObjPtr, const char * const label) noexcept
-    {
-        return bt_field_class_enumeration_unsigned_borrow_mapping_by_label_const(libObjPtr, label);
-    }
-
-    static bt_field_class_enumeration_add_mapping_status
-    addMapping(bt_field_class * const libObjPtr, const char * const label,
-               const bt_integer_range_set_unsigned * const libRanges) noexcept
-    {
-        return bt_field_class_enumeration_unsigned_add_mapping(libObjPtr, label, libRanges);
-    }
-};
-
-/* Functions specific to signed enumeration field classes */
-template <>
-struct CommonEnumerationFieldClassSpec<ConstSignedEnumerationFieldClassMapping> final
-{
-    static const bt_field_class_enumeration_signed_mapping *
-    mappingByIndex(const bt_field_class * const libObjPtr, const std::uint64_t index) noexcept
-    {
-        return bt_field_class_enumeration_signed_borrow_mapping_by_index_const(libObjPtr, index);
-    }
-
-    static const bt_field_class_enumeration_signed_mapping *
-    mappingByLabel(const bt_field_class * const libObjPtr, const char * const label) noexcept
-    {
-        return bt_field_class_enumeration_signed_borrow_mapping_by_label_const(libObjPtr, label);
-    }
-
-    static bt_field_class_enumeration_add_mapping_status
-    addMapping(bt_field_class * const libObjPtr, const char * const label,
-               const bt_integer_range_set_signed * const libRanges) noexcept
-    {
-        return bt_field_class_enumeration_signed_add_mapping(libObjPtr, label, libRanges);
-    }
-};
-
-} /* namespace internal */
 
 template <typename LibObjT>
 class CommonBaseEnumerationFieldClass : public CommonIntegerFieldClass<LibObjT>
@@ -939,6 +858,9 @@ class CommonEnumerationFieldClass final : public CommonBaseEnumerationFieldClass
 private:
     using typename CommonBaseEnumerationFieldClass<LibObjT>::_ThisCommonBaseEnumerationFieldClass;
 
+    static constexpr auto _isUnsigned =
+        std::is_same_v<MappingT, ConstUnsignedEnumerationFieldClassMapping>;
+
 public:
     using typename CommonFieldClass<LibObjT>::LibObjPtr;
     using Shared = SharedFieldClass<CommonEnumerationFieldClass, LibObjT>;
@@ -968,14 +890,24 @@ public:
 
     Mapping operator[](const std::uint64_t index) const noexcept
     {
-        return Mapping {internal::CommonEnumerationFieldClassSpec<MappingT>::mappingByIndex(
-            this->libObjPtr(), index)};
+        if constexpr (_isUnsigned) {
+            return Mapping {bt_field_class_enumeration_unsigned_borrow_mapping_by_index_const(
+                this->libObjPtr(), index)};
+        } else {
+            return Mapping {bt_field_class_enumeration_signed_borrow_mapping_by_index_const(
+                this->libObjPtr(), index)};
+        }
     }
 
     OptionalBorrowedObject<Mapping> operator[](const bt2c::CStringView label) const noexcept
     {
-        return internal::CommonEnumerationFieldClassSpec<MappingT>::mappingByLabel(
-            this->libObjPtr(), label);
+        if constexpr (_isUnsigned) {
+            return bt_field_class_enumeration_unsigned_borrow_mapping_by_label_const(
+                this->libObjPtr(), label);
+        } else {
+            return bt_field_class_enumeration_signed_borrow_mapping_by_label_const(
+                this->libObjPtr(), label);
+        }
     }
 
     CommonEnumerationFieldClass addMapping(const bt2c::CStringView label,
@@ -984,8 +916,15 @@ public:
         static_assert(!std::is_const_v<LibObjT>,
                       "Not available with `bt2::Const*EnumerationFieldClass`.");
 
-        const auto status = internal::CommonEnumerationFieldClassSpec<MappingT>::addMapping(
-            this->libObjPtr(), label, ranges.libObjPtr());
+        const auto status = std::invoke([&] {
+            if constexpr (_isUnsigned) {
+                return bt_field_class_enumeration_unsigned_add_mapping(this->libObjPtr(), label,
+                                                                       ranges.libObjPtr());
+            } else {
+                return bt_field_class_enumeration_signed_add_mapping(this->libObjPtr(), label,
+                                                                     ranges.libObjPtr());
+            }
+        });
 
         if (status == BT_FIELD_CLASS_ENUMERATION_ADD_MAPPING_STATUS_MEMORY_ERROR) {
             throw MemoryError {};
@@ -1965,33 +1904,6 @@ struct TypeDescr<ConstOptionWithBoolSelectorFieldClass> :
 {
 };
 
-template <typename RangeSetT>
-struct CommonOptionWithIntegerSelectorFieldClassSpec;
-
-/* Functions specific to option field classes with unsigned integer ranges */
-template <>
-struct CommonOptionWithIntegerSelectorFieldClassSpec<ConstUnsignedIntegerRangeSet> final
-{
-    static const bt_integer_range_set_unsigned *
-    ranges(const bt_field_class * const libObjPtr) noexcept
-    {
-        return bt_field_class_option_with_selector_field_integer_unsigned_borrow_selector_ranges_const(
-            libObjPtr);
-    }
-};
-
-/* Functions specific to option field classes with signed ranges */
-template <>
-struct CommonOptionWithIntegerSelectorFieldClassSpec<ConstSignedIntegerRangeSet> final
-{
-    static const bt_integer_range_set_signed *
-    ranges(const bt_field_class * const libObjPtr) noexcept
-    {
-        return bt_field_class_option_with_selector_field_integer_signed_borrow_selector_ranges_const(
-            libObjPtr);
-    }
-};
-
 } /* namespace internal */
 
 template <typename LibObjT, typename RangeSetT>
@@ -2000,6 +1912,8 @@ class CommonOptionWithIntegerSelectorFieldClass : public CommonOptionWithSelecto
 private:
     using typename CommonOptionWithSelectorFieldClass<
         LibObjT>::_ThisCommonOptionWithSelectorFieldClass;
+
+    static constexpr auto _isUnsigned = std::is_same_v<RangeSetT, ConstUnsignedIntegerRangeSet>;
 
 public:
     using typename CommonFieldClass<LibObjT>::LibObjPtr;
@@ -2029,8 +1943,15 @@ public:
 
     RangeSet ranges() const noexcept
     {
-        return RangeSet {internal::CommonOptionWithIntegerSelectorFieldClassSpec<RangeSetT>::ranges(
-            this->libObjPtr())};
+        if constexpr (_isUnsigned) {
+            return RangeSet {
+                bt_field_class_option_with_selector_field_integer_unsigned_borrow_selector_ranges_const(
+                    this->libObjPtr())};
+        } else {
+            return RangeSet {
+                bt_field_class_option_with_selector_field_integer_signed_borrow_selector_ranges_const(
+                    this->libObjPtr())};
+        }
     }
 
     Shared shared() const noexcept
@@ -2188,53 +2109,6 @@ struct TypeDescr<ConstVariantFieldClassOption> : public VariantFieldClassOptionT
 {
 };
 
-template <typename LibObjT>
-struct ConstVariantWithIntegerSelectorFieldClassOptionSpec;
-
-/* Functions specific to variant field class options with unsigned integer selector */
-template <>
-struct ConstVariantWithIntegerSelectorFieldClassOptionSpec<
-    const bt_field_class_variant_with_selector_field_integer_unsigned_option> final
-{
-    static const bt_integer_range_set_unsigned *
-    ranges(const bt_field_class_variant_with_selector_field_integer_unsigned_option
-               * const libObjPtr) noexcept
-    {
-        return bt_field_class_variant_with_selector_field_integer_unsigned_option_borrow_ranges_const(
-            libObjPtr);
-    }
-
-    static const bt_field_class_variant_option *
-    asBaseOption(const bt_field_class_variant_with_selector_field_integer_unsigned_option
-                     * const libObjPtr) noexcept
-    {
-        return bt_field_class_variant_with_selector_field_integer_unsigned_option_as_option_const(
-            libObjPtr);
-    }
-};
-
-/* Functions specific to variant field class options with signed integer selector */
-template <>
-struct ConstVariantWithIntegerSelectorFieldClassOptionSpec<
-    const bt_field_class_variant_with_selector_field_integer_signed_option> final
-{
-    static const bt_integer_range_set_signed *
-    ranges(const bt_field_class_variant_with_selector_field_integer_signed_option
-               * const libObjPtr) noexcept
-    {
-        return bt_field_class_variant_with_selector_field_integer_signed_option_borrow_ranges_const(
-            libObjPtr);
-    }
-
-    static const bt_field_class_variant_option *
-    asBaseOption(const bt_field_class_variant_with_selector_field_integer_signed_option
-                     * const libObjPtr) noexcept
-    {
-        return bt_field_class_variant_with_selector_field_integer_signed_option_as_option_const(
-            libObjPtr);
-    }
-};
-
 } /* namespace internal */
 
 template <typename LibObjT>
@@ -2242,15 +2116,16 @@ class ConstVariantWithIntegerSelectorFieldClassOption : public BorrowedObject<Li
 {
 private:
     using typename BorrowedObject<LibObjT>::_ThisBorrowedObject;
-    using _Spec = internal::ConstVariantWithIntegerSelectorFieldClassOptionSpec<LibObjT>;
+
+    static constexpr auto _isUnsigned =
+        std::is_same_v<LibObjT,
+                       const bt_field_class_variant_with_selector_field_integer_unsigned_option>;
 
 public:
     using typename BorrowedObject<LibObjT>::LibObjPtr;
 
-    using RangeSet = std::conditional_t<
-        std::is_same_v<LibObjT,
-                       const bt_field_class_variant_with_selector_field_integer_unsigned_option>,
-        ConstUnsignedIntegerRangeSet, ConstSignedIntegerRangeSet>;
+    using RangeSet =
+        std::conditional_t<_isUnsigned, ConstUnsignedIntegerRangeSet, ConstSignedIntegerRangeSet>;
 
     explicit ConstVariantWithIntegerSelectorFieldClassOption(const LibObjPtr libObjPtr) noexcept
         : _ThisBorrowedObject {libObjPtr}
@@ -2274,7 +2149,15 @@ public:
 
     ConstVariantFieldClassOption asBaseOption() const noexcept
     {
-        return ConstVariantFieldClassOption {_Spec::asBaseOption(this->libObjPtr())};
+        if constexpr (_isUnsigned) {
+            return ConstVariantFieldClassOption {
+                bt_field_class_variant_with_selector_field_integer_unsigned_option_as_option_const(
+                    this->libObjPtr())};
+        } else {
+            return ConstVariantFieldClassOption {
+                bt_field_class_variant_with_selector_field_integer_signed_option_as_option_const(
+                    this->libObjPtr())};
+        }
     }
 
     bt2c::CStringView name() const noexcept
@@ -2289,7 +2172,15 @@ public:
 
     RangeSet ranges() const noexcept
     {
-        return RangeSet {_Spec::ranges(this->libObjPtr())};
+        if constexpr (_isUnsigned) {
+            return RangeSet {
+                bt_field_class_variant_with_selector_field_integer_unsigned_option_borrow_ranges_const(
+                    this->libObjPtr())};
+        } else {
+            return RangeSet {
+                bt_field_class_variant_with_selector_field_integer_signed_option_borrow_ranges_const(
+                    this->libObjPtr())};
+        }
     }
 };
 
@@ -2500,67 +2391,6 @@ struct TypeDescr<ConstVariantWithoutSelectorFieldClass> :
 {
 };
 
-template <typename OptionT>
-struct CommonVariantWithIntegerSelectorFieldClassSpec;
-
-/* Functions specific to variant field classes with unsigned integer selector */
-template <>
-struct CommonVariantWithIntegerSelectorFieldClassSpec<
-    ConstVariantWithUnsignedIntegerSelectorFieldClassOption> final
-{
-    static const bt_field_class_variant_with_selector_field_integer_unsigned_option *
-    optionByIndex(const bt_field_class * const libObjPtr, const std::uint64_t index) noexcept
-    {
-        return bt_field_class_variant_with_selector_field_integer_unsigned_borrow_option_by_index_const(
-            libObjPtr, index);
-    }
-
-    static const bt_field_class_variant_with_selector_field_integer_unsigned_option *
-    optionByName(const bt_field_class * const libObjPtr, const char * const name) noexcept
-    {
-        return bt_field_class_variant_with_selector_field_integer_unsigned_borrow_option_by_name_const(
-            libObjPtr, name);
-    }
-
-    static bt_field_class_variant_with_selector_field_integer_append_option_status
-    appendOption(bt_field_class * const libObjPtr, const char * const name,
-                 bt_field_class * const libOptFcPtr,
-                 const bt_integer_range_set_unsigned * const libRangesPtr)
-    {
-        return bt_field_class_variant_with_selector_field_integer_unsigned_append_option(
-            libObjPtr, name, libOptFcPtr, libRangesPtr);
-    }
-};
-
-/* Functions specific to variant field classes with signed integer selector */
-template <>
-struct CommonVariantWithIntegerSelectorFieldClassSpec<
-    ConstVariantWithSignedIntegerSelectorFieldClassOption> final
-{
-    static const bt_field_class_variant_with_selector_field_integer_signed_option *
-    optionByIndex(const bt_field_class * const libObjPtr, const std::uint64_t index) noexcept
-    {
-        return bt_field_class_variant_with_selector_field_integer_signed_borrow_option_by_index_const(
-            libObjPtr, index);
-    }
-
-    static const bt_field_class_variant_with_selector_field_integer_signed_option *
-    optionByName(const bt_field_class * const libObjPtr, const char * const name) noexcept
-    {
-        return bt_field_class_variant_with_selector_field_integer_signed_borrow_option_by_name_const(
-            libObjPtr, name);
-    }
-
-    static bt_field_class_variant_with_selector_field_integer_append_option_status
-    appendOption(bt_field_class * const libObjPtr, const char * const name,
-                 bt_field_class * const libOptFcPtr,
-                 const bt_integer_range_set_signed * const libRangesPtr)
-    {
-        return bt_field_class_variant_with_selector_field_integer_signed_append_option(
-            libObjPtr, name, libOptFcPtr, libRangesPtr);
-    }
-};
-
 } /* namespace internal */
 
 template <typename LibObjT>
@@ -2634,7 +2464,8 @@ private:
     using typename CommonVariantWithSelectorFieldClass<
         LibObjT>::_ThisCommonVariantWithSelectorFieldClass;
 
-    using _Spec = internal::CommonVariantWithIntegerSelectorFieldClassSpec<OptionT>;
+    static constexpr auto _isUnsigned =
+        std::is_same_v<OptionT, ConstVariantWithUnsignedIntegerSelectorFieldClassOption>;
 
 public:
     using typename CommonFieldClass<LibObjT>::LibObjPtr;
@@ -2667,12 +2498,26 @@ public:
 
     Option operator[](const std::uint64_t index) const noexcept
     {
-        return Option {_Spec::optionByIndex(this->libObjPtr(), index)};
+        if constexpr (_isUnsigned) {
+            return Option {
+                bt_field_class_variant_with_selector_field_integer_unsigned_borrow_option_by_index_const(
+                    this->libObjPtr(), index)};
+        } else {
+            return Option {
+                bt_field_class_variant_with_selector_field_integer_signed_borrow_option_by_index_const(
+                    this->libObjPtr(), index)};
+        }
     }
 
     OptionalBorrowedObject<Option> operator[](const bt2c::CStringView name) const noexcept
     {
-        return _Spec::optionByName(this->libObjPtr(), name);
+        if constexpr (_isUnsigned) {
+            return bt_field_class_variant_with_selector_field_integer_unsigned_borrow_option_by_name_const(
+                this->libObjPtr(), name);
+        } else {
+            return bt_field_class_variant_with_selector_field_integer_signed_borrow_option_by_name_const(
+                this->libObjPtr(), name);
+        }
     }
 
     CommonVariantWithIntegerSelectorFieldClass
@@ -2682,8 +2527,15 @@ public:
         static_assert(!std::is_const_v<LibObjT>,
                       "Not available with `bt2::ConstVariantWith*IntegerSelectorFieldClass`.");
 
-        const auto status =
-            _Spec::appendOption(this->libObjPtr(), name, fc.libObjPtr(), ranges.libObjPtr());
+        const auto status = std::invoke([&] {
+            if constexpr (_isUnsigned) {
+                return bt_field_class_variant_with_selector_field_integer_unsigned_append_option(
+                    this->libObjPtr(), name, fc.libObjPtr(), ranges.libObjPtr());
+            } else {
+                return bt_field_class_variant_with_selector_field_integer_signed_append_option(
+                    this->libObjPtr(), name, fc.libObjPtr(), ranges.libObjPtr());
+            }
+        });
 
         if (status ==
             BT_FIELD_CLASS_VARIANT_WITH_SELECTOR_FIELD_APPEND_OPTION_STATUS_MEMORY_ERROR) {
