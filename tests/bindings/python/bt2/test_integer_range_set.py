@@ -62,6 +62,10 @@ class _IntRangeInfo:
         range_2_vals,
         range_3_vals,
         range_same_vals,
+        other_range_cls,
+        other_range_vals,
+        other_range_oob_vals,
+        other_range_oob_msg,
     ):
         self.range_cls = range_cls
         self.range_const_cls = range_const_cls
@@ -76,6 +80,15 @@ class _IntRangeInfo:
         self.range_2_vals = range_2_vals
         self.range_3_vals = range_3_vals
         self.range_same_vals = range_same_vals
+
+        # Range class of the other signedness, bounds of a range of
+        # that class which are within, and not within, the bounds of
+        # `range_cls`, and expected error message pattern when
+        # converting the latter to `range_cls`.
+        self.other_range_cls = other_range_cls
+        self.other_range_vals = other_range_vals
+        self.other_range_oob_vals = other_range_oob_vals
+        self.other_range_oob_msg = other_range_oob_msg
 
     @property
     def range_1(self):
@@ -110,6 +123,10 @@ _PARAMS = [
             range_2_vals=(17, 228),
             range_3_vals=(1000, 2000),
             range_same_vals=(1300, 1300),
+            other_range_cls=bt2.SignedIntegerRange,
+            other_range_vals=(3, 40),
+            other_range_oob_vals=(-5, 40),
+            other_range_oob_msg=r"^expecting an unsigned 64-bit integral value \(got -5\)$",
         ),
         id="unsigned",
     ),
@@ -128,6 +145,10 @@ _PARAMS = [
             range_2_vals=(-101, 1500),
             range_3_vals=(1948, 2019),
             range_same_vals=(-1300, -1300),
+            other_range_cls=bt2.UnsignedIntegerRange,
+            other_range_vals=(3, 40),
+            other_range_oob_vals=(3, 1 << 63),
+            other_range_oob_msg=r"^expecting a signed 64-bit integral value \(got 9223372036854775808\)$",
         ),
         id="signed",
     ),
@@ -285,6 +306,16 @@ class TestIntRangeSet:
         assert info.range_2 in rs
         assert info.range_cls(*info.range_same_vals) in rs
 
+    def test_create_other_signedness(self, info):
+        rs = info.range_set_cls((info.other_range_cls(*info.other_range_vals),))
+        assert len(rs) == 1
+        assert info.range_cls(*info.other_range_vals) in rs
+        assert type(list(rs)[0]) is info.range_cls
+
+    def test_create_other_signedness_oob(self, info):
+        with pytest.raises(ValueError, match=info.other_range_oob_msg):
+            info.range_set_cls((info.other_range_cls(*info.other_range_oob_vals),))
+
     def test_create_non_iter(self, info):
         with pytest.raises(TypeError):
             info.range_set_cls(23)
@@ -356,6 +387,30 @@ class TestIntRangeSet:
         rs.add(info.range_same_vals[0])
         assert len(rs) == 1
         assert info.range_cls(*info.range_same_vals) in rs
+
+    def test_add_const_range_obj(self, info, def_tc):
+        const_rg = list(info.get_const_range_set(def_tc, [info.range_2_vals]))[0]
+        assert type(const_rg) is info.range_const_cls
+        rs = info.range_set_cls()
+        rs.add(const_rg)
+        assert len(rs) == 1
+        assert info.range_2 in rs
+        assert type(list(rs)[0]) is info.range_cls
+
+    def test_add_other_signedness(self, info):
+        rs = info.range_set_cls()
+        rs.add(info.other_range_cls(*info.other_range_vals))
+        assert len(rs) == 1
+        assert info.range_cls(*info.other_range_vals) in rs
+        assert type(list(rs)[0]) is info.range_cls
+
+    def test_add_other_signedness_oob(self, info):
+        rs = info.range_set_cls()
+
+        with pytest.raises(ValueError, match=info.other_range_oob_msg):
+            rs.add(info.other_range_cls(*info.other_range_oob_vals))
+
+        assert len(rs) == 0
 
     def test_const_add_range_obj(self, info, def_tc):
         const_rs = info.get_const_range_set(

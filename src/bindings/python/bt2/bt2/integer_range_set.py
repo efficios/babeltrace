@@ -101,7 +101,9 @@ class _IntegerRangeSetConst(bt2_object._SharedObject, collections.abc.Set):
 
 
 # Object which _IntegerRangeSet.add() accepts.
-_ConvertibleToIntegerRange = typing.Union[_IntegerRange, typing.Tuple[int, int], int]
+_ConvertibleToIntegerRange = typing.Union[
+    _IntegerRangeConst, typing.Tuple[int, int], int
+]
 
 
 class _IntegerRangeSet(_IntegerRangeSetConst, collections.abc.MutableSet):
@@ -123,7 +125,11 @@ class _IntegerRangeSet(_IntegerRangeSetConst, collections.abc.MutableSet):
 
     def add(self, rg: _ConvertibleToIntegerRange):
         if type(rg) is not self._range_pycls:
-            if self._range_pycls._is_type(rg):
+            if isinstance(rg, _IntegerRangeConst):
+                # Const range or range of the other signedness: convert
+                # it by value (will raise if out of bounds).
+                rg = self._range_pycls(rg.lower, rg.upper)
+            elif self._range_pycls._is_type(rg):
                 rg = self._range_pycls(rg)
             else:
                 # assume it's a simple pair (will raise if it's not)
