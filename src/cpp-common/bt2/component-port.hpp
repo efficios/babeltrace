@@ -136,106 +136,13 @@ private:
     }
 };
 
-namespace internal {
-
-template <typename LibCompT, typename LibPortPtrT>
-struct ConstComponentPortsSpec;
-
-template <>
-struct ConstComponentPortsSpec<const bt_component_source, const bt_port_output> final
-{
-    static std::uint64_t portCount(const bt_component_source * const libCompPtr) noexcept
-    {
-        return bt_component_source_get_output_port_count(libCompPtr);
-    }
-
-    static const bt_port_output *portByIndex(const bt_component_source * const libCompPtr,
-                                             const std::uint64_t index) noexcept
-    {
-        return bt_component_source_borrow_output_port_by_index_const(libCompPtr, index);
-    }
-
-    static const bt_port_output *portByName(const bt_component_source * const libCompPtr,
-                                            const char * const name) noexcept
-    {
-        return bt_component_source_borrow_output_port_by_name_const(libCompPtr, name);
-    }
-};
-
-template <>
-struct ConstComponentPortsSpec<const bt_component_filter, const bt_port_output> final
-{
-    static std::uint64_t portCount(const bt_component_filter * const libCompPtr) noexcept
-    {
-        return bt_component_filter_get_output_port_count(libCompPtr);
-    }
-
-    static const bt_port_output *portByIndex(const bt_component_filter * const libCompPtr,
-                                             const std::uint64_t index) noexcept
-    {
-        return bt_component_filter_borrow_output_port_by_index_const(libCompPtr, index);
-    }
-
-    static const bt_port_output *portByName(const bt_component_filter * const libCompPtr,
-                                            const char * const name) noexcept
-    {
-        return bt_component_filter_borrow_output_port_by_name_const(libCompPtr, name);
-    }
-};
-
-template <>
-struct ConstComponentPortsSpec<const bt_component_filter, const bt_port_input> final
-{
-    static std::uint64_t portCount(const bt_component_filter * const libCompPtr) noexcept
-    {
-        return bt_component_filter_get_input_port_count(libCompPtr);
-    }
-
-    static const bt_port_input *portByIndex(const bt_component_filter * const libCompPtr,
-                                            const std::uint64_t index) noexcept
-    {
-        return bt_component_filter_borrow_input_port_by_index_const(libCompPtr, index);
-    }
-
-    static const bt_port_input *portByName(const bt_component_filter * const libCompPtr,
-                                           const char * const name) noexcept
-    {
-        return bt_component_filter_borrow_input_port_by_name_const(libCompPtr, name);
-    }
-};
-
-template <>
-struct ConstComponentPortsSpec<const bt_component_sink, const bt_port_input> final
-{
-    static std::uint64_t portCount(const bt_component_sink * const libCompPtr) noexcept
-    {
-        return bt_component_sink_get_input_port_count(libCompPtr);
-    }
-
-    static const bt_port_input *portByIndex(const bt_component_sink * const libCompPtr,
-                                            const std::uint64_t index) noexcept
-    {
-        return bt_component_sink_borrow_input_port_by_index_const(libCompPtr, index);
-    }
-
-    static const bt_port_input *portByName(const bt_component_sink * const libCompPtr,
-                                           const char * const name) noexcept
-    {
-        return bt_component_sink_borrow_input_port_by_name_const(libCompPtr, name);
-    }
-};
-
-} /* namespace internal */
-
 template <typename>
 class ConstPort;
 
-template <typename LibCompT, typename LibPortT>
+template <typename LibCompT, typename LibPortT, auto PortCountFuncV, auto PortByIndexFuncV,
+          auto PortByNameFuncV>
 class ConstComponentPorts final : public BorrowedObject<LibCompT>
 {
-private:
-    using _Spec = internal::ConstComponentPortsSpec<LibCompT, LibPortT>;
-
 public:
     using typename BorrowedObject<LibCompT>::LibObjPtr;
     using Port = ConstPort<LibPortT>;
@@ -248,13 +155,28 @@ public:
 
     std::uint64_t length() const noexcept
     {
-        return _Spec::portCount(this->libObjPtr());
+        return PortCountFuncV(this->libObjPtr());
     }
 
-    Port operator[](std::uint64_t index) const noexcept;
-    OptionalBorrowedObject<Port> operator[](bt2c::CStringView name) const noexcept;
-    Iterator begin() const noexcept;
-    Iterator end() const noexcept;
+    Port operator[](const std::uint64_t index) const noexcept
+    {
+        return Port {PortByIndexFuncV(this->libObjPtr(), index)};
+    }
+
+    OptionalBorrowedObject<Port> operator[](const bt2c::CStringView name) const noexcept
+    {
+        return PortByNameFuncV(this->libObjPtr(), name);
+    }
+
+    Iterator begin() const noexcept
+    {
+        return Iterator {*this, 0};
+    }
+
+    Iterator end() const noexcept
+    {
+        return Iterator {*this, this->length()};
+    }
 };
 
 class ConstSourceComponent final : public ConstSpecificComponent<const bt_component_source>
@@ -263,7 +185,10 @@ public:
     using Shared = SharedObject<ConstSourceComponent, const bt_component_source,
                                 bt_component_source_get_ref, bt_component_source_put_ref>;
 
-    using OutputPorts = ConstComponentPorts<const bt_component_source, const bt_port_output>;
+    using OutputPorts = ConstComponentPorts<const bt_component_source, const bt_port_output,
+                                            bt_component_source_get_output_port_count,
+                                            bt_component_source_borrow_output_port_by_index_const,
+                                            bt_component_source_borrow_output_port_by_name_const>;
 
     explicit ConstSourceComponent(const bt_component_source * const libObjPtr) noexcept
         : ConstSpecificComponent {libObjPtr}
@@ -284,8 +209,14 @@ public:
     using Shared = SharedObject<ConstFilterComponent, const bt_component_filter,
                                 bt_component_filter_get_ref, bt_component_filter_put_ref>;
 
-    using InputPorts = ConstComponentPorts<const bt_component_filter, const bt_port_input>;
-    using OutputPorts = ConstComponentPorts<const bt_component_filter, const bt_port_output>;
+    using InputPorts = ConstComponentPorts<const bt_component_filter, const bt_port_input,
+                                           bt_component_filter_get_input_port_count,
+                                           bt_component_filter_borrow_input_port_by_index_const,
+                                           bt_component_filter_borrow_input_port_by_name_const>;
+    using OutputPorts = ConstComponentPorts<const bt_component_filter, const bt_port_output,
+                                            bt_component_filter_get_output_port_count,
+                                            bt_component_filter_borrow_output_port_by_index_const,
+                                            bt_component_filter_borrow_output_port_by_name_const>;
 
     explicit ConstFilterComponent(const bt_component_filter * const libObjPtr) noexcept
         : ConstSpecificComponent {libObjPtr}
@@ -307,7 +238,10 @@ public:
     using Shared = SharedObject<ConstSinkComponent, const bt_component_sink,
                                 bt_component_sink_get_ref, bt_component_sink_put_ref>;
 
-    using InputPorts = ConstComponentPorts<const bt_component_sink, const bt_port_input>;
+    using InputPorts = ConstComponentPorts<const bt_component_sink, const bt_port_input,
+                                           bt_component_sink_get_input_port_count,
+                                           bt_component_sink_borrow_input_port_by_index_const,
+                                           bt_component_sink_borrow_input_port_by_name_const>;
 
     explicit ConstSinkComponent(const bt_component_sink * const libObjPtr) noexcept
         : ConstSpecificComponent {libObjPtr}
@@ -416,34 +350,6 @@ private:
         }
     }
 };
-
-template <typename LibCompT, typename LibPortT>
-typename ConstComponentPorts<LibCompT, LibPortT>::Port
-ConstComponentPorts<LibCompT, LibPortT>::operator[](const std::uint64_t index) const noexcept
-{
-    return Port {_Spec::portByIndex(this->libObjPtr(), index)};
-}
-
-template <typename LibCompT, typename LibPortT>
-OptionalBorrowedObject<typename ConstComponentPorts<LibCompT, LibPortT>::Port>
-ConstComponentPorts<LibCompT, LibPortT>::operator[](const bt2c::CStringView name) const noexcept
-{
-    return _Spec::portByName(this->libObjPtr(), name);
-}
-
-template <typename LibCompT, typename LibPortT>
-typename ConstComponentPorts<LibCompT, LibPortT>::Iterator
-ConstComponentPorts<LibCompT, LibPortT>::begin() const noexcept
-{
-    return Iterator {*this, 0};
-}
-
-template <typename LibCompT, typename LibPortT>
-typename ConstComponentPorts<LibCompT, LibPortT>::Iterator
-ConstComponentPorts<LibCompT, LibPortT>::end() const noexcept
-{
-    return Iterator {*this, this->length()};
-}
 
 using ConstInputPort = ConstPort<const bt_port_input>;
 using ConstOutputPort = ConstPort<const bt_port_output>;
