@@ -98,11 +98,6 @@ public:
     {
     }
 
-    CommonMessage<const bt_message> asConst() const noexcept
-    {
-        return CommonMessage<const bt_message> {*this};
-    }
-
     MessageType type() const noexcept
     {
         return static_cast<MessageType>(bt_message_get_type(this->libObjPtr()));
@@ -195,11 +190,6 @@ public:
     {
     }
 
-    CommonStreamBeginningMessage<const bt_message> asConst() const noexcept
-    {
-        return CommonStreamBeginningMessage<const bt_message> {*this};
-    }
-
     _Stream stream() const noexcept
     {
         if constexpr (std::is_const_v<LibObjT>) {
@@ -267,11 +257,6 @@ public:
     CommonStreamEndMessage(const CommonStreamEndMessage<OtherLibObjT> val) noexcept
         : _ThisCommonMessage {val}
     {
-    }
-
-    CommonStreamEndMessage<const bt_message> asConst() const noexcept
-    {
-        return CommonStreamEndMessage<const bt_message> {*this};
     }
 
     _Stream stream() const noexcept
@@ -343,11 +328,6 @@ public:
     {
     }
 
-    CommonPacketBeginningMessage<const bt_message> asConst() const noexcept
-    {
-        return CommonPacketBeginningMessage<const bt_message> {*this};
-    }
-
     _Packet packet() const noexcept
     {
         if constexpr (std::is_const_v<LibObjT>) {
@@ -401,11 +381,6 @@ public:
     CommonPacketEndMessage(const CommonPacketEndMessage<OtherLibObjT> val) noexcept
         : _ThisCommonMessage {val}
     {
-    }
-
-    CommonPacketEndMessage<const bt_message> asConst() const noexcept
-    {
-        return CommonPacketEndMessage<const bt_message> {*this};
     }
 
     _Packet packet() const noexcept
@@ -463,11 +438,6 @@ public:
     {
     }
 
-    CommonEventMessage<const bt_message> asConst() const noexcept
-    {
-        return CommonEventMessage<const bt_message> {*this};
-    }
-
     _Event event() const noexcept
     {
         if constexpr (std::is_const_v<LibObjT>) {
@@ -520,11 +490,6 @@ public:
     CommonDiscardedEventsMessage(const CommonDiscardedEventsMessage<OtherLibObjT> val) noexcept
         : _ThisCommonMessage {val}
     {
-    }
-
-    CommonDiscardedEventsMessage<const bt_message> asConst() const noexcept
-    {
-        return CommonDiscardedEventsMessage<const bt_message> {*this};
     }
 
     _Stream stream() const noexcept
@@ -611,11 +576,6 @@ public:
     {
     }
 
-    CommonDiscardedPacketsMessage<const bt_message> asConst() const noexcept
-    {
-        return CommonDiscardedPacketsMessage<const bt_message> {*this};
-    }
-
     _Stream stream() const noexcept
     {
         if constexpr (std::is_const_v<LibObjT>) {
@@ -698,11 +658,6 @@ public:
         const CommonMessageIteratorInactivityMessage<OtherLibObjT> val) noexcept
         : _ThisCommonMessage {val}
     {
-    }
-
-    CommonMessageIteratorInactivityMessage<const bt_message> asConst() const noexcept
-    {
-        return CommonMessageIteratorInactivityMessage<const bt_message> {*this};
     }
 
     ConstClockSnapshot clockSnapshot() const noexcept

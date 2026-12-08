@@ -119,11 +119,6 @@ public:
     {
     }
 
-    CommonValue<const bt_value> asConst() const noexcept
-    {
-        return CommonValue<const bt_value> {*this};
-    }
-
     ValueType type() const noexcept
     {
         return static_cast<ValueType>(bt_value_get_type(this->libObjPtr()));
@@ -385,11 +380,6 @@ public:
     {
     }
 
-    CommonNullValue<const bt_value> asConst() const noexcept
-    {
-        return CommonNullValue<const bt_value> {*this};
-    }
-
     Shared shared() const noexcept
     {
         return Shared::createWithRef(*this);
@@ -428,11 +418,6 @@ public:
 
         internal::validateCreatedObjPtr(libObjPtr);
         return CommonBoolValue::Shared::createWithoutRef(libObjPtr);
-    }
-
-    CommonBoolValue<const bt_value> asConst() const noexcept
-    {
-        return CommonBoolValue<const bt_value> {*this};
     }
 
     RawValueProxy<CommonBoolValue> operator*() const noexcept
@@ -491,11 +476,6 @@ public:
     CommonUnsignedIntegerValue(const CommonUnsignedIntegerValue<OtherLibObjT> val) noexcept
         : _ThisCommonValue {val}
     {
-    }
-
-    CommonUnsignedIntegerValue<const bt_value> asConst() const noexcept
-    {
-        return CommonUnsignedIntegerValue<const bt_value> {*this};
     }
 
     RawValueProxy<CommonUnsignedIntegerValue> operator*() const noexcept
@@ -557,11 +537,6 @@ public:
     {
     }
 
-    CommonSignedIntegerValue<const bt_value> asConst() const noexcept
-    {
-        return CommonSignedIntegerValue<const bt_value> {*this};
-    }
-
     RawValueProxy<CommonSignedIntegerValue> operator*() const noexcept
     {
         return RawValueProxy {*this};
@@ -621,11 +596,6 @@ public:
     {
     }
 
-    CommonRealValue<const bt_value> asConst() const noexcept
-    {
-        return CommonRealValue<const bt_value> {*this};
-    }
-
     RawValueProxy<CommonRealValue> operator*() const noexcept
     {
         return RawValueProxy {*this};
@@ -682,11 +652,6 @@ public:
     CommonStringValue(const CommonStringValue<OtherLibObjT> val) noexcept
         : _ThisCommonValue {val}
     {
-    }
-
-    CommonStringValue<const bt_value> asConst() const noexcept
-    {
-        return CommonStringValue<const bt_value> {*this};
     }
 
     RawValueProxy<CommonStringValue> operator*() const noexcept
@@ -749,11 +714,6 @@ public:
     CommonArrayValue(const CommonArrayValue<OtherLibObjT> val) noexcept
         : _ThisCommonValue {val}
     {
-    }
-
-    CommonArrayValue<const bt_value> asConst() const noexcept
-    {
-        return CommonArrayValue<const bt_value> {*this};
     }
 
     std::uint64_t length() const noexcept
@@ -975,11 +935,6 @@ public:
     CommonMapValue(const CommonMapValue<OtherLibObjT> val) noexcept
         : _ThisCommonValue {val}
     {
-    }
-
-    CommonMapValue<const bt_value> asConst() const noexcept
-    {
-        return CommonMapValue<const bt_value> {*this};
     }
 
     std::uint64_t length() const noexcept

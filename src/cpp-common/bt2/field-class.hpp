@@ -175,11 +175,6 @@ public:
     {
     }
 
-    CommonFieldClass<const bt_field_class> asConst() const noexcept
-    {
-        return CommonFieldClass<const bt_field_class> {*this};
-    }
-
     FieldClassType type() const noexcept
     {
         return static_cast<FieldClassType>(bt_field_class_get_type(this->libObjPtr()));
@@ -496,11 +491,6 @@ public:
     {
     }
 
-    CommonBitArrayFieldClass<const bt_field_class> asConst() const noexcept
-    {
-        return CommonBitArrayFieldClass<const bt_field_class> {*this};
-    }
-
     std::uint64_t length() const noexcept
     {
         return bt_field_class_bit_array_get_length(this->libObjPtr());
@@ -594,11 +584,6 @@ public:
     CommonIntegerFieldClass(const CommonIntegerFieldClass<OtherLibObjT> fc) noexcept
         : _ThisCommonFieldClass {fc}
     {
-    }
-
-    CommonIntegerFieldClass<const bt_field_class> asConst() const noexcept
-    {
-        return CommonIntegerFieldClass<const bt_field_class> {*this};
     }
 
     CommonIntegerFieldClass fieldValueRange(const std::uint64_t n) const noexcept
@@ -746,11 +731,6 @@ public:
     {
     }
 
-    CommonBaseEnumerationFieldClass<const bt_field_class> asConst() const noexcept
-    {
-        return CommonBaseEnumerationFieldClass<const bt_field_class> {*this};
-    }
-
     std::uint64_t length() const noexcept
     {
         return bt_field_class_enumeration_get_mapping_count(this->libObjPtr());
@@ -888,11 +868,6 @@ public:
     {
     }
 
-    CommonStructureFieldClassMember<const bt_field_class_structure_member> asConst() const noexcept
-    {
-        return CommonStructureFieldClassMember<const bt_field_class_structure_member> {*this};
-    }
-
     bt2c::CStringView name() const noexcept
     {
         return bt_field_class_structure_member_get_name(this->libObjPtr());
@@ -962,11 +937,6 @@ public:
     CommonStructureFieldClass(const CommonStructureFieldClass<OtherLibObjT> fc) noexcept
         : _ThisCommonFieldClass {fc}
     {
-    }
-
-    CommonStructureFieldClass<const bt_field_class> asConst() const noexcept
-    {
-        return CommonStructureFieldClass<const bt_field_class> {*this};
     }
 
     CommonStructureFieldClass appendMember(const bt2c::CStringView name, const FieldClass fc) const
@@ -1054,11 +1024,6 @@ public:
     {
     }
 
-    CommonArrayFieldClass<const bt_field_class> asConst() const noexcept
-    {
-        return CommonArrayFieldClass<const bt_field_class> {*this};
-    }
-
     _FieldClass elementFieldClass() const noexcept
     {
         if constexpr (std::is_const_v<LibObjT>) {
@@ -1100,11 +1065,6 @@ public:
     {
     }
 
-    CommonStaticArrayFieldClass<const bt_field_class> asConst() const noexcept
-    {
-        return CommonStaticArrayFieldClass<const bt_field_class> {*this};
-    }
-
     std::uint64_t length() const noexcept
     {
         return bt_field_class_array_static_get_length(this->libObjPtr());
@@ -1140,11 +1100,6 @@ public:
         const CommonDynamicArrayWithLengthFieldClass<OtherLibObjT> fc) noexcept
         : _ThisCommonArrayFieldClass {fc}
     {
-    }
-
-    CommonDynamicArrayWithLengthFieldClass<const bt_field_class> asConst() const noexcept
-    {
-        return CommonDynamicArrayWithLengthFieldClass<const bt_field_class> {*this};
     }
 
     ConstFieldPath lengthFieldPath() const noexcept
@@ -1197,11 +1152,6 @@ public:
     {
     }
 
-    CommonBlobFieldClass<const bt_field_class> asConst() const noexcept
-    {
-        return CommonBlobFieldClass<const bt_field_class> {*this};
-    }
-
     bt2c::CStringView mediaType() const noexcept
     {
         return bt_field_class_blob_get_media_type(this->libObjPtr());
@@ -1250,11 +1200,6 @@ public:
     {
     }
 
-    CommonStaticBlobFieldClass<const bt_field_class> asConst() const noexcept
-    {
-        return CommonStaticBlobFieldClass<const bt_field_class> {*this};
-    }
-
     std::uint64_t length() const noexcept
     {
         return bt_field_class_blob_static_get_length(this->libObjPtr());
@@ -1290,11 +1235,6 @@ public:
         const CommonDynamicBlobWithLengthFieldClass<OtherLibObjT> fc) noexcept
         : _ThisCommonBlobFieldClass {fc}
     {
-    }
-
-    CommonDynamicBlobWithLengthFieldClass<const bt_field_class> asConst() const noexcept
-    {
-        return CommonDynamicBlobWithLengthFieldClass<const bt_field_class> {*this};
     }
 
     ConstFieldLocation lengthFieldLocation() const noexcept
@@ -1341,11 +1281,6 @@ public:
     {
     }
 
-    CommonOptionFieldClass<const bt_field_class> asConst() const noexcept
-    {
-        return CommonOptionFieldClass<const bt_field_class> {*this};
-    }
-
     _FieldClass fieldClass() const noexcept
     {
         if constexpr (std::is_const_v<LibObjT>) {
@@ -1388,11 +1323,6 @@ public:
         const CommonOptionWithSelectorFieldClass<OtherLibObjT> fc) noexcept
         : _ThisCommonOptionFieldClass {fc}
     {
-    }
-
-    CommonOptionWithSelectorFieldClass<const bt_field_class> asConst() const noexcept
-    {
-        return CommonOptionWithSelectorFieldClass<const bt_field_class> {*this};
     }
 
     ConstFieldPath selectorFieldPath() const noexcept
@@ -1440,11 +1370,6 @@ public:
         const CommonOptionWithBoolSelectorFieldClass<OtherLibObjT> fc) noexcept
         : _ThisCommonOptionWithSelectorFieldClass {fc}
     {
-    }
-
-    CommonOptionWithBoolSelectorFieldClass<const bt_field_class> asConst() const noexcept
-    {
-        return CommonOptionWithBoolSelectorFieldClass<const bt_field_class> {*this};
     }
 
     bool selectorIsReversed() const noexcept
@@ -1542,11 +1467,6 @@ public:
     CommonVariantFieldClassOption(const CommonVariantFieldClassOption<OtherLibObjT> fc) noexcept
         : _ThisBorrowedObject {fc}
     {
-    }
-
-    CommonVariantFieldClassOption<const bt_field_class_variant_option> asConst() const noexcept
-    {
-        return CommonVariantFieldClassOption<const bt_field_class_variant_option> {*this};
     }
 
     bt2c::CStringView name() const noexcept
@@ -1695,11 +1615,6 @@ public:
     {
     }
 
-    CommonVariantFieldClass<const bt_field_class> asConst() const noexcept
-    {
-        return CommonVariantFieldClass<const bt_field_class> {*this};
-    }
-
     std::uint64_t length() const noexcept
     {
         return bt_field_class_variant_get_option_count(this->libObjPtr());
@@ -1766,11 +1681,6 @@ public:
     {
     }
 
-    CommonVariantWithoutSelectorFieldClass<const bt_field_class> asConst() const noexcept
-    {
-        return CommonVariantWithoutSelectorFieldClass<const bt_field_class> {*this};
-    }
-
     CommonVariantWithoutSelectorFieldClass appendOption(const char * const name,
                                                         const FieldClass fc) const
     {
@@ -1834,11 +1744,6 @@ public:
         const CommonVariantWithSelectorFieldClass<OtherLibObjT> fc) noexcept
         : _ThisCommonVariantFieldClass {fc}
     {
-    }
-
-    CommonVariantWithSelectorFieldClass<const bt_field_class> asConst() const noexcept
-    {
-        return CommonVariantWithSelectorFieldClass<const bt_field_class> {*this};
     }
 
     ConstFieldPath selectorFieldPath() const noexcept

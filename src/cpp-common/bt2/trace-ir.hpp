@@ -87,11 +87,6 @@ public:
     {
     }
 
-    CommonEvent<const bt_event> asConst() const noexcept
-    {
-        return CommonEvent<const bt_event> {*this};
-    }
-
     Class cls() const noexcept;
     _Stream stream() const noexcept;
     OptionalBorrowedObject<_Packet> packet() const noexcept;
@@ -150,11 +145,6 @@ public:
     {
     }
 
-    CommonPacket<const bt_packet> asConst() const noexcept
-    {
-        return CommonPacket<const bt_packet> {*this};
-    }
-
     _Stream stream() const noexcept;
 
     OptionalBorrowedObject<_StructureField> contextField() const noexcept
@@ -210,11 +200,6 @@ public:
     CommonStream(const CommonStream<OtherLibObjT> stream) noexcept
         : _ThisBorrowedObject {stream}
     {
-    }
-
-    CommonStream<const bt_stream> asConst() const noexcept
-    {
-        return CommonStream<const bt_stream> {*this};
     }
 
     Packet::Shared createPacket() const
@@ -328,11 +313,6 @@ public:
     CommonTrace(const CommonTrace<OtherLibObjT> trace) noexcept
         : _ThisBorrowedObject {trace}
     {
-    }
-
-    CommonTrace<const bt_trace> asConst() const noexcept
-    {
-        return CommonTrace<const bt_trace> {*this};
     }
 
     Class cls() const noexcept;
@@ -571,11 +551,6 @@ public:
     {
     }
 
-    CommonEventClass<const bt_event_class> asConst() const noexcept
-    {
-        return CommonEventClass<const bt_event_class> {*this};
-    }
-
     _StreamClass streamClass() const noexcept;
 
     std::uint64_t id() const noexcept
@@ -784,11 +759,6 @@ public:
     CommonStreamClass(const CommonStreamClass<OtherLibObjT> streamClass) noexcept
         : _ThisBorrowedObject {streamClass}
     {
-    }
-
-    CommonStreamClass<const bt_stream_class> asConst() const noexcept
-    {
-        return CommonStreamClass<const bt_stream_class> {*this};
     }
 
     Stream::Shared instantiate(const Trace trace) const
@@ -1155,11 +1125,6 @@ public:
     CommonTraceClass(const CommonTraceClass<OtherLibObjT> traceClass) noexcept
         : _ThisBorrowedObject {traceClass}
     {
-    }
-
-    CommonTraceClass<const bt_trace_class> asConst() const noexcept
-    {
-        return CommonTraceClass<const bt_trace_class> {*this};
     }
 
     Trace::Shared instantiate() const

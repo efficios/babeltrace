@@ -222,6 +222,32 @@ private:
     LibObjPtr _mLibObjPtr;
 };
 
+/*!
+@brief
+    Returns the constant version of the wrapper \bt_p{obj}.
+
+For example, when \bt_p{obj} is a bt2::ClockClass, this function returns
+a bt2::ConstClockClass which wraps the same libbabeltrace2 object.
+
+@tparam ObjTmplT
+    Wrapper class template.
+@tparam LibObjT
+    libbabeltrace2 object type of \bt_p{obj}.
+@tparam RestT
+    Other template parameters of \bt_p{ObjTmplT}, if any.
+
+@param[in] obj
+    Wrapper of which to get the constant version.
+
+@returns
+    Constant version of \bt_p{obj}.
+*/
+template <template <typename, typename...> class ObjTmplT, typename LibObjT, typename... RestT>
+ObjTmplT<const LibObjT, RestT...> asConst(const ObjTmplT<LibObjT, RestT...> obj) noexcept
+{
+    return ObjTmplT<const LibObjT, RestT...> {obj};
+}
+
 } /* namespace bt2 */
 
 #endif /* BABELTRACE_CPP_COMMON_BT2_BORROWED_OBJECT_HPP */

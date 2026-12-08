@@ -75,7 +75,7 @@ PyObjUP blobFieldDataMemView(const bt2::ConstBlobField field, const int access)
 
 PyObjUP blobFieldData(const bt2::BlobField field)
 {
-    return blobFieldDataMemView(field.asConst(), PyBUF_WRITE);
+    return blobFieldDataMemView(bt2::asConst(field), PyBUF_WRITE);
 }
 
 PyObjUP blobFieldDataConst(const bt2::ConstBlobField field)

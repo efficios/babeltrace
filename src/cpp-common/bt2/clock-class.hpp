@@ -74,11 +74,6 @@ public:
     {
     }
 
-    CommonClockClass<const bt_clock_class> asConst() const noexcept
-    {
-        return CommonClockClass<const bt_clock_class> {*this};
-    }
-
     CommonClockClass frequency(const std::uint64_t frequency) const noexcept
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstClockClass`.");

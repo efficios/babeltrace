@@ -772,17 +772,6 @@ libbabeltrace2 type is as such:
         <code>const CommonTaco<LibObjT>&</code>,
         it's not a true copy constructor.
 
-  - An \c asConst() utility method to get a constant wrapper from a
-    constant or mutable wrapper:
-
-    @code{.cpp}
-    public:
-        CommonTaco<const bt_taco> asConst() const noexcept
-        {
-            return CommonTaco<const bt_taco> {*this};
-        }
-    @endcode
-
   - Public methods.
 
     Accessor names follow the general \bt_name
@@ -870,6 +859,8 @@ libbabeltrace2 type is as such:
   using Taco = CommonTaco<bt_taco>;
   using ConstTaco = CommonTaco<const bt_taco>;
   @endcode
+
+  bt2::asConst() returns a \c ConstTaco from a \c Taco.
 
 Also make sure to add a <code>%bt2::wrap()</code> overload in
 cpp-common/bt2/wrap.hpp.

@@ -96,11 +96,6 @@ public:
     {
     }
 
-    CommonField<const bt_field> asConst() const noexcept
-    {
-        return CommonField<const bt_field> {*this};
-    }
-
     FieldClassType classType() const noexcept
     {
         return static_cast<FieldClassType>(bt_field_get_class_type(this->libObjPtr()));
@@ -244,11 +239,6 @@ public:
     {
     }
 
-    CommonBoolField<const bt_field> asConst() const noexcept
-    {
-        return CommonBoolField<const bt_field> {*this};
-    }
-
     RawValueProxy<CommonBoolField> operator*() const noexcept
     {
         return RawValueProxy {*this};
@@ -318,11 +308,6 @@ public:
     {
     }
 
-    CommonBitArrayField<const bt_field> asConst() const noexcept
-    {
-        return CommonBitArrayField<const bt_field> {*this};
-    }
-
     Class cls() const noexcept
     {
         return Class {CommonField<LibObjT>::cls().libObjPtr()};
@@ -390,11 +375,6 @@ public:
     {
     }
 
-    CommonUnsignedIntegerField<const bt_field> asConst() const noexcept
-    {
-        return CommonUnsignedIntegerField<const bt_field> {*this};
-    }
-
     Class cls() const noexcept
     {
         return Class {CommonField<LibObjT>::cls().libObjPtr()};
@@ -449,11 +429,6 @@ public:
     {
     }
 
-    CommonSignedIntegerField<const bt_field> asConst() const noexcept
-    {
-        return CommonSignedIntegerField<const bt_field> {*this};
-    }
-
     Class cls() const noexcept
     {
         return Class {CommonField<LibObjT>::cls().libObjPtr()};
@@ -506,11 +481,6 @@ public:
     {
     }
 
-    CommonUnsignedEnumerationField<const bt_field> asConst() const noexcept
-    {
-        return CommonUnsignedEnumerationField<const bt_field> {*this};
-    }
-
     Class cls() const noexcept
     {
         return Class {CommonField<LibObjT>::cls().libObjPtr()};
@@ -558,11 +528,6 @@ public:
     {
     }
 
-    CommonSignedEnumerationField<const bt_field> asConst() const noexcept
-    {
-        return CommonSignedEnumerationField<const bt_field> {*this};
-    }
-
     Class cls() const noexcept
     {
         return Class {CommonField<LibObjT>::cls().libObjPtr()};
@@ -606,11 +571,6 @@ public:
     CommonSinglePrecisionRealField(const CommonSinglePrecisionRealField<OtherLibObjT> val) noexcept
         : _ThisCommonField {val}
     {
-    }
-
-    CommonSinglePrecisionRealField<const bt_field> asConst() const noexcept
-    {
-        return CommonSinglePrecisionRealField<const bt_field> {*this};
     }
 
     RawValueProxy<CommonSinglePrecisionRealField> operator*() const noexcept
@@ -658,11 +618,6 @@ public:
     {
     }
 
-    CommonDoublePrecisionRealField<const bt_field> asConst() const noexcept
-    {
-        return CommonDoublePrecisionRealField<const bt_field> {*this};
-    }
-
     RawValueProxy<CommonDoublePrecisionRealField> operator*() const noexcept
     {
         return RawValueProxy {*this};
@@ -706,11 +661,6 @@ public:
     CommonStringField(const CommonStringField<OtherLibObjT> val) noexcept
         : _ThisCommonField {val}
     {
-    }
-
-    CommonStringField<const bt_field> asConst() const noexcept
-    {
-        return CommonStringField<const bt_field> {*this};
     }
 
     RawValueProxy<CommonStringField> operator*() const noexcept
@@ -799,11 +749,6 @@ public:
     {
     }
 
-    CommonBlobField<const bt_field> asConst() const noexcept
-    {
-        return CommonBlobField<const bt_field> {*this};
-    }
-
     bt2s::span<internal::DepType<LibObjT, std::uint8_t, const std::uint8_t>> data() const noexcept
     {
         const auto len = static_cast<std::size_t>(this->length());
@@ -890,11 +835,6 @@ public:
     {
     }
 
-    CommonStructureField<const bt_field> asConst() const noexcept
-    {
-        return CommonStructureField<const bt_field> {*this};
-    }
-
     Class cls() const noexcept
     {
         return Class {CommonField<LibObjT>::cls().libObjPtr()};
@@ -955,11 +895,6 @@ public:
     {
     }
 
-    CommonArrayField<const bt_field> asConst() const noexcept
-    {
-        return CommonArrayField<const bt_field> {*this};
-    }
-
     Class cls() const noexcept
     {
         return Class {CommonField<LibObjT>::cls().libObjPtr()};
@@ -1006,11 +941,6 @@ public:
     {
     }
 
-    CommonDynamicArrayField<const bt_field> asConst() const noexcept
-    {
-        return CommonDynamicArrayField<const bt_field> {*this};
-    }
-
     std::uint64_t length() const noexcept
     {
         return _ThisCommonArrayField::length();
@@ -1053,11 +983,6 @@ public:
     CommonOptionField(const CommonOptionField<OtherLibObjT> val) noexcept
         : _ThisCommonField {val}
     {
-    }
-
-    CommonOptionField<const bt_field> asConst() const noexcept
-    {
-        return CommonOptionField<const bt_field> {*this};
     }
 
     Class cls() const noexcept
@@ -1111,11 +1036,6 @@ public:
     CommonVariantField(const CommonVariantField<OtherLibObjT> val) noexcept
         : _ThisCommonField {val}
     {
-    }
-
-    CommonVariantField<const bt_field> asConst() const noexcept
-    {
-        return CommonVariantField<const bt_field> {*this};
     }
 
     Class cls() const noexcept
