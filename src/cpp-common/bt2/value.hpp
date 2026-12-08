@@ -925,30 +925,6 @@ struct TypeDescr<ConstStringValue> : public StringValueTypeDescr
 {
 };
 
-template <typename LibObjT>
-struct CommonArrayValueSpec;
-
-/* Functions specific to mutable array values */
-template <>
-struct CommonArrayValueSpec<bt_value> final
-{
-    static bt_value *elementByIndex(bt_value * const libValPtr, const std::uint64_t index) noexcept
-    {
-        return bt_value_array_borrow_element_by_index(libValPtr, index);
-    }
-};
-
-/* Functions specific to constant array values */
-template <>
-struct CommonArrayValueSpec<const bt_value> final
-{
-    static const bt_value *elementByIndex(const bt_value * const libValPtr,
-                                          const std::uint64_t index) noexcept
-    {
-        return bt_value_array_borrow_element_by_index_const(libValPtr, index);
-    }
-};
-
 } /* namespace internal */
 
 template <typename LibObjT>
@@ -1016,8 +992,13 @@ public:
 
     CommonValue<LibObjT> operator[](const std::uint64_t index) const noexcept
     {
-        return CommonValue<LibObjT> {
-            internal::CommonArrayValueSpec<LibObjT>::elementByIndex(this->libObjPtr(), index)};
+        if constexpr (std::is_const_v<LibObjT>) {
+            return CommonValue<LibObjT> {
+                bt_value_array_borrow_element_by_index_const(this->libObjPtr(), index)};
+        } else {
+            return CommonValue<LibObjT> {
+                bt_value_array_borrow_element_by_index(this->libObjPtr(), index)};
+        }
     }
 
     CommonArrayValue append(const Value val) const
@@ -1194,73 +1175,6 @@ LibStatusT mapValueForEachLibFunc(const char * const key, LibObjT * const libObj
     return static_cast<LibStatusT>(OkStatus);
 }
 
-template <typename LibObjT>
-struct CommonMapValueSpec;
-
-/* Functions specific to mutable map values */
-template <>
-struct CommonMapValueSpec<bt_value> final
-{
-    static bt_value *entryByKey(bt_value * const libValPtr, const char * const key) noexcept
-    {
-        return bt_value_map_borrow_entry_value(libValPtr, key);
-    }
-
-    static void forEach(bt_value * const libValPtr,
-                        const CommonMapValueForEachUserFunc<Value>& func)
-    {
-        const auto status = bt_value_map_foreach_entry(
-            libValPtr,
-            mapValueForEachLibFunc<Value, bt_value, bt_value_map_foreach_entry_func_status,
-                                   BT_VALUE_MAP_FOREACH_ENTRY_FUNC_STATUS_OK,
-                                   BT_VALUE_MAP_FOREACH_ENTRY_FUNC_STATUS_ERROR>,
-            const_cast<void *>(reinterpret_cast<const void *>(&func)));
-
-        switch (status) {
-        case BT_VALUE_MAP_FOREACH_ENTRY_STATUS_OK:
-            return;
-        case BT_VALUE_MAP_FOREACH_ENTRY_STATUS_USER_ERROR:
-        case BT_VALUE_MAP_FOREACH_ENTRY_STATUS_ERROR:
-            throw Error {};
-        default:
-            bt_common_abort();
-        }
-    }
-};
-
-/* Functions specific to constant map values */
-template <>
-struct CommonMapValueSpec<const bt_value> final
-{
-    static const bt_value *entryByKey(const bt_value * const libValPtr,
-                                      const char * const key) noexcept
-    {
-        return bt_value_map_borrow_entry_value_const(libValPtr, key);
-    }
-
-    static void forEach(const bt_value * const libValPtr,
-                        const CommonMapValueForEachUserFunc<ConstValue>& func)
-    {
-        const auto status = bt_value_map_foreach_entry_const(
-            libValPtr,
-            mapValueForEachLibFunc<ConstValue, const bt_value,
-                                   bt_value_map_foreach_entry_const_func_status,
-                                   BT_VALUE_MAP_FOREACH_ENTRY_CONST_FUNC_STATUS_OK,
-                                   BT_VALUE_MAP_FOREACH_ENTRY_CONST_FUNC_STATUS_ERROR>,
-            const_cast<void *>(reinterpret_cast<const void *>(&func)));
-
-        switch (status) {
-        case BT_VALUE_MAP_FOREACH_ENTRY_CONST_STATUS_OK:
-            return;
-        case BT_VALUE_MAP_FOREACH_ENTRY_CONST_STATUS_USER_ERROR:
-        case BT_VALUE_MAP_FOREACH_ENTRY_CONST_STATUS_ERROR:
-            throw Error {};
-        default:
-            bt_common_abort();
-        }
-    }
-};
-
 } /* namespace internal */
 
 template <typename LibObjT>
@@ -1318,7 +1232,11 @@ public:
     OptionalBorrowedObject<CommonValue<LibObjT>>
     operator[](const bt2c::CStringView key) const noexcept
     {
-        return internal::CommonMapValueSpec<LibObjT>::entryByKey(this->libObjPtr(), key);
+        if constexpr (std::is_const_v<LibObjT>) {
+            return bt_value_map_borrow_entry_value_const(this->libObjPtr(), key);
+        } else {
+            return bt_value_map_borrow_entry_value(this->libObjPtr(), key);
+        }
     }
 
     bool hasEntry(const bt2c::CStringView key) const noexcept
@@ -1400,8 +1318,45 @@ public:
     CommonMapValue
     forEach(const internal::CommonMapValueForEachUserFunc<CommonValue<LibObjT>>& func) const
     {
-        internal::CommonMapValueSpec<LibObjT>::forEach(this->libObjPtr(), func);
-        return *this;
+        const auto userData = const_cast<void *>(reinterpret_cast<const void *>(&func));
+
+        if constexpr (std::is_const_v<LibObjT>) {
+            const auto status = bt_value_map_foreach_entry_const(
+                this->libObjPtr(),
+                internal::mapValueForEachLibFunc<
+                    ConstValue, const bt_value, bt_value_map_foreach_entry_const_func_status,
+                    BT_VALUE_MAP_FOREACH_ENTRY_CONST_FUNC_STATUS_OK,
+                    BT_VALUE_MAP_FOREACH_ENTRY_CONST_FUNC_STATUS_ERROR>,
+                userData);
+
+            switch (status) {
+            case BT_VALUE_MAP_FOREACH_ENTRY_CONST_STATUS_OK:
+                return *this;
+            case BT_VALUE_MAP_FOREACH_ENTRY_CONST_STATUS_USER_ERROR:
+            case BT_VALUE_MAP_FOREACH_ENTRY_CONST_STATUS_ERROR:
+                throw Error {};
+            default:
+                bt_common_abort();
+            }
+        } else {
+            const auto status = bt_value_map_foreach_entry(
+                this->libObjPtr(),
+                internal::mapValueForEachLibFunc<Value, bt_value,
+                                                 bt_value_map_foreach_entry_func_status,
+                                                 BT_VALUE_MAP_FOREACH_ENTRY_FUNC_STATUS_OK,
+                                                 BT_VALUE_MAP_FOREACH_ENTRY_FUNC_STATUS_ERROR>,
+                userData);
+
+            switch (status) {
+            case BT_VALUE_MAP_FOREACH_ENTRY_STATUS_OK:
+                return *this;
+            case BT_VALUE_MAP_FOREACH_ENTRY_STATUS_USER_ERROR:
+            case BT_VALUE_MAP_FOREACH_ENTRY_STATUS_ERROR:
+                throw Error {};
+            default:
+                bt_common_abort();
+            }
+        }
     }
 
     Shared shared() const noexcept
