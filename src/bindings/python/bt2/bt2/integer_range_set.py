@@ -11,7 +11,7 @@ from bt2 import object as bt2_object
 from bt2 import native_bt
 
 
-class _IntegerRangeConst(bt2_object._NoPublicInit):
+class IntegerRangeConst(bt2_object._NoPublicInit):
     def _init(self, lower, upper=None):
         self._check_type(lower)
 
@@ -41,36 +41,37 @@ class _IntegerRangeConst(bt2_object._NoPublicInit):
         return value >= self._lower and value <= self._upper
 
     def __eq__(self, other: object) -> bool:
-        if not isinstance(other, _IntegerRangeConst):
+        if not isinstance(other, IntegerRangeConst):
             return False
 
         return self.lower == other.lower and self.upper == other.upper
 
 
-class _IntegerRange(_IntegerRangeConst):
-    def __init__(self, lower: int, upper: typing.Optional[int] = None):
-        self._init(lower, upper)
+class IntegerRange(IntegerRangeConst):
+    pass
 
 
-class SignedIntegerRangeConst(_IntegerRangeConst):
+class SignedIntegerRangeConst(IntegerRangeConst):
     _is_type = staticmethod(bt2_utils._is_int64)
     _check_type = staticmethod(bt2_utils._check_int64)
 
 
-class SignedIntegerRange(SignedIntegerRangeConst, _IntegerRange):
-    pass
+class SignedIntegerRange(SignedIntegerRangeConst, IntegerRange):
+    def __init__(self, lower: int, upper: typing.Optional[int] = None):
+        self._init(lower, upper)
 
 
-class UnsignedIntegerRangeConst(_IntegerRangeConst):
+class UnsignedIntegerRangeConst(IntegerRangeConst):
     _is_type = staticmethod(bt2_utils._is_uint64)
     _check_type = staticmethod(bt2_utils._check_uint64)
 
 
-class UnsignedIntegerRange(UnsignedIntegerRangeConst, _IntegerRange):
-    pass
+class UnsignedIntegerRange(UnsignedIntegerRangeConst, IntegerRange):
+    def __init__(self, lower: int, upper: typing.Optional[int] = None):
+        self._init(lower, upper)
 
 
-class _IntegerRangeSetConst(bt2_object._SharedObject, collections.abc.Set):
+class IntegerRangeSetConst(bt2_object._SharedObject, collections.abc.Set):
     def __len__(self) -> int:
         return native_bt.integer_range_set_get_range_count(
             self._as_range_set_ptr(self._ptr)
@@ -79,7 +80,7 @@ class _IntegerRangeSetConst(bt2_object._SharedObject, collections.abc.Set):
     def __contains__(self, other_range: object) -> bool:
         return any(rg == other_range for rg in self)
 
-    def __iter__(self) -> typing.Iterator[_IntegerRangeConst]:
+    def __iter__(self) -> typing.Iterator[IntegerRangeConst]:
         for idx in range(len(self)):
             rg_ptr = self._borrow_range_ptr_by_index(self._ptr, idx)
             yield self._range_pycls._create(
@@ -87,7 +88,7 @@ class _IntegerRangeSetConst(bt2_object._SharedObject, collections.abc.Set):
             )
 
     def __eq__(self, other: object) -> bool:
-        if not isinstance(other, _IntegerRangeSetConst):
+        if not isinstance(other, IntegerRangeSetConst):
             return False
 
         # a signed and an unsigned integer range set are never equal
@@ -100,16 +101,17 @@ class _IntegerRangeSetConst(bt2_object._SharedObject, collections.abc.Set):
         return any(rg.contains(value) for rg in self)
 
 
-# Object which _IntegerRangeSet.add() accepts.
+# Object which IntegerRangeSet.add() accepts.
 _ConvertibleToIntegerRange = typing.Union[
-    _IntegerRangeConst, typing.Tuple[int, int], int
+    IntegerRangeConst, typing.Tuple[int, int], int
 ]
 
 
-class _IntegerRangeSet(_IntegerRangeSetConst, collections.abc.MutableSet):
-    def __init__(
-        self,
-        ranges: typing.Optional[typing.Iterable[_ConvertibleToIntegerRange]] = None,
+class IntegerRangeSet(IntegerRangeSetConst, collections.abc.MutableSet):
+    # Common part of the __init__() method of
+    # `SignedIntegerRangeSet` and `UnsignedIntegerRangeSet`.
+    def _init_range_set(
+        self, ranges: typing.Optional[typing.Iterable[_ConvertibleToIntegerRange]]
     ):
         ptr = self._create_range_set()
 
@@ -125,7 +127,7 @@ class _IntegerRangeSet(_IntegerRangeSetConst, collections.abc.MutableSet):
 
     def add(self, rg: _ConvertibleToIntegerRange):
         if type(rg) is not self._range_pycls:
-            if isinstance(rg, _IntegerRangeConst):
+            if isinstance(rg, IntegerRangeConst):
                 # Const range or range of the other signedness: convert
                 # it by value (will raise if out of bounds).
                 rg = self._range_pycls(rg.lower, rg.upper)
@@ -140,11 +142,11 @@ class _IntegerRangeSet(_IntegerRangeSetConst, collections.abc.MutableSet):
             "cannot add range to range set object",
         )
 
-    def discard(self, rg: _IntegerRange):
+    def discard(self, rg: IntegerRange):
         raise NotImplementedError
 
 
-class SignedIntegerRangeSetConst(_IntegerRangeSetConst):
+class SignedIntegerRangeSetConst(IntegerRangeSetConst):
     @staticmethod
     def _get_ref(ptr):
         native_bt.integer_range_set_signed_get_ref(ptr)
@@ -165,13 +167,19 @@ class SignedIntegerRangeSetConst(_IntegerRangeSetConst):
     _range_pycls = SignedIntegerRangeConst
 
 
-class SignedIntegerRangeSet(SignedIntegerRangeSetConst, _IntegerRangeSet):
+class SignedIntegerRangeSet(SignedIntegerRangeSetConst, IntegerRangeSet):
     _create_range_set = staticmethod(native_bt.integer_range_set_signed_create)
     _add_range = staticmethod(native_bt.integer_range_set_signed_add_range)
     _range_pycls = SignedIntegerRange
 
+    def __init__(
+        self,
+        ranges: typing.Optional[typing.Iterable[_ConvertibleToIntegerRange]] = None,
+    ):
+        self._init_range_set(ranges)
 
-class UnsignedIntegerRangeSetConst(_IntegerRangeSetConst):
+
+class UnsignedIntegerRangeSetConst(IntegerRangeSetConst):
     @staticmethod
     def _get_ref(ptr):
         native_bt.integer_range_set_unsigned_get_ref(ptr)
@@ -192,7 +200,13 @@ class UnsignedIntegerRangeSetConst(_IntegerRangeSetConst):
     _range_pycls = UnsignedIntegerRangeConst
 
 
-class UnsignedIntegerRangeSet(UnsignedIntegerRangeSetConst, _IntegerRangeSet):
+class UnsignedIntegerRangeSet(UnsignedIntegerRangeSetConst, IntegerRangeSet):
     _create_range_set = staticmethod(native_bt.integer_range_set_unsigned_create)
     _add_range = staticmethod(native_bt.integer_range_set_unsigned_add_range)
     _range_pycls = UnsignedIntegerRange
+
+    def __init__(
+        self,
+        ranges: typing.Optional[typing.Iterable[_ConvertibleToIntegerRange]] = None,
+    ):
+        self._init_range_set(ranges)

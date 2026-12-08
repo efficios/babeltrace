@@ -777,7 +777,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
         self,
         content_fc: bt2_field_class.FieldClass,
         selector_fc: bt2_field_class.IntegerFieldClass,
-        ranges: bt2_integer_range_set._IntegerRangeSetConst,
+        ranges: bt2_integer_range_set.IntegerRangeSetConst,
         user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
     ) -> bt2_field_class.OptionWithIntegerSelectorFieldClass:
         bt2_utils._check_mip_eq(
@@ -964,12 +964,12 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
                     typing.Tuple[
                         str,
                         bt2_field_class.FieldClass,
-                        bt2_integer_range_set._IntegerRangeSetConst,
+                        bt2_integer_range_set.IntegerRangeSetConst,
                     ],
                     typing.Tuple[
                         str,
                         bt2_field_class.FieldClass,
-                        bt2_integer_range_set._IntegerRangeSetConst,
+                        bt2_integer_range_set.IntegerRangeSetConst,
                         typing.Optional[bt2_value.MapValueConst],
                     ],
                 ]
@@ -1046,12 +1046,12 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
                     typing.Tuple[
                         typing.Optional[str],
                         bt2_field_class.FieldClass,
-                        bt2_integer_range_set._IntegerRangeSetConst,
+                        bt2_integer_range_set.IntegerRangeSetConst,
                     ],
                     typing.Tuple[
                         typing.Optional[str],
                         bt2_field_class.FieldClass,
-                        bt2_integer_range_set._IntegerRangeSetConst,
+                        bt2_integer_range_set.IntegerRangeSetConst,
                         typing.Optional[bt2_value.MapValueConst],
                     ],
                 ]

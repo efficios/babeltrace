@@ -283,7 +283,7 @@ class EnumerationFieldClassMappingConst(bt2_object._NoPublicInit):
         return self._label
 
     @property
-    def ranges(self) -> bt2_integer_range_set._IntegerRangeSetConst:
+    def ranges(self) -> bt2_integer_range_set.IntegerRangeSetConst:
         return self._ranges
 
 
@@ -339,7 +339,7 @@ class EnumerationFieldClassConst(
 
 class EnumerationFieldClass(EnumerationFieldClassConst, IntegerFieldClass):
     def _add_mapping(
-        self, label: str, ranges: bt2_integer_range_set._IntegerRangeSetConst
+        self, label: str, ranges: bt2_integer_range_set.IntegerRangeSetConst
     ):
         bt2_utils._check_str(label)
         bt2_utils._check_type(ranges, self._range_set_pycls)
@@ -355,7 +355,7 @@ class EnumerationFieldClass(EnumerationFieldClassConst, IntegerFieldClass):
     def _iadd(
         self,
         mappings: typing.Iterable[
-            typing.Tuple[str, bt2_integer_range_set._IntegerRangeSetConst]
+            typing.Tuple[str, bt2_integer_range_set.IntegerRangeSetConst]
         ],
     ) -> "EnumerationFieldClass":
         for label, ranges in mappings:
@@ -691,7 +691,7 @@ class OptionFieldClassWithIntegerSelectorFieldConst(
     _NAME = "Const option (with integer selector)"
 
     @property
-    def ranges(self) -> bt2_integer_range_set._IntegerRangeSetConst:
+    def ranges(self) -> bt2_integer_range_set.IntegerRangeSetConst:
         return self._range_set_pycls._create_from_ptr_and_get_ref(
             self._borrow_selector_ranges_ptr(self._ptr)
         )
@@ -861,7 +861,7 @@ class VariantFieldClassWithIntegerSelectorFieldOptionConst(
         super()._init(owning_var_fc, self._as_option_ptr(ptr))
 
     @property
-    def ranges(self) -> bt2_integer_range_set._IntegerRangeSetConst:
+    def ranges(self) -> bt2_integer_range_set.IntegerRangeSetConst:
         return self._range_set_pycls._create_from_ptr_and_get_ref(
             self._borrow_ranges_ptr(self._spec_ptr)
         )
@@ -1178,7 +1178,7 @@ class VariantFieldClassWithIntegerSelectorField(
         self,
         name: typing.Optional[str],
         field_class: FieldClass,
-        ranges: bt2_integer_range_set._IntegerRangeSetConst,
+        ranges: bt2_integer_range_set.IntegerRangeSetConst,
         user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
     ):
         # Name is mandatory in MIP 0
@@ -1216,12 +1216,12 @@ class VariantFieldClassWithIntegerSelectorField(
                 typing.Tuple[
                     typing.Optional[str],
                     FieldClass,
-                    bt2_integer_range_set._IntegerRangeSetConst,
+                    bt2_integer_range_set.IntegerRangeSetConst,
                 ],
                 typing.Tuple[
                     typing.Optional[str],
                     FieldClass,
-                    bt2_integer_range_set._IntegerRangeSetConst,
+                    bt2_integer_range_set.IntegerRangeSetConst,
                     typing.Optional[bt2_value.MapValueConst],
                 ],
             ],

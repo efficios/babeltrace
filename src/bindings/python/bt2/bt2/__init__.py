@@ -323,7 +323,11 @@ from bt2.message_iterator import (
     UserComponentInputPortMessageIterator,
 )
 from bt2.integer_range_set import (
+    IntegerRange,
+    IntegerRangeSet,
+    IntegerRangeConst,
     SignedIntegerRange,
+    IntegerRangeSetConst,
     UnsignedIntegerRange,
     SignedIntegerRangeSet,
     SignedIntegerRangeConst,
