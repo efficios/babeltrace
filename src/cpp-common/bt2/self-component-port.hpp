@@ -8,6 +8,7 @@
 #define BABELTRACE_CPP_COMMON_BT2_SELF_COMPONENT_PORT_HPP
 
 #include <cstdint>
+#include <type_traits>
 
 #include <babeltrace2/babeltrace.h>
 
@@ -494,50 +495,12 @@ inline SelfComponent SelfComponent::operator=(const SelfSinkComponent other) noe
     return *this;
 }
 
-namespace internal {
-
-template <typename LibObjT>
-struct SelfComponentPortSpec;
-
-/* Functions specific to self component input ports */
-template <>
-struct SelfComponentPortSpec<bt_self_component_port_input> final
-{
-    static bt_self_component_port *
-    asSelfCompPort(bt_self_component_port_input * const libObjPtr) noexcept
-    {
-        return bt_self_component_port_input_as_self_component_port(libObjPtr);
-    }
-
-    static const bt_port_input *
-    asConstPort(const bt_self_component_port_input * const libObjPtr) noexcept
-    {
-        return bt_self_component_port_input_as_port_input(libObjPtr);
-    }
-};
-
-/* Functions specific to self component output ports */
-template <>
-struct SelfComponentPortSpec<bt_self_component_port_output> final
-{
-    static bt_self_component_port *
-    asSelfCompPort(bt_self_component_port_output * const libObjPtr) noexcept
-    {
-        return bt_self_component_port_output_as_self_component_port(libObjPtr);
-    }
-
-    static const bt_port_output *
-    asConstPort(bt_self_component_port_output * const libObjPtr) noexcept
-    {
-        return bt_self_component_port_output_as_port_output(libObjPtr);
-    }
-};
-
-} /* namespace internal */
-
 template <typename LibSelfCompPortT, typename LibPortT>
 class SelfComponentPort final : public BorrowedObject<LibSelfCompPortT>
 {
+private:
+    static constexpr auto _isInput = std::is_same_v<LibSelfCompPortT, bt_self_component_port_input>;
+
 public:
     using typename BorrowedObject<LibSelfCompPortT>::LibObjPtr;
 
@@ -548,8 +511,13 @@ public:
 
     ConstPort<LibPortT> asConstPort() const noexcept
     {
-        return ConstPort<LibPortT> {
-            internal::SelfComponentPortSpec<LibSelfCompPortT>::asConstPort(this->libObjPtr())};
+        if constexpr (_isInput) {
+            return ConstPort<LibPortT> {
+                bt_self_component_port_input_as_port_input(this->libObjPtr())};
+        } else {
+            return ConstPort<LibPortT> {
+                bt_self_component_port_output_as_port_output(this->libObjPtr())};
+        }
     }
 
     bt2c::CStringView name() const noexcept
@@ -576,7 +544,11 @@ public:
 private:
     bt_self_component_port *_libSelfCompPortPtr() const noexcept
     {
-        return internal::SelfComponentPortSpec<LibSelfCompPortT>::asSelfCompPort(this->libObjPtr());
+        if constexpr (_isInput) {
+            return bt_self_component_port_input_as_self_component_port(this->libObjPtr());
+        } else {
+            return bt_self_component_port_output_as_self_component_port(this->libObjPtr());
+        }
     }
 };
 
