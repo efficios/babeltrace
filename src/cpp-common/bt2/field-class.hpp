@@ -45,29 +45,6 @@ struct FieldClassRefFuncs final
     }
 };
 
-template <typename LibObjT>
-struct CommonFieldClassSpec;
-
-/* Functions specific to mutable field classes */
-template <>
-struct CommonFieldClassSpec<bt_field_class> final
-{
-    static bt_value *userAttributes(bt_field_class * const libObjPtr) noexcept
-    {
-        return bt_field_class_borrow_user_attributes(libObjPtr);
-    }
-};
-
-/* Functions specific to constant field classes */
-template <>
-struct CommonFieldClassSpec<const bt_field_class> final
-{
-    static const bt_value *userAttributes(const bt_field_class * const libObjPtr) noexcept
-    {
-        return bt_field_class_borrow_user_attributes_const(libObjPtr);
-    }
-};
-
 } /* namespace internal */
 
 template <typename ObjT, typename LibObjT>
@@ -468,8 +445,11 @@ public:
 
     UserAttributes userAttributes() const noexcept
     {
-        return UserAttributes {
-            internal::CommonFieldClassSpec<LibObjT>::userAttributes(this->libObjPtr())};
+        if constexpr (std::is_const_v<LibObjT>) {
+            return UserAttributes {bt_field_class_borrow_user_attributes_const(this->libObjPtr())};
+        } else {
+            return UserAttributes {bt_field_class_borrow_user_attributes(this->libObjPtr())};
+        }
     }
 
     std::uint64_t graphMipVersion() const noexcept
@@ -1094,41 +1074,6 @@ struct TypeDescr<ConstSignedEnumerationFieldClass> : public SignedEnumerationFie
 {
 };
 
-template <typename LibObjT>
-struct CommonStructureFieldClassMemberSpec;
-
-/* Functions specific to mutable structure field class members */
-template <>
-struct CommonStructureFieldClassMemberSpec<bt_field_class_structure_member> final
-{
-    static bt_field_class *fieldClass(bt_field_class_structure_member * const libObjPtr) noexcept
-    {
-        return bt_field_class_structure_member_borrow_field_class(libObjPtr);
-    }
-
-    static bt_value *userAttributes(bt_field_class_structure_member * const libObjPtr) noexcept
-    {
-        return bt_field_class_structure_member_borrow_user_attributes(libObjPtr);
-    }
-};
-
-/* Functions specific to constant structure field class members */
-template <>
-struct CommonStructureFieldClassMemberSpec<const bt_field_class_structure_member> final
-{
-    static const bt_field_class *
-    fieldClass(const bt_field_class_structure_member * const libObjPtr) noexcept
-    {
-        return bt_field_class_structure_member_borrow_field_class_const(libObjPtr);
-    }
-
-    static const bt_value *
-    userAttributes(const bt_field_class_structure_member * const libObjPtr) noexcept
-    {
-        return bt_field_class_structure_member_borrow_user_attributes_const(libObjPtr);
-    }
-};
-
 } /* namespace internal */
 
 template <typename LibObjT>
@@ -1173,8 +1118,13 @@ public:
 
     _FieldClass fieldClass() const noexcept
     {
-        return _FieldClass {
-            internal::CommonStructureFieldClassMemberSpec<LibObjT>::fieldClass(this->libObjPtr())};
+        if constexpr (std::is_const_v<LibObjT>) {
+            return _FieldClass {
+                bt_field_class_structure_member_borrow_field_class_const(this->libObjPtr())};
+        } else {
+            return _FieldClass {
+                bt_field_class_structure_member_borrow_field_class(this->libObjPtr())};
+        }
     }
 
     template <typename LibValT>
@@ -1191,9 +1141,13 @@ public:
 
     UserAttributes userAttributes() const noexcept
     {
-        return UserAttributes {
-            internal::CommonStructureFieldClassMemberSpec<LibObjT>::userAttributes(
-                this->libObjPtr())};
+        if constexpr (std::is_const_v<LibObjT>) {
+            return UserAttributes {
+                bt_field_class_structure_member_borrow_user_attributes_const(this->libObjPtr())};
+        } else {
+            return UserAttributes {
+                bt_field_class_structure_member_borrow_user_attributes(this->libObjPtr())};
+        }
     }
 };
 
@@ -1218,43 +1172,6 @@ struct TypeDescr<StructureFieldClassMember> : public StructureFieldClassMemberTy
 template <>
 struct TypeDescr<ConstStructureFieldClassMember> : public StructureFieldClassMemberTypeDescr
 {
-};
-
-template <typename LibObjT>
-struct CommonStructureFieldClassSpec;
-
-/* Functions specific to mutable structure field classes */
-template <>
-struct CommonStructureFieldClassSpec<bt_field_class> final
-{
-    static bt_field_class_structure_member *memberByIndex(bt_field_class * const libObjPtr,
-                                                          const std::uint64_t index) noexcept
-    {
-        return bt_field_class_structure_borrow_member_by_index(libObjPtr, index);
-    }
-
-    static bt_field_class_structure_member *memberByName(bt_field_class * const libObjPtr,
-                                                         const char * const name) noexcept
-    {
-        return bt_field_class_structure_borrow_member_by_name(libObjPtr, name);
-    }
-};
-
-/* Functions specific to constant structure field classes */
-template <>
-struct CommonStructureFieldClassSpec<const bt_field_class> final
-{
-    static const bt_field_class_structure_member *
-    memberByIndex(const bt_field_class * const libObjPtr, const std::uint64_t index) noexcept
-    {
-        return bt_field_class_structure_borrow_member_by_index_const(libObjPtr, index);
-    }
-
-    static const bt_field_class_structure_member *
-    memberByName(const bt_field_class * const libObjPtr, const char * const name) noexcept
-    {
-        return bt_field_class_structure_borrow_member_by_name_const(libObjPtr, name);
-    }
 };
 
 } /* namespace internal */
@@ -1329,14 +1246,22 @@ public:
 
     Member operator[](const std::uint64_t index) const noexcept
     {
-        return Member {internal::CommonStructureFieldClassSpec<LibObjT>::memberByIndex(
-            this->libObjPtr(), index)};
+        if constexpr (std::is_const_v<LibObjT>) {
+            return Member {
+                bt_field_class_structure_borrow_member_by_index_const(this->libObjPtr(), index)};
+        } else {
+            return Member {
+                bt_field_class_structure_borrow_member_by_index(this->libObjPtr(), index)};
+        }
     }
 
     OptionalBorrowedObject<Member> operator[](const bt2c::CStringView name) const noexcept
     {
-        return internal::CommonStructureFieldClassSpec<LibObjT>::memberByName(this->libObjPtr(),
-                                                                              name);
+        if constexpr (std::is_const_v<LibObjT>) {
+            return bt_field_class_structure_borrow_member_by_name_const(this->libObjPtr(), name);
+        } else {
+            return bt_field_class_structure_borrow_member_by_name(this->libObjPtr(), name);
+        }
     }
 
     Shared shared() const noexcept
@@ -1364,29 +1289,6 @@ struct TypeDescr<StructureFieldClass> : public StructureFieldClassTypeDescr
 template <>
 struct TypeDescr<ConstStructureFieldClass> : public StructureFieldClassTypeDescr
 {
-};
-
-template <typename LibObjT>
-struct CommonArrayFieldClassSpec;
-
-/* Functions specific to mutable array field classes */
-template <>
-struct CommonArrayFieldClassSpec<bt_field_class> final
-{
-    static bt_field_class *elementFieldClass(bt_field_class * const libObjPtr) noexcept
-    {
-        return bt_field_class_array_borrow_element_field_class(libObjPtr);
-    }
-};
-
-/* Functions specific to constant array field classes */
-template <>
-struct CommonArrayFieldClassSpec<const bt_field_class> final
-{
-    static const bt_field_class *elementFieldClass(const bt_field_class * const libObjPtr) noexcept
-    {
-        return bt_field_class_array_borrow_element_field_class_const(libObjPtr);
-    }
 };
 
 } /* namespace internal */
@@ -1431,8 +1333,12 @@ public:
 
     _FieldClass elementFieldClass() const noexcept
     {
-        return _FieldClass {
-            internal::CommonArrayFieldClassSpec<LibObjT>::elementFieldClass(this->libObjPtr())};
+        if constexpr (std::is_const_v<LibObjT>) {
+            return _FieldClass {
+                bt_field_class_array_borrow_element_field_class_const(this->libObjPtr())};
+        } else {
+            return _FieldClass {bt_field_class_array_borrow_element_field_class(this->libObjPtr())};
+        }
     }
 
     Shared shared() const noexcept
@@ -1840,29 +1746,6 @@ struct TypeDescr<ConstDynamicBlobWithLengthFieldClass> :
 {
 };
 
-template <typename LibObjT>
-struct CommonOptionFieldClassSpec;
-
-/* Functions specific to mutable option field classes */
-template <>
-struct CommonOptionFieldClassSpec<bt_field_class> final
-{
-    static bt_field_class *fieldClass(bt_field_class * const libObjPtr) noexcept
-    {
-        return bt_field_class_option_borrow_field_class(libObjPtr);
-    }
-};
-
-/* Functions specific to constant option field classes */
-template <>
-struct CommonOptionFieldClassSpec<const bt_field_class> final
-{
-    static const bt_field_class *fieldClass(const bt_field_class * const libObjPtr) noexcept
-    {
-        return bt_field_class_option_borrow_field_class_const(libObjPtr);
-    }
-};
-
 } /* namespace internal */
 
 template <typename LibObjT>
@@ -1905,8 +1788,11 @@ public:
 
     _FieldClass fieldClass() const noexcept
     {
-        return _FieldClass {
-            internal::CommonOptionFieldClassSpec<LibObjT>::fieldClass(this->libObjPtr())};
+        if constexpr (std::is_const_v<LibObjT>) {
+            return _FieldClass {bt_field_class_option_borrow_field_class_const(this->libObjPtr())};
+        } else {
+            return _FieldClass {bt_field_class_option_borrow_field_class(this->libObjPtr())};
+        }
     }
 
     Shared shared() const noexcept
@@ -2218,41 +2104,6 @@ struct TypeDescr<ConstOptionWithSignedIntegerSelectorFieldClass> :
 {
 };
 
-template <typename LibObjT>
-struct CommonVariantFieldClassOptionSpec;
-
-/* Functions specific to mutable variant field class options */
-template <>
-struct CommonVariantFieldClassOptionSpec<bt_field_class_variant_option> final
-{
-    static bt_field_class *fieldClass(bt_field_class_variant_option * const libObjPtr) noexcept
-    {
-        return bt_field_class_variant_option_borrow_field_class(libObjPtr);
-    }
-
-    static bt_value *userAttributes(bt_field_class_variant_option * const libObjPtr) noexcept
-    {
-        return bt_field_class_variant_option_borrow_user_attributes(libObjPtr);
-    }
-};
-
-/* Functions specific to constant variant field class options */
-template <>
-struct CommonVariantFieldClassOptionSpec<const bt_field_class_variant_option> final
-{
-    static const bt_field_class *
-    fieldClass(const bt_field_class_variant_option * const libObjPtr) noexcept
-    {
-        return bt_field_class_variant_option_borrow_field_class_const(libObjPtr);
-    }
-
-    static const bt_value *
-    userAttributes(const bt_field_class_variant_option * const libObjPtr) noexcept
-    {
-        return bt_field_class_variant_option_borrow_user_attributes_const(libObjPtr);
-    }
-};
-
 } /* namespace internal */
 
 template <typename LibObjT>
@@ -2297,8 +2148,13 @@ public:
 
     _FieldClass fieldClass() const noexcept
     {
-        return _FieldClass {
-            internal::CommonVariantFieldClassOptionSpec<LibObjT>::fieldClass(this->libObjPtr())};
+        if constexpr (std::is_const_v<LibObjT>) {
+            return _FieldClass {
+                bt_field_class_variant_option_borrow_field_class_const(this->libObjPtr())};
+        } else {
+            return _FieldClass {
+                bt_field_class_variant_option_borrow_field_class(this->libObjPtr())};
+        }
     }
 
     template <typename LibValT>
@@ -2314,8 +2170,13 @@ public:
 
     UserAttributes userAttributes() const noexcept
     {
-        return UserAttributes {internal::CommonVariantFieldClassOptionSpec<LibObjT>::userAttributes(
-            this->libObjPtr())};
+        if constexpr (std::is_const_v<LibObjT>) {
+            return UserAttributes {
+                bt_field_class_variant_option_borrow_user_attributes_const(this->libObjPtr())};
+        } else {
+            return UserAttributes {
+                bt_field_class_variant_option_borrow_user_attributes(this->libObjPtr())};
+        }
     }
 };
 
@@ -2455,47 +2316,6 @@ using ConstVariantWithSignedIntegerSelectorFieldClassOption =
     ConstVariantWithIntegerSelectorFieldClassOption<
         const bt_field_class_variant_with_selector_field_integer_signed_option>;
 
-namespace internal {
-
-template <typename LibObjT>
-struct CommonVariantFieldClassSpec;
-
-/* Functions specific to mutable variant field classes */
-template <>
-struct CommonVariantFieldClassSpec<bt_field_class> final
-{
-    static bt_field_class_variant_option *optionByIndex(bt_field_class * const libObjPtr,
-                                                        const std::uint64_t index) noexcept
-    {
-        return bt_field_class_variant_borrow_option_by_index(libObjPtr, index);
-    }
-
-    static bt_field_class_variant_option *optionByName(bt_field_class * const libObjPtr,
-                                                       const char * const name) noexcept
-    {
-        return bt_field_class_variant_borrow_option_by_name(libObjPtr, name);
-    }
-};
-
-/* Functions specific to constant variant field classes */
-template <>
-struct CommonVariantFieldClassSpec<const bt_field_class> final
-{
-    static const bt_field_class_variant_option *
-    optionByIndex(const bt_field_class * const libObjPtr, const std::uint64_t index) noexcept
-    {
-        return bt_field_class_variant_borrow_option_by_index_const(libObjPtr, index);
-    }
-
-    static const bt_field_class_variant_option *optionByName(const bt_field_class * const libObjPtr,
-                                                             const char * const name) noexcept
-    {
-        return bt_field_class_variant_borrow_option_by_name_const(libObjPtr, name);
-    }
-};
-
-} /* namespace internal */
-
 template <typename LibObjT>
 class CommonVariantFieldClass : public CommonFieldClass<LibObjT>
 {
@@ -2554,14 +2374,21 @@ public:
 
     Option operator[](const std::uint64_t index) const noexcept
     {
-        return Option {internal::CommonVariantFieldClassSpec<LibObjT>::optionByIndex(
-            this->libObjPtr(), index)};
+        if constexpr (std::is_const_v<LibObjT>) {
+            return Option {
+                bt_field_class_variant_borrow_option_by_index_const(this->libObjPtr(), index)};
+        } else {
+            return Option {bt_field_class_variant_borrow_option_by_index(this->libObjPtr(), index)};
+        }
     }
 
     OptionalBorrowedObject<Option> operator[](const bt2c::CStringView name) const noexcept
     {
-        return internal::CommonVariantFieldClassSpec<LibObjT>::optionByName(this->libObjPtr(),
-                                                                            name);
+        if constexpr (std::is_const_v<LibObjT>) {
+            return bt_field_class_variant_borrow_option_by_name_const(this->libObjPtr(), name);
+        } else {
+            return bt_field_class_variant_borrow_option_by_name(this->libObjPtr(), name);
+        }
     }
 
     Shared shared() const noexcept
