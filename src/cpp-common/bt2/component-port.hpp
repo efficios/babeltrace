@@ -355,33 +355,6 @@ inline ConstComponent ConstComponent::operator=(const ConstSinkComponent other) 
     return *this;
 }
 
-namespace internal {
-
-template <typename LibObjT>
-struct ConstPortSpec;
-
-/* Functions specific to constant input ports */
-template <>
-struct ConstPortSpec<const bt_port_input> final
-{
-    static const bt_port *asPort(const bt_port_input * const libObjPtr) noexcept
-    {
-        return bt_port_input_as_port_const(libObjPtr);
-    }
-};
-
-/* Functions specific to constant output ports */
-template <>
-struct ConstPortSpec<const bt_port_output> final
-{
-    static const bt_port *asPort(const bt_port_output * const libObjPtr) noexcept
-    {
-        return bt_port_output_as_port_const(libObjPtr);
-    }
-};
-
-} /* namespace internal */
-
 template <typename LibObjT>
 class ConstPort final : public BorrowedObject<LibObjT>
 {
@@ -436,7 +409,11 @@ public:
 private:
     const bt_port *_libConstPortPtr() const noexcept
     {
-        return internal::ConstPortSpec<LibObjT>::asPort(this->libObjPtr());
+        if constexpr (_isInput) {
+            return bt_port_input_as_port_const(this->libObjPtr());
+        } else {
+            return bt_port_output_as_port_const(this->libObjPtr());
+        }
     }
 };
 
