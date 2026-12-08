@@ -15,54 +15,6 @@
 #include "borrowed-object.hpp"
 
 namespace bt2 {
-namespace internal {
-
-template <typename ValueT>
-struct ConstIntegerRangeSpec;
-
-/* Functions specific to unsigned integer ranges */
-template <>
-struct ConstIntegerRangeSpec<const bt_integer_range_unsigned> final
-{
-    static std::uint64_t lower(const bt_integer_range_unsigned * const libRangePtr) noexcept
-    {
-        return bt_integer_range_unsigned_get_lower(libRangePtr);
-    }
-
-    static std::uint64_t upper(const bt_integer_range_unsigned * const libRangePtr) noexcept
-    {
-        return bt_integer_range_unsigned_get_upper(libRangePtr);
-    }
-
-    static bool isEqual(const bt_integer_range_unsigned * const libRangePtrA,
-                        const bt_integer_range_unsigned * const libRangePtrB) noexcept
-    {
-        return static_cast<bool>(bt_integer_range_unsigned_is_equal(libRangePtrA, libRangePtrB));
-    }
-};
-
-/* Functions specific to signed integer ranges */
-template <>
-struct ConstIntegerRangeSpec<const bt_integer_range_signed> final
-{
-    static std::int64_t lower(const bt_integer_range_signed * const libRangePtr) noexcept
-    {
-        return bt_integer_range_signed_get_lower(libRangePtr);
-    }
-
-    static std::int64_t upper(const bt_integer_range_signed * const libRangePtr) noexcept
-    {
-        return bt_integer_range_signed_get_upper(libRangePtr);
-    }
-
-    static bool isEqual(const bt_integer_range_signed * const libRangePtrA,
-                        const bt_integer_range_signed * const libRangePtrB) noexcept
-    {
-        return static_cast<bool>(bt_integer_range_signed_is_equal(libRangePtrA, libRangePtrB));
-    }
-};
-
-} /* namespace internal */
 
 template <typename LibObjT>
 class ConstIntegerRange final : public BorrowedObject<LibObjT>
@@ -70,11 +22,12 @@ class ConstIntegerRange final : public BorrowedObject<LibObjT>
 private:
     using typename BorrowedObject<LibObjT>::_ThisBorrowedObject;
 
+    static constexpr auto _isUnsigned = std::is_same_v<LibObjT, const bt_integer_range_unsigned>;
+
 public:
     using typename BorrowedObject<LibObjT>::LibObjPtr;
 
-    using Value = std::conditional_t<std::is_same_v<LibObjT, const bt_integer_range_unsigned>,
-                                     std::uint64_t, std::int64_t>;
+    using Value = std::conditional_t<_isUnsigned, std::uint64_t, std::int64_t>;
 
 public:
     explicit ConstIntegerRange(const LibObjPtr libObjPtr) noexcept
@@ -84,8 +37,13 @@ public:
 
     bool operator==(const ConstIntegerRange& other) const noexcept
     {
-        return internal::ConstIntegerRangeSpec<LibObjT>::isEqual(this->libObjPtr(),
-                                                                 other.libObjPtr());
+        if constexpr (_isUnsigned) {
+            return static_cast<bool>(
+                bt_integer_range_unsigned_is_equal(this->libObjPtr(), other.libObjPtr()));
+        } else {
+            return static_cast<bool>(
+                bt_integer_range_signed_is_equal(this->libObjPtr(), other.libObjPtr()));
+        }
     }
 
     bool operator!=(const ConstIntegerRange& other) const noexcept
@@ -95,12 +53,20 @@ public:
 
     Value lower() const noexcept
     {
-        return internal::ConstIntegerRangeSpec<LibObjT>::lower(this->libObjPtr());
+        if constexpr (_isUnsigned) {
+            return bt_integer_range_unsigned_get_lower(this->libObjPtr());
+        } else {
+            return bt_integer_range_signed_get_lower(this->libObjPtr());
+        }
     }
 
     Value upper() const noexcept
     {
-        return internal::ConstIntegerRangeSpec<LibObjT>::upper(this->libObjPtr());
+        if constexpr (_isUnsigned) {
+            return bt_integer_range_unsigned_get_upper(this->libObjPtr());
+        } else {
+            return bt_integer_range_signed_get_upper(this->libObjPtr());
+        }
     }
 };
 
