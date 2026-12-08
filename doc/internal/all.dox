@@ -865,39 +865,8 @@ libbabeltrace2 type is as such:
       wrapper when \bt_p{LibObjT} is \c const and a mutable one
       otherwise.
 
-      For example, a common pattern is to use specializations of an
-      internal structure template:
-
-      @code{.cpp}
-      namespace internal {
-
-      template <typename LibObjT>
-      struct CommonTacoSpec;
-
-      /* Functions specific to mutable tacos */
-      template <>
-      struct CommonTacoSpec<bt_taco> final
-      {
-          static bt_value *userAttributes(bt_taco * const libObjPtr) noexcept
-          {
-              return bt_taco_borrow_user_attributes(libObjPtr);
-          }
-      };
-
-      /* Functions specific to constant tacos */
-      template <>
-      struct CommonTacoSpec<const bt_taco> final
-      {
-          static const bt_value *userAttributes(const bt_taco * const libObjPtr) noexcept
-          {
-              return bt_taco_borrow_user_attributes_const(libObjPtr);
-          }
-      };
-
-      } /* namespace internal */
-      @endcode
-
-      And then, this \c bt2::CommonTaco method:
+      For example, use <code>if constexpr</code> to call the right
+      libbabeltrace2 function:
 
       @code{.cpp}
       public:
@@ -905,9 +874,12 @@ libbabeltrace2 type is as such:
 
           UserAttributes userAttributes() const noexcept
           {
-              return UserAttributes {
-                  internal::CommonTacoSpec<LibObjT>::userAttributes(this->libObjPtr())
-              };
+              if constexpr (std::is_const_v<LibObjT>) {
+                  return UserAttributes {
+                      bt_taco_borrow_user_attributes_const(this->libObjPtr())};
+              } else {
+                  return UserAttributes {bt_taco_borrow_user_attributes(this->libObjPtr())};
+              }
           }
       @endcode
 

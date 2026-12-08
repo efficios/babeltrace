@@ -39,29 +39,6 @@ struct ClockClassRefFuncs final
     }
 };
 
-template <typename LibObjT>
-struct CommonClockClassSpec;
-
-/* Functions specific to mutable clock classes */
-template <>
-struct CommonClockClassSpec<bt_clock_class> final
-{
-    static bt_value *userAttributes(bt_clock_class * const libObjPtr) noexcept
-    {
-        return bt_clock_class_borrow_user_attributes(libObjPtr);
-    }
-};
-
-/* Functions specific to constant clock classes */
-template <>
-struct CommonClockClassSpec<const bt_clock_class> final
-{
-    static const bt_value *userAttributes(const bt_clock_class * const libObjPtr) noexcept
-    {
-        return bt_clock_class_borrow_user_attributes_const(libObjPtr);
-    }
-};
-
 } /* namespace internal */
 
 class ClockOffset final
@@ -342,8 +319,11 @@ public:
 
     UserAttributes userAttributes() const noexcept
     {
-        return UserAttributes {
-            internal::CommonClockClassSpec<LibObjT>::userAttributes(this->libObjPtr())};
+        if constexpr (std::is_const_v<LibObjT>) {
+            return UserAttributes {bt_clock_class_borrow_user_attributes_const(this->libObjPtr())};
+        } else {
+            return UserAttributes {bt_clock_class_borrow_user_attributes(this->libObjPtr())};
+        }
     }
 
     std::uint64_t graphMipVersion() const noexcept
