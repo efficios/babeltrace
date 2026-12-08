@@ -98,13 +98,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    _ThisCommonMessage operator=(const CommonMessage<OtherLibObjT> val) noexcept
-    {
-        _ThisBorrowedObject::operator=(val);
-        return *this;
-    }
-
     CommonMessage<const bt_message> asConst() const noexcept
     {
         return CommonMessage<const bt_message> {*this};
@@ -202,14 +195,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    CommonStreamBeginningMessage<LibObjT>
-    operator=(const CommonStreamBeginningMessage<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonMessage::operator=(val);
-        return *this;
-    }
-
     CommonStreamBeginningMessage<const bt_message> asConst() const noexcept
     {
         return CommonStreamBeginningMessage<const bt_message> {*this};
@@ -282,14 +267,6 @@ public:
     CommonStreamEndMessage(const CommonStreamEndMessage<OtherLibObjT> val) noexcept
         : _ThisCommonMessage {val}
     {
-    }
-
-    template <typename OtherLibObjT>
-    CommonStreamEndMessage<LibObjT>
-    operator=(const CommonStreamEndMessage<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonMessage::operator=(val);
-        return *this;
     }
 
     CommonStreamEndMessage<const bt_message> asConst() const noexcept
@@ -366,14 +343,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    CommonPacketBeginningMessage<LibObjT>
-    operator=(const CommonPacketBeginningMessage<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonMessage::operator=(val);
-        return *this;
-    }
-
     CommonPacketBeginningMessage<const bt_message> asConst() const noexcept
     {
         return CommonPacketBeginningMessage<const bt_message> {*this};
@@ -432,14 +401,6 @@ public:
     CommonPacketEndMessage(const CommonPacketEndMessage<OtherLibObjT> val) noexcept
         : _ThisCommonMessage {val}
     {
-    }
-
-    template <typename OtherLibObjT>
-    CommonPacketEndMessage<LibObjT>
-    operator=(const CommonPacketEndMessage<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonMessage::operator=(val);
-        return *this;
     }
 
     CommonPacketEndMessage<const bt_message> asConst() const noexcept
@@ -502,13 +463,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    CommonEventMessage<LibObjT> operator=(const CommonEventMessage<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonMessage::operator=(val);
-        return *this;
-    }
-
     CommonEventMessage<const bt_message> asConst() const noexcept
     {
         return CommonEventMessage<const bt_message> {*this};
@@ -566,14 +520,6 @@ public:
     CommonDiscardedEventsMessage(const CommonDiscardedEventsMessage<OtherLibObjT> val) noexcept
         : _ThisCommonMessage {val}
     {
-    }
-
-    template <typename OtherLibObjT>
-    CommonDiscardedEventsMessage<LibObjT>
-    operator=(const CommonDiscardedEventsMessage<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonMessage::operator=(val);
-        return *this;
     }
 
     CommonDiscardedEventsMessage<const bt_message> asConst() const noexcept
@@ -665,14 +611,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    CommonDiscardedPacketsMessage<LibObjT>
-    operator=(const CommonDiscardedPacketsMessage<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonMessage::operator=(val);
-        return *this;
-    }
-
     CommonDiscardedPacketsMessage<const bt_message> asConst() const noexcept
     {
         return CommonDiscardedPacketsMessage<const bt_message> {*this};
@@ -760,14 +698,6 @@ public:
         const CommonMessageIteratorInactivityMessage<OtherLibObjT> val) noexcept
         : _ThisCommonMessage {val}
     {
-    }
-
-    template <typename OtherLibObjT>
-    CommonMessageIteratorInactivityMessage<LibObjT>
-    operator=(const CommonMessageIteratorInactivityMessage<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonMessage::operator=(val);
-        return *this;
     }
 
     CommonMessageIteratorInactivityMessage<const bt_message> asConst() const noexcept

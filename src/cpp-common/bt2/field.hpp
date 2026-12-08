@@ -96,13 +96,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    _ThisCommonField operator=(const CommonField<OtherLibObjT> val) noexcept
-    {
-        _ThisBorrowedObject::operator=(val);
-        return *this;
-    }
-
     CommonField<const bt_field> asConst() const noexcept
     {
         return CommonField<const bt_field> {*this};
@@ -251,13 +244,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    CommonBoolField<LibObjT> operator=(const CommonBoolField<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonField::operator=(val);
-        return *this;
-    }
-
     CommonBoolField<const bt_field> asConst() const noexcept
     {
         return CommonBoolField<const bt_field> {*this};
@@ -332,13 +318,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    CommonBitArrayField<LibObjT> operator=(const CommonBitArrayField<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonField::operator=(val);
-        return *this;
-    }
-
     CommonBitArrayField<const bt_field> asConst() const noexcept
     {
         return CommonBitArrayField<const bt_field> {*this};
@@ -411,14 +390,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    _ThisCommonUnsignedIntegerField
-    operator=(const CommonUnsignedIntegerField<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonField::operator=(val);
-        return *this;
-    }
-
     CommonUnsignedIntegerField<const bt_field> asConst() const noexcept
     {
         return CommonUnsignedIntegerField<const bt_field> {*this};
@@ -478,14 +449,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    _ThisCommonSignedIntegerField
-    operator=(const CommonSignedIntegerField<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonField::operator=(val);
-        return *this;
-    }
-
     CommonSignedIntegerField<const bt_field> asConst() const noexcept
     {
         return CommonSignedIntegerField<const bt_field> {*this};
@@ -543,14 +506,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    CommonUnsignedEnumerationField<LibObjT>
-    operator=(const CommonUnsignedEnumerationField<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonUnsignedIntegerField::operator=(val);
-        return *this;
-    }
-
     CommonUnsignedEnumerationField<const bt_field> asConst() const noexcept
     {
         return CommonUnsignedEnumerationField<const bt_field> {*this};
@@ -603,14 +558,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    CommonSignedEnumerationField<LibObjT>
-    operator=(const CommonSignedEnumerationField<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonSignedIntegerField::operator=(val);
-        return *this;
-    }
-
     CommonSignedEnumerationField<const bt_field> asConst() const noexcept
     {
         return CommonSignedEnumerationField<const bt_field> {*this};
@@ -659,14 +606,6 @@ public:
     CommonSinglePrecisionRealField(const CommonSinglePrecisionRealField<OtherLibObjT> val) noexcept
         : _ThisCommonField {val}
     {
-    }
-
-    template <typename OtherLibObjT>
-    CommonSinglePrecisionRealField<LibObjT>
-    operator=(const CommonSinglePrecisionRealField<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonField::operator=(val);
-        return *this;
     }
 
     CommonSinglePrecisionRealField<const bt_field> asConst() const noexcept
@@ -719,14 +658,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    CommonDoublePrecisionRealField<LibObjT>
-    operator=(const CommonDoublePrecisionRealField<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonField::operator=(val);
-        return *this;
-    }
-
     CommonDoublePrecisionRealField<const bt_field> asConst() const noexcept
     {
         return CommonDoublePrecisionRealField<const bt_field> {*this};
@@ -775,13 +706,6 @@ public:
     CommonStringField(const CommonStringField<OtherLibObjT> val) noexcept
         : _ThisCommonField {val}
     {
-    }
-
-    template <typename OtherLibObjT>
-    CommonStringField<LibObjT> operator=(const CommonStringField<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonField::operator=(val);
-        return *this;
     }
 
     CommonStringField<const bt_field> asConst() const noexcept
@@ -875,13 +799,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    CommonBlobField operator=(const CommonBlobField<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonField::operator=(val);
-        return *this;
-    }
-
     CommonBlobField<const bt_field> asConst() const noexcept
     {
         return CommonBlobField<const bt_field> {*this};
@@ -929,13 +846,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    CommonDynamicBlobField operator=(const CommonDynamicBlobField<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonBlobField::operator=(val);
-        return *this;
-    }
-
     std::uint64_t length() const noexcept
     {
         return _ThisCommonBlobField::length();
@@ -978,13 +888,6 @@ public:
     CommonStructureField(const CommonStructureField<OtherLibObjT> val) noexcept
         : _ThisCommonField {val}
     {
-    }
-
-    template <typename OtherLibObjT>
-    CommonStructureField<LibObjT> operator=(const CommonStructureField<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonField::operator=(val);
-        return *this;
     }
 
     CommonStructureField<const bt_field> asConst() const noexcept
@@ -1052,13 +955,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    _ThisCommonArrayField operator=(const CommonArrayField<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonField::operator=(val);
-        return *this;
-    }
-
     CommonArrayField<const bt_field> asConst() const noexcept
     {
         return CommonArrayField<const bt_field> {*this};
@@ -1110,14 +1006,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    CommonDynamicArrayField<LibObjT>
-    operator=(const CommonDynamicArrayField<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonArrayField::operator=(val);
-        return *this;
-    }
-
     CommonDynamicArrayField<const bt_field> asConst() const noexcept
     {
         return CommonDynamicArrayField<const bt_field> {*this};
@@ -1165,13 +1053,6 @@ public:
     CommonOptionField(const CommonOptionField<OtherLibObjT> val) noexcept
         : _ThisCommonField {val}
     {
-    }
-
-    template <typename OtherLibObjT>
-    CommonOptionField<LibObjT> operator=(const CommonOptionField<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonField::operator=(val);
-        return *this;
     }
 
     CommonOptionField<const bt_field> asConst() const noexcept
@@ -1230,13 +1111,6 @@ public:
     CommonVariantField(const CommonVariantField<OtherLibObjT> val) noexcept
         : _ThisCommonField {val}
     {
-    }
-
-    template <typename OtherLibObjT>
-    CommonVariantField<LibObjT> operator=(const CommonVariantField<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonField::operator=(val);
-        return *this;
     }
 
     CommonVariantField<const bt_field> asConst() const noexcept

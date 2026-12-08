@@ -40,13 +40,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    CommonQueryExecutor operator=(const CommonQueryExecutor<OtherLibObjT> queryExec) noexcept
-    {
-        _ThisBorrowedObject::operator=(queryExec);
-        return *this;
-    }
-
     static Shared create(const ConstComponentClass compCls, const bt2c::CStringView objectName,
                          const OptionalBorrowedObject<ConstValue> params = {})
     {

@@ -772,23 +772,6 @@ libbabeltrace2 type is as such:
         <code>const CommonTaco<LibObjT>&</code>,
         it's not a true copy constructor.
 
-  - A generic assignment operator:
-
-    @code{.cpp}
-    public:
-        template <typename OtherLibObjT>
-        CommonTaco& operator=(const CommonTaco<OtherLibObjT> otherTaco) noexcept
-        {
-            _ThisBorrowedObject::operator=(otherTaco);
-            return *this;
-        }
-    @endcode
-
-    @note
-        Because this doesn't accept
-        <code>const CommonTaco<LibObjT>&</code>,
-        it's not a true assignment operator.
-
   - An \c asConst() utility method to get a constant wrapper from a
     constant or mutable wrapper:
 

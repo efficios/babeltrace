@@ -84,13 +84,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    CommonIntegerRangeSet operator=(const CommonIntegerRangeSet<OtherLibObjT> rangeSet) noexcept
-    {
-        _ThisBorrowedObject::operator=(rangeSet);
-        return *this;
-    }
-
     _ConstLibObjT asConst() const noexcept
     {
         return _ConstLibObjT {*this};

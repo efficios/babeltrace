@@ -74,13 +74,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    CommonClockClass operator=(const CommonClockClass<OtherLibObjT> clkClass) noexcept
-    {
-        _ThisBorrowedObject::operator=(clkClass);
-        return *this;
-    }
-
     CommonClockClass<const bt_clock_class> asConst() const noexcept
     {
         return CommonClockClass<const bt_clock_class> {*this};

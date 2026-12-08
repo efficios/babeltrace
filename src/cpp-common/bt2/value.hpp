@@ -119,13 +119,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    _ThisCommonValue operator=(const CommonValue<OtherLibObjT> val) noexcept
-    {
-        _ThisBorrowedObject::operator=(val);
-        return *this;
-    }
-
     CommonValue<const bt_value> asConst() const noexcept
     {
         return CommonValue<const bt_value> {*this};
@@ -392,13 +385,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    CommonNullValue<LibObjT> operator=(const CommonNullValue<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonValue::operator=(val);
-        return *this;
-    }
-
     CommonNullValue<const bt_value> asConst() const noexcept
     {
         return CommonNullValue<const bt_value> {*this};
@@ -442,13 +428,6 @@ public:
 
         internal::validateCreatedObjPtr(libObjPtr);
         return CommonBoolValue::Shared::createWithoutRef(libObjPtr);
-    }
-
-    template <typename OtherLibObjT>
-    CommonBoolValue<LibObjT> operator=(const CommonBoolValue<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonValue::operator=(val);
-        return *this;
     }
 
     CommonBoolValue<const bt_value> asConst() const noexcept
@@ -512,14 +491,6 @@ public:
     CommonUnsignedIntegerValue(const CommonUnsignedIntegerValue<OtherLibObjT> val) noexcept
         : _ThisCommonValue {val}
     {
-    }
-
-    template <typename OtherLibObjT>
-    CommonUnsignedIntegerValue<LibObjT>
-    operator=(const CommonUnsignedIntegerValue<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonValue::operator=(val);
-        return *this;
     }
 
     CommonUnsignedIntegerValue<const bt_value> asConst() const noexcept
@@ -586,14 +557,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    CommonSignedIntegerValue<LibObjT>
-    operator=(const CommonSignedIntegerValue<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonValue::operator=(val);
-        return *this;
-    }
-
     CommonSignedIntegerValue<const bt_value> asConst() const noexcept
     {
         return CommonSignedIntegerValue<const bt_value> {*this};
@@ -658,13 +621,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    CommonRealValue<LibObjT> operator=(const CommonRealValue<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonValue::operator=(val);
-        return *this;
-    }
-
     CommonRealValue<const bt_value> asConst() const noexcept
     {
         return CommonRealValue<const bt_value> {*this};
@@ -726,13 +682,6 @@ public:
     CommonStringValue(const CommonStringValue<OtherLibObjT> val) noexcept
         : _ThisCommonValue {val}
     {
-    }
-
-    template <typename OtherLibObjT>
-    CommonStringValue<LibObjT> operator=(const CommonStringValue<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonValue::operator=(val);
-        return *this;
     }
 
     CommonStringValue<const bt_value> asConst() const noexcept
@@ -800,13 +749,6 @@ public:
     CommonArrayValue(const CommonArrayValue<OtherLibObjT> val) noexcept
         : _ThisCommonValue {val}
     {
-    }
-
-    template <typename OtherLibObjT>
-    CommonArrayValue<LibObjT> operator=(const CommonArrayValue<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonValue::operator=(val);
-        return *this;
     }
 
     CommonArrayValue<const bt_value> asConst() const noexcept
@@ -1033,13 +975,6 @@ public:
     CommonMapValue(const CommonMapValue<OtherLibObjT> val) noexcept
         : _ThisCommonValue {val}
     {
-    }
-
-    template <typename OtherLibObjT>
-    CommonMapValue<LibObjT> operator=(const CommonMapValue<OtherLibObjT> val) noexcept
-    {
-        _ThisCommonValue::operator=(val);
-        return *this;
     }
 
     CommonMapValue<const bt_value> asConst() const noexcept

@@ -58,13 +58,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    CommonComponentClass operator=(const CommonComponentClass<OtherLibObjT> compCls) noexcept
-    {
-        _ThisBorrowedObject::operator=(compCls);
-        return *this;
-    }
-
     /* Not `explicit` to make them behave like copy constructors */
     CommonComponentClass(
         const CommonSourceComponentClass<const bt_component_class_source> other) noexcept;
@@ -146,14 +139,6 @@ public:
     CommonSourceComponentClass(const CommonSourceComponentClass<OtherLibObjT> compCls) noexcept
         : _ThisBorrowedObject {compCls}
     {
-    }
-
-    template <typename OtherLibObjT>
-    CommonSourceComponentClass
-    operator=(const CommonSourceComponentClass<OtherLibObjT> compCls) noexcept
-    {
-        _ThisBorrowedObject::operator=(compCls);
-        return *this;
     }
 
     bt2c::CStringView name() const noexcept
@@ -242,14 +227,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    CommonFilterComponentClass
-    operator=(const CommonFilterComponentClass<OtherLibObjT> compCls) noexcept
-    {
-        _ThisBorrowedObject::operator=(compCls);
-        return *this;
-    }
-
     bt2c::CStringView name() const noexcept
     {
         return this->_constComponentClass().name();
@@ -333,14 +310,6 @@ public:
     CommonSinkComponentClass(const CommonSinkComponentClass<OtherLibObjT> compCls) noexcept
         : _ThisBorrowedObject {compCls}
     {
-    }
-
-    template <typename OtherLibObjT>
-    CommonSinkComponentClass
-    operator=(const CommonSinkComponentClass<OtherLibObjT> compCls) noexcept
-    {
-        _ThisBorrowedObject::operator=(compCls);
-        return *this;
     }
 
     bt2c::CStringView name() const noexcept

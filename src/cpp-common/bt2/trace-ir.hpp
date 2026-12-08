@@ -87,13 +87,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    CommonEvent<LibObjT> operator=(const CommonEvent<OtherLibObjT> event) noexcept
-    {
-        _ThisBorrowedObject::operator=(event);
-        return *this;
-    }
-
     CommonEvent<const bt_event> asConst() const noexcept
     {
         return CommonEvent<const bt_event> {*this};
@@ -157,13 +150,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    CommonPacket operator=(const CommonPacket<OtherLibObjT> packet) noexcept
-    {
-        _ThisBorrowedObject::operator=(packet);
-        return *this;
-    }
-
     CommonPacket<const bt_packet> asConst() const noexcept
     {
         return CommonPacket<const bt_packet> {*this};
@@ -224,13 +210,6 @@ public:
     CommonStream(const CommonStream<OtherLibObjT> stream) noexcept
         : _ThisBorrowedObject {stream}
     {
-    }
-
-    template <typename OtherLibObjT>
-    CommonStream operator=(const CommonStream<OtherLibObjT> stream) noexcept
-    {
-        _ThisBorrowedObject::operator=(stream);
-        return *this;
     }
 
     CommonStream<const bt_stream> asConst() const noexcept
@@ -349,13 +328,6 @@ public:
     CommonTrace(const CommonTrace<OtherLibObjT> trace) noexcept
         : _ThisBorrowedObject {trace}
     {
-    }
-
-    template <typename OtherLibObjT>
-    CommonTrace operator=(const CommonTrace<OtherLibObjT> trace) noexcept
-    {
-        _ThisBorrowedObject::operator=(trace);
-        return *this;
     }
 
     CommonTrace<const bt_trace> asConst() const noexcept
@@ -599,13 +571,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    CommonEventClass operator=(const CommonEventClass<OtherLibObjT> eventClass) noexcept
-    {
-        _ThisBorrowedObject::operator=(eventClass);
-        return *this;
-    }
-
     CommonEventClass<const bt_event_class> asConst() const noexcept
     {
         return CommonEventClass<const bt_event_class> {*this};
@@ -819,13 +784,6 @@ public:
     CommonStreamClass(const CommonStreamClass<OtherLibObjT> streamClass) noexcept
         : _ThisBorrowedObject {streamClass}
     {
-    }
-
-    template <typename OtherLibObjT>
-    CommonStreamClass operator=(const CommonStreamClass<OtherLibObjT> streamClass) noexcept
-    {
-        _ThisBorrowedObject::operator=(streamClass);
-        return *this;
     }
 
     CommonStreamClass<const bt_stream_class> asConst() const noexcept
@@ -1197,13 +1155,6 @@ public:
     CommonTraceClass(const CommonTraceClass<OtherLibObjT> traceClass) noexcept
         : _ThisBorrowedObject {traceClass}
     {
-    }
-
-    template <typename OtherLibObjT>
-    CommonTraceClass operator=(const CommonTraceClass<OtherLibObjT> traceClass) noexcept
-    {
-        _ThisBorrowedObject::operator=(traceClass);
-        return *this;
     }
 
     CommonTraceClass<const bt_trace_class> asConst() const noexcept
