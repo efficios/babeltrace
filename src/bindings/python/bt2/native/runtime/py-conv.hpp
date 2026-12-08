@@ -425,10 +425,10 @@ struct PyConv<bt2::OptionalBorrowedObject<ObjT>> final
  * which must eventually put it (`_create_from_ptr()` in the
  * Python layer).
  */
-template <typename ObjT, typename LibObjT, typename RefFuncsT>
-struct PyConv<bt2::SharedObject<ObjT, LibObjT, RefFuncsT>> final
+template <typename ObjT, typename LibObjT, auto GetRefFuncV, auto PutRefFuncV>
+struct PyConv<bt2::SharedObject<ObjT, LibObjT, GetRefFuncV, PutRefFuncV>> final
 {
-    static PyObject& toPy(bt2::SharedObject<ObjT, LibObjT, RefFuncsT> sharedObj)
+    static PyObject& toPy(bt2::SharedObject<ObjT, LibObjT, GetRefFuncV, PutRefFuncV> sharedObj)
     {
         if (!sharedObj) {
             return newPyNoneRef();

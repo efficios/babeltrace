@@ -14,28 +14,12 @@
 #include "shared-object.hpp"
 
 namespace bt2 {
-namespace internal {
-
-struct ConstConnectionRefFuncs final
-{
-    static void get(const bt_connection * const libObjPtr) noexcept
-    {
-        bt_connection_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_connection * const libObjPtr) noexcept
-    {
-        bt_connection_put_ref(libObjPtr);
-    }
-};
-
-} /* namespace internal */
 
 class ConstConnection final : public BorrowedObject<const bt_connection>
 {
 public:
-    using Shared =
-        SharedObject<ConstConnection, const bt_connection, internal::ConstConnectionRefFuncs>;
+    using Shared = SharedObject<ConstConnection, const bt_connection, bt_connection_get_ref,
+                                bt_connection_put_ref>;
 
     explicit ConstConnection(const LibObjPtr libObjPtr) noexcept
         : _ThisBorrowedObject {libObjPtr}

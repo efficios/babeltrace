@@ -21,27 +21,11 @@
 #include "value.hpp"
 
 namespace bt2 {
-namespace internal {
-
-struct GraphRefFuncs final
-{
-    static void get(const bt_graph * const libObjPtr) noexcept
-    {
-        bt_graph_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_graph * const libObjPtr) noexcept
-    {
-        bt_graph_put_ref(libObjPtr);
-    }
-};
-
-} /* namespace internal */
 
 class Graph final : public BorrowedObject<bt_graph>
 {
 public:
-    using Shared = SharedObject<Graph, bt_graph, internal::GraphRefFuncs>;
+    using Shared = SharedObject<Graph, bt_graph, bt_graph_get_ref, bt_graph_put_ref>;
 
     explicit Graph(const LibObjPtr libObjPtr) noexcept
         : _ThisBorrowedObject {libObjPtr}

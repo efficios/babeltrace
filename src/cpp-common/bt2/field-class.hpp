@@ -30,25 +30,10 @@
 #include "value.hpp"
 
 namespace bt2 {
-namespace internal {
-
-struct FieldClassRefFuncs final
-{
-    static void get(const bt_field_class * const libObjPtr) noexcept
-    {
-        bt_field_class_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_field_class * const libObjPtr) noexcept
-    {
-        bt_field_class_put_ref(libObjPtr);
-    }
-};
-
-} /* namespace internal */
 
 template <typename ObjT, typename LibObjT>
-using SharedFieldClass = SharedObject<ObjT, LibObjT, internal::FieldClassRefFuncs>;
+using SharedFieldClass =
+    SharedObject<ObjT, LibObjT, bt_field_class_get_ref, bt_field_class_put_ref>;
 
 template <typename LibObjT>
 class CommonBitArrayFieldClass;

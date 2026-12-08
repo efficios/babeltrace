@@ -19,28 +19,12 @@
 #include "shared-object.hpp"
 
 namespace bt2 {
-namespace internal {
-
-struct FieldLocationRefFuncs final
-{
-    static void get(const bt_field_location * const libObjPtr)
-    {
-        bt_field_location_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_field_location * const libObjPtr)
-    {
-        bt_field_location_put_ref(libObjPtr);
-    }
-};
-
-} /* namespace internal */
 
 class ConstFieldLocation : public BorrowedObject<const bt_field_location>
 {
 public:
-    using Shared =
-        SharedObject<ConstFieldLocation, const bt_field_location, internal::FieldLocationRefFuncs>;
+    using Shared = SharedObject<ConstFieldLocation, const bt_field_location,
+                                bt_field_location_get_ref, bt_field_location_put_ref>;
 
     /* clang-format off */
 

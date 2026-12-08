@@ -19,28 +19,12 @@
 #include "shared-object.hpp"
 
 namespace bt2 {
-namespace internal {
-
-struct MessageIteratorRefFuncs final
-{
-    static void get(const bt_message_iterator * const libObjPtr) noexcept
-    {
-        bt_message_iterator_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_message_iterator * const libObjPtr) noexcept
-    {
-        bt_message_iterator_put_ref(libObjPtr);
-    }
-};
-
-} /* namespace internal */
 
 class MessageIterator final : public BorrowedObject<bt_message_iterator>
 {
 public:
-    using Shared =
-        SharedObject<MessageIterator, bt_message_iterator, internal::MessageIteratorRefFuncs>;
+    using Shared = SharedObject<MessageIterator, bt_message_iterator, bt_message_iterator_get_ref,
+                                bt_message_iterator_put_ref>;
 
     explicit MessageIterator(const LibObjPtr libObjPtr) noexcept
         : _ThisBorrowedObject {libObjPtr}

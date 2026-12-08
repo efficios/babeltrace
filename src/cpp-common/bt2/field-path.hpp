@@ -89,23 +89,6 @@ inline ConstIndexFieldPathItem ConstFieldPathItem::asIndex() const noexcept
     return ConstIndexFieldPathItem {this->libObjPtr()};
 }
 
-namespace internal {
-
-struct FieldPathRefFuncs final
-{
-    static void get(const bt_field_path * const libObjPtr) noexcept
-    {
-        bt_field_path_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_field_path * const libObjPtr) noexcept
-    {
-        bt_field_path_put_ref(libObjPtr);
-    }
-};
-
-} /* namespace internal */
-
 /* clang-format off */
 
 WISE_ENUM_CLASS(FieldPathScope,
@@ -119,7 +102,8 @@ WISE_ENUM_CLASS(FieldPathScope,
 class ConstFieldPath final : public BorrowedObject<const bt_field_path>
 {
 public:
-    using Shared = SharedObject<ConstFieldPath, const bt_field_path, internal::FieldPathRefFuncs>;
+    using Shared = SharedObject<ConstFieldPath, const bt_field_path, bt_field_path_get_ref,
+                                bt_field_path_put_ref>;
     using Iterator = BorrowedObjectIterator<ConstFieldPath>;
 
     explicit ConstFieldPath(const LibObjPtr libObjPtr) noexcept

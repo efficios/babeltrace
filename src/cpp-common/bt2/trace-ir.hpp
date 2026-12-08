@@ -152,19 +152,6 @@ struct TypeDescr<ConstEvent> : public EventTypeDescr
 {
 };
 
-struct PacketRefFuncs final
-{
-    static void get(const bt_packet * const libObjPtr) noexcept
-    {
-        bt_packet_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_packet * const libObjPtr) noexcept
-    {
-        bt_packet_put_ref(libObjPtr);
-    }
-};
-
 } /* namespace internal */
 
 template <typename LibObjT>
@@ -177,7 +164,7 @@ private:
 
 public:
     using typename BorrowedObject<LibObjT>::LibObjPtr;
-    using Shared = SharedObject<CommonPacket, LibObjT, internal::PacketRefFuncs>;
+    using Shared = SharedObject<CommonPacket, LibObjT, bt_packet_get_ref, bt_packet_put_ref>;
 
     explicit CommonPacket(const LibObjPtr libObjPtr) noexcept
         : _ThisBorrowedObject {libObjPtr}
@@ -253,23 +240,6 @@ CommonEvent<LibObjT>::packet() const noexcept
     }
 }
 
-namespace internal {
-
-struct StreamRefFuncs final
-{
-    static void get(const bt_stream * const libObjPtr) noexcept
-    {
-        bt_stream_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_stream * const libObjPtr) noexcept
-    {
-        bt_stream_put_ref(libObjPtr);
-    }
-};
-
-} /* namespace internal */
-
 template <typename LibObjT>
 class CommonStream final : public BorrowedObject<LibObjT>
 {
@@ -279,7 +249,7 @@ private:
 
 public:
     using typename BorrowedObject<LibObjT>::LibObjPtr;
-    using Shared = SharedObject<CommonStream, LibObjT, internal::StreamRefFuncs>;
+    using Shared = SharedObject<CommonStream, LibObjT, bt_stream_get_ref, bt_stream_put_ref>;
     using UserAttributes = internal::DepUserAttrs<LibObjT>;
 
     using Class = internal::DepType<LibObjT, CommonStreamClass<bt_stream_class>,
@@ -409,23 +379,6 @@ typename CommonPacket<LibObjT>::_Stream CommonPacket<LibObjT>::stream() const no
     }
 }
 
-namespace internal {
-
-struct TraceRefFuncs final
-{
-    static void get(const bt_trace * const libObjPtr) noexcept
-    {
-        bt_trace_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_trace * const libObjPtr) noexcept
-    {
-        bt_trace_put_ref(libObjPtr);
-    }
-};
-
-} /* namespace internal */
-
 template <typename LibObjT>
 class CommonTrace final : public BorrowedObject<LibObjT>
 {
@@ -435,7 +388,7 @@ private:
 
 public:
     using typename BorrowedObject<LibObjT>::LibObjPtr;
-    using Shared = SharedObject<CommonTrace, LibObjT, internal::TraceRefFuncs>;
+    using Shared = SharedObject<CommonTrace, LibObjT, bt_trace_get_ref, bt_trace_put_ref>;
     using UserAttributes = internal::DepUserAttrs<LibObjT>;
 
     using Class = internal::DepType<LibObjT, CommonTraceClass<bt_trace_class>,
@@ -667,19 +620,6 @@ typename CommonStream<LibObjT>::_Trace CommonStream<LibObjT>::trace() const noex
 
 namespace internal {
 
-struct EventClassRefFuncs final
-{
-    static void get(const bt_event_class * const libObjPtr) noexcept
-    {
-        bt_event_class_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_event_class * const libObjPtr) noexcept
-    {
-        bt_event_class_put_ref(libObjPtr);
-    }
-};
-
 template <typename LibObjT>
 using DepStructFc = DepType<LibObjT, StructureFieldClass, ConstStructureFieldClass>;
 
@@ -724,7 +664,8 @@ private:
 
 public:
     using typename BorrowedObject<LibObjT>::LibObjPtr;
-    using Shared = SharedObject<CommonEventClass, LibObjT, internal::EventClassRefFuncs>;
+    using Shared =
+        SharedObject<CommonEventClass, LibObjT, bt_event_class_get_ref, bt_event_class_put_ref>;
     using UserAttributes = internal::DepUserAttrs<LibObjT>;
 
     explicit CommonEventClass(const LibObjPtr libObjPtr) noexcept
@@ -948,23 +889,6 @@ typename CommonEvent<LibObjT>::Class CommonEvent<LibObjT>::cls() const noexcept
     }
 }
 
-namespace internal {
-
-struct StreamClassRefFuncs final
-{
-    static void get(const bt_stream_class * const libObjPtr) noexcept
-    {
-        bt_stream_class_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_stream_class * const libObjPtr) noexcept
-    {
-        bt_stream_class_put_ref(libObjPtr);
-    }
-};
-
-} /* namespace internal */
-
 template <typename LibObjT>
 class CommonStreamClass final : public BorrowedObject<LibObjT>
 {
@@ -982,7 +906,8 @@ private:
 
 public:
     using typename BorrowedObject<LibObjT>::LibObjPtr;
-    using Shared = SharedObject<CommonStreamClass, LibObjT, internal::StreamClassRefFuncs>;
+    using Shared =
+        SharedObject<CommonStreamClass, LibObjT, bt_stream_class_get_ref, bt_stream_class_put_ref>;
     using UserAttributes = internal::DepUserAttrs<LibObjT>;
 
     explicit CommonStreamClass(const LibObjPtr libObjPtr) noexcept
@@ -1368,23 +1293,6 @@ typename CommonStream<LibObjT>::Class CommonStream<LibObjT>::cls() const noexcep
     }
 }
 
-namespace internal {
-
-struct TraceClassRefFuncs final
-{
-    static void get(const bt_trace_class * const libObjPtr) noexcept
-    {
-        bt_trace_class_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_trace_class * const libObjPtr) noexcept
-    {
-        bt_trace_class_put_ref(libObjPtr);
-    }
-};
-
-} /* namespace internal */
-
 template <typename LibObjT>
 class CommonTraceClass final : public BorrowedObject<LibObjT>
 {
@@ -1396,7 +1304,8 @@ private:
 
 public:
     using typename BorrowedObject<LibObjT>::LibObjPtr;
-    using Shared = SharedObject<CommonTraceClass, LibObjT, internal::TraceClassRefFuncs>;
+    using Shared =
+        SharedObject<CommonTraceClass, LibObjT, bt_trace_class_get_ref, bt_trace_class_put_ref>;
     using UserAttributes = internal::DepUserAttrs<LibObjT>;
 
     explicit CommonTraceClass(const LibObjPtr libObjPtr) noexcept

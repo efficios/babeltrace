@@ -17,22 +17,6 @@
 #include "shared-object.hpp"
 
 namespace bt2 {
-namespace internal {
-
-struct ComponentClassRefFuncs final
-{
-    static void get(const bt_component_class * const libObjPtr) noexcept
-    {
-        bt_component_class_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_component_class * const libObjPtr) noexcept
-    {
-        bt_component_class_put_ref(libObjPtr);
-    }
-};
-
-} /* namespace internal */
 
 /* clang-format off */
 
@@ -60,7 +44,8 @@ private:
 
 public:
     using typename _ThisBorrowedObject::LibObjPtr;
-    using Shared = SharedObject<CommonComponentClass, LibObjT, internal::ComponentClassRefFuncs>;
+    using Shared = SharedObject<CommonComponentClass, LibObjT, bt_component_class_get_ref,
+                                bt_component_class_put_ref>;
 
     explicit CommonComponentClass(const LibObjPtr libObjPtr) noexcept
         : _ThisBorrowedObject {libObjPtr}
@@ -140,23 +125,6 @@ public:
 using ComponentClass = CommonComponentClass<bt_component_class>;
 using ConstComponentClass = CommonComponentClass<const bt_component_class>;
 
-namespace internal {
-
-struct SourceComponentClassRefFuncs final
-{
-    static void get(const bt_component_class_source * const libObjPtr) noexcept
-    {
-        bt_component_class_source_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_component_class_source * const libObjPtr) noexcept
-    {
-        bt_component_class_source_put_ref(libObjPtr);
-    }
-};
-
-} /* namespace internal */
-
 template <typename LibObjT>
 class CommonSourceComponentClass final : public BorrowedObject<LibObjT>
 {
@@ -166,7 +134,8 @@ private:
 public:
     using typename _ThisBorrowedObject::LibObjPtr;
     using Shared =
-        SharedObject<CommonSourceComponentClass, LibObjT, internal::SourceComponentClassRefFuncs>;
+        SharedObject<CommonSourceComponentClass, LibObjT, bt_component_class_source_get_ref,
+                     bt_component_class_source_put_ref>;
 
     CommonSourceComponentClass(const LibObjPtr libObjPtr) noexcept
         : _ThisBorrowedObject {libObjPtr}
@@ -250,23 +219,6 @@ CommonComponentClass<LibObjT> CommonComponentClass<LibObjT>::operator=(
 using SourceComponentClass = CommonSourceComponentClass<bt_component_class_source>;
 using ConstSourceComponentClass = CommonSourceComponentClass<const bt_component_class_source>;
 
-namespace internal {
-
-struct FilterComponentClassRefFuncs final
-{
-    static void get(const bt_component_class_filter * const libObjPtr) noexcept
-    {
-        bt_component_class_filter_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_component_class_filter * const libObjPtr) noexcept
-    {
-        bt_component_class_filter_put_ref(libObjPtr);
-    }
-};
-
-} /* namespace internal */
-
 template <typename LibObjT>
 class CommonFilterComponentClass final : public BorrowedObject<LibObjT>
 {
@@ -276,7 +228,8 @@ private:
 public:
     using typename _ThisBorrowedObject::LibObjPtr;
     using Shared =
-        SharedObject<CommonFilterComponentClass, LibObjT, internal::FilterComponentClassRefFuncs>;
+        SharedObject<CommonFilterComponentClass, LibObjT, bt_component_class_filter_get_ref,
+                     bt_component_class_filter_put_ref>;
 
     CommonFilterComponentClass(const LibObjPtr libObjPtr) noexcept
         : _ThisBorrowedObject {libObjPtr}
@@ -360,23 +313,6 @@ CommonComponentClass<LibObjT> CommonComponentClass<LibObjT>::operator=(
 using FilterComponentClass = CommonFilterComponentClass<bt_component_class_filter>;
 using ConstFilterComponentClass = CommonFilterComponentClass<const bt_component_class_filter>;
 
-namespace internal {
-
-struct SinkComponentClassRefFuncs final
-{
-    static void get(const bt_component_class_sink * const libObjPtr) noexcept
-    {
-        bt_component_class_sink_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_component_class_sink * const libObjPtr) noexcept
-    {
-        bt_component_class_sink_put_ref(libObjPtr);
-    }
-};
-
-} /* namespace internal */
-
 template <typename LibObjT>
 class CommonSinkComponentClass final : public BorrowedObject<LibObjT>
 {
@@ -385,8 +321,8 @@ private:
 
 public:
     using typename _ThisBorrowedObject::LibObjPtr;
-    using Shared =
-        SharedObject<CommonSinkComponentClass, LibObjT, internal::SinkComponentClassRefFuncs>;
+    using Shared = SharedObject<CommonSinkComponentClass, LibObjT, bt_component_class_sink_get_ref,
+                                bt_component_class_sink_put_ref>;
 
     CommonSinkComponentClass(const LibObjPtr libObjPtr) noexcept
         : _ThisBorrowedObject {libObjPtr}

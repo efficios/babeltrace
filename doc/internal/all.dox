@@ -637,43 +637,16 @@ auto mySharedClkCls = clkCls.shared();
 
 @subsection common-cpp-bt2-shared-obj-ref-count Reference counting
 
-The bt2::SharedObject class template relies on a structure type parameter,
-\bt_p{RefFuncsT}, which must publicly offer:
-
-- @code{.cpp}
-  static void get(const LibObjT *libObjPtr) noexcept;
-  @endcode
-
-  Increments the reference count of \bt_p{libObjPtr}.
-
-- @code{.cpp}
-  static void put(const LibObjT *libObjPtr) noexcept;
-  @endcode
-
-  Decrements the reference count of \bt_p{libObjPtr}.
-
-Such a structure is typically part of the <code>bt2::internal</code>
-namespace.
+The bt2::SharedObject class template relies on two function template
+parameters, \bt_p{GetRefFuncV} and \bt_p{PutRefFuncV}, which are the
+libbabeltrace2 functions which respectively increment and decrement the
+reference count of a \bt_p{LibObjT} object.
 
 Example:
 
 @code{.cpp}
-namespace internal {
-
-struct ClockClassRefFuncs final
-{
-    static void get(const bt_clock_class * const libObjPtr) noexcept
-    {
-        bt_clock_class_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_clock_class * const libObjPtr) noexcept
-    {
-        bt_clock_class_put_ref(libObjPtr);
-    }
-};
-
-} /* namespace internal */
+using Shared = SharedObject<CommonClockClass, LibObjT, bt_clock_class_get_ref,
+                            bt_clock_class_put_ref>;
 @endcode
 
 @subsection common-cpp-bt2-shared-obj-create Creation
@@ -704,27 +677,6 @@ To create a shared object out of a
 
 The pattern of a class wrapping a typical reference counted
 libbabeltrace2 type is as such:
-
-- There's an internal reference counting structure:
-
-  @code{.cpp}
-  namespace internal {
-
-  struct TacoRefFuncs final
-  {
-      static void get(const bt_taco * const libObjPtr) noexcept
-      {
-          bt_taco_get_ref(libObjPtr);
-      }
-
-      static void put(const bt_taco * const libObjPtr) noexcept
-      {
-          bt_taco_put_ref(libObjPtr);
-      }
-  };
-
-  } /* namespace internal */
-  @endcode
 
 - There's a common wrapper class template accepting the libbabeltrace2
   type parameter which inherits bt2::BorrowedObject:
@@ -791,7 +743,7 @@ libbabeltrace2 type is as such:
 
     @code{.cpp}
     public:
-        using Shared = SharedObject<CommonTaco, LibObjT, internal::TacoRefFuncs>;
+        using Shared = SharedObject<CommonTaco, LibObjT, bt_taco_get_ref, bt_taco_put_ref>;
     @endcode
 
   - A libbabeltrace2 pointer constructor:

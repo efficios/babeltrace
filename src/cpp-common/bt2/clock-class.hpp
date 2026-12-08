@@ -24,22 +24,6 @@
 #include "value.hpp"
 
 namespace bt2 {
-namespace internal {
-
-struct ClockClassRefFuncs final
-{
-    static void get(const bt_clock_class * const libObjPtr) noexcept
-    {
-        bt_clock_class_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_clock_class * const libObjPtr) noexcept
-    {
-        bt_clock_class_put_ref(libObjPtr);
-    }
-};
-
-} /* namespace internal */
 
 class ClockOffset final
 {
@@ -75,7 +59,8 @@ private:
 
 public:
     using typename BorrowedObject<LibObjT>::LibObjPtr;
-    using Shared = SharedObject<CommonClockClass, LibObjT, internal::ClockClassRefFuncs>;
+    using Shared =
+        SharedObject<CommonClockClass, LibObjT, bt_clock_class_get_ref, bt_clock_class_put_ref>;
     using UserAttributes = internal::DepUserAttrs<LibObjT>;
 
     explicit CommonClockClass(const LibObjPtr libObjPtr) noexcept

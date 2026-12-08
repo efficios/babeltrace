@@ -23,37 +23,6 @@ namespace bt2 {
 namespace internal {
 
 template <typename LibObjT>
-struct IntegerRangeSetRefFuncs;
-
-template <>
-struct IntegerRangeSetRefFuncs<const bt_integer_range_set_unsigned> final
-{
-    static void get(const bt_integer_range_set_unsigned * const libObjPtr) noexcept
-    {
-        bt_integer_range_set_unsigned_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_integer_range_set_unsigned * const libObjPtr) noexcept
-    {
-        bt_integer_range_set_unsigned_put_ref(libObjPtr);
-    }
-};
-
-template <>
-struct IntegerRangeSetRefFuncs<const bt_integer_range_set_signed> final
-{
-    static void get(const bt_integer_range_set_signed * const libObjPtr) noexcept
-    {
-        bt_integer_range_set_signed_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_integer_range_set_signed * const libObjPtr) noexcept
-    {
-        bt_integer_range_set_signed_put_ref(libObjPtr);
-    }
-};
-
-template <typename LibObjT>
 struct CommonIntegerRangeSetSpec;
 
 /* Functions specific to unsigned integer range sets */
@@ -139,11 +108,29 @@ private:
     using _ConstLibObjT = std::add_const_t<LibObjT>;
     using _Spec = internal::CommonIntegerRangeSetSpec<_ConstLibObjT>;
 
+    static constexpr auto _isUnsigned =
+        std::is_same_v<_ConstLibObjT, const bt_integer_range_set_unsigned>;
+
+    static constexpr auto _getRefFunc = [] {
+        if constexpr (_isUnsigned) {
+            return bt_integer_range_set_unsigned_get_ref;
+        } else {
+            return bt_integer_range_set_signed_get_ref;
+        }
+    }();
+
+    static constexpr auto _putRefFunc = [] {
+        if constexpr (_isUnsigned) {
+            return bt_integer_range_set_unsigned_put_ref;
+        } else {
+            return bt_integer_range_set_signed_put_ref;
+        }
+    }();
+
 public:
     using typename BorrowedObject<LibObjT>::LibObjPtr;
 
-    using Shared = SharedObject<CommonIntegerRangeSet, LibObjT,
-                                internal::IntegerRangeSetRefFuncs<_ConstLibObjT>>;
+    using Shared = SharedObject<CommonIntegerRangeSet, LibObjT, _getRefFunc, _putRefFunc>;
 
     using Range =
         std::conditional_t<std::is_same_v<_ConstLibObjT, const bt_integer_range_set_unsigned>,

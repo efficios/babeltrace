@@ -26,25 +26,9 @@
 #include "trace-ir.hpp"
 
 namespace bt2 {
-namespace internal {
-
-struct MessageRefFuncs final
-{
-    static void get(const bt_message * const libObjPtr) noexcept
-    {
-        bt_message_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_message * const libObjPtr) noexcept
-    {
-        bt_message_put_ref(libObjPtr);
-    }
-};
-
-} /* namespace internal */
 
 template <typename ObjT, typename LibObjT>
-using SharedMessage = SharedObject<ObjT, LibObjT, internal::MessageRefFuncs>;
+using SharedMessage = SharedObject<ObjT, LibObjT, bt_message_get_ref, bt_message_put_ref>;
 
 template <typename LibObjT>
 class CommonStreamBeginningMessage;

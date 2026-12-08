@@ -50,22 +50,14 @@ The public ways to build a shared object are:
 @tparam LibObjT
     libbabeltrace2 object type, for example
     \c bt_stream_class or <code>const bt_value</code>.
-@tparam RefFuncsT
-    @parblock
-    Reference counting functions.
-
-    This must be a structure with the following static methods:
-
-    <dl>
-      <dt><code>static void get(const LibObjT *libObjPtr) noexcept</code>
-      <dd>Increment the reference count of \bt_p{libObjPtr}.
-
-      <dt><code>static void put(const LibObjT *libObjPtr) noexcept</code>
-      <dd>Decrement the reference count of \bt_p{libObjPtr}.
-    </dl>
-    @endparblock
+@tparam GetRefFuncV
+    libbabeltrace2 function which increments the reference count of
+    a \bt_p{LibObjT} object, for example bt_stream_class_get_ref().
+@tparam PutRefFuncV
+    libbabeltrace2 function which decrements the reference count of
+    a \bt_p{LibObjT} object, for example bt_stream_class_put_ref().
 */
-template <typename ObjT, typename LibObjT, typename RefFuncsT>
+template <typename ObjT, typename LibObjT, auto GetRefFuncV, auto PutRefFuncV>
 class SharedObject final
 {
     /*
@@ -76,7 +68,7 @@ class SharedObject final
      * constructors and assignment operators), given that
      * `SpecificSomething` inherits `Something`.
      */
-    template <typename, typename, typename>
+    template <typename, typename, auto, auto>
     friend class SharedObject;
 
 public:
@@ -108,7 +100,8 @@ private:
      * parameters when delegating to a constructor template.
      */
     template <typename OtherObjT, typename OtherLibObjT>
-    SharedObject(const SharedObject<OtherObjT, OtherLibObjT, RefFuncsT>& other, int) noexcept
+    SharedObject(const SharedObject<OtherObjT, OtherLibObjT, GetRefFuncV, PutRefFuncV>& other,
+                 int) noexcept
         : _mObj {other._mObj}
     {
         this->_getRef();
@@ -120,7 +113,8 @@ private:
      * See the comment of the common generic "copy" constructor above.
      */
     template <typename OtherObjT, typename OtherLibObjT>
-    SharedObject(SharedObject<OtherObjT, OtherLibObjT, RefFuncsT>&& other, int) noexcept
+    SharedObject(SharedObject<OtherObjT, OtherLibObjT, GetRefFuncV, PutRefFuncV>&& other,
+                 int) noexcept
         : _mObj {other._mObj}
     {
         /* Reset moved-from object */
@@ -243,7 +237,8 @@ public:
      * See the `friend class SharedObject` comment above.
      */
     template <typename OtherObjT, typename OtherLibObjT>
-    SharedObject(const SharedObject<OtherObjT, OtherLibObjT, RefFuncsT>& other) noexcept
+    SharedObject(
+        const SharedObject<OtherObjT, OtherLibObjT, GetRefFuncV, PutRefFuncV>& other) noexcept
         : SharedObject {other, 0}
     {
     }
@@ -254,7 +249,7 @@ public:
      * See the `friend class SharedObject` comment above.
      */
     template <typename OtherObjT, typename OtherLibObjT>
-    SharedObject(SharedObject<OtherObjT, OtherLibObjT, RefFuncsT>&& other) noexcept
+    SharedObject(SharedObject<OtherObjT, OtherLibObjT, GetRefFuncV, PutRefFuncV>&& other) noexcept
         : SharedObject {std::move(other), 0}
     {
     }
@@ -265,7 +260,8 @@ public:
      * See the `friend class SharedObject` comment above.
      */
     template <typename OtherObjT, typename OtherLibObjT>
-    SharedObject& operator=(const SharedObject<OtherObjT, OtherLibObjT, RefFuncsT>& other) noexcept
+    SharedObject&
+    operator=(const SharedObject<OtherObjT, OtherLibObjT, GetRefFuncV, PutRefFuncV>& other) noexcept
     {
         /* Put current object's reference */
         this->_putRef();
@@ -283,7 +279,8 @@ public:
      * See the `friend class SharedObject` comment above.
      */
     template <typename OtherObjT, typename OtherLibObjT>
-    SharedObject& operator=(SharedObject<OtherObjT, OtherLibObjT, RefFuncsT>&& other) noexcept
+    SharedObject&
+    operator=(SharedObject<OtherObjT, OtherLibObjT, GetRefFuncV, PutRefFuncV>&& other) noexcept
     {
         /* Put current object's reference */
         this->_putRef();
@@ -395,7 +392,7 @@ private:
      */
     void _getRefNoNullCheck() const noexcept
     {
-        RefFuncsT::get(_mObj.libObjPtr());
+        GetRefFuncV(_mObj.libObjPtr());
     }
 
     /*
@@ -405,7 +402,7 @@ private:
     void _putRef() const noexcept
     {
         if (_mObj) {
-            RefFuncsT::put(_mObj.libObjPtr());
+            PutRefFuncV(_mObj.libObjPtr());
         }
     }
 

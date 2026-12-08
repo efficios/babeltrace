@@ -17,22 +17,6 @@
 #include "value.hpp"
 
 namespace bt2 {
-namespace internal {
-
-struct QueryExecutorRefFuncs final
-{
-    static void get(const bt_query_executor * const libObjPtr) noexcept
-    {
-        bt_query_executor_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_query_executor * const libObjPtr) noexcept
-    {
-        bt_query_executor_put_ref(libObjPtr);
-    }
-};
-
-} /* namespace internal */
 
 template <typename LibObjT>
 class CommonQueryExecutor final : public BorrowedObject<LibObjT>
@@ -42,7 +26,8 @@ private:
 
 public:
     using typename _ThisBorrowedObject::LibObjPtr;
-    using Shared = SharedObject<CommonQueryExecutor, LibObjT, internal::QueryExecutorRefFuncs>;
+    using Shared = SharedObject<CommonQueryExecutor, LibObjT, bt_query_executor_get_ref,
+                                bt_query_executor_put_ref>;
 
     explicit CommonQueryExecutor(const LibObjPtr libObjPtr) noexcept
         : _ThisBorrowedObject {libObjPtr}

@@ -8,6 +8,7 @@
 #define BABELTRACE_CPP_COMMON_BT2_COMPONENT_PORT_HPP
 
 #include <cstdint>
+#include <type_traits>
 
 #include <babeltrace2/babeltrace.h>
 
@@ -21,22 +22,6 @@
 #include "shared-object.hpp"
 
 namespace bt2 {
-namespace internal {
-
-struct ConstComponentRefFuncs final
-{
-    static void get(const bt_component * const libObjPtr) noexcept
-    {
-        bt_component_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_component * const libObjPtr) noexcept
-    {
-        bt_component_put_ref(libObjPtr);
-    }
-};
-
-} /* namespace internal */
 
 class ConstSourceComponent;
 class ConstFilterComponent;
@@ -48,8 +33,8 @@ private:
     using typename BorrowedObject<const bt_component>::_ThisBorrowedObject;
 
 public:
-    using Shared =
-        SharedObject<ConstComponent, const bt_component, internal::ConstComponentRefFuncs>;
+    using Shared = SharedObject<ConstComponent, const bt_component, bt_component_get_ref,
+                                bt_component_put_ref>;
 
     explicit ConstComponent(const bt_component * const libObjPtr) noexcept
         : _ThisBorrowedObject {libObjPtr}
@@ -272,28 +257,11 @@ public:
     Iterator end() const noexcept;
 };
 
-namespace internal {
-
-struct ConstSourceComponentRefFuncs final
-{
-    static void get(const bt_component_source * const libObjPtr) noexcept
-    {
-        bt_component_source_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_component_source * const libObjPtr) noexcept
-    {
-        bt_component_source_put_ref(libObjPtr);
-    }
-};
-
-} /* namespace internal */
-
 class ConstSourceComponent final : public ConstSpecificComponent<const bt_component_source>
 {
 public:
     using Shared = SharedObject<ConstSourceComponent, const bt_component_source,
-                                internal::ConstSourceComponentRefFuncs>;
+                                bt_component_source_get_ref, bt_component_source_put_ref>;
 
     using OutputPorts = ConstComponentPorts<const bt_component_source, const bt_port_output>;
 
@@ -310,28 +278,11 @@ public:
     }
 };
 
-namespace internal {
-
-struct ConstFilterComponentRefFuncs final
-{
-    static void get(const bt_component_filter * const libObjPtr) noexcept
-    {
-        bt_component_filter_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_component_filter * const libObjPtr) noexcept
-    {
-        bt_component_filter_put_ref(libObjPtr);
-    }
-};
-
-} /* namespace internal */
-
 class ConstFilterComponent final : public ConstSpecificComponent<const bt_component_filter>
 {
 public:
     using Shared = SharedObject<ConstFilterComponent, const bt_component_filter,
-                                internal::ConstFilterComponentRefFuncs>;
+                                bt_component_filter_get_ref, bt_component_filter_put_ref>;
 
     using InputPorts = ConstComponentPorts<const bt_component_filter, const bt_port_input>;
     using OutputPorts = ConstComponentPorts<const bt_component_filter, const bt_port_output>;
@@ -350,28 +301,11 @@ public:
     }
 };
 
-namespace internal {
-
-struct ConstSinkComponentRefFuncs final
-{
-    static void get(const bt_component_sink * const libObjPtr) noexcept
-    {
-        bt_component_sink_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_component_sink * const libObjPtr) noexcept
-    {
-        bt_component_sink_put_ref(libObjPtr);
-    }
-};
-
-} /* namespace internal */
-
 class ConstSinkComponent final : public ConstSpecificComponent<const bt_component_sink>
 {
 public:
     using Shared = SharedObject<ConstSinkComponent, const bt_component_sink,
-                                internal::ConstSinkComponentRefFuncs>;
+                                bt_component_sink_get_ref, bt_component_sink_put_ref>;
 
     using InputPorts = ConstComponentPorts<const bt_component_sink, const bt_port_input>;
 
@@ -446,28 +380,33 @@ struct ConstPortSpec<const bt_port_output> final
     }
 };
 
-template <typename LibObjT>
-struct ConstPortRefFuncs final
-{
-    static void get(LibObjT * const libObjPtr) noexcept
-    {
-        bt_port_get_ref(ConstPortSpec<LibObjT>::asPort(libObjPtr));
-    }
-
-    static void put(LibObjT * const libObjPtr) noexcept
-    {
-        bt_port_put_ref(ConstPortSpec<LibObjT>::asPort(libObjPtr));
-    }
-};
-
 } /* namespace internal */
 
 template <typename LibObjT>
 class ConstPort final : public BorrowedObject<LibObjT>
 {
+private:
+    static constexpr auto _isInput = std::is_same_v<LibObjT, const bt_port_input>;
+
+    static constexpr auto _getRefFunc = [] {
+        if constexpr (_isInput) {
+            return bt_port_input_get_ref;
+        } else {
+            return bt_port_output_get_ref;
+        }
+    }();
+
+    static constexpr auto _putRefFunc = [] {
+        if constexpr (_isInput) {
+            return bt_port_input_put_ref;
+        } else {
+            return bt_port_output_put_ref;
+        }
+    }();
+
 public:
     using typename BorrowedObject<LibObjT>::LibObjPtr;
-    using Shared = SharedObject<ConstPort, LibObjT, internal::ConstPortRefFuncs<LibObjT>>;
+    using Shared = SharedObject<ConstPort, LibObjT, _getRefFunc, _putRefFunc>;
 
     explicit ConstPort(const LibObjPtr libObjPtr) noexcept
         : BorrowedObject<LibObjT> {libObjPtr}

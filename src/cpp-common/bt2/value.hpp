@@ -28,25 +28,9 @@
 #include "shared-object.hpp"
 
 namespace bt2 {
-namespace internal {
-
-struct ValueRefFuncs final
-{
-    static void get(const bt_value * const libObjPtr) noexcept
-    {
-        bt_value_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_value * const libObjPtr) noexcept
-    {
-        bt_value_put_ref(libObjPtr);
-    }
-};
-
-} /* namespace internal */
 
 template <typename ObjT, typename LibObjT>
-using SharedValue = SharedObject<ObjT, LibObjT, internal::ValueRefFuncs>;
+using SharedValue = SharedObject<ObjT, LibObjT, bt_value_get_ref, bt_value_put_ref>;
 
 template <typename LibObjT>
 class CommonNullValue;

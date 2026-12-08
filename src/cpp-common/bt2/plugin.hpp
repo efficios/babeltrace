@@ -63,19 +63,6 @@ public:
 
 namespace internal {
 
-struct PluginRefFuncs final
-{
-    static void get(const bt_plugin * const libObjPtr) noexcept
-    {
-        bt_plugin_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_plugin * const libObjPtr) noexcept
-    {
-        bt_plugin_put_ref(libObjPtr);
-    }
-};
-
 struct PluginSourceCompClsFuncs final
 {
     using CompCls = ConstSourceComponentClass;
@@ -153,7 +140,7 @@ public:
         ConstPluginComponentClasses<internal::PluginFilterCompClsFuncs>;
     using SinkComponementClasses = ConstPluginComponentClasses<internal::PluginSinkCompClsFuncs>;
 
-    using Shared = SharedObject<ConstPlugin, const bt_plugin, internal::PluginRefFuncs>;
+    using Shared = SharedObject<ConstPlugin, const bt_plugin, bt_plugin_get_ref, bt_plugin_put_ref>;
 
     explicit ConstPlugin(const LibObjPtr plugin)
         : _ThisBorrowedObject {plugin}

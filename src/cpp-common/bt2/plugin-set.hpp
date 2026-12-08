@@ -18,28 +18,13 @@
 #include "shared-object.hpp"
 
 namespace bt2 {
-namespace internal {
-
-struct PluginSetRefFuncs
-{
-    static void get(const bt_plugin_set * const libObjPtr) noexcept
-    {
-        bt_plugin_set_get_ref(libObjPtr);
-    }
-
-    static void put(const bt_plugin_set * const libObjPtr) noexcept
-    {
-        bt_plugin_set_put_ref(libObjPtr);
-    }
-};
-
-} /* namespace internal */
 
 class ConstPluginSet final : public BorrowedObject<const bt_plugin_set>
 {
 public:
     using Iterator = BorrowedObjectIterator<ConstPluginSet>;
-    using Shared = SharedObject<ConstPluginSet, const bt_plugin_set, internal::PluginSetRefFuncs>;
+    using Shared = SharedObject<ConstPluginSet, const bt_plugin_set, bt_plugin_set_get_ref,
+                                bt_plugin_set_put_ref>;
 
     explicit ConstPluginSet(const bt_plugin_set * const plugin_set)
         : _ThisBorrowedObject {plugin_set}
