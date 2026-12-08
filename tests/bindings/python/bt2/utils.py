@@ -47,6 +47,10 @@ def run_in_component_init(
     return res
 
 
+# All the MIP versions, from 0 to the maximal one.
+mip_versions = list(range(bt2.get_maximal_mip_version() + 1))
+
+
 # Create an empty trace class with default values.
 def def_tc():
     def f(comp_self: bt2.UserSinkComponent):

@@ -108,6 +108,9 @@ norecursedirs = [
     "venv",
     "__py*",
 ]
+markers = [
+    "mip_versions(*versions, min=None, max=None): restrict the MIP versions with which the test runs (default: all of them)",
+]
 
 [tool.coverage.run]
 include = ["**/src/bindings/python/bt2/uninstalled/bt2/*.py"]

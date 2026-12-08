@@ -28,10 +28,6 @@ def _raises_in_comp_init(mip_version, expected_exc_type, user_func, expected_str
         assert expected_str in str(exc)
 
 
-@pytest.mark.parametrize(
-    "mip_version",
-    [pytest.param(0, id="mip-0"), pytest.param(1, id="mip-1")],
-)
 class TestClkClsAllMips:
     @pytest.fixture
     def run_in_comp_init(self, mip_version):
