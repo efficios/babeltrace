@@ -100,14 +100,14 @@ class _IntegerRangeSetConst(bt2_object._SharedObject, collections.abc.Set):
         return any(rg.contains(value) for rg in self)
 
 
+# Object which _IntegerRangeSet.add() accepts.
+_ConvertibleToIntegerRange = typing.Union[_IntegerRange, typing.Tuple[int, int], int]
+
+
 class _IntegerRangeSet(_IntegerRangeSetConst, collections.abc.MutableSet):
     def __init__(
         self,
-        ranges: typing.Union[
-            None,
-            typing.Iterable[_IntegerRange],
-            typing.Iterable[typing.Union[typing.Tuple[int, int], int]],
-        ] = None,
+        ranges: typing.Optional[typing.Iterable[_ConvertibleToIntegerRange]] = None,
     ):
         ptr = self._create_range_set()
 
@@ -121,9 +121,7 @@ class _IntegerRangeSet(_IntegerRangeSetConst, collections.abc.MutableSet):
             for rg in ranges:
                 self.add(rg)
 
-    def add(
-        self, rg: typing.Union[_IntegerRange, typing.Union[typing.Tuple[int, int], int]]
-    ):
+    def add(self, rg: _ConvertibleToIntegerRange):
         if type(rg) is not self._range_pycls:
             if self._range_pycls._is_type(rg):
                 rg = self._range_pycls(rg)

@@ -276,6 +276,15 @@ class TestIntRangeSet:
         assert len(rs) == 1
         assert info.range_cls(*info.range_same_vals) in rs
 
+    def test_create_mixed(self, info):
+        rs = info.range_set_cls(
+            (info.range_1, info.range_2_vals, info.range_same_vals[0])
+        )
+        assert len(rs) == 3
+        assert info.range_1 in rs
+        assert info.range_2 in rs
+        assert info.range_cls(*info.range_same_vals) in rs
+
     def test_create_non_iter(self, info):
         with pytest.raises(TypeError):
             info.range_set_cls(23)
@@ -335,6 +344,18 @@ class TestIntRangeSet:
         rs.add(info.range_2)
         assert len(rs) == 2
         assert info.range_2 in rs
+
+    def test_add_tuple(self, info):
+        rs = info.range_set_cls()
+        rs.add(info.range_2_vals)
+        assert len(rs) == 1
+        assert info.range_2 in rs
+
+    def test_add_int(self, info):
+        rs = info.range_set_cls()
+        rs.add(info.range_same_vals[0])
+        assert len(rs) == 1
+        assert info.range_cls(*info.range_same_vals) in rs
 
     def test_const_add_range_obj(self, info, def_tc):
         const_rs = info.get_const_range_set(
