@@ -198,108 +198,17 @@ protected:
     }
 };
 
-template <typename LibSelfCompT, typename LibSelfCompPortPtrT>
-struct SelfComponentPortsSpec;
-
-template <>
-struct SelfComponentPortsSpec<bt_self_component_source, bt_self_component_port_output> final
-{
-    static std::uint64_t portCount(bt_self_component_source * const libCompPtr) noexcept
-    {
-        return bt_component_source_get_output_port_count(
-            bt_self_component_source_as_component_source(libCompPtr));
-    }
-
-    static bt_self_component_port_output *portByIndex(bt_self_component_source * const libCompPtr,
-                                                      const std::uint64_t index) noexcept
-    {
-        return bt_self_component_source_borrow_output_port_by_index(libCompPtr, index);
-    }
-
-    static bt_self_component_port_output *portByName(bt_self_component_source * const libCompPtr,
-                                                     const char * const name) noexcept
-    {
-        return bt_self_component_source_borrow_output_port_by_name(libCompPtr, name);
-    }
-};
-
-template <>
-struct SelfComponentPortsSpec<bt_self_component_filter, bt_self_component_port_output> final
-{
-    static std::uint64_t portCount(bt_self_component_filter * const libCompPtr) noexcept
-    {
-        return bt_component_filter_get_output_port_count(
-            bt_self_component_filter_as_component_filter(libCompPtr));
-    }
-
-    static bt_self_component_port_output *portByIndex(bt_self_component_filter * const libCompPtr,
-                                                      const std::uint64_t index) noexcept
-    {
-        return bt_self_component_filter_borrow_output_port_by_index(libCompPtr, index);
-    }
-
-    static bt_self_component_port_output *portByName(bt_self_component_filter * const libCompPtr,
-                                                     const char * const name) noexcept
-    {
-        return bt_self_component_filter_borrow_output_port_by_name(libCompPtr, name);
-    }
-};
-
-template <>
-struct SelfComponentPortsSpec<bt_self_component_filter, bt_self_component_port_input> final
-{
-    static std::uint64_t portCount(bt_self_component_filter * const libCompPtr) noexcept
-    {
-        return bt_component_filter_get_input_port_count(
-            bt_self_component_filter_as_component_filter(libCompPtr));
-    }
-
-    static bt_self_component_port_input *portByIndex(bt_self_component_filter * const libCompPtr,
-                                                     const std::uint64_t index) noexcept
-    {
-        return bt_self_component_filter_borrow_input_port_by_index(libCompPtr, index);
-    }
-
-    static bt_self_component_port_input *portByName(bt_self_component_filter * const libCompPtr,
-                                                    const char * const name) noexcept
-    {
-        return bt_self_component_filter_borrow_input_port_by_name(libCompPtr, name);
-    }
-};
-
-template <>
-struct SelfComponentPortsSpec<bt_self_component_sink, bt_self_component_port_input> final
-{
-    static std::uint64_t portCount(bt_self_component_sink * const libCompPtr) noexcept
-    {
-        return bt_component_sink_get_input_port_count(
-            bt_self_component_sink_as_component_sink(libCompPtr));
-    }
-
-    static bt_self_component_port_input *portByIndex(bt_self_component_sink * const libCompPtr,
-                                                     const std::uint64_t index) noexcept
-    {
-        return bt_self_component_sink_borrow_input_port_by_index(libCompPtr, index);
-    }
-
-    static bt_self_component_port_input *portByName(bt_self_component_sink * const libCompPtr,
-                                                    const char * const name) noexcept
-    {
-        return bt_self_component_sink_borrow_input_port_by_name(libCompPtr, name);
-    }
-};
-
 } /* namespace internal */
 
 template <typename LibSelfCompPortT, typename LibPortT>
 class SelfComponentPort;
 
-template <typename LibSelfCompT, typename LibSelfCompPortT, typename LibPortT>
+template <typename LibSelfCompT, typename LibSelfCompPortT, typename LibPortT, auto AsCompFuncV,
+          auto PortCountFuncV, auto PortByIndexFuncV, auto PortByNameFuncV>
 class SelfComponentPorts final : public BorrowedObject<LibSelfCompT>
 {
 private:
     using typename BorrowedObject<LibSelfCompT>::_ThisBorrowedObject;
-    using _Spec = internal::SelfComponentPortsSpec<LibSelfCompT, LibSelfCompPortT>;
 
 public:
     using typename BorrowedObject<LibSelfCompT>::LibObjPtr;
@@ -313,15 +222,38 @@ public:
 
     std::uint64_t length() const noexcept
     {
-        return _Spec::portCount(this->libObjPtr());
+        return PortCountFuncV(AsCompFuncV(this->libObjPtr()));
     }
 
-    Port operator[](std::uint64_t index) const noexcept;
-    Port operator[](bt2c::CStringView name) const noexcept;
-    Iterator begin() const noexcept;
-    Iterator end() const noexcept;
-    Port front() const noexcept;
-    Port back() const noexcept;
+    Port operator[](const std::uint64_t index) const noexcept
+    {
+        return Port {PortByIndexFuncV(this->libObjPtr(), index)};
+    }
+
+    Port operator[](const bt2c::CStringView name) const noexcept
+    {
+        return Port {PortByNameFuncV(this->libObjPtr(), name)};
+    }
+
+    Iterator begin() const noexcept
+    {
+        return Iterator {*this, 0};
+    }
+
+    Iterator end() const noexcept
+    {
+        return Iterator {*this, this->length()};
+    }
+
+    Port front() const noexcept
+    {
+        return (*this)[0];
+    }
+
+    Port back() const noexcept
+    {
+        return (*this)[this->length() - 1];
+    }
 };
 
 class SelfSourceComponent final : public internal::SelfSpecificComponent<bt_self_component_source>
@@ -329,8 +261,12 @@ class SelfSourceComponent final : public internal::SelfSpecificComponent<bt_self
     using _ThisSelfSpecificComponent = internal::SelfSpecificComponent<bt_self_component_source>;
 
 public:
-    using OutputPorts = SelfComponentPorts<bt_self_component_source, bt_self_component_port_output,
-                                           const bt_port_output>;
+    using OutputPorts =
+        SelfComponentPorts<bt_self_component_source, bt_self_component_port_output,
+                           const bt_port_output, bt_self_component_source_as_component_source,
+                           bt_component_source_get_output_port_count,
+                           bt_self_component_source_borrow_output_port_by_index,
+                           bt_self_component_source_borrow_output_port_by_name>;
 
     explicit SelfSourceComponent(bt_self_component_source * const libObjPtr) noexcept
         : SelfSpecificComponent {libObjPtr}
@@ -369,10 +305,18 @@ class SelfFilterComponent final : public internal::SelfSpecificComponent<bt_self
     using _ThisSelfSpecificComponent = internal::SelfSpecificComponent<bt_self_component_filter>;
 
 public:
-    using InputPorts = SelfComponentPorts<bt_self_component_filter, bt_self_component_port_input,
-                                          const bt_port_input>;
-    using OutputPorts = SelfComponentPorts<bt_self_component_filter, bt_self_component_port_output,
-                                           const bt_port_output>;
+    using InputPorts =
+        SelfComponentPorts<bt_self_component_filter, bt_self_component_port_input,
+                           const bt_port_input, bt_self_component_filter_as_component_filter,
+                           bt_component_filter_get_input_port_count,
+                           bt_self_component_filter_borrow_input_port_by_index,
+                           bt_self_component_filter_borrow_input_port_by_name>;
+    using OutputPorts =
+        SelfComponentPorts<bt_self_component_filter, bt_self_component_port_output,
+                           const bt_port_output, bt_self_component_filter_as_component_filter,
+                           bt_component_filter_get_output_port_count,
+                           bt_self_component_filter_borrow_output_port_by_index,
+                           bt_self_component_filter_borrow_output_port_by_name>;
 
     explicit SelfFilterComponent(bt_self_component_filter * const libObjPtr) noexcept
         : SelfSpecificComponent {libObjPtr}
@@ -421,8 +365,12 @@ class SelfSinkComponent final : public internal::SelfSpecificComponent<bt_self_c
     using _ThisSelfSpecificComponent = internal::SelfSpecificComponent<bt_self_component_sink>;
 
 public:
-    using InputPorts = SelfComponentPorts<bt_self_component_sink, bt_self_component_port_input,
-                                          const bt_port_input>;
+    using InputPorts =
+        SelfComponentPorts<bt_self_component_sink, bt_self_component_port_input,
+                           const bt_port_input, bt_self_component_sink_as_component_sink,
+                           bt_component_sink_get_input_port_count,
+                           bt_self_component_sink_borrow_input_port_by_index,
+                           bt_self_component_sink_borrow_input_port_by_name>;
 
     explicit SelfSinkComponent(bt_self_component_sink * const libObjPtr) noexcept
         : SelfSpecificComponent {libObjPtr}
@@ -551,50 +499,6 @@ private:
         }
     }
 };
-
-template <typename LibSelfCompT, typename LibSelfCompPortT, typename LibPortT>
-typename SelfComponentPorts<LibSelfCompT, LibSelfCompPortT, LibPortT>::Port
-SelfComponentPorts<LibSelfCompT, LibSelfCompPortT, LibPortT>::operator[](
-    const std::uint64_t index) const noexcept
-{
-    return Port {_Spec::portByIndex(this->libObjPtr(), index)};
-}
-
-template <typename LibSelfCompT, typename LibSelfCompPortT, typename LibPortT>
-typename SelfComponentPorts<LibSelfCompT, LibSelfCompPortT, LibPortT>::Port
-SelfComponentPorts<LibSelfCompT, LibSelfCompPortT, LibPortT>::operator[](
-    const bt2c::CStringView name) const noexcept
-{
-    return Port {_Spec::portByName(this->libObjPtr(), name)};
-}
-
-template <typename LibSelfCompT, typename LibSelfCompPortT, typename LibPortT>
-typename SelfComponentPorts<LibSelfCompT, LibSelfCompPortT, LibPortT>::Iterator
-SelfComponentPorts<LibSelfCompT, LibSelfCompPortT, LibPortT>::begin() const noexcept
-{
-    return Iterator {*this, 0};
-}
-
-template <typename LibSelfCompT, typename LibSelfCompPortT, typename LibPortT>
-typename SelfComponentPorts<LibSelfCompT, LibSelfCompPortT, LibPortT>::Iterator
-SelfComponentPorts<LibSelfCompT, LibSelfCompPortT, LibPortT>::end() const noexcept
-{
-    return Iterator {*this, this->length()};
-}
-
-template <typename LibSelfCompT, typename LibSelfCompPortT, typename LibPortT>
-typename SelfComponentPorts<LibSelfCompT, LibSelfCompPortT, LibPortT>::Port
-SelfComponentPorts<LibSelfCompT, LibSelfCompPortT, LibPortT>::front() const noexcept
-{
-    return (*this)[0];
-}
-
-template <typename LibSelfCompT, typename LibSelfCompPortT, typename LibPortT>
-typename SelfComponentPorts<LibSelfCompT, LibSelfCompPortT, LibPortT>::Port
-SelfComponentPorts<LibSelfCompT, LibSelfCompPortT, LibPortT>::back() const noexcept
-{
-    return (*this)[this->length() - 1];
-}
 
 using SelfComponentInputPort = SelfComponentPort<bt_self_component_port_input, const bt_port_input>;
 
