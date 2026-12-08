@@ -470,15 +470,6 @@ public:
             this->libObjPtr());
     }
 
-    CommonPacketBeginningMessage defaultClockSnapshot(const std::uint64_t val) const noexcept
-    {
-        static_assert(!std::is_const_v<LibObjT>,
-                      "Not available with `bt2::ConstPacketBeginningMessage`.");
-
-        bt_message_packet_beginning_set_default_clock_snapshot(this->libObjPtr(), val);
-        return *this;
-    }
-
     ConstClockSnapshot defaultClockSnapshot() const noexcept
     {
         const auto libObjPtr =
@@ -565,15 +556,6 @@ public:
     {
         return bt_message_packet_end_borrow_stream_class_default_clock_class_const(
             this->libObjPtr());
-    }
-
-    CommonPacketEndMessage defaultClockSnapshot(const std::uint64_t val) const noexcept
-    {
-        static_assert(!std::is_const_v<LibObjT>,
-                      "Not available with `bt2::ConstPacketEndMessage`.");
-
-        bt_message_packet_end_set_default_clock_snapshot(this->libObjPtr(), val);
-        return *this;
     }
 
     ConstClockSnapshot defaultClockSnapshot() const noexcept
