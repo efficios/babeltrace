@@ -68,9 +68,6 @@ using DepPacket = DepType<LibObjT, CommonPacket<bt_packet>, CommonPacket<const b
 template <typename LibObjT>
 using DepStream = DepType<LibObjT, CommonStream<bt_stream>, CommonStream<const bt_stream>>;
 
-template <typename ObjT>
-struct TypeDescr;
-
 } /* namespace internal */
 } /* namespace bt2 */
 

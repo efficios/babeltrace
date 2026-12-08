@@ -458,26 +458,6 @@ protected:
 using FieldClass = CommonFieldClass<bt_field_class>;
 using ConstFieldClass = CommonFieldClass<const bt_field_class>;
 
-namespace internal {
-
-struct FieldClassTypeDescr
-{
-    using Const = ConstFieldClass;
-    using NonConst = FieldClass;
-};
-
-template <>
-struct TypeDescr<FieldClass> : public FieldClassTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstFieldClass> : public FieldClassTypeDescr
-{
-};
-
-} /* namespace internal */
-
 class ConstBitArrayFieldClassFlag final : public BorrowedObject<const bt_field_class_bit_array_flag>
 {
 public:
@@ -591,26 +571,6 @@ public:
 using BitArrayFieldClass = CommonBitArrayFieldClass<bt_field_class>;
 using ConstBitArrayFieldClass = CommonBitArrayFieldClass<const bt_field_class>;
 
-namespace internal {
-
-struct BitArrayFieldClassTypeDescr
-{
-    using Const = ConstBitArrayFieldClass;
-    using NonConst = BitArrayFieldClass;
-};
-
-template <>
-struct TypeDescr<BitArrayFieldClass> : public BitArrayFieldClassTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstBitArrayFieldClass> : public BitArrayFieldClassTypeDescr
-{
-};
-
-} /* namespace internal */
-
 /* clang-format off */
 
 WISE_ENUM_CLASS(DisplayBase,
@@ -721,26 +681,6 @@ public:
 
 using IntegerFieldClass = CommonIntegerFieldClass<bt_field_class>;
 using ConstIntegerFieldClass = CommonIntegerFieldClass<const bt_field_class>;
-
-namespace internal {
-
-struct IntegerFieldClassTypeDescr
-{
-    using Const = ConstIntegerFieldClass;
-    using NonConst = IntegerFieldClass;
-};
-
-template <>
-struct TypeDescr<IntegerFieldClass> : public IntegerFieldClassTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstIntegerFieldClass> : public IntegerFieldClassTypeDescr
-{
-};
-
-} /* namespace internal */
 
 template <typename LibObjT>
 class ConstEnumerationFieldClassMapping final : public BorrowedObject<LibObjT>
@@ -964,42 +904,6 @@ using SignedEnumerationFieldClass =
 using ConstSignedEnumerationFieldClass =
     CommonEnumerationFieldClass<const bt_field_class, ConstSignedEnumerationFieldClassMapping>;
 
-namespace internal {
-
-struct UnsignedEnumerationFieldClassTypeDescr
-{
-    using Const = ConstUnsignedEnumerationFieldClass;
-    using NonConst = UnsignedEnumerationFieldClass;
-};
-
-template <>
-struct TypeDescr<UnsignedEnumerationFieldClass> : public UnsignedEnumerationFieldClassTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstUnsignedEnumerationFieldClass> : public UnsignedEnumerationFieldClassTypeDescr
-{
-};
-
-struct SignedEnumerationFieldClassTypeDescr
-{
-    using Const = ConstSignedEnumerationFieldClass;
-    using NonConst = SignedEnumerationFieldClass;
-};
-
-template <>
-struct TypeDescr<SignedEnumerationFieldClass> : public SignedEnumerationFieldClassTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstSignedEnumerationFieldClass> : public SignedEnumerationFieldClassTypeDescr
-{
-};
-
-} /* namespace internal */
-
 template <typename LibObjT>
 class CommonStructureFieldClassMember final : public BorrowedObject<LibObjT>
 {
@@ -1079,26 +983,6 @@ using StructureFieldClassMember = CommonStructureFieldClassMember<bt_field_class
 
 using ConstStructureFieldClassMember =
     CommonStructureFieldClassMember<const bt_field_class_structure_member>;
-
-namespace internal {
-
-struct StructureFieldClassMemberTypeDescr
-{
-    using Const = ConstStructureFieldClassMember;
-    using NonConst = StructureFieldClassMember;
-};
-
-template <>
-struct TypeDescr<StructureFieldClassMember> : public StructureFieldClassMemberTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstStructureFieldClassMember> : public StructureFieldClassMemberTypeDescr
-{
-};
-
-} /* namespace internal */
 
 template <typename LibObjT>
 class CommonStructureFieldClass final : public CommonFieldClass<LibObjT>
@@ -1197,26 +1081,6 @@ public:
 using StructureFieldClass = CommonStructureFieldClass<bt_field_class>;
 using ConstStructureFieldClass = CommonStructureFieldClass<const bt_field_class>;
 
-namespace internal {
-
-struct StructureFieldClassTypeDescr
-{
-    using Const = ConstStructureFieldClass;
-    using NonConst = StructureFieldClass;
-};
-
-template <>
-struct TypeDescr<StructureFieldClass> : public StructureFieldClassTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstStructureFieldClass> : public StructureFieldClassTypeDescr
-{
-};
-
-} /* namespace internal */
-
 template <typename LibObjT>
 class CommonArrayFieldClass : public CommonFieldClass<LibObjT>
 {
@@ -1274,26 +1138,6 @@ public:
 using ArrayFieldClass = CommonArrayFieldClass<bt_field_class>;
 using ConstArrayFieldClass = CommonArrayFieldClass<const bt_field_class>;
 
-namespace internal {
-
-struct ArrayFieldClassTypeDescr
-{
-    using Const = ConstArrayFieldClass;
-    using NonConst = ArrayFieldClass;
-};
-
-template <>
-struct TypeDescr<ArrayFieldClass> : public ArrayFieldClassTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstArrayFieldClass> : public ArrayFieldClassTypeDescr
-{
-};
-
-} /* namespace internal */
-
 template <typename LibObjT>
 class CommonStaticArrayFieldClass final : public CommonArrayFieldClass<LibObjT>
 {
@@ -1342,26 +1186,6 @@ public:
 
 using StaticArrayFieldClass = CommonStaticArrayFieldClass<bt_field_class>;
 using ConstStaticArrayFieldClass = CommonStaticArrayFieldClass<const bt_field_class>;
-
-namespace internal {
-
-struct StaticArrayFieldClassTypeDescr
-{
-    using Const = ConstStaticArrayFieldClass;
-    using NonConst = StaticArrayFieldClass;
-};
-
-template <>
-struct TypeDescr<StaticArrayFieldClass> : public StaticArrayFieldClassTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstStaticArrayFieldClass> : public StaticArrayFieldClassTypeDescr
-{
-};
-
-} /* namespace internal */
 
 template <typename LibObjT>
 class CommonDynamicArrayWithLengthFieldClass final : public CommonArrayFieldClass<LibObjT>
@@ -1423,28 +1247,6 @@ using DynamicArrayWithLengthFieldClass = CommonDynamicArrayWithLengthFieldClass<
 
 using ConstDynamicArrayWithLengthFieldClass =
     CommonDynamicArrayWithLengthFieldClass<const bt_field_class>;
-
-namespace internal {
-
-struct DynamicArrayWithLengthFieldClassTypeDescr
-{
-    using Const = ConstDynamicArrayWithLengthFieldClass;
-    using NonConst = DynamicArrayWithLengthFieldClass;
-};
-
-template <>
-struct TypeDescr<DynamicArrayWithLengthFieldClass> :
-    public DynamicArrayWithLengthFieldClassTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstDynamicArrayWithLengthFieldClass> :
-    public DynamicArrayWithLengthFieldClassTypeDescr
-{
-};
-
-} /* namespace internal */
 
 template <typename LibObjT>
 class CommonBlobFieldClass : public CommonFieldClass<LibObjT>
@@ -1509,26 +1311,6 @@ public:
 using BlobFieldClass = CommonBlobFieldClass<bt_field_class>;
 using ConstBlobFieldClass = CommonBlobFieldClass<const bt_field_class>;
 
-namespace internal {
-
-struct BlobFieldClassTypeDescr
-{
-    using Const = ConstBlobFieldClass;
-    using NonConst = BlobFieldClass;
-};
-
-template <>
-struct TypeDescr<BlobFieldClass> : public BlobFieldClassTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstBlobFieldClass> : public BlobFieldClassTypeDescr
-{
-};
-
-} /* namespace internal */
-
 template <typename LibObjT>
 class CommonStaticBlobFieldClass final : public CommonBlobFieldClass<LibObjT>
 {
@@ -1576,26 +1358,6 @@ public:
 
 using StaticBlobFieldClass = CommonStaticBlobFieldClass<bt_field_class>;
 using ConstStaticBlobFieldClass = CommonStaticBlobFieldClass<const bt_field_class>;
-
-namespace internal {
-
-struct StaticBlobFieldClassTypeDescr
-{
-    using Const = ConstStaticBlobFieldClass;
-    using NonConst = StaticBlobFieldClass;
-};
-
-template <>
-struct TypeDescr<StaticBlobFieldClass> : public StaticBlobFieldClassTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstStaticBlobFieldClass> : public StaticBlobFieldClassTypeDescr
-{
-};
-
-} /* namespace internal */
 
 template <typename LibObjT>
 class CommonDynamicBlobWithLengthFieldClass final : public CommonBlobFieldClass<LibObjT>
@@ -1650,27 +1412,6 @@ using DynamicBlobWithLengthFieldClass = CommonDynamicBlobWithLengthFieldClass<bt
 
 using ConstDynamicBlobWithLengthFieldClass =
     CommonDynamicBlobWithLengthFieldClass<const bt_field_class>;
-
-namespace internal {
-
-struct DynamicBlobWithLengthFieldClassTypeDescr
-{
-    using Const = ConstDynamicBlobWithLengthFieldClass;
-    using NonConst = DynamicBlobWithLengthFieldClass;
-};
-
-template <>
-struct TypeDescr<DynamicBlobWithLengthFieldClass> : public DynamicBlobWithLengthFieldClassTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstDynamicBlobWithLengthFieldClass> :
-    public DynamicBlobWithLengthFieldClassTypeDescr
-{
-};
-
-} /* namespace internal */
 
 template <typename LibObjT>
 class CommonOptionFieldClass : public CommonFieldClass<LibObjT>
@@ -1727,26 +1468,6 @@ public:
 
 using OptionFieldClass = CommonOptionFieldClass<bt_field_class>;
 using ConstOptionFieldClass = CommonOptionFieldClass<const bt_field_class>;
-
-namespace internal {
-
-struct OptionFieldClassTypeDescr
-{
-    using Const = ConstOptionFieldClass;
-    using NonConst = OptionFieldClass;
-};
-
-template <>
-struct TypeDescr<OptionFieldClass> : public OptionFieldClassTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstOptionFieldClass> : public OptionFieldClassTypeDescr
-{
-};
-
-} /* namespace internal */
 
 template <typename LibObjT>
 class CommonOptionWithSelectorFieldClass : public CommonOptionFieldClass<LibObjT>
@@ -1810,26 +1531,6 @@ public:
 using OptionWithSelectorFieldClass = CommonOptionWithSelectorFieldClass<bt_field_class>;
 using ConstOptionWithSelectorFieldClass = CommonOptionWithSelectorFieldClass<const bt_field_class>;
 
-namespace internal {
-
-struct OptionWithSelectorFieldClassTypeDescr
-{
-    using Const = ConstOptionWithSelectorFieldClass;
-    using NonConst = OptionWithSelectorFieldClass;
-};
-
-template <>
-struct TypeDescr<OptionWithSelectorFieldClass> : public OptionWithSelectorFieldClassTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstOptionWithSelectorFieldClass> : public OptionWithSelectorFieldClassTypeDescr
-{
-};
-
-} /* namespace internal */
-
 template <typename LibObjT>
 class CommonOptionWithBoolSelectorFieldClass : public CommonOptionWithSelectorFieldClass<LibObjT>
 {
@@ -1883,28 +1584,6 @@ using OptionWithBoolSelectorFieldClass = CommonOptionWithBoolSelectorFieldClass<
 
 using ConstOptionWithBoolSelectorFieldClass =
     CommonOptionWithBoolSelectorFieldClass<const bt_field_class>;
-
-namespace internal {
-
-struct OptionWithBoolSelectorFieldClassTypeDescr
-{
-    using Const = ConstOptionWithBoolSelectorFieldClass;
-    using NonConst = OptionWithBoolSelectorFieldClass;
-};
-
-template <>
-struct TypeDescr<OptionWithBoolSelectorFieldClass> :
-    public OptionWithBoolSelectorFieldClassTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstOptionWithBoolSelectorFieldClass> :
-    public OptionWithBoolSelectorFieldClassTypeDescr
-{
-};
-
-} /* namespace internal */
 
 template <typename LibObjT, typename RangeSetT>
 class CommonOptionWithIntegerSelectorFieldClass : public CommonOptionWithSelectorFieldClass<LibObjT>
@@ -1971,46 +1650,6 @@ using OptionWithSignedIntegerSelectorFieldClass =
 
 using ConstOptionWithSignedIntegerSelectorFieldClass =
     CommonOptionWithIntegerSelectorFieldClass<const bt_field_class, ConstSignedIntegerRangeSet>;
-
-namespace internal {
-
-struct OptionWithUnsignedIntegerSelectorFieldClassTypeDescr
-{
-    using Const = ConstOptionWithUnsignedIntegerSelectorFieldClass;
-    using NonConst = OptionWithUnsignedIntegerSelectorFieldClass;
-};
-
-template <>
-struct TypeDescr<OptionWithUnsignedIntegerSelectorFieldClass> :
-    public OptionWithUnsignedIntegerSelectorFieldClassTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstOptionWithUnsignedIntegerSelectorFieldClass> :
-    public OptionWithUnsignedIntegerSelectorFieldClassTypeDescr
-{
-};
-
-struct OptionWithSignedIntegerSelectorFieldClassTypeDescr
-{
-    using Const = ConstOptionWithSignedIntegerSelectorFieldClass;
-    using NonConst = OptionWithSignedIntegerSelectorFieldClass;
-};
-
-template <>
-struct TypeDescr<OptionWithSignedIntegerSelectorFieldClass> :
-    public OptionWithSignedIntegerSelectorFieldClassTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstOptionWithSignedIntegerSelectorFieldClass> :
-    public OptionWithSignedIntegerSelectorFieldClassTypeDescr
-{
-};
-
-} /* namespace internal */
 
 template <typename LibObjT>
 class CommonVariantFieldClassOption : public BorrowedObject<LibObjT>
@@ -2090,26 +1729,6 @@ using VariantFieldClassOption = CommonVariantFieldClassOption<bt_field_class_var
 
 using ConstVariantFieldClassOption =
     CommonVariantFieldClassOption<const bt_field_class_variant_option>;
-
-namespace internal {
-
-struct VariantFieldClassOptionTypeDescr
-{
-    using Const = ConstVariantFieldClassOption;
-    using NonConst = VariantFieldClassOption;
-};
-
-template <>
-struct TypeDescr<VariantFieldClassOption> : public VariantFieldClassOptionTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstVariantFieldClassOption> : public VariantFieldClassOptionTypeDescr
-{
-};
-
-} /* namespace internal */
 
 template <typename LibObjT>
 class ConstVariantWithIntegerSelectorFieldClassOption : public BorrowedObject<LibObjT>
@@ -2276,26 +1895,6 @@ public:
 using VariantFieldClass = CommonVariantFieldClass<bt_field_class>;
 using ConstVariantFieldClass = CommonVariantFieldClass<const bt_field_class>;
 
-namespace internal {
-
-struct VariantFieldClassTypeDescr
-{
-    using Const = ConstVariantFieldClass;
-    using NonConst = VariantFieldClass;
-};
-
-template <>
-struct TypeDescr<VariantFieldClass> : public VariantFieldClassTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstVariantFieldClass> : public VariantFieldClassTypeDescr
-{
-};
-
-} /* namespace internal */
-
 template <typename LibObjT>
 class CommonVariantWithoutSelectorFieldClass : public CommonVariantFieldClass<LibObjT>
 {
@@ -2370,28 +1969,6 @@ public:
 using VariantWithoutSelectorFieldClass = CommonVariantWithoutSelectorFieldClass<bt_field_class>;
 using ConstVariantWithoutSelectorFieldClass =
     CommonVariantWithoutSelectorFieldClass<const bt_field_class>;
-
-namespace internal {
-
-struct VariantWithoutSelectorFieldClassTypeDescr
-{
-    using Const = ConstVariantWithoutSelectorFieldClass;
-    using NonConst = VariantWithoutSelectorFieldClass;
-};
-
-template <>
-struct TypeDescr<VariantWithoutSelectorFieldClass> :
-    public VariantWithoutSelectorFieldClassTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstVariantWithoutSelectorFieldClass> :
-    public VariantWithoutSelectorFieldClassTypeDescr
-{
-};
-
-} /* namespace internal */
 
 template <typename LibObjT>
 class CommonVariantWithSelectorFieldClass : public CommonVariantFieldClass<LibObjT>
@@ -2587,46 +2164,6 @@ using VariantWithSignedIntegerSelectorFieldClass = CommonVariantWithIntegerSelec
 
 using ConstVariantWithSignedIntegerSelectorFieldClass = CommonVariantWithIntegerSelectorFieldClass<
     const bt_field_class, ConstVariantWithSignedIntegerSelectorFieldClassOption>;
-
-namespace internal {
-
-struct VariantWithUnsignedIntegerSelectorFieldClassTypeDescr
-{
-    using Const = ConstVariantWithUnsignedIntegerSelectorFieldClass;
-    using NonConst = VariantWithUnsignedIntegerSelectorFieldClass;
-};
-
-template <>
-struct TypeDescr<VariantWithUnsignedIntegerSelectorFieldClass> :
-    public VariantWithUnsignedIntegerSelectorFieldClassTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstVariantWithUnsignedIntegerSelectorFieldClass> :
-    public VariantWithUnsignedIntegerSelectorFieldClassTypeDescr
-{
-};
-
-struct VariantWithSignedIntegerSelectorFieldClassTypeDescr
-{
-    using Const = ConstVariantWithSignedIntegerSelectorFieldClass;
-    using NonConst = VariantWithSignedIntegerSelectorFieldClass;
-};
-
-template <>
-struct TypeDescr<VariantWithSignedIntegerSelectorFieldClass> :
-    public VariantWithSignedIntegerSelectorFieldClassTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstVariantWithSignedIntegerSelectorFieldClass> :
-    public VariantWithSignedIntegerSelectorFieldClassTypeDescr
-{
-};
-
-} /* namespace internal */
 
 template <typename LibObjT>
 CommonBitArrayFieldClass<LibObjT> CommonFieldClass<LibObjT>::asBitArray() const noexcept

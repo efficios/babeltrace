@@ -202,7 +202,6 @@ cpp_common_libcpp_common_la_SOURCES = \
 	cpp-common/bt2/self-message-iterator.hpp \
 	cpp-common/bt2/shared-object.hpp \
 	cpp-common/bt2/trace-ir.hpp \
-	cpp-common/bt2/type-traits.hpp \
 	cpp-common/bt2/value.hpp \
 	cpp-common/bt2/version.hpp \
 	cpp-common/bt2/wrap.hpp \

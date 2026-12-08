@@ -179,26 +179,6 @@ public:
 using Message = CommonMessage<bt_message>;
 using ConstMessage = CommonMessage<const bt_message>;
 
-namespace internal {
-
-struct MessageTypeDescr
-{
-    using Const = ConstMessage;
-    using NonConst = Message;
-};
-
-template <>
-struct TypeDescr<Message> : public MessageTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstMessage> : public MessageTypeDescr
-{
-};
-
-} /* namespace internal */
-
 template <typename LibObjT>
 class CommonStreamBeginningMessage final : public CommonMessage<LibObjT>
 {
@@ -280,26 +260,6 @@ public:
 
 using StreamBeginningMessage = CommonStreamBeginningMessage<bt_message>;
 using ConstStreamBeginningMessage = CommonStreamBeginningMessage<const bt_message>;
-
-namespace internal {
-
-struct StreamBeginningMessageTypeDescr
-{
-    using Const = ConstStreamBeginningMessage;
-    using NonConst = StreamBeginningMessage;
-};
-
-template <>
-struct TypeDescr<StreamBeginningMessage> : public StreamBeginningMessageTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstStreamBeginningMessage> : public StreamBeginningMessageTypeDescr
-{
-};
-
-} /* namespace internal */
 
 template <typename LibObjT>
 class CommonStreamEndMessage final : public CommonMessage<LibObjT>
@@ -383,26 +343,6 @@ public:
 using StreamEndMessage = CommonStreamEndMessage<bt_message>;
 using ConstStreamEndMessage = CommonStreamEndMessage<const bt_message>;
 
-namespace internal {
-
-struct StreamEndMessageTypeDescr
-{
-    using Const = ConstStreamEndMessage;
-    using NonConst = StreamEndMessage;
-};
-
-template <>
-struct TypeDescr<StreamEndMessage> : public StreamEndMessageTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstStreamEndMessage> : public StreamEndMessageTypeDescr
-{
-};
-
-} /* namespace internal */
-
 template <typename LibObjT>
 class CommonPacketBeginningMessage final : public CommonMessage<LibObjT>
 {
@@ -470,26 +410,6 @@ public:
 
 using PacketBeginningMessage = CommonPacketBeginningMessage<bt_message>;
 using ConstPacketBeginningMessage = CommonPacketBeginningMessage<const bt_message>;
-
-namespace internal {
-
-struct PacketBeginningMessageTypeDescr
-{
-    using Const = ConstPacketBeginningMessage;
-    using NonConst = PacketBeginningMessage;
-};
-
-template <>
-struct TypeDescr<PacketBeginningMessage> : public PacketBeginningMessageTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstPacketBeginningMessage> : public PacketBeginningMessageTypeDescr
-{
-};
-
-} /* namespace internal */
 
 template <typename LibObjT>
 class CommonPacketEndMessage final : public CommonMessage<LibObjT>
@@ -559,26 +479,6 @@ public:
 using PacketEndMessage = CommonPacketEndMessage<bt_message>;
 using ConstPacketEndMessage = CommonPacketEndMessage<const bt_message>;
 
-namespace internal {
-
-struct PacketEndMessageTypeDescr
-{
-    using Const = ConstPacketEndMessage;
-    using NonConst = PacketEndMessage;
-};
-
-template <>
-struct TypeDescr<PacketEndMessage> : public PacketEndMessageTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstPacketEndMessage> : public PacketEndMessageTypeDescr
-{
-};
-
-} /* namespace internal */
-
 template <typename LibObjT>
 class CommonEventMessage final : public CommonMessage<LibObjT>
 {
@@ -644,26 +544,6 @@ public:
 
 using EventMessage = CommonEventMessage<bt_message>;
 using ConstEventMessage = CommonEventMessage<const bt_message>;
-
-namespace internal {
-
-struct EventMessageTypeDescr
-{
-    using Const = ConstEventMessage;
-    using NonConst = EventMessage;
-};
-
-template <>
-struct TypeDescr<EventMessage> : public EventMessageTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstEventMessage> : public EventMessageTypeDescr
-{
-};
-
-} /* namespace internal */
 
 template <typename LibObjT>
 class CommonDiscardedEventsMessage final : public CommonMessage<LibObjT>
@@ -762,26 +642,6 @@ public:
 using DiscardedEventsMessage = CommonDiscardedEventsMessage<bt_message>;
 using ConstDiscardedEventsMessage = CommonDiscardedEventsMessage<const bt_message>;
 
-namespace internal {
-
-struct DiscardedEventsMessageTypeDescr
-{
-    using Const = ConstDiscardedEventsMessage;
-    using NonConst = DiscardedEventsMessage;
-};
-
-template <>
-struct TypeDescr<DiscardedEventsMessage> : public DiscardedEventsMessageTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstDiscardedEventsMessage> : public DiscardedEventsMessageTypeDescr
-{
-};
-
-} /* namespace internal */
-
 template <typename LibObjT>
 class CommonDiscardedPacketsMessage final : public CommonMessage<LibObjT>
 {
@@ -879,26 +739,6 @@ public:
 using DiscardedPacketsMessage = CommonDiscardedPacketsMessage<bt_message>;
 using ConstDiscardedPacketsMessage = CommonDiscardedPacketsMessage<const bt_message>;
 
-namespace internal {
-
-struct DiscardedPacketsMessageTypeDescr
-{
-    using Const = ConstDiscardedPacketsMessage;
-    using NonConst = DiscardedPacketsMessage;
-};
-
-template <>
-struct TypeDescr<DiscardedPacketsMessage> : public DiscardedPacketsMessageTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstDiscardedPacketsMessage> : public DiscardedPacketsMessageTypeDescr
-{
-};
-
-} /* namespace internal */
-
 template <typename LibObjT>
 class CommonMessageIteratorInactivityMessage final : public CommonMessage<LibObjT>
 {
@@ -952,28 +792,6 @@ public:
 using MessageIteratorInactivityMessage = CommonMessageIteratorInactivityMessage<bt_message>;
 using ConstMessageIteratorInactivityMessage =
     CommonMessageIteratorInactivityMessage<const bt_message>;
-
-namespace internal {
-
-struct MessageIteratorInactivityMessageTypeDescr
-{
-    using Const = ConstMessageIteratorInactivityMessage;
-    using NonConst = MessageIteratorInactivityMessage;
-};
-
-template <>
-struct TypeDescr<MessageIteratorInactivityMessage> :
-    public MessageIteratorInactivityMessageTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstMessageIteratorInactivityMessage> :
-    public MessageIteratorInactivityMessageTypeDescr
-{
-};
-
-} /* namespace internal */
 
 template <typename LibObjT>
 CommonStreamBeginningMessage<LibObjT> CommonMessage<LibObjT>::asStreamBeginning() const noexcept

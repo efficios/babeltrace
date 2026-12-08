@@ -338,26 +338,6 @@ public:
 using ClockClass = CommonClockClass<bt_clock_class>;
 using ConstClockClass = CommonClockClass<const bt_clock_class>;
 
-namespace internal {
-
-struct ClockClassTypeDescr
-{
-    using Const = ConstClockClass;
-    using NonConst = ClockClass;
-};
-
-template <>
-struct TypeDescr<ClockClass> : public ClockClassTypeDescr
-{
-};
-
-template <>
-struct TypeDescr<ConstClockClass> : public ClockClassTypeDescr
-{
-};
-
-} /* namespace internal */
-
 class ClockOriginView final
 {
 public:

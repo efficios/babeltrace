@@ -888,33 +888,6 @@ libbabeltrace2 type is as such:
   using ConstTaco = CommonTaco<const bt_taco>;
   @endcode
 
-- There's an internal type descriptor:
-
-  @code{.cpp}
-  namespace internal {
-
-  struct TacoTypeDescr
-  {
-      using Const = ConstTaco;
-      using NonConst = Taco;
-  };
-
-  template <>
-  struct TypeDescr<Taco> : public TacoTypeDescr
-  {
-  };
-
-  template <>
-  struct TypeDescr<ConstTaco> : public TacoTypeDescr
-  {
-  };
-
-  } /* namespace internal */
-  @endcode
-
-  This makes those types work with bt2::AddConst, bt2::AddConstT,
-  bt2::RemoveConst, and bt2::RemoveConstT.
-
 Also make sure to add a <code>%bt2::wrap()</code> overload in
 cpp-common/bt2/wrap.hpp.
 
