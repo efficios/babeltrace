@@ -213,29 +213,6 @@ struct TypeDescr<ConstMessage> : public MessageTypeDescr
 {
 };
 
-template <typename LibObjT>
-struct CommonStreamBeginningMessageSpec;
-
-/* Functions specific to mutable stream beginning messages */
-template <>
-struct CommonStreamBeginningMessageSpec<bt_message> final
-{
-    static bt_stream *stream(bt_message * const libObjPtr) noexcept
-    {
-        return bt_message_stream_beginning_borrow_stream(libObjPtr);
-    }
-};
-
-/* Functions specific to constant stream beginning messages */
-template <>
-struct CommonStreamBeginningMessageSpec<const bt_message> final
-{
-    static const bt_stream *stream(const bt_message * const libObjPtr) noexcept
-    {
-        return bt_message_stream_beginning_borrow_stream_const(libObjPtr);
-    }
-};
-
 } /* namespace internal */
 
 template <typename LibObjT>
@@ -276,8 +253,11 @@ public:
 
     _Stream stream() const noexcept
     {
-        return _Stream {
-            internal::CommonStreamBeginningMessageSpec<LibObjT>::stream(this->libObjPtr())};
+        if constexpr (std::is_const_v<LibObjT>) {
+            return _Stream {bt_message_stream_beginning_borrow_stream_const(this->libObjPtr())};
+        } else {
+            return _Stream {bt_message_stream_beginning_borrow_stream(this->libObjPtr())};
+        }
     }
 
     OptionalBorrowedObject<ConstClockClass> streamClassDefaultClockClass() const noexcept
@@ -335,29 +315,6 @@ struct TypeDescr<ConstStreamBeginningMessage> : public StreamBeginningMessageTyp
 {
 };
 
-template <typename LibObjT>
-struct CommonStreamEndMessageSpec;
-
-/* Functions specific to mutable stream end messages */
-template <>
-struct CommonStreamEndMessageSpec<bt_message> final
-{
-    static bt_stream *stream(bt_message * const libObjPtr) noexcept
-    {
-        return bt_message_stream_end_borrow_stream(libObjPtr);
-    }
-};
-
-/* Functions specific to constant stream end messages */
-template <>
-struct CommonStreamEndMessageSpec<const bt_message> final
-{
-    static const bt_stream *stream(const bt_message * const libObjPtr) noexcept
-    {
-        return bt_message_stream_end_borrow_stream_const(libObjPtr);
-    }
-};
-
 } /* namespace internal */
 
 template <typename LibObjT>
@@ -398,7 +355,11 @@ public:
 
     _Stream stream() const noexcept
     {
-        return _Stream {internal::CommonStreamEndMessageSpec<LibObjT>::stream(this->libObjPtr())};
+        if constexpr (std::is_const_v<LibObjT>) {
+            return _Stream {bt_message_stream_end_borrow_stream_const(this->libObjPtr())};
+        } else {
+            return _Stream {bt_message_stream_end_borrow_stream(this->libObjPtr())};
+        }
     }
 
     OptionalBorrowedObject<ConstClockClass> streamClassDefaultClockClass() const noexcept
@@ -456,29 +417,6 @@ struct TypeDescr<ConstStreamEndMessage> : public StreamEndMessageTypeDescr
 {
 };
 
-template <typename LibObjT>
-struct CommonPacketBeginningMessageSpec;
-
-/* Functions specific to mutable packet beginning messages */
-template <>
-struct CommonPacketBeginningMessageSpec<bt_message> final
-{
-    static bt_packet *packet(bt_message * const libObjPtr) noexcept
-    {
-        return bt_message_packet_beginning_borrow_packet(libObjPtr);
-    }
-};
-
-/* Functions specific to constant packet beginning messages */
-template <>
-struct CommonPacketBeginningMessageSpec<const bt_message> final
-{
-    static const bt_packet *packet(const bt_message * const libObjPtr) noexcept
-    {
-        return bt_message_packet_beginning_borrow_packet_const(libObjPtr);
-    }
-};
-
 } /* namespace internal */
 
 template <typename LibObjT>
@@ -519,8 +457,11 @@ public:
 
     _Packet packet() const noexcept
     {
-        return _Packet {
-            internal::CommonPacketBeginningMessageSpec<LibObjT>::packet(this->libObjPtr())};
+        if constexpr (std::is_const_v<LibObjT>) {
+            return _Packet {bt_message_packet_beginning_borrow_packet_const(this->libObjPtr())};
+        } else {
+            return _Packet {bt_message_packet_beginning_borrow_packet(this->libObjPtr())};
+        }
     }
 
     OptionalBorrowedObject<ConstClockClass> streamClassDefaultClockClass() const noexcept
@@ -573,29 +514,6 @@ struct TypeDescr<ConstPacketBeginningMessage> : public PacketBeginningMessageTyp
 {
 };
 
-template <typename LibObjT>
-struct CommonPacketEndMessageSpec;
-
-/* Functions specific to mutable packet end messages */
-template <>
-struct CommonPacketEndMessageSpec<bt_message> final
-{
-    static bt_packet *packet(bt_message * const libObjPtr) noexcept
-    {
-        return bt_message_packet_end_borrow_packet(libObjPtr);
-    }
-};
-
-/* Functions specific to constant packet end messages */
-template <>
-struct CommonPacketEndMessageSpec<const bt_message> final
-{
-    static const bt_packet *packet(const bt_message * const libObjPtr) noexcept
-    {
-        return bt_message_packet_end_borrow_packet_const(libObjPtr);
-    }
-};
-
 } /* namespace internal */
 
 template <typename LibObjT>
@@ -636,7 +554,11 @@ public:
 
     _Packet packet() const noexcept
     {
-        return _Packet {internal::CommonPacketEndMessageSpec<LibObjT>::packet(this->libObjPtr())};
+        if constexpr (std::is_const_v<LibObjT>) {
+            return _Packet {bt_message_packet_end_borrow_packet_const(this->libObjPtr())};
+        } else {
+            return _Packet {bt_message_packet_end_borrow_packet(this->libObjPtr())};
+        }
     }
 
     OptionalBorrowedObject<ConstClockClass> streamClassDefaultClockClass() const noexcept
@@ -689,29 +611,6 @@ struct TypeDescr<ConstPacketEndMessage> : public PacketEndMessageTypeDescr
 {
 };
 
-template <typename LibObjT>
-struct CommonEventMessageSpec;
-
-/* Functions specific to mutable event messages */
-template <>
-struct CommonEventMessageSpec<bt_message> final
-{
-    static bt_event *event(bt_message * const libObjPtr) noexcept
-    {
-        return bt_message_event_borrow_event(libObjPtr);
-    }
-};
-
-/* Functions specific to constant event messages */
-template <>
-struct CommonEventMessageSpec<const bt_message> final
-{
-    static const bt_event *event(const bt_message * const libObjPtr) noexcept
-    {
-        return bt_message_event_borrow_event_const(libObjPtr);
-    }
-};
-
 } /* namespace internal */
 
 template <typename LibObjT>
@@ -751,7 +650,11 @@ public:
 
     _Event event() const noexcept
     {
-        return _Event {internal::CommonEventMessageSpec<LibObjT>::event(this->libObjPtr())};
+        if constexpr (std::is_const_v<LibObjT>) {
+            return _Event {bt_message_event_borrow_event_const(this->libObjPtr())};
+        } else {
+            return _Event {bt_message_event_borrow_event(this->libObjPtr())};
+        }
     }
 
     OptionalBorrowedObject<ConstClockClass> streamClassDefaultClockClass() const noexcept
@@ -794,29 +697,6 @@ struct TypeDescr<ConstEventMessage> : public EventMessageTypeDescr
 {
 };
 
-template <typename LibObjT>
-struct CommonDiscardedEventsMessageSpec;
-
-/* Functions specific to mutable discarded events messages */
-template <>
-struct CommonDiscardedEventsMessageSpec<bt_message> final
-{
-    static bt_stream *stream(bt_message * const libObjPtr) noexcept
-    {
-        return bt_message_discarded_events_borrow_stream(libObjPtr);
-    }
-};
-
-/* Functions specific to constant discarded events messages */
-template <>
-struct CommonDiscardedEventsMessageSpec<const bt_message> final
-{
-    static const bt_stream *stream(const bt_message * const libObjPtr) noexcept
-    {
-        return bt_message_discarded_events_borrow_stream_const(libObjPtr);
-    }
-};
-
 } /* namespace internal */
 
 template <typename LibObjT>
@@ -857,8 +737,11 @@ public:
 
     _Stream stream() const noexcept
     {
-        return _Stream {
-            internal::CommonDiscardedEventsMessageSpec<LibObjT>::stream(this->libObjPtr())};
+        if constexpr (std::is_const_v<LibObjT>) {
+            return _Stream {bt_message_discarded_events_borrow_stream_const(this->libObjPtr())};
+        } else {
+            return _Stream {bt_message_discarded_events_borrow_stream(this->libObjPtr())};
+        }
     }
 
     OptionalBorrowedObject<ConstClockClass> streamClassDefaultClockClass() const noexcept
@@ -931,29 +814,6 @@ struct TypeDescr<ConstDiscardedEventsMessage> : public DiscardedEventsMessageTyp
 {
 };
 
-template <typename LibObjT>
-struct CommonDiscardedPacketsMessageSpec;
-
-/* Functions specific to mutable discarded packets messages */
-template <>
-struct CommonDiscardedPacketsMessageSpec<bt_message> final
-{
-    static bt_stream *stream(bt_message * const libObjPtr) noexcept
-    {
-        return bt_message_discarded_packets_borrow_stream(libObjPtr);
-    }
-};
-
-/* Functions specific to constant discarded packets messages */
-template <>
-struct CommonDiscardedPacketsMessageSpec<const bt_message> final
-{
-    static const bt_stream *stream(const bt_message * const libObjPtr) noexcept
-    {
-        return bt_message_discarded_packets_borrow_stream_const(libObjPtr);
-    }
-};
-
 } /* namespace internal */
 
 template <typename LibObjT>
@@ -994,8 +854,11 @@ public:
 
     _Stream stream() const noexcept
     {
-        return _Stream {
-            internal::CommonDiscardedPacketsMessageSpec<LibObjT>::stream(this->libObjPtr())};
+        if constexpr (std::is_const_v<LibObjT>) {
+            return _Stream {bt_message_discarded_packets_borrow_stream_const(this->libObjPtr())};
+        } else {
+            return _Stream {bt_message_discarded_packets_borrow_stream(this->libObjPtr())};
+        }
     }
 
     OptionalBorrowedObject<ConstClockClass> streamClassDefaultClockClass() const noexcept
