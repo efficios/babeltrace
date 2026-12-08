@@ -8,6 +8,7 @@
 #define BABELTRACE_CPP_COMMON_BT2_INTEGER_RANGE_SET_HPP
 
 #include <cstdint>
+#include <functional>
 #include <type_traits>
 
 #include <babeltrace2/babeltrace.h>
@@ -20,85 +21,6 @@
 #include "shared-object.hpp"
 
 namespace bt2 {
-namespace internal {
-
-template <typename LibObjT>
-struct CommonIntegerRangeSetSpec;
-
-/* Functions specific to unsigned integer range sets */
-template <>
-struct CommonIntegerRangeSetSpec<const bt_integer_range_set_unsigned> final
-{
-    static std::uint64_t length(const bt_integer_range_set_unsigned * const libRangePtr) noexcept
-    {
-        return bt_integer_range_set_get_range_count(
-            bt_integer_range_set_unsigned_as_range_set_const(libRangePtr));
-    }
-
-    static const bt_integer_range_unsigned *
-    rangeByIndex(const bt_integer_range_set_unsigned * const libRangePtr,
-                 const std::uint64_t index) noexcept
-    {
-        return bt_integer_range_set_unsigned_borrow_range_by_index_const(libRangePtr, index);
-    }
-
-    static bool isEqual(const bt_integer_range_set_unsigned * const libRangePtrA,
-                        const bt_integer_range_set_unsigned * const libRangePtrB) noexcept
-    {
-        return static_cast<bool>(
-            bt_integer_range_set_unsigned_is_equal(libRangePtrA, libRangePtrB));
-    }
-
-    static bt_integer_range_set_add_range_status
-    addRange(bt_integer_range_set_unsigned * const libRangePtr, const std::uint64_t lower,
-             const std::uint64_t upper) noexcept
-    {
-        return bt_integer_range_set_unsigned_add_range(libRangePtr, lower, upper);
-    }
-
-    static bt_integer_range_set_unsigned *create() noexcept
-    {
-        return bt_integer_range_set_unsigned_create();
-    }
-};
-
-/* Functions specific to signed integer range sets */
-template <>
-struct CommonIntegerRangeSetSpec<const bt_integer_range_set_signed> final
-{
-    static std::uint64_t length(const bt_integer_range_set_signed * const libRangePtr) noexcept
-    {
-        return bt_integer_range_set_get_range_count(
-            bt_integer_range_set_signed_as_range_set_const(libRangePtr));
-    }
-
-    static const bt_integer_range_signed *
-    rangeByIndex(const bt_integer_range_set_signed * const libRangePtr,
-                 const std::uint64_t index) noexcept
-    {
-        return bt_integer_range_set_signed_borrow_range_by_index_const(libRangePtr, index);
-    }
-
-    static bool isEqual(const bt_integer_range_set_signed * const libRangePtrA,
-                        const bt_integer_range_set_signed * const libRangePtrB) noexcept
-    {
-        return static_cast<bool>(bt_integer_range_set_signed_is_equal(libRangePtrA, libRangePtrB));
-    }
-
-    static bt_integer_range_set_add_range_status
-    addRange(bt_integer_range_set_signed * const libRangePtr, const std::int64_t lower,
-             const std::int64_t upper) noexcept
-    {
-        return bt_integer_range_set_signed_add_range(libRangePtr, lower, upper);
-    }
-
-    static bt_integer_range_set_signed *create() noexcept
-    {
-        return bt_integer_range_set_signed_create();
-    }
-};
-
-} /* namespace internal */
 
 template <typename LibObjT>
 class CommonIntegerRangeSet final : public BorrowedObject<LibObjT>
@@ -106,7 +28,6 @@ class CommonIntegerRangeSet final : public BorrowedObject<LibObjT>
 private:
     using typename BorrowedObject<LibObjT>::_ThisBorrowedObject;
     using _ConstLibObjT = std::add_const_t<LibObjT>;
-    using _Spec = internal::CommonIntegerRangeSetSpec<_ConstLibObjT>;
 
     static constexpr auto _isUnsigned =
         std::is_same_v<_ConstLibObjT, const bt_integer_range_set_unsigned>;
@@ -133,8 +54,7 @@ public:
     using Shared = SharedObject<CommonIntegerRangeSet, LibObjT, _getRefFunc, _putRefFunc>;
 
     using Range =
-        std::conditional_t<std::is_same_v<_ConstLibObjT, const bt_integer_range_set_unsigned>,
-                           ConstUnsignedIntegerRange, ConstSignedIntegerRange>;
+        std::conditional_t<_isUnsigned, ConstUnsignedIntegerRange, ConstSignedIntegerRange>;
 
     using Value = typename Range::Value;
     using Iterator = BorrowedObjectIterator<CommonIntegerRangeSet>;
@@ -146,7 +66,13 @@ public:
 
     static Shared create()
     {
-        const auto libObjPtr = _Spec::create();
+        const auto libObjPtr = std::invoke([] {
+            if constexpr (_isUnsigned) {
+                return bt_integer_range_set_unsigned_create();
+            } else {
+                return bt_integer_range_set_signed_create();
+            }
+        });
 
         internal::validateCreatedObjPtr(libObjPtr);
         return CommonIntegerRangeSet::Shared::createWithoutRef(libObjPtr);
@@ -173,7 +99,13 @@ public:
     template <typename OtherLibObjT>
     bool operator==(const CommonIntegerRangeSet<OtherLibObjT> other) const noexcept
     {
-        return _Spec::isEqual(this->libObjPtr(), other.libObjPtr());
+        if constexpr (_isUnsigned) {
+            return static_cast<bool>(
+                bt_integer_range_set_unsigned_is_equal(this->libObjPtr(), other.libObjPtr()));
+        } else {
+            return static_cast<bool>(
+                bt_integer_range_set_signed_is_equal(this->libObjPtr(), other.libObjPtr()));
+        }
     }
 
     template <typename OtherLibObjT>
@@ -188,8 +120,15 @@ public:
             !std::is_const_v<LibObjT>,
             "Not available with `bt2::ConstUnsignedIntegerRangeSet` or `bt2::ConstSignedIntegerRangeSet`.");
 
-        if (_Spec::addRange(this->libObjPtr(), lower, upper) ==
-            BT_INTEGER_RANGE_SET_ADD_RANGE_STATUS_MEMORY_ERROR) {
+        const auto status = std::invoke([&] {
+            if constexpr (_isUnsigned) {
+                return bt_integer_range_set_unsigned_add_range(this->libObjPtr(), lower, upper);
+            } else {
+                return bt_integer_range_set_signed_add_range(this->libObjPtr(), lower, upper);
+            }
+        });
+
+        if (status == BT_INTEGER_RANGE_SET_ADD_RANGE_STATUS_MEMORY_ERROR) {
             throw MemoryError {};
         }
 
@@ -198,12 +137,24 @@ public:
 
     std::uint64_t length() const noexcept
     {
-        return _Spec::length(this->libObjPtr());
+        if constexpr (_isUnsigned) {
+            return bt_integer_range_set_get_range_count(
+                bt_integer_range_set_unsigned_as_range_set_const(this->libObjPtr()));
+        } else {
+            return bt_integer_range_set_get_range_count(
+                bt_integer_range_set_signed_as_range_set_const(this->libObjPtr()));
+        }
     }
 
     Range operator[](const std::uint64_t index) const noexcept
     {
-        return Range {_Spec::rangeByIndex(this->libObjPtr(), index)};
+        if constexpr (_isUnsigned) {
+            return Range {bt_integer_range_set_unsigned_borrow_range_by_index_const(
+                this->libObjPtr(), index)};
+        } else {
+            return Range {
+                bt_integer_range_set_signed_borrow_range_by_index_const(this->libObjPtr(), index)};
+        }
     }
 
     Iterator begin() const noexcept
