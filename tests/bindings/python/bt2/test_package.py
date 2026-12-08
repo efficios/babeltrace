@@ -185,6 +185,7 @@ import pytest
         "PluginProviderVersion",
         "PluginSet",
         "PluginVersion",
+        "PortConst",
         "PrivateQueryExecutor",
         "QueryExecutor",
         "RealField",

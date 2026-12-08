@@ -22,6 +22,7 @@ del os
 
 from bt2.mip import get_maximal_mip_version, get_greatest_operative_mip_version
 from bt2.port import (
+    PortConst,
     InputPortConst,
     OutputPortConst,
     UserComponentInputPort,

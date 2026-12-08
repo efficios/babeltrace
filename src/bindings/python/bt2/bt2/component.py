@@ -135,7 +135,7 @@ class _PortIterator(typing.Iterator[str]):
         return name
 
 
-_PortPyCls = typing.TypeVar("_PortPyCls", bound=bt2_port._PortConst)
+_PortPyCls = typing.TypeVar("_PortPyCls", bound=bt2_port.PortConst)
 
 
 class _ComponentPorts(typing.Mapping[str, _PortPyCls]):

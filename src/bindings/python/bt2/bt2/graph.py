@@ -182,7 +182,7 @@ class Graph(bt2_object._SharedObject):
     def add_port_added_listener(
         self,
         listener: typing.Callable[
-            [bt2_component.ComponentConst, bt2_port._PortConst], None
+            [bt2_component.ComponentConst, bt2_port.PortConst], None
         ],
     ):
         if not callable(listener):

@@ -35,7 +35,7 @@ def _create_self_from_ptr_and_get_ref(ptr, port_type):
     return cls._create_from_ptr_and_get_ref(ptr)
 
 
-class _PortConst(bt2_object._SharedObject):
+class PortConst(bt2_object._SharedObject):
     @classmethod
     def _get_ref(cls, ptr):
         return native_bt.port_get_ref(cls._as_port_ptr(ptr))
@@ -62,15 +62,15 @@ class _PortConst(bt2_object._SharedObject):
         return self.connection is not None
 
 
-class InputPortConst(_PortConst):
+class InputPortConst(PortConst):
     _as_port_ptr = staticmethod(native_bt.port_input_as_port_const)
 
 
-class OutputPortConst(_PortConst):
+class OutputPortConst(PortConst):
     _as_port_ptr = staticmethod(native_bt.port_output_as_port_const)
 
 
-class _UserComponentPort(_PortConst):
+class _UserComponentPort(PortConst):
     @classmethod
     def _as_port_ptr(cls, ptr):
         return native_bt.self_component_port_as_port(cls._as_self_port_ptr(ptr))
