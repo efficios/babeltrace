@@ -25,7 +25,7 @@ class Comp;
 
 class MsgIter final : public bt2::UserMessageIterator<MsgIter, Comp>
 {
-    friend bt2::UserMessageIterator<MsgIter, Comp>;
+    friend UserMessageIterator;
 
 private:
     /* Comparator for `_mHeap` with its own logger */

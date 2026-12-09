@@ -24,7 +24,7 @@ namespace bt2pretty {
 
 class Comp final : public bt2::UserSinkComponent<Comp>
 {
-    friend bt2::UserSinkComponent<Comp>;
+    friend UserComponent;
 
 public:
     static constexpr auto name = "pretty";

@@ -444,21 +444,17 @@ private:
     PyObjUP _mPyObj;
 };
 
-class SrcComp;
-
-using SrcCompBase = bt2::UserSourceComponent<SrcComp, MsgIter<SrcComp>, PyObject, PyObject>;
-
 /*
  * Python source component.
  */
-class SrcComp final : public SrcCompBase
+class SrcComp final : public bt2::UserSourceComponent<SrcComp, MsgIter<SrcComp>, PyObject, PyObject>
 {
-    friend SrcCompBase;
+    friend UserComponent;
 
 public:
     explicit SrcComp(const bt2::SelfSourceComponent selfComp, const bt2::ConstMapValue params,
                      PyObject * const initData)
-        : SrcCompBase {selfComp, "BT2-NATIVE/SRC"},
+        : UserComponent {selfComp, "BT2-NATIVE/SRC"},
           _mCompPyObj {selfComp, params, initData, this->_mLogger}
     {
     }
@@ -494,21 +490,17 @@ private:
     CompPyObj<bt2::SelfSourceComponent> _mCompPyObj;
 };
 
-class FltComp;
-
-using FltCompBase = bt2::UserFilterComponent<FltComp, MsgIter<FltComp>, PyObject, PyObject>;
-
 /*
  * Python filter component.
  */
-class FltComp final : public FltCompBase
+class FltComp final : public bt2::UserFilterComponent<FltComp, MsgIter<FltComp>, PyObject, PyObject>
 {
-    friend FltCompBase;
+    friend UserComponent;
 
 public:
     explicit FltComp(const bt2::SelfFilterComponent selfComp, const bt2::ConstMapValue params,
                      PyObject * const initData)
-        : FltCompBase {selfComp, "BT2-NATIVE/FLT"},
+        : UserComponent {selfComp, "BT2-NATIVE/FLT"},
           _mCompPyObj {selfComp, params, initData, this->_mLogger}
     {
     }
@@ -550,21 +542,17 @@ private:
     CompPyObj<bt2::SelfFilterComponent> _mCompPyObj;
 };
 
-class SinkComp;
-
-using SinkCompBase = bt2::UserSinkComponent<SinkComp, PyObject, PyObject>;
-
 /*
  * Python sink component.
  */
-class SinkComp final : public SinkCompBase
+class SinkComp final : public bt2::UserSinkComponent<SinkComp, PyObject, PyObject>
 {
-    friend SinkCompBase;
+    friend UserComponent;
 
 public:
     explicit SinkComp(const bt2::SelfSinkComponent selfComp, const bt2::ConstMapValue params,
                       PyObject * const initData)
-        : SinkCompBase {selfComp, "BT2-NATIVE/SINK"},
+        : UserComponent {selfComp, "BT2-NATIVE/SINK"},
           _mCompPyObj {selfComp, params, initData, this->_mLogger}
     {
     }

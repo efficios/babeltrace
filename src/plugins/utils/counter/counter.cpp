@@ -26,7 +26,7 @@ bt_param_validation_map_value_entry_descr counterParams[] = {
 } /* namespace */
 
 Counter::Counter(const bt2::SelfSinkComponent selfComp, const bt2::ConstMapValue params, void *)
-    : bt2::UserSinkComponent<Counter> {selfComp, "PLUGIN/SINK.UTILS.COUNTER"}
+    : UserComponent {selfComp, "PLUGIN/SINK.UTILS.COUNTER"}
 {
     BT_CPPLOGI("Initializing component.");
 

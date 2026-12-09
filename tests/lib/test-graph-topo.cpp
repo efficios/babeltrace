@@ -103,7 +103,7 @@ public:
     explicit TestSourceMsgIter(const bt2::SelfMessageIterator self,
                                const bt2::SelfMessageIteratorConfiguration,
                                const bt2::SelfComponentOutputPort)
-        : bt2::UserMessageIterator<TestSourceMsgIter, TestSource> {self, "TEST-SRC-MSG-ITER"}
+        : UserMessageIterator {self, "TEST-SRC-MSG-ITER"}
     {
     }
 
@@ -119,7 +119,7 @@ public:
     static constexpr const char *name = "test-source";
 
     explicit TestSource(const bt2::SelfSourceComponent selfComp, bt2::ConstMapValue, void *)
-        : bt2::UserSourceComponent<TestSource, TestSourceMsgIter> {selfComp, "TEST-SRC"}
+        : UserComponent {selfComp, "TEST-SRC"}
     {
         this->_addOutputPort("out");
     }
@@ -150,7 +150,7 @@ public:
     static constexpr const char *name = "test-sink";
 
     explicit TestSink(const bt2::SelfSinkComponent selfComp, bt2::ConstMapValue, void *)
-        : bt2::UserSinkComponent<TestSink> {selfComp, "TEST-SINK"}
+        : UserComponent {selfComp, "TEST-SINK"}
     {
         this->_addInputPort("in");
     }

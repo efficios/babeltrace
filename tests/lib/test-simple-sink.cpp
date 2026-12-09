@@ -63,7 +63,7 @@ public:
     explicit DummySourceMsgIter(const bt2::SelfMessageIterator self,
                                 const bt2::SelfMessageIteratorConfiguration,
                                 const bt2::SelfComponentOutputPort)
-        : bt2::UserMessageIterator<DummySourceMsgIter, DummySource> {self, "DUMMY-SRC-MSG-ITER"}
+        : UserMessageIterator {self, "DUMMY-SRC-MSG-ITER"}
     {
     }
 
@@ -78,7 +78,7 @@ public:
     static constexpr auto name = "dummy-source";
 
     explicit DummySource(const bt2::SelfSourceComponent self, bt2::ConstMapValue, void *)
-        : bt2::UserSourceComponent<DummySource, DummySourceMsgIter> {self, "DUMMY-SRC"}
+        : UserComponent {self, "DUMMY-SRC"}
     {
         this->_addOutputPort("out");
     }

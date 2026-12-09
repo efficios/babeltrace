@@ -29,7 +29,7 @@ class Comp;
 
 class MsgIter final : public bt2::UserMessageIterator<MsgIter, Comp>
 {
-    friend bt2::UserMessageIterator<MsgIter, Comp>;
+    friend UserMessageIterator;
 
 private:
     enum class _State

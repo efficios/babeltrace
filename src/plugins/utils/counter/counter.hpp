@@ -17,7 +17,7 @@ namespace bt2counter {
 
 class Counter final : public bt2::UserSinkComponent<Counter>
 {
-    friend bt2::UserSinkComponent<Counter>;
+    friend UserComponent;
 
 public:
     explicit Counter(bt2::SelfSinkComponent selfComp, bt2::ConstMapValue params, void *);

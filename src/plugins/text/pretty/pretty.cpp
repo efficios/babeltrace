@@ -422,7 +422,7 @@ constexpr const char *inPortName = "in";
 } /* namespace */
 
 Comp::Comp(const bt2::SelfSinkComponent selfComp, const bt2::ConstMapValue params, void *)
-    : bt2::UserSinkComponent<Comp> {selfComp, "PLUGIN/SINK.TEXT.PRETTY"},
+    : UserComponent {selfComp, "PLUGIN/SINK.TEXT.PRETTY"},
 
       /*
      * Open the output file (if any) before binding `_mOut` so color

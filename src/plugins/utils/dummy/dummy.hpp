@@ -14,7 +14,7 @@ namespace bt2dummy {
 
 class Comp final : public bt2::UserSinkComponent<Comp>
 {
-    friend bt2::UserSinkComponent<Comp>;
+    friend UserComponent;
 
 public:
     explicit Comp(bt2::SelfSinkComponent selfComp, bt2::ConstMapValue params, void *);

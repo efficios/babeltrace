@@ -44,7 +44,7 @@ enum class TsFmtType
 class Comp final : public bt2::UserFilterComponent<Comp, MsgIter>
 {
     friend class MsgIter;
-    friend bt2::UserFilterComponent<Comp, MsgIter>;
+    friend UserComponent;
 
 public:
     explicit Comp(bt2::SelfFilterComponent selfComp, bt2::ConstMapValue params, void *);

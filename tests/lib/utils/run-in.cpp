@@ -39,7 +39,7 @@ public:
     explicit RunInSourceMsgIter(const bt2::SelfMessageIterator self,
                                 bt2::SelfMessageIteratorConfiguration,
                                 const bt2::SelfComponentOutputPort port)
-        : bt2::UserMessageIterator<RunInSourceMsgIter, RunInSource> {self, "RUN-IN-SRC-MSG-ITER"},
+        : UserMessageIterator {self, "RUN-IN-SRC-MSG-ITER"},
           _mRunIn {&port.data<RunIn>()},
           _mSelf {self}
     {
@@ -64,8 +64,7 @@ public:
 
     explicit RunInSource(const bt2::SelfSourceComponent self, bt2::ConstMapValue,
                          RunIn * const runIn)
-        : bt2::UserSourceComponent<RunInSource, RunInSourceMsgIter, RunIn, RunIn> {self,
-                                                                                   "RUN-IN-SRC"},
+        : UserComponent {self, "RUN-IN-SRC"},
           _mRunIn {runIn}
     {
         this->_addOutputPort("out", *runIn);
@@ -93,7 +92,7 @@ public:
     static constexpr auto name = "run-in-sink";
 
     explicit RunInSink(const bt2::SelfSinkComponent self, bt2::ConstMapValue, void *)
-        : bt2::UserSinkComponent<RunInSink> {self, "RUN-IN-SINK"}
+        : UserComponent {self, "RUN-IN-SINK"}
     {
         this->_addInputPort("in");
     }

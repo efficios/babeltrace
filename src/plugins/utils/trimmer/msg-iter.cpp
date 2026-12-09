@@ -27,7 +27,7 @@ namespace bt2trimmer {
 
 MsgIter::MsgIter(const bt2::SelfMessageIterator selfMsgIter,
                  const bt2::SelfMessageIteratorConfiguration config, bt2::SelfComponentOutputPort)
-    : bt2::UserMessageIterator<MsgIter, Comp> {selfMsgIter, "MSG-ITER"},
+    : UserMessageIterator {selfMsgIter, "MSG-ITER"},
       _mUpstreamMsgIter {
           this->_createMessageIterator(this->_component()._inputPorts()[Comp::_inPortName])},
       _mBegin {this->_component()._mBegin},
