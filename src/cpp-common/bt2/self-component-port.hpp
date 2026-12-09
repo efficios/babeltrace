@@ -55,10 +55,6 @@ public:
     SelfComponent(SelfFilterComponent other) noexcept;
     SelfComponent(SelfSinkComponent other) noexcept;
 
-    SelfComponent operator=(SelfSourceComponent other) noexcept;
-    SelfComponent operator=(SelfFilterComponent other) noexcept;
-    SelfComponent operator=(SelfSinkComponent other) noexcept;
-
     ConstComponent asConstComponent() const noexcept
     {
         return ConstComponent {bt_self_component_as_component(this->libObjPtr())};
@@ -423,24 +419,6 @@ inline SelfComponent::SelfComponent(const SelfFilterComponent other) noexcept
 inline SelfComponent::SelfComponent(const SelfSinkComponent other) noexcept
     : SelfComponent {other.libObjPtr()}
 {
-}
-
-inline SelfComponent SelfComponent::operator=(const SelfSourceComponent other) noexcept
-{
-    *this = SelfComponent {other.libObjPtr()};
-    return *this;
-}
-
-inline SelfComponent SelfComponent::operator=(const SelfFilterComponent other) noexcept
-{
-    *this = SelfComponent {other.libObjPtr()};
-    return *this;
-}
-
-inline SelfComponent SelfComponent::operator=(const SelfSinkComponent other) noexcept
-{
-    *this = SelfComponent {other.libObjPtr()};
-    return *this;
 }
 
 template <typename LibSelfCompPortT, typename LibPortT>

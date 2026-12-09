@@ -71,19 +71,6 @@ public:
         const CommonSinkComponentClass<const bt_component_class_sink> other) noexcept;
     CommonComponentClass(const CommonSinkComponentClass<bt_component_class_sink> other) noexcept;
 
-    CommonComponentClass
-    operator=(CommonSourceComponentClass<const bt_component_class_source> other) noexcept;
-    CommonComponentClass
-    operator=(CommonSourceComponentClass<bt_component_class_source> other) noexcept;
-    CommonComponentClass
-    operator=(CommonFilterComponentClass<const bt_component_class_filter> other) noexcept;
-    CommonComponentClass
-    operator=(CommonFilterComponentClass<bt_component_class_filter> other) noexcept;
-    CommonComponentClass
-    operator=(CommonSinkComponentClass<const bt_component_class_sink> other) noexcept;
-    CommonComponentClass
-    operator=(CommonSinkComponentClass<bt_component_class_sink> other) noexcept;
-
     bool isSource() const noexcept
     {
         return static_cast<bool>(bt_component_class_is_source(this->libObjPtr()));
@@ -183,24 +170,6 @@ CommonComponentClass<LibObjT>::CommonComponentClass(
 {
 }
 
-template <typename LibObjT>
-CommonComponentClass<LibObjT> CommonComponentClass<LibObjT>::operator=(
-    const CommonSourceComponentClass<const bt_component_class_source> other) noexcept
-{
-    BorrowedObject<LibObjT>::operator=(ConstComponentClass {
-        bt_component_class_source_as_component_class_const(other.libObjPtr())});
-    return *this;
-}
-
-template <typename LibObjT>
-CommonComponentClass<LibObjT> CommonComponentClass<LibObjT>::operator=(
-    const CommonSourceComponentClass<bt_component_class_source> other) noexcept
-{
-    BorrowedObject<LibObjT>::operator=(
-        ComponentClass {bt_component_class_source_as_component_class(other.libObjPtr())});
-    return *this;
-}
-
 using SourceComponentClass = CommonSourceComponentClass<bt_component_class_source>;
 using ConstSourceComponentClass = CommonSourceComponentClass<const bt_component_class_source>;
 
@@ -269,24 +238,6 @@ CommonComponentClass<LibObjT>::CommonComponentClass(
 {
 }
 
-template <typename LibObjT>
-CommonComponentClass<LibObjT> CommonComponentClass<LibObjT>::operator=(
-    const CommonFilterComponentClass<const bt_component_class_filter> other) noexcept
-{
-    BorrowedObject<LibObjT>::operator=(ConstComponentClass {
-        bt_component_class_filter_as_component_class_const(other.libObjPtr())});
-    return *this;
-}
-
-template <typename LibObjT>
-CommonComponentClass<LibObjT> CommonComponentClass<LibObjT>::operator=(
-    const CommonFilterComponentClass<bt_component_class_filter> other) noexcept
-{
-    BorrowedObject<LibObjT>::operator=(
-        ComponentClass {bt_component_class_filter_as_component_class(other.libObjPtr())});
-    return *this;
-}
-
 using FilterComponentClass = CommonFilterComponentClass<bt_component_class_filter>;
 using ConstFilterComponentClass = CommonFilterComponentClass<const bt_component_class_filter>;
 
@@ -352,24 +303,6 @@ CommonComponentClass<LibObjT>::CommonComponentClass(
     const CommonSinkComponentClass<bt_component_class_sink> other) noexcept
     : _ThisBorrowedObject {bt_component_class_sink_as_component_class(other.libObjPtr())}
 {
-}
-
-template <typename LibObjT>
-CommonComponentClass<LibObjT> CommonComponentClass<LibObjT>::operator=(
-    const CommonSinkComponentClass<const bt_component_class_sink> other) noexcept
-{
-    BorrowedObject<LibObjT>::operator=(
-        ConstComponentClass {bt_component_class_sink_as_component_class_const(other.libObjPtr())});
-    return *this;
-}
-
-template <typename LibObjT>
-CommonComponentClass<LibObjT> CommonComponentClass<LibObjT>::operator=(
-    const CommonSinkComponentClass<bt_component_class_sink> other) noexcept
-{
-    BorrowedObject<LibObjT>::operator=(
-        ComponentClass {bt_component_class_sink_as_component_class(other.libObjPtr())});
-    return *this;
 }
 
 using SinkComponentClass = CommonSinkComponentClass<bt_component_class_sink>;

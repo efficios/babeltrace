@@ -61,10 +61,6 @@ public:
     ConstComponent(ConstFilterComponent other) noexcept;
     ConstComponent(ConstSinkComponent other) noexcept;
 
-    ConstComponent operator=(ConstSourceComponent other) noexcept;
-    ConstComponent operator=(ConstFilterComponent other) noexcept;
-    ConstComponent operator=(ConstSinkComponent other) noexcept;
-
     bool isSource() const noexcept
     {
         return static_cast<bool>(bt_component_is_source(this->libObjPtr()));
@@ -269,24 +265,6 @@ inline ConstComponent::ConstComponent(const ConstFilterComponent other) noexcept
 inline ConstComponent::ConstComponent(const ConstSinkComponent other) noexcept
     : ConstComponent {other.libObjPtr()}
 {
-}
-
-inline ConstComponent ConstComponent::operator=(const ConstSourceComponent other) noexcept
-{
-    *this = ConstComponent {other.libObjPtr()};
-    return *this;
-}
-
-inline ConstComponent ConstComponent::operator=(const ConstFilterComponent other) noexcept
-{
-    *this = ConstComponent {other.libObjPtr()};
-    return *this;
-}
-
-inline ConstComponent ConstComponent::operator=(const ConstSinkComponent other) noexcept
-{
-    *this = ConstComponent {other.libObjPtr()};
-    return *this;
 }
 
 template <typename LibObjT>
