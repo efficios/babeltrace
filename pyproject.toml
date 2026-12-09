@@ -31,6 +31,8 @@ select = [
     "UP032",
     # redundant `open()` modes
     "UP015",
+    # unnecessary `str()`, `bytes()`, `int()`, etc. calls
+    "UP018",
 ]
 # E501: line too long
 ignore = ["E501"]

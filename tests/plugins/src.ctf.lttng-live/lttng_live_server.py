@@ -1079,7 +1079,7 @@ def _split_metadata_sections(
             while metadata_sections[metadata_section_idx].is_empty:
                 sections.append(
                     _LttngMetadataStreamSection(
-                        metadata_sections[metadata_section_idx].timestamp, bytes()
+                        metadata_sections[metadata_section_idx].timestamp, b""
                     )
                 )
                 metadata_section_idx += 1
@@ -1702,7 +1702,7 @@ class _LttngLiveViewerSession:
         if stream_state.tracing_session_state.has_new_metadata:
             status = _LttngLiveViewerGetDataStreamPacketDataReply.Status.ERROR
             return _LttngLiveViewerGetDataStreamPacketDataReply(
-                status, bytes(), True, False
+                status, b"", True, False
             )
 
         if self._max_query_data_response_size:
@@ -1736,7 +1736,7 @@ class _LttngLiveViewerSession:
 
         if metadata_stream_state.all_data_is_sent:
             status = _LttngLiveViewerGetMetadataStreamDataContentReply.Status.NO_NEW
-            return _LttngLiveViewerGetMetadataStreamDataContentReply(status, bytes())
+            return _LttngLiveViewerGetMetadataStreamDataContentReply(status, b"")
 
         metadata_stream_state.all_data_is_sent = True
         status = _LttngLiveViewerGetMetadataStreamDataContentReply.Status.OK
@@ -1943,7 +1943,7 @@ class LttngLiveServer:
         return self.session_urls[session_name]
 
     def _recv_command(self):
-        data = bytes()
+        data = b""
 
         while True:
             _logger.info("Waiting for viewer command.")
