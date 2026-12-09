@@ -61,6 +61,14 @@ using DepStructField = DepType<LibObjT, StructureField, ConstStructureField>;
 
 } /* namespace internal */
 
+/*
+ * Wraps an event.
+ *
+ * Template for:
+ *
+ * • `Event`
+ * • `ConstEvent`
+ */
 template <typename LibObjT>
 class CommonEvent final : public BorrowedObject<LibObjT>
 {
@@ -78,6 +86,9 @@ public:
     {
     }
 
+    /*
+     * Builds a `ConstEvent` from an `Event`.
+     */
     template <typename OtherLibObjT>
     CommonEvent(const CommonEvent<OtherLibObjT> event) noexcept
         : BorrowedObject<LibObjT> {event}
@@ -142,6 +153,14 @@ public:
 using Event = CommonEvent<bt_event>;
 using ConstEvent = CommonEvent<const bt_event>;
 
+/*
+ * Wraps a packet.
+ *
+ * Template for:
+ *
+ * • `Packet`
+ * • `ConstPacket`
+ */
 template <typename LibObjT>
 class CommonPacket final : public BorrowedObject<LibObjT>
 {
@@ -157,6 +176,9 @@ public:
     {
     }
 
+    /*
+     * Builds a `ConstPacket` from a `Packet`.
+     */
     template <typename OtherLibObjT>
     CommonPacket(const CommonPacket<OtherLibObjT> packet) noexcept
         : BorrowedObject<LibObjT> {packet}
@@ -185,6 +207,14 @@ public:
 using Packet = CommonPacket<bt_packet>;
 using ConstPacket = CommonPacket<const bt_packet>;
 
+/*
+ * Wraps a stream.
+ *
+ * Template for:
+ *
+ * • `Stream`
+ * • `ConstStream`
+ */
 template <typename LibObjT>
 class CommonStream final : public BorrowedObject<LibObjT>
 {
@@ -203,6 +233,9 @@ public:
     {
     }
 
+    /*
+     * Builds a `ConstStream` from a `Stream`.
+     */
     template <typename OtherLibObjT>
     CommonStream(const CommonStream<OtherLibObjT> stream) noexcept
         : BorrowedObject<LibObjT> {stream}
@@ -277,6 +310,14 @@ public:
 using Stream = CommonStream<bt_stream>;
 using ConstStream = CommonStream<const bt_stream>;
 
+/*
+ * Wraps a trace.
+ *
+ * Template for:
+ *
+ * • `Trace`
+ * • `ConstTrace`
+ */
 template <typename LibObjT>
 class CommonTrace final : public BorrowedObject<LibObjT>
 {
@@ -301,6 +342,9 @@ public:
     {
     }
 
+    /*
+     * Builds a `ConstTrace` from a `Trace`.
+     */
     template <typename OtherLibObjT>
     CommonTrace(const CommonTrace<OtherLibObjT> trace) noexcept
         : BorrowedObject<LibObjT> {trace}
@@ -510,6 +554,14 @@ WISE_ENUM_CLASS(EventClassLogLevel,
 
 BT_DIAG_POP
 
+/*
+ * Wraps an event class.
+ *
+ * Template for:
+ *
+ * • `EventClass`
+ * • `ConstEventClass`
+ */
 template <typename LibObjT>
 class CommonEventClass final : public BorrowedObject<LibObjT>
 {
@@ -529,6 +581,9 @@ public:
     {
     }
 
+    /*
+     * Builds a `ConstEventClass` from an `EventClass`.
+     */
     template <typename OtherLibObjT>
     CommonEventClass(const CommonEventClass<OtherLibObjT> eventClass) noexcept
         : BorrowedObject<LibObjT> {eventClass}
@@ -705,6 +760,14 @@ public:
 using EventClass = CommonEventClass<bt_event_class>;
 using ConstEventClass = CommonEventClass<const bt_event_class>;
 
+/*
+ * Wraps a stream class.
+ *
+ * Template for:
+ *
+ * • `StreamClass`
+ * • `ConstStreamClass`
+ */
 template <typename LibObjT>
 class CommonStreamClass final : public BorrowedObject<LibObjT>
 {
@@ -729,6 +792,9 @@ public:
     {
     }
 
+    /*
+     * Builds a `ConstStreamClass` from a `StreamClass`.
+     */
     template <typename OtherLibObjT>
     CommonStreamClass(const CommonStreamClass<OtherLibObjT> streamClass) noexcept
         : BorrowedObject<LibObjT> {streamClass}
@@ -1048,6 +1114,14 @@ public:
 using StreamClass = CommonStreamClass<bt_stream_class>;
 using ConstStreamClass = CommonStreamClass<const bt_stream_class>;
 
+/*
+ * Wraps a trace class.
+ *
+ * Template for:
+ *
+ * • `TraceClass`
+ * • `ConstTraceClass`
+ */
 template <typename LibObjT>
 class CommonTraceClass final : public BorrowedObject<LibObjT>
 {
@@ -1065,6 +1139,9 @@ public:
     {
     }
 
+    /*
+     * Builds a `ConstTraceClass` from a `TraceClass`.
+     */
     template <typename OtherLibObjT>
     CommonTraceClass(const CommonTraceClass<OtherLibObjT> traceClass) noexcept
         : BorrowedObject<LibObjT> {traceClass}
