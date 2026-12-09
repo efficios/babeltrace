@@ -874,6 +874,9 @@ To create a C++ component class:
    amongst bt2::UserSourceComponent, bt2::UserFilterComponent, or
    bt2::UserSinkComponent.
 
+   Those are alias templates of bt2::UserComponent, which defines all
+   the base members.
+
    The template parameters when inheriting are:
 
    <table>
@@ -920,20 +923,17 @@ To create a C++ component class:
 
         <dl>
           <dt>bt2::UserSourceComponent
-          <dd>A bt2::SelfSourceComponent parameter, which it needs to
-              forward to the base
-              bt2::UserSourceComponent::UserSourceComponent().
+          <dd>A bt2::SelfSourceComponent parameter.
 
           <dt>bt2::UserFilterComponent
-          <dd>A bt2::SelfFilterComponent parameter, which it needs to
-              forward to the base
-              bt2::UserFilterComponent::UserFilterComponent().
+          <dd>A bt2::SelfFilterComponent parameter.
 
           <dt>bt2::UserSinkComponent
-          <dd>A bt2::SelfSinkComponent parameter, which it needs to
-              forward to the base
-              bt2::UserSinkComponent::UserSinkComponent().
+          <dd>A bt2::SelfSinkComponent parameter.
         </dl>
+
+        Your constructor needs to forward this parameter to the base
+        bt2::UserComponent::UserComponent().
 
      -# A bt2::ConstValue parameter (the initialization parameters).
 
@@ -993,8 +993,8 @@ To create a C++ component class:
        <code>_graphIsConfigured()</code> method.
 
    Within the methods of your component class, you may call protected base
-   methods such as bt2::UserSourceComponent::_addOutputPort() and
-   bt2::UserSinkComponent::_createMessageIterator().
+   methods such as bt2::UserComponent::_addOutputPort() and
+   bt2::UserComponent::_createMessageIterator().
 
    The wrapped self component pointer is always available with
    bt2::UserComponent::_selfComp().

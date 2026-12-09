@@ -43,13 +43,29 @@ class UserMessageIterator;
 
 /*!
 @brief
-    Base class of any user component class.
+    Base class of any user component class
+    \bt_p{UserComponentT} (CRTP).
 
-See the specific #UserSourceComponent,
-#UserFilterComponent, and #UserSinkComponent.
+Don't inherit this class template directly: inherit
+#UserSourceComponent, #UserFilterComponent, or #UserSinkComponent.
 
+See the
+\ref common-cpp-bt2-comp-cls-dev-usage "C++ component class development usage"
+to learn about the requirements of this base class.
+
+@tparam UserComponentT
+    Your component class (CRTP).
 @tparam SelfCompT
-    Self component wrapper type.
+    Self component wrapper type, which selects the type of
+    your component class.
+@tparam UserMessageIteratorT
+    @parblock
+    <strong>Source or filter component class</strong>:
+    your message iterator class, which must
+    inherit #UserMessageIterator.
+
+    <strong>Sink component class</strong>: \c void.
+    @endparblock
 @tparam InitDataT
     Type of the initialization data of which your constructor
     parameter points to.
@@ -57,12 +73,29 @@ See the specific #UserSourceComponent,
     Type of the query data of which your query method
     parameter points to.
 */
-template <typename SelfCompT, typename InitDataT, typename QueryDataT>
+template <typename UserComponentT, typename SelfCompT, typename UserMessageIteratorT,
+          typename InitDataT, typename QueryDataT>
 class UserComponent
 {
     /* Give a related message iterator access to this logger */
     template <typename, typename>
     friend class UserMessageIterator;
+
+private:
+    static constexpr auto _isSource = std::is_same_v<SelfCompT, SelfSourceComponent>;
+    static constexpr auto _isFilter = std::is_same_v<SelfCompT, SelfFilterComponent>;
+    static constexpr auto _isSink = std::is_same_v<SelfCompT, SelfSinkComponent>;
+
+    static_assert(_isSource || _isFilter || _isSink,
+                  "`SelfCompT` is a specific self component wrapper type.");
+
+    static_assert(!_isSink || std::is_void_v<UserMessageIteratorT>,
+                  "`UserMessageIteratorT` is `void` for a sink component class");
+
+    static_assert(_isSink ||
+                      std::is_base_of_v<UserMessageIterator<UserMessageIteratorT, UserComponentT>,
+                                        UserMessageIteratorT>,
+                  "`UserMessageIteratorT` inherits `UserMessageIterator`");
 
 public:
     /*!
@@ -77,16 +110,74 @@ public:
     */
     using QueryData = QueryDataT;
 
+    /*!
+    Your message iterator class (\c void for a sink component class).
+    */
+    using MessageIterator = UserMessageIteratorT;
+
     /// Default description (overridable).
     static constexpr auto description = nullptr;
 
     /// Default help text (overridable).
     static constexpr auto help = nullptr;
 
+    /*!
+    @brief
+        Type enumerator of this component class.
+
+    @returns
+        Type enumerator of this component class.
+    */
+    static constexpr ComponentClassType type() noexcept
+    {
+        return _isSource ? ComponentClassType::Source :
+               _isFilter ? ComponentClassType::Filter :
+                           ComponentClassType::Sink;
+    }
+
+    static Value::Shared query(const SelfComponentClass selfCompCls,
+                               const PrivateQueryExecutor privQueryExec,
+                               const bt2c::CStringView obj, const ConstValue params,
+                               QueryDataT * const data)
+    {
+        return UserComponentT::_query(selfCompCls, privQueryExec, obj, params, data);
+    }
+
+    static void getSupportedMipVersions(const SelfComponentClass selfCompCls,
+                                        const ConstMapValue params, InitDataT * const initData,
+                                        const LoggingLevel loggingLevel,
+                                        const UnsignedIntegerRangeSet ranges)
+    {
+        UserComponentT::_getSupportedMipVersions(selfCompCls, params, initData, loggingLevel,
+                                                 ranges);
+    }
+
+    void inputPortConnected(const SelfComponentInputPort inputPort,
+                            const ConstOutputPort outputPort)
+    {
+        this->_userObj()._inputPortConnected(inputPort, outputPort);
+    }
+
+    void outputPortConnected(const SelfComponentOutputPort outputPort,
+                             const ConstInputPort inputPort)
+    {
+        this->_userObj()._outputPortConnected(outputPort, inputPort);
+    }
+
+    void graphIsConfigured()
+    {
+        this->_userObj()._graphIsConfigured();
+    }
+
+    bool consume()
+    {
+        return this->_userObj()._consume();
+    }
+
 protected:
     /*!
     @brief
-        Base constructor.
+        Protected constructor.
 
     @param[in] selfComp
         Self component wrapper.
@@ -172,6 +263,60 @@ protected:
 
     /*!
     @brief
+        Override to implement the “input port connected”
+        method of this component class
+        (filter or sink component class only).
+
+    Yours may throw:
+
+    - #Error
+    - #MemoryError
+
+    @param[in] inputPort
+        Input port.
+    @param[in] outputPort
+        Output port.
+    */
+    void _inputPortConnected(SelfComponentInputPort inputPort __attribute__((unused)),
+                             ConstOutputPort outputPort __attribute__((unused)))
+    {
+    }
+
+    /*!
+    @brief
+        Override to implement the “output port connected”
+        method of this component class
+        (source or filter component class only).
+
+    Yours may throw:
+
+    - #Error
+    - #MemoryError
+
+    @param[in] outputPort
+        Output port.
+    @param[in] inputPort
+        Input port.
+    */
+    void _outputPortConnected(SelfComponentOutputPort outputPort __attribute__((unused)),
+                              ConstInputPort inputPort __attribute__((unused)))
+    {
+    }
+
+    /*!
+    @brief
+        Override to implement the “graph is configured”
+        method of this component class
+        (sink component class only).
+
+    You may now throw anything.
+    */
+    void _graphIsConfigured()
+    {
+    }
+
+    /*!
+    @brief
         Name of this component.
 
     @returns
@@ -250,6 +395,131 @@ protected:
 
     /*!
     @brief
+        Forwards to
+        <code>bt_self_component_filter_add_input_port()</code> or
+        <code>bt_self_component_sink_add_input_port()</code>
+        for this component
+        (filter or sink component class only).
+
+    @param[in] name
+        Input port name.
+    @param[in] data
+        Custom port data.
+
+    @returns
+        Created port.
+    */
+    template <typename DataT>
+    SelfComponentInputPort _addInputPort(const bt2c::CStringView name, DataT& data)
+    {
+        return _mSelfComp.addInputPort(name, data);
+    }
+
+    /*!
+    @brief
+        Forwards to
+        <code>bt_self_component_filter_add_input_port()</code> or
+        <code>bt_self_component_sink_add_input_port()</code>
+        for this component
+        (filter or sink component class only).
+
+    @param[in] name
+        Input port name.
+
+    @returns
+        Created port.
+    */
+    SelfComponentInputPort _addInputPort(const bt2c::CStringView name)
+    {
+        return _mSelfComp.addInputPort(name);
+    }
+
+    /*!
+    @brief
+        Input ports
+        (filter or sink component class only).
+
+    @returns
+        Input ports.
+    */
+    auto _inputPorts() noexcept
+    {
+        return _mSelfComp.inputPorts();
+    }
+
+    /*!
+    @brief
+        Forwards to
+        <code>bt_self_component_source_add_output_port()</code> or
+        <code>bt_self_component_filter_add_output_port()</code>
+        for this component
+        (source or filter component class only).
+
+    @param[in] name
+        Output port name.
+    @param[in] data
+        Custom port data.
+
+    @returns
+        Created port.
+    */
+    template <typename DataT>
+    SelfComponentOutputPort _addOutputPort(const bt2c::CStringView name, DataT& data)
+    {
+        return _mSelfComp.addOutputPort(name, data);
+    }
+
+    /*!
+    @brief
+        Forwards to
+        <code>bt_self_component_source_add_output_port()</code> or
+        <code>bt_self_component_filter_add_output_port()</code>
+        for this component
+        (source or filter component class only).
+
+    @param[in] name
+        Output port name.
+
+    @returns
+        Created port.
+    */
+    SelfComponentOutputPort _addOutputPort(const bt2c::CStringView name)
+    {
+        return _mSelfComp.addOutputPort(name);
+    }
+
+    /*!
+    @brief
+        Output ports
+        (source or filter component class only).
+
+    @returns
+        Output ports.
+    */
+    auto _outputPorts() noexcept
+    {
+        return _mSelfComp.outputPorts();
+    }
+
+    /*!
+    @brief
+        Creates a message iterator on the input port \bt_p{port}
+        from this component
+        (sink component class only).
+
+    @param[in] port
+        Input port on which to create the message iterator.
+
+    @returns
+        Created message iterator.
+    */
+    bt2::MessageIterator::Shared _createMessageIterator(const SelfComponentInputPort port)
+    {
+        return _mSelfComp.createMessageIterator(port);
+    }
+
+    /*!
+    @brief
         Dedicated logger.
 
     Because it's named <code>%_mLogger</code>,
@@ -264,6 +534,11 @@ protected:
     bt2c::Logger _mLogger;
 
 private:
+    UserComponentT& _userObj() noexcept
+    {
+        return static_cast<UserComponentT&>(*this);
+    }
+
     SelfCompT _mSelfComp;
 };
 
@@ -280,7 +555,7 @@ to learn about the requirements of this base class.
     Your component class (CRTP).
 @tparam UserMessageIteratorT
     Your message iterator class.
-    which must inherit #UserMessageIterator.
+    which must inherit bt2::UserMessageIterator.
 @tparam InitDataT
     Type of the initialization data of which your constructor
     parameter points to.
@@ -290,140 +565,8 @@ to learn about the requirements of this base class.
 */
 template <typename UserComponentT, typename UserMessageIteratorT, typename InitDataT = void,
           typename QueryDataT = void>
-class UserSourceComponent : public UserComponent<SelfSourceComponent, InitDataT, QueryDataT>
-{
-    static_assert(std::is_base_of_v<UserMessageIterator<UserMessageIteratorT, UserComponentT>,
-                                    UserMessageIteratorT>,
-                  "`UserMessageIteratorT` inherits `UserMessageIterator`");
-
-public:
-    /// Your message iterator class.
-    using MessageIterator = UserMessageIteratorT;
-
-protected:
-    /// Output port container type.
-    using _OutputPorts = SelfSourceComponent::OutputPorts;
-
-    /*!
-    @brief
-        Protected constructor.
-
-    @param[in] selfComp
-        Self source component wrapper.
-    @param[in] logTag
-        Tag prefix of the provided logger.
-    */
-    explicit UserSourceComponent(const SelfSourceComponent selfComp, const std::string& logTag)
-        : UserComponent<SelfSourceComponent, InitDataT, QueryDataT> {selfComp, logTag}
-    {
-    }
-
-public:
-    /*!
-    @brief
-        Type enumerator of this component class.
-
-    @returns
-        Type enumerator of this component class.
-    */
-    static constexpr ComponentClassType type() noexcept
-    {
-        return ComponentClassType::Source;
-    }
-
-    static Value::Shared query(const SelfComponentClass selfCompCls,
-                               const PrivateQueryExecutor privQueryExec,
-                               const bt2c::CStringView obj, const ConstValue params,
-                               QueryDataT * const data)
-    {
-        return UserComponentT::_query(selfCompCls, privQueryExec, obj, params, data);
-    }
-
-    static void getSupportedMipVersions(const SelfComponentClass selfCompCls,
-                                        const ConstMapValue params, InitDataT * const initData,
-                                        const LoggingLevel loggingLevel,
-                                        const UnsignedIntegerRangeSet ranges)
-    {
-        UserComponentT::_getSupportedMipVersions(selfCompCls, params, initData, loggingLevel,
-                                                 ranges);
-    }
-
-    void outputPortConnected(const SelfComponentOutputPort outputPort,
-                             const ConstInputPort inputPort)
-    {
-        static_cast<UserComponentT&>(*this)._outputPortConnected(outputPort, inputPort);
-    }
-
-protected:
-    /*!
-    @brief
-        Override to implement the “output port connected”
-        method of this component class.
-
-    Yours may throw:
-
-    - #Error
-    - #MemoryError
-
-    @param[in] outputPort
-        Output port.
-    @param[in] inputPort
-        Input port.
-    */
-    void _outputPortConnected(SelfComponentOutputPort outputPort __attribute__((unused)),
-                              ConstInputPort inputPort __attribute__((unused)))
-    {
-    }
-
-    /*!
-    @brief
-        Forwards to
-        <code>bt_self_component_source_add_output_port()</code>
-        for this component.
-
-    @param[in] name
-        Output port name.
-    @param[in] data
-        Custom port data.
-
-    @returns
-        Created port.
-    */
-    template <typename DataT>
-    _OutputPorts::Port _addOutputPort(const bt2c::CStringView name, DataT& data)
-    {
-        return this->_selfComp().addOutputPort(name, data);
-    }
-
-    /*!
-    @brief
-        Forwards to
-        <code>bt_self_component_source_add_output_port()</code>
-        for this component.
-
-    @param[in] name
-        Output port name.
-
-    @returns
-        Created port.
-    */
-    _OutputPorts::Port _addOutputPort(const bt2c::CStringView name)
-    {
-        return this->_selfComp().addOutputPort(name);
-    }
-
-    /*!
-    @brief
-        Output ports.
-
-    @returns
-        Output ports.
-    */
-    _OutputPorts _outputPorts() noexcept
-    {
-        return this->_selfComp().outputPorts();
-    }
-};
+using UserSourceComponent =
+    UserComponent<UserComponentT, SelfSourceComponent, UserMessageIteratorT, InitDataT, QueryDataT>;
 
 /*!
 @brief
@@ -438,7 +581,7 @@ to learn about the requirements of this base class.
     Your component class (CRTP).
 @tparam UserMessageIteratorT
     Your message iterator class.
-    which must inherit #UserMessageIterator.
+    which must inherit bt2::UserMessageIterator.
 @tparam InitDataT
     Type of the initialization data of which your constructor
     parameter points to.
@@ -448,218 +591,8 @@ to learn about the requirements of this base class.
 */
 template <typename UserComponentT, typename UserMessageIteratorT, typename InitDataT = void,
           typename QueryDataT = void>
-class UserFilterComponent : public UserComponent<SelfFilterComponent, InitDataT, QueryDataT>
-{
-    static_assert(std::is_base_of_v<UserMessageIterator<UserMessageIteratorT, UserComponentT>,
-                                    UserMessageIteratorT>,
-                  "`UserMessageIteratorT` inherits `UserMessageIterator`");
-
-public:
-    /// Your message iterator class.
-    using MessageIterator = UserMessageIteratorT;
-
-protected:
-    /// Input port container type.
-    using _InputPorts = SelfFilterComponent::InputPorts;
-
-    /// Output port container type.
-    using _OutputPorts = SelfFilterComponent::OutputPorts;
-
-    /*!
-    @brief
-        Protected constructor.
-
-    @param[in] selfComp
-        Self filter component wrapper.
-    @param[in] logTag
-        Tag prefix of the provided logger.
-    */
-    explicit UserFilterComponent(const SelfFilterComponent selfComp, const std::string& logTag)
-        : UserComponent<SelfFilterComponent, InitDataT, QueryDataT> {selfComp, logTag}
-    {
-    }
-
-public:
-    /*!
-    @brief
-        Type enumerator of this component class.
-
-    @returns
-        Type enumerator of this component class.
-    */
-    static constexpr ComponentClassType type() noexcept
-    {
-        return ComponentClassType::Filter;
-    }
-
-    static Value::Shared query(const SelfComponentClass selfCompCls,
-                               const PrivateQueryExecutor privQueryExec,
-                               const bt2c::CStringView obj, const ConstValue params,
-                               QueryDataT * const data)
-    {
-        return UserComponentT::_query(selfCompCls, privQueryExec, obj, params, data);
-    }
-
-    static void getSupportedMipVersions(const SelfComponentClass selfCompCls,
-                                        const ConstMapValue params, InitDataT * const initData,
-                                        const LoggingLevel loggingLevel,
-                                        const UnsignedIntegerRangeSet ranges)
-    {
-        UserComponentT::_getSupportedMipVersions(selfCompCls, params, initData, loggingLevel,
-                                                 ranges);
-    }
-
-    void inputPortConnected(const SelfComponentInputPort inputPort,
-                            const ConstOutputPort outputPort)
-    {
-        static_cast<UserComponentT&>(*this)._inputPortConnected(inputPort, outputPort);
-    }
-
-    void outputPortConnected(const SelfComponentOutputPort outputPort,
-                             const ConstInputPort inputPort)
-    {
-        static_cast<UserComponentT&>(*this)._outputPortConnected(outputPort, inputPort);
-    }
-
-protected:
-    /*!
-    @brief
-        Override to implement the “input port connected”
-        method of this component class.
-
-    Yours may throw:
-
-    - #Error
-    - #MemoryError
-
-    @param[in] inputPort
-        Input port.
-    @param[in] outputPort
-        Output port.
-    */
-    void _inputPortConnected(SelfComponentInputPort inputPort __attribute__((unused)),
-                             ConstOutputPort outputPort __attribute__((unused)))
-    {
-    }
-
-    /*!
-    @brief
-        Override to implement the “output port connected”
-        method of this component class.
-
-    Yours may throw:
-
-    - #Error
-    - #MemoryError
-
-    @param[in] outputPort
-        Output port.
-    @param[in] inputPort
-        Input port.
-    */
-    void _outputPortConnected(SelfComponentOutputPort outputPort __attribute__((unused)),
-                              ConstInputPort inputPort __attribute__((unused)))
-    {
-    }
-
-    /*!
-    @brief
-        Forwards to
-        <code>bt_self_component_filter_add_input_port()</code>
-        for this component.
-
-    @param[in] name
-        Input port name.
-    @param[in] data
-        Custom port data.
-
-    @returns
-        Created port.
-    */
-    template <typename DataT>
-    _InputPorts::Port _addInputPort(const bt2c::CStringView name, DataT& data)
-    {
-        return this->_selfComp().addInputPort(name, data);
-    }
-
-    /*!
-    @brief
-        Forwards to
-        <code>bt_self_component_filter_add_input_port()</code>
-        for this component.
-
-    @param[in] name
-        Input port name.
-
-    @returns
-        Created port.
-    */
-    _InputPorts::Port _addInputPort(const bt2c::CStringView name)
-    {
-        return this->_selfComp().addInputPort(name);
-    }
-
-    /*!
-    @brief
-        Input ports.
-
-    @returns
-        Input ports.
-    */
-    _InputPorts _inputPorts() noexcept
-    {
-        return this->_selfComp().inputPorts();
-    }
-
-    /*!
-    @brief
-        Forwards to
-        <code>bt_self_component_filter_add_output_port()</code>
-        for this component.
-
-    @param[in] name
-        Output port name.
-    @param[in] data
-        Custom port data.
-
-    @returns
-        Created port.
-    */
-    template <typename DataT>
-    _OutputPorts::Port _addOutputPort(const bt2c::CStringView name, DataT& data)
-    {
-        return this->_selfComp().addOutputPort(name, data);
-    }
-
-    /*!
-    @brief
-        Forwards to
-        <code>bt_self_component_filter_add_output_port()</code>
-        for this component.
-
-    @param[in] name
-        Output port name.
-
-    @returns
-        Created port.
-    */
-    _OutputPorts::Port _addOutputPort(const bt2c::CStringView name)
-    {
-        return this->_selfComp().addOutputPort(name);
-    }
-
-    /*!
-    @brief
-        Output ports.
-
-    @returns
-        Output ports.
-    */
-    _OutputPorts _outputPorts() noexcept
-    {
-        return this->_selfComp().outputPorts();
-    }
-};
+using UserFilterComponent =
+    UserComponent<UserComponentT, SelfFilterComponent, UserMessageIteratorT, InitDataT, QueryDataT>;
 
 /*!
 @brief
@@ -680,169 +613,8 @@ to learn about the requirements of this base class.
     parameter points to.
 */
 template <typename UserComponentT, typename InitDataT = void, typename QueryDataT = void>
-class UserSinkComponent : public UserComponent<SelfSinkComponent, InitDataT, QueryDataT>
-{
-protected:
-    /// Input port container type.
-    using _InputPorts = SelfSinkComponent::InputPorts;
-
-    /*!
-    @brief
-        Protected constructor.
-
-    @param[in] selfComp
-        Self sink component wrapper.
-    @param[in] logTag
-        Tag prefix of the provided logger.
-    */
-    explicit UserSinkComponent(const SelfSinkComponent selfComp, const std::string& logTag)
-        : UserComponent<SelfSinkComponent, InitDataT, QueryDataT> {selfComp, logTag}
-    {
-    }
-
-public:
-    /*!
-    @brief
-        Type enumerator of this component class.
-
-    @returns
-        Type enumerator of this component class.
-    */
-    static constexpr ComponentClassType type() noexcept
-    {
-        return ComponentClassType::Sink;
-    }
-
-    static Value::Shared query(const SelfComponentClass selfCompCls,
-                               const PrivateQueryExecutor privQueryExec,
-                               const bt2c::CStringView obj, const ConstValue params,
-                               QueryDataT * const data)
-    {
-        return UserComponentT::_query(selfCompCls, privQueryExec, obj, params, data);
-    }
-
-    static void getSupportedMipVersions(const SelfComponentClass selfCompCls,
-                                        const ConstMapValue params, InitDataT * const initData,
-                                        const LoggingLevel loggingLevel,
-                                        const UnsignedIntegerRangeSet ranges)
-    {
-        UserComponentT::_getSupportedMipVersions(selfCompCls, params, initData, loggingLevel,
-                                                 ranges);
-    }
-
-    void graphIsConfigured()
-    {
-        static_cast<UserComponentT&>(*this)._graphIsConfigured();
-    }
-
-    void inputPortConnected(const SelfComponentInputPort inputPort,
-                            const ConstOutputPort outputPort)
-    {
-        static_cast<UserComponentT&>(*this)._inputPortConnected(inputPort, outputPort);
-    }
-
-    bool consume()
-    {
-        return static_cast<UserComponentT&>(*this)._consume();
-    }
-
-protected:
-    /*!
-    @brief
-        Override to implement the “graph is configured”
-        method of this component class.
-
-    You may now throw anything.
-    */
-    void _graphIsConfigured()
-    {
-    }
-
-    /*!
-    @brief
-        Override to implement the “input port connected”
-        method of this component class.
-
-    Yours may throw:
-
-    - #Error
-    - #MemoryError
-
-    @param[in] inputPort
-        Input port.
-    @param[in] outputPort
-        Output port.
-    */
-    void _inputPortConnected(SelfComponentInputPort inputPort __attribute__((unused)),
-                             ConstOutputPort outputPort __attribute__((unused)))
-    {
-    }
-
-    /*!
-    @brief
-        Creates a message iterator on the input port \bt_p{port}
-        from this component.
-
-    @param[in] port
-        Input port on which to create the message iterator.
-
-    @returns
-        Created message iterator.
-    */
-    MessageIterator::Shared _createMessageIterator(const _InputPorts::Port port)
-    {
-        return this->_selfComp().createMessageIterator(port);
-    }
-
-    /*!
-    @brief
-        Forwards to
-        <code>bt_self_component_sink_add_input_port()</code>
-        for this component.
-
-    @param[in] name
-        Input port name.
-    @param[in] data
-        Custom port data.
-
-    @returns
-        Created port.
-    */
-    template <typename DataT>
-    _InputPorts::Port _addInputPort(const bt2c::CStringView name, DataT& data)
-    {
-        return this->_selfComp().addInputPort(name, data);
-    }
-
-    /*!
-    @brief
-        Forwards to
-        <code>bt_self_component_sink_add_input_port()</code>
-        for this component.
-
-    @param[in] name
-        Input port name.
-
-    @returns
-        Created port.
-    */
-    _InputPorts::Port _addInputPort(const bt2c::CStringView name)
-    {
-        return this->_selfComp().addInputPort(name);
-    }
-
-    /*!
-    @brief
-        Input ports.
-
-    @returns
-        Input ports.
-    */
-    _InputPorts _inputPorts() noexcept
-    {
-        return this->_selfComp().inputPorts();
-    }
-};
+using UserSinkComponent =
+    UserComponent<UserComponentT, SelfSinkComponent, void, InitDataT, QueryDataT>;
 
 /*!
 @brief
