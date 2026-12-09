@@ -665,18 +665,6 @@ public:
     {
     }
 
-    ConstEnumerationFieldClassMapping(const ConstEnumerationFieldClassMapping& mapping) noexcept
-        : _ThisBorrowedObject {mapping}
-    {
-    }
-
-    ConstEnumerationFieldClassMapping
-    operator=(const ConstEnumerationFieldClassMapping& mapping) noexcept
-    {
-        _ThisBorrowedObject::operator=(mapping);
-        return *this;
-    }
-
     RangeSet ranges() const noexcept
     {
         if constexpr (_isUnsigned) {
