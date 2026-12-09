@@ -2208,7 +2208,7 @@ class LttngLiveServerProcess:
     # Blocks until the server is ready to accept connections (port is
     # available).
     def start(self):
-        info_queue: "multiprocessing.Queue[Tuple[int, Dict[str, str]]]" = (
+        info_queue: multiprocessing.Queue[Tuple[int, Dict[str, str]]] = (
             multiprocessing.Queue()
         )
 

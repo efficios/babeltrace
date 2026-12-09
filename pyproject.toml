@@ -35,6 +35,8 @@ select = [
     "UP018",
     # extraneous parentheses
     "UP034",
+    # unnecessary quotes in type annotations
+    "UP037",
 ]
 # E501: line too long
 ignore = ["E501"]

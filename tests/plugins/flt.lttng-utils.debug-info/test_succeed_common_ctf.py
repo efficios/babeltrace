@@ -37,7 +37,7 @@ def test_compare_common_ctf(
     mip_version: int,
     debug_info_comp_cls: bt2.FilterComponentClassConst,
 ):
-    details_params: "btu.DetailsParams" = {
+    details_params: btu.DetailsParams = {
         # The component doesn't copy trace identifiers
         "with-uuid": False,
         "with-uid": False,
