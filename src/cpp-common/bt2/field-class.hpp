@@ -766,7 +766,7 @@ public:
     template <typename OtherLibObjT>
     CommonEnumerationFieldClass(
         const CommonEnumerationFieldClass<OtherLibObjT, MappingT> fc) noexcept
-        : CommonEnumerationFieldClass {fc}
+        : _ThisCommonBaseEnumerationFieldClass {fc}
     {
     }
 
