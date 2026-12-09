@@ -18,6 +18,7 @@
 #include "cpp-common/bt2c/c-string-view.hpp"
 #include "cpp-common/vendor/wise-enum/wise_enum.h"
 
+#include "borrowed-object-iterator.hpp"
 #include "borrowed-object.hpp"
 #include "component-class.hpp"
 #include "fmt-wise-enum.hpp" /* IWYU pragma: keep */
@@ -300,27 +301,7 @@ inline ConstMessageIteratorErrorCause ConstErrorCause::asMessageIterator() const
     return ConstMessageIteratorErrorCause {this->libObjPtr()};
 }
 
-class ConstErrorIterator;
-
-class ConstErrorCauseProxy final
-{
-    friend ConstErrorIterator;
-
-private:
-    explicit ConstErrorCauseProxy(const ConstErrorCause cause) noexcept
-        : _mCause {cause}
-    {
-    }
-
-public:
-    const ConstErrorCause *operator->() const noexcept
-    {
-        return &_mCause;
-    }
-
-private:
-    ConstErrorCause _mCause;
-};
+class ConstError;
 
 namespace internal {
 
@@ -360,24 +341,6 @@ public:
     {
         return ConstErrorCause {bt_error_borrow_cause_by_index(_libObjPtr(), index)};
     }
-
-    /*!
-    @brief
-        Iterator at the first cause of this error.
-
-    @returns
-        Iterator at the first cause of this error.
-    */
-    ConstErrorIterator begin() const noexcept;
-
-    /*!
-    @brief
-        Iterator \em after the last cause of this error.
-
-    @returns
-        Iterator \em after the last cause of this error.
-    */
-    ConstErrorIterator end() const noexcept;
 
 private:
     const bt_error *_libObjPtr() const noexcept
@@ -473,6 +436,30 @@ public:
         return _mLibError.release();
     }
 
+    /*!
+    @brief
+        Iterator at the first cause of this error.
+
+    @returns
+        Iterator at the first cause of this error.
+
+    @pre
+        This error exists.
+    */
+    BorrowedObjectIterator<ConstError> begin() const noexcept;
+
+    /*!
+    @brief
+        Iterator \em after the last cause of this error.
+
+    @returns
+        Iterator \em after the last cause of this error.
+
+    @pre
+        This error exists.
+    */
+    BorrowedObjectIterator<ConstError> end() const noexcept;
+
 private:
     struct _LibErrorDeleter final
     {
@@ -502,11 +489,13 @@ always wraps a valid error.
 You may build a #ConstError from a #UniqueConstError, borrowing its
 wrapped pointer.
 */
-class ConstError final : public internal::ErrorMixin<ConstError>
+class ConstError final :
+    public BorrowedObject<const bt_error>,
+    public internal::ErrorMixin<ConstError>
 {
 public:
-    /// libbabeltrace2 raw object pointer type.
-    using LibObjPtr = const bt_error *;
+    /// Cause iterator type.
+    using Iterator = BorrowedObjectIterator<ConstError>;
 
     /*!
     @brief
@@ -519,7 +508,7 @@ public:
     @bt_pre_not_null{libError}
     */
     explicit ConstError(const LibObjPtr libError) noexcept
-        : _mLibError {libError}
+        : BorrowedObject {libError}
     {
         BT_ASSERT(libError);
     }
@@ -539,110 +528,44 @@ public:
         Intentionally not explicit.
     */
     ConstError(const UniqueConstError& unique) noexcept
-        : _mLibError {unique.libObjPtr()}
+        : ConstError {unique.libObjPtr()}
     {
-        BT_ASSERT(_mLibError);
     }
 
     /*!
     @brief
-        Wrapped libbabeltrace2 error pointer.
+        Iterator at the first cause of this error.
 
     @returns
-        Wrapped libbabeltrace2 error pointer.
+        Iterator at the first cause of this error.
     */
-    LibObjPtr libObjPtr() const noexcept
+    Iterator begin() const noexcept
     {
-        return _mLibError;
+        return Iterator {*this, 0};
     }
 
-private:
-    LibObjPtr _mLibError;
+    /*!
+    @brief
+        Iterator \em after the last cause of this error.
+
+    @returns
+        Iterator \em after the last cause of this error.
+    */
+    Iterator end() const noexcept
+    {
+        return Iterator {*this, this->length()};
+    }
 };
 
-/*!
-@brief
-    Error iterator (provides causes).
-
-@note
-    @parblock
-    The individual methods of this class aren't documented yet, but
-    they're straightforward to understand if you know the iterator
-    concept.
-
-    Please see <code>%src/cpp-common/bt2/error.hpp</code>.
-    @endparblock
-*/
-class ConstErrorIterator final
+inline BorrowedObjectIterator<ConstError> UniqueConstError::begin() const noexcept
 {
-    friend internal::ErrorMixin<ConstError>;
-    friend internal::ErrorMixin<UniqueConstError>;
-
-private:
-    explicit ConstErrorIterator(ConstError error, const std::uint64_t index) noexcept
-        : _mError {error},
-          _mIndex {index}
-    {
-    }
-
-public:
-    bool operator==(const ConstErrorIterator& other) const noexcept
-    {
-        BT_ASSERT(other._mError.libObjPtr() == _mError.libObjPtr());
-        return other._mIndex == _mIndex;
-    }
-
-    bool operator!=(const ConstErrorIterator& other) const noexcept
-    {
-        return !(*this == other);
-    }
-
-    ConstErrorIterator& operator++() noexcept
-    {
-        ++_mIndex;
-        return *this;
-    }
-
-    ConstErrorIterator operator++(int) noexcept
-    {
-        const auto ret = *this;
-
-        ++_mIndex;
-        return ret;
-    }
-
-    ConstErrorCause operator*() const noexcept
-    {
-        return _mError[_mIndex];
-    }
-
-    ConstErrorCauseProxy operator->() const noexcept
-    {
-        return ConstErrorCauseProxy {**this};
-    }
-
-private:
-    ConstError _mError;
-    std::uint64_t _mIndex;
-};
-
-namespace internal {
-
-template <typename ErrorType>
-ConstErrorIterator ErrorMixin<ErrorType>::begin() const noexcept
-{
-    BT_ASSERT(_libObjPtr());
-    return ConstErrorIterator {ConstError {*static_cast<const ErrorType *>(this)}, 0};
+    return ConstError {*this}.begin();
 }
 
-template <typename ErrorType>
-ConstErrorIterator ErrorMixin<ErrorType>::end() const noexcept
+inline BorrowedObjectIterator<ConstError> UniqueConstError::end() const noexcept
 {
-    BT_ASSERT(_libObjPtr());
-    return ConstErrorIterator {ConstError {*static_cast<const ErrorType *>(this)}, this->length()};
+    return ConstError {*this}.end();
 }
-
-} /* namespace internal */
 
 /*!
 @brief
