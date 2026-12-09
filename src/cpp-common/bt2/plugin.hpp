@@ -134,11 +134,9 @@ struct PluginSinkCompClsFuncs final
 class ConstPlugin final : public BorrowedObject<const bt_plugin>
 {
 public:
-    using SourceComponementClasses =
-        ConstPluginComponentClasses<internal::PluginSourceCompClsFuncs>;
-    using FilterComponementClasses =
-        ConstPluginComponentClasses<internal::PluginFilterCompClsFuncs>;
-    using SinkComponementClasses = ConstPluginComponentClasses<internal::PluginSinkCompClsFuncs>;
+    using SourceComponentClasses = ConstPluginComponentClasses<internal::PluginSourceCompClsFuncs>;
+    using FilterComponentClasses = ConstPluginComponentClasses<internal::PluginFilterCompClsFuncs>;
+    using SinkComponentClasses = ConstPluginComponentClasses<internal::PluginSinkCompClsFuncs>;
 
     using Shared = SharedObject<ConstPlugin, const bt_plugin, bt_plugin_get_ref, bt_plugin_put_ref>;
 
@@ -190,19 +188,19 @@ public:
         return bt_plugin_borrow_provider(this->libObjPtr());
     }
 
-    SourceComponementClasses sourceComponentClasses() const noexcept
+    SourceComponentClasses sourceComponentClasses() const noexcept
     {
-        return SourceComponementClasses {this->libObjPtr()};
+        return SourceComponentClasses {this->libObjPtr()};
     }
 
-    FilterComponementClasses filterComponentClasses() const noexcept
+    FilterComponentClasses filterComponentClasses() const noexcept
     {
-        return FilterComponementClasses {this->libObjPtr()};
+        return FilterComponentClasses {this->libObjPtr()};
     }
 
-    SinkComponementClasses sinkComponentClasses() const noexcept
+    SinkComponentClasses sinkComponentClasses() const noexcept
     {
-        return SinkComponementClasses {this->libObjPtr()};
+        return SinkComponentClasses {this->libObjPtr()};
     }
 };
 
