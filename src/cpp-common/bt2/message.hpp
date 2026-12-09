@@ -74,6 +74,25 @@ WISE_ENUM_CLASS(MessageType,
 
 BT_DIAG_POP
 
+/*
+ * Wraps a message of any type.
+ *
+ * Template for:
+ *
+ * • `Message`
+ * • `ConstMessage`
+ *
+ * Base of:
+ *
+ * • `CommonStreamBeginningMessage`
+ * • `CommonStreamEndMessage`
+ * • `CommonPacketBeginningMessage`
+ * • `CommonPacketEndMessage`
+ * • `CommonEventMessage`
+ * • `CommonDiscardedEventsMessage`
+ * • `CommonDiscardedPacketsMessage`
+ * • `CommonMessageIteratorInactivityMessage`
+ */
 template <typename LibObjT>
 class CommonMessage : public BorrowedObject<LibObjT>
 {
@@ -85,6 +104,9 @@ public:
     {
     }
 
+    /*
+     * Builds a `ConstMessage` from a `Message`.
+     */
     template <typename OtherLibObjT>
     CommonMessage(const CommonMessage<OtherLibObjT> val) noexcept
         : BorrowedObject<LibObjT> {val}
@@ -186,6 +208,14 @@ public:
 using Message = CommonMessage<bt_message>;
 using ConstMessage = CommonMessage<const bt_message>;
 
+/*
+ * Wraps a message of type `BT_MESSAGE_TYPE_STREAM_BEGINNING`.
+ *
+ * Template for:
+ *
+ * • `StreamBeginningMessage`
+ * • `ConstStreamBeginningMessage`
+ */
 template <typename LibObjT>
 class CommonStreamBeginningMessage final : public CommonMessage<LibObjT>
 {
@@ -201,6 +231,10 @@ public:
         BT_ASSERT_DBG(this->isStreamBeginning());
     }
 
+    /*
+     * Builds a `ConstStreamBeginningMessage` from a
+     * `StreamBeginningMessage`.
+     */
     template <typename OtherLibObjT>
     CommonStreamBeginningMessage(const CommonStreamBeginningMessage<OtherLibObjT> val) noexcept
         : CommonMessage<LibObjT> {val}
@@ -248,6 +282,14 @@ public:
 using StreamBeginningMessage = CommonStreamBeginningMessage<bt_message>;
 using ConstStreamBeginningMessage = CommonStreamBeginningMessage<const bt_message>;
 
+/*
+ * Wraps a message of type `BT_MESSAGE_TYPE_STREAM_END`.
+ *
+ * Template for:
+ *
+ * • `StreamEndMessage`
+ * • `ConstStreamEndMessage`
+ */
 template <typename LibObjT>
 class CommonStreamEndMessage final : public CommonMessage<LibObjT>
 {
@@ -263,6 +305,9 @@ public:
         BT_ASSERT_DBG(this->isStreamEnd());
     }
 
+    /*
+     * Builds a `ConstStreamEndMessage` from a `StreamEndMessage`.
+     */
     template <typename OtherLibObjT>
     CommonStreamEndMessage(const CommonStreamEndMessage<OtherLibObjT> val) noexcept
         : CommonMessage<LibObjT> {val}
@@ -310,6 +355,14 @@ public:
 using StreamEndMessage = CommonStreamEndMessage<bt_message>;
 using ConstStreamEndMessage = CommonStreamEndMessage<const bt_message>;
 
+/*
+ * Wraps a message of type `BT_MESSAGE_TYPE_PACKET_BEGINNING`.
+ *
+ * Template for:
+ *
+ * • `PacketBeginningMessage`
+ * • `ConstPacketBeginningMessage`
+ */
 template <typename LibObjT>
 class CommonPacketBeginningMessage final : public CommonMessage<LibObjT>
 {
@@ -325,6 +378,10 @@ public:
         BT_ASSERT_DBG(this->isPacketBeginning());
     }
 
+    /*
+     * Builds a `ConstPacketBeginningMessage` from a
+     * `PacketBeginningMessage`.
+     */
     template <typename OtherLibObjT>
     CommonPacketBeginningMessage(const CommonPacketBeginningMessage<OtherLibObjT> val) noexcept
         : CommonMessage<LibObjT> {val}
@@ -358,6 +415,14 @@ public:
 using PacketBeginningMessage = CommonPacketBeginningMessage<bt_message>;
 using ConstPacketBeginningMessage = CommonPacketBeginningMessage<const bt_message>;
 
+/*
+ * Wraps a message of type `BT_MESSAGE_TYPE_PACKET_END`.
+ *
+ * Template for:
+ *
+ * • `PacketEndMessage`
+ * • `ConstPacketEndMessage`
+ */
 template <typename LibObjT>
 class CommonPacketEndMessage final : public CommonMessage<LibObjT>
 {
@@ -373,6 +438,9 @@ public:
         BT_ASSERT_DBG(this->isPacketEnd());
     }
 
+    /*
+     * Builds a `ConstPacketEndMessage` from a `PacketEndMessage`.
+     */
     template <typename OtherLibObjT>
     CommonPacketEndMessage(const CommonPacketEndMessage<OtherLibObjT> val) noexcept
         : CommonMessage<LibObjT> {val}
@@ -406,6 +474,14 @@ public:
 using PacketEndMessage = CommonPacketEndMessage<bt_message>;
 using ConstPacketEndMessage = CommonPacketEndMessage<const bt_message>;
 
+/*
+ * Wraps a message of type `BT_MESSAGE_TYPE_EVENT`.
+ *
+ * Template for:
+ *
+ * • `EventMessage`
+ * • `ConstEventMessage`
+ */
 template <typename LibObjT>
 class CommonEventMessage final : public CommonMessage<LibObjT>
 {
@@ -421,6 +497,9 @@ public:
         BT_ASSERT_DBG(this->isEvent());
     }
 
+    /*
+     * Builds a `ConstEventMessage` from an `EventMessage`.
+     */
     template <typename OtherLibObjT>
     CommonEventMessage(const CommonEventMessage<OtherLibObjT> val) noexcept
         : CommonMessage<LibObjT> {val}
@@ -453,6 +532,14 @@ public:
 using EventMessage = CommonEventMessage<bt_message>;
 using ConstEventMessage = CommonEventMessage<const bt_message>;
 
+/*
+ * Wraps a message of type `BT_MESSAGE_TYPE_DISCARDED_EVENTS`.
+ *
+ * Template for:
+ *
+ * • `DiscardedEventsMessage`
+ * • `ConstDiscardedEventsMessage`
+ */
 template <typename LibObjT>
 class CommonDiscardedEventsMessage final : public CommonMessage<LibObjT>
 {
@@ -468,6 +555,10 @@ public:
         BT_ASSERT_DBG(this->isDiscardedEvents());
     }
 
+    /*
+     * Builds a `ConstDiscardedEventsMessage` from a
+     * `DiscardedEventsMessage`.
+     */
     template <typename OtherLibObjT>
     CommonDiscardedEventsMessage(const CommonDiscardedEventsMessage<OtherLibObjT> val) noexcept
         : CommonMessage<LibObjT> {val}
@@ -530,6 +621,14 @@ public:
 using DiscardedEventsMessage = CommonDiscardedEventsMessage<bt_message>;
 using ConstDiscardedEventsMessage = CommonDiscardedEventsMessage<const bt_message>;
 
+/*
+ * Wraps a message of type `BT_MESSAGE_TYPE_DISCARDED_PACKETS`.
+ *
+ * Template for:
+ *
+ * • `DiscardedPacketsMessage`
+ * • `ConstDiscardedPacketsMessage`
+ */
 template <typename LibObjT>
 class CommonDiscardedPacketsMessage final : public CommonMessage<LibObjT>
 {
@@ -545,6 +644,10 @@ public:
         BT_ASSERT_DBG(this->isDiscardedPackets());
     }
 
+    /*
+     * Builds a `ConstDiscardedPacketsMessage` from a
+     * `DiscardedPacketsMessage`.
+     */
     template <typename OtherLibObjT>
     CommonDiscardedPacketsMessage(const CommonDiscardedPacketsMessage<OtherLibObjT> val) noexcept
         : CommonMessage<LibObjT> {val}
@@ -607,6 +710,15 @@ public:
 using DiscardedPacketsMessage = CommonDiscardedPacketsMessage<bt_message>;
 using ConstDiscardedPacketsMessage = CommonDiscardedPacketsMessage<const bt_message>;
 
+/*
+ * Wraps a message of type
+ * `BT_MESSAGE_TYPE_MESSAGE_ITERATOR_INACTIVITY`.
+ *
+ * Template for:
+ *
+ * • `MessageIteratorInactivityMessage`
+ * • `ConstMessageIteratorInactivityMessage`
+ */
 template <typename LibObjT>
 class CommonMessageIteratorInactivityMessage final : public CommonMessage<LibObjT>
 {
@@ -619,6 +731,10 @@ public:
         BT_ASSERT_DBG(this->isMessageIteratorInactivity());
     }
 
+    /*
+     * Builds a `ConstMessageIteratorInactivityMessage` from a
+     * `MessageIteratorInactivityMessage`.
+     */
     template <typename OtherLibObjT>
     CommonMessageIteratorInactivityMessage(
         const CommonMessageIteratorInactivityMessage<OtherLibObjT> val) noexcept
