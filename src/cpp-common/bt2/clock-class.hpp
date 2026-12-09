@@ -55,12 +55,11 @@ template <typename LibObjT>
 class CommonClockClass final : public BorrowedObject<LibObjT>
 {
 public:
-    using typename BorrowedObject<LibObjT>::LibObjPtr;
     using Shared =
         SharedObject<CommonClockClass, LibObjT, bt_clock_class_get_ref, bt_clock_class_put_ref>;
     using UserAttributes = internal::DepUserAttrs<LibObjT>;
 
-    explicit CommonClockClass(const LibObjPtr libObjPtr) noexcept
+    explicit CommonClockClass(LibObjT * const libObjPtr) noexcept
         : BorrowedObject<LibObjT> {libObjPtr}
     {
     }

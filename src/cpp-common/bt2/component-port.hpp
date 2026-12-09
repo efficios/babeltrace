@@ -92,11 +92,8 @@ public:
 template <typename LibObjT>
 class ConstSpecificComponent : public BorrowedObject<LibObjT>
 {
-public:
-    using typename BorrowedObject<LibObjT>::LibObjPtr;
-
 protected:
-    explicit ConstSpecificComponent(const LibObjPtr libObjPtr) noexcept
+    explicit ConstSpecificComponent(LibObjT * const libObjPtr) noexcept
         : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
@@ -132,11 +129,10 @@ template <typename LibCompT, typename LibPortT, auto PortCountFuncV, auto PortBy
 class ConstComponentPorts final : public BorrowedObject<LibCompT>
 {
 public:
-    using typename BorrowedObject<LibCompT>::LibObjPtr;
     using Port = ConstPort<LibPortT>;
     using Iterator = BorrowedObjectIterator<ConstComponentPorts>;
 
-    explicit ConstComponentPorts(const LibObjPtr libObjPtr) noexcept
+    explicit ConstComponentPorts(LibCompT * const libObjPtr) noexcept
         : BorrowedObject<LibCompT> {libObjPtr}
     {
     }
@@ -280,10 +276,9 @@ private:
     }();
 
 public:
-    using typename BorrowedObject<LibObjT>::LibObjPtr;
     using Shared = SharedObject<ConstPort, LibObjT, _getRefFunc, _putRefFunc>;
 
-    explicit ConstPort(const LibObjPtr libObjPtr) noexcept
+    explicit ConstPort(LibObjT * const libObjPtr) noexcept
         : BorrowedObject<LibObjT> {libObjPtr}
     {
     }

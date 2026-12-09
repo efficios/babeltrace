@@ -148,10 +148,9 @@ template <typename LibObjT>
 class CommonValue : public BorrowedObject<LibObjT>
 {
 public:
-    using typename BorrowedObject<LibObjT>::LibObjPtr;
     using Shared = SharedValue<CommonValue<LibObjT>, LibObjT>;
 
-    explicit CommonValue(const LibObjPtr libObjPtr) noexcept
+    explicit CommonValue(LibObjT * const libObjPtr) noexcept
         : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
@@ -377,11 +376,10 @@ template <typename LibObjT>
 class CommonBoolValue final : public CommonValue<LibObjT>
 {
 public:
-    using typename CommonValue<LibObjT>::LibObjPtr;
     using Shared = SharedValue<CommonBoolValue<LibObjT>, LibObjT>;
     using Value = bool;
 
-    explicit CommonBoolValue(const LibObjPtr libObjPtr) noexcept
+    explicit CommonBoolValue(LibObjT * const libObjPtr) noexcept
         : CommonValue<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isBool());
@@ -427,11 +425,10 @@ template <typename LibObjT>
 class CommonUnsignedIntegerValue final : public CommonValue<LibObjT>
 {
 public:
-    using typename CommonValue<LibObjT>::LibObjPtr;
     using Shared = SharedValue<CommonUnsignedIntegerValue<LibObjT>, LibObjT>;
     using Value = std::uint64_t;
 
-    explicit CommonUnsignedIntegerValue(const LibObjPtr libObjPtr) noexcept
+    explicit CommonUnsignedIntegerValue(LibObjT * const libObjPtr) noexcept
         : CommonValue<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isUnsignedInteger());
@@ -478,11 +475,10 @@ template <typename LibObjT>
 class CommonSignedIntegerValue final : public CommonValue<LibObjT>
 {
 public:
-    using typename CommonValue<LibObjT>::LibObjPtr;
     using Shared = SharedValue<CommonSignedIntegerValue<LibObjT>, LibObjT>;
     using Value = std::int64_t;
 
-    explicit CommonSignedIntegerValue(const LibObjPtr libObjPtr) noexcept
+    explicit CommonSignedIntegerValue(LibObjT * const libObjPtr) noexcept
         : CommonValue<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isSignedInteger());
@@ -529,11 +525,10 @@ template <typename LibObjT>
 class CommonRealValue final : public CommonValue<LibObjT>
 {
 public:
-    using typename CommonValue<LibObjT>::LibObjPtr;
     using Shared = SharedValue<CommonRealValue<LibObjT>, LibObjT>;
     using Value = double;
 
-    explicit CommonRealValue(const LibObjPtr libObjPtr) noexcept
+    explicit CommonRealValue(LibObjT * const libObjPtr) noexcept
         : CommonValue<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isReal());
@@ -579,11 +574,10 @@ template <typename LibObjT>
 class CommonStringValue final : public CommonValue<LibObjT>
 {
 public:
-    using typename CommonValue<LibObjT>::LibObjPtr;
     using Shared = SharedValue<CommonStringValue<LibObjT>, LibObjT>;
     using Value = bt2c::CStringView;
 
-    explicit CommonStringValue(const LibObjPtr libObjPtr) noexcept
+    explicit CommonStringValue(LibObjT * const libObjPtr) noexcept
         : CommonValue<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isString());
@@ -633,11 +627,10 @@ template <typename LibObjT>
 class CommonArrayValue final : public CommonValue<LibObjT>
 {
 public:
-    using typename CommonValue<LibObjT>::LibObjPtr;
     using Shared = SharedValue<CommonArrayValue<LibObjT>, LibObjT>;
     using Iterator = BorrowedObjectIterator<CommonArrayValue<LibObjT>>;
 
-    explicit CommonArrayValue(const LibObjPtr libObjPtr) noexcept
+    explicit CommonArrayValue(LibObjT * const libObjPtr) noexcept
         : CommonValue<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isArray());
@@ -847,10 +840,9 @@ template <typename LibObjT>
 class CommonMapValue final : public CommonValue<LibObjT>
 {
 public:
-    using typename CommonValue<LibObjT>::LibObjPtr;
     using Shared = SharedValue<CommonMapValue<LibObjT>, LibObjT>;
 
-    explicit CommonMapValue(const LibObjPtr libObjPtr) noexcept
+    explicit CommonMapValue(LibObjT * const libObjPtr) noexcept
         : CommonValue<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isMap());

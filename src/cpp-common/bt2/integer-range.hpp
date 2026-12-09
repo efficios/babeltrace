@@ -23,12 +23,10 @@ private:
     static constexpr auto _isUnsigned = std::is_same_v<LibObjT, const bt_integer_range_unsigned>;
 
 public:
-    using typename BorrowedObject<LibObjT>::LibObjPtr;
-
     using Value = std::conditional_t<_isUnsigned, std::uint64_t, std::int64_t>;
 
 public:
-    explicit ConstIntegerRange(const LibObjPtr libObjPtr) noexcept
+    explicit ConstIntegerRange(LibObjT * const libObjPtr) noexcept
         : BorrowedObject<LibObjT> {libObjPtr}
     {
     }

@@ -40,11 +40,10 @@ template <typename LibObjT>
 class CommonComponentClass : public BorrowedObject<LibObjT>
 {
 public:
-    using typename BorrowedObject<LibObjT>::LibObjPtr;
     using Shared = SharedObject<CommonComponentClass, LibObjT, bt_component_class_get_ref,
                                 bt_component_class_put_ref>;
 
-    explicit CommonComponentClass(const LibObjPtr libObjPtr) noexcept
+    explicit CommonComponentClass(LibObjT * const libObjPtr) noexcept
         : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
@@ -106,12 +105,11 @@ template <typename LibObjT>
 class CommonSourceComponentClass final : public BorrowedObject<LibObjT>
 {
 public:
-    using typename BorrowedObject<LibObjT>::LibObjPtr;
     using Shared =
         SharedObject<CommonSourceComponentClass, LibObjT, bt_component_class_source_get_ref,
                      bt_component_class_source_put_ref>;
 
-    CommonSourceComponentClass(const LibObjPtr libObjPtr) noexcept
+    CommonSourceComponentClass(LibObjT * const libObjPtr) noexcept
         : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
@@ -167,12 +165,11 @@ template <typename LibObjT>
 class CommonFilterComponentClass final : public BorrowedObject<LibObjT>
 {
 public:
-    using typename BorrowedObject<LibObjT>::LibObjPtr;
     using Shared =
         SharedObject<CommonFilterComponentClass, LibObjT, bt_component_class_filter_get_ref,
                      bt_component_class_filter_put_ref>;
 
-    CommonFilterComponentClass(const LibObjPtr libObjPtr) noexcept
+    CommonFilterComponentClass(LibObjT * const libObjPtr) noexcept
         : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
@@ -228,11 +225,10 @@ template <typename LibObjT>
 class CommonSinkComponentClass final : public BorrowedObject<LibObjT>
 {
 public:
-    using typename BorrowedObject<LibObjT>::LibObjPtr;
     using Shared = SharedObject<CommonSinkComponentClass, LibObjT, bt_component_class_sink_get_ref,
                                 bt_component_class_sink_put_ref>;
 
-    CommonSinkComponentClass(const LibObjPtr libObjPtr) noexcept
+    CommonSinkComponentClass(LibObjT * const libObjPtr) noexcept
         : BorrowedObject<LibObjT> {libObjPtr}
     {
     }

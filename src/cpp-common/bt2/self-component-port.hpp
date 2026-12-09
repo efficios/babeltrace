@@ -134,9 +134,7 @@ private:
     static constexpr auto _isInput = std::is_same_v<LibSelfCompPortT, bt_self_component_port_input>;
 
 public:
-    using typename BorrowedObject<LibSelfCompPortT>::LibObjPtr;
-
-    explicit SelfComponentPort(const LibObjPtr libObjPtr) noexcept
+    explicit SelfComponentPort(LibSelfCompPortT * const libObjPtr) noexcept
         : BorrowedObject<LibSelfCompPortT> {libObjPtr}
     {
     }
@@ -194,11 +192,8 @@ namespace internal {
 template <typename LibObjT>
 class SelfSpecificComponent : public BorrowedObject<LibObjT>
 {
-public:
-    using typename BorrowedObject<LibObjT>::LibObjPtr;
-
 protected:
-    explicit SelfSpecificComponent(const LibObjPtr libObjPtr) noexcept
+    explicit SelfSpecificComponent(LibObjT * const libObjPtr) noexcept
         : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
@@ -260,11 +255,10 @@ template <typename LibSelfCompT, typename LibSelfCompPortT, typename LibPortT, a
 class SelfComponentPorts final : public BorrowedObject<LibSelfCompT>
 {
 public:
-    using typename BorrowedObject<LibSelfCompT>::LibObjPtr;
     using Port = SelfComponentPort<LibSelfCompPortT, LibPortT>;
     using Iterator = BorrowedObjectIterator<SelfComponentPorts>;
 
-    explicit SelfComponentPorts(const LibObjPtr libObjPtr) noexcept
+    explicit SelfComponentPorts(LibSelfCompT * const libObjPtr) noexcept
         : BorrowedObject<LibSelfCompT> {libObjPtr}
     {
     }

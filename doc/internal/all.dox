@@ -723,13 +723,6 @@ libbabeltrace2 type is as such:
 
   Within <code>CommonTaco</code>:
 
-  - A public reuse of <code>BorrowedObject<LibObjT>::LibObjPtr</code>:
-
-    @code{.cpp}
-    public:
-        using typename BorrowedObject<LibObjT>::LibObjPtr;
-    @endcode
-
   - A public \c Shared type alias:
 
     @code{.cpp}
@@ -741,7 +734,7 @@ libbabeltrace2 type is as such:
 
     @code{.cpp}
     public:
-        explicit CommonTaco(const LibObjPtr libObjPtr) noexcept :
+        explicit CommonTaco(LibObjT * const libObjPtr) noexcept :
             BorrowedObject<LibObjT> {libObjPtr}
         {
         }

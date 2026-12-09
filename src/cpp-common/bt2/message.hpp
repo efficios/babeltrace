@@ -78,10 +78,9 @@ template <typename LibObjT>
 class CommonMessage : public BorrowedObject<LibObjT>
 {
 public:
-    using typename BorrowedObject<LibObjT>::LibObjPtr;
     using Shared = SharedMessage<CommonMessage<LibObjT>, LibObjT>;
 
-    explicit CommonMessage(const LibObjPtr libObjPtr) noexcept
+    explicit CommonMessage(LibObjT * const libObjPtr) noexcept
         : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
@@ -194,10 +193,9 @@ private:
     using _Stream = internal::DepStream<LibObjT>;
 
 public:
-    using typename CommonMessage<LibObjT>::LibObjPtr;
     using Shared = SharedMessage<CommonStreamBeginningMessage<LibObjT>, LibObjT>;
 
-    explicit CommonStreamBeginningMessage(const LibObjPtr libObjPtr) noexcept
+    explicit CommonStreamBeginningMessage(LibObjT * const libObjPtr) noexcept
         : CommonMessage<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isStreamBeginning());
@@ -257,10 +255,9 @@ private:
     using _Stream = internal::DepStream<LibObjT>;
 
 public:
-    using typename CommonMessage<LibObjT>::LibObjPtr;
     using Shared = SharedMessage<CommonStreamEndMessage<LibObjT>, LibObjT>;
 
-    explicit CommonStreamEndMessage(const LibObjPtr libObjPtr) noexcept
+    explicit CommonStreamEndMessage(LibObjT * const libObjPtr) noexcept
         : CommonMessage<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isStreamEnd());
@@ -320,10 +317,9 @@ private:
     using _Packet = internal::DepPacket<LibObjT>;
 
 public:
-    using typename CommonMessage<LibObjT>::LibObjPtr;
     using Shared = SharedMessage<CommonPacketBeginningMessage<LibObjT>, LibObjT>;
 
-    explicit CommonPacketBeginningMessage(const LibObjPtr libObjPtr) noexcept
+    explicit CommonPacketBeginningMessage(LibObjT * const libObjPtr) noexcept
         : CommonMessage<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isPacketBeginning());
@@ -369,10 +365,9 @@ private:
     using _Packet = internal::DepPacket<LibObjT>;
 
 public:
-    using typename CommonMessage<LibObjT>::LibObjPtr;
     using Shared = SharedMessage<CommonPacketEndMessage<LibObjT>, LibObjT>;
 
-    explicit CommonPacketEndMessage(const LibObjPtr libObjPtr) noexcept
+    explicit CommonPacketEndMessage(LibObjT * const libObjPtr) noexcept
         : CommonMessage<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isPacketEnd());
@@ -418,10 +413,9 @@ private:
     using _Event = internal::DepType<LibObjT, CommonEvent<bt_event>, CommonEvent<const bt_event>>;
 
 public:
-    using typename CommonMessage<LibObjT>::LibObjPtr;
     using Shared = SharedMessage<CommonEventMessage<LibObjT>, LibObjT>;
 
-    explicit CommonEventMessage(const LibObjPtr libObjPtr) noexcept
+    explicit CommonEventMessage(LibObjT * const libObjPtr) noexcept
         : CommonMessage<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isEvent());
@@ -466,10 +460,9 @@ private:
     using _Stream = internal::DepStream<LibObjT>;
 
 public:
-    using typename CommonMessage<LibObjT>::LibObjPtr;
     using Shared = SharedMessage<CommonDiscardedEventsMessage<LibObjT>, LibObjT>;
 
-    explicit CommonDiscardedEventsMessage(const LibObjPtr libObjPtr) noexcept
+    explicit CommonDiscardedEventsMessage(LibObjT * const libObjPtr) noexcept
         : CommonMessage<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isDiscardedEvents());
@@ -544,10 +537,9 @@ private:
     using _Stream = internal::DepStream<LibObjT>;
 
 public:
-    using typename CommonMessage<LibObjT>::LibObjPtr;
     using Shared = SharedMessage<CommonDiscardedPacketsMessage<LibObjT>, LibObjT>;
 
-    explicit CommonDiscardedPacketsMessage(const LibObjPtr libObjPtr) noexcept
+    explicit CommonDiscardedPacketsMessage(LibObjT * const libObjPtr) noexcept
         : CommonMessage<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isDiscardedPackets());
@@ -619,10 +611,9 @@ template <typename LibObjT>
 class CommonMessageIteratorInactivityMessage final : public CommonMessage<LibObjT>
 {
 public:
-    using typename CommonMessage<LibObjT>::LibObjPtr;
     using Shared = SharedMessage<CommonMessageIteratorInactivityMessage<LibObjT>, LibObjT>;
 
-    explicit CommonMessageIteratorInactivityMessage(const LibObjPtr libObjPtr) noexcept
+    explicit CommonMessageIteratorInactivityMessage(LibObjT * const libObjPtr) noexcept
         : CommonMessage<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isMessageIteratorInactivity());

@@ -168,11 +168,10 @@ template <typename LibObjT>
 class CommonFieldClass : public BorrowedObject<LibObjT>
 {
 public:
-    using typename BorrowedObject<LibObjT>::LibObjPtr;
     using Shared = SharedFieldClass<CommonFieldClass<LibObjT>, LibObjT>;
     using UserAttributes = internal::DepUserAttrs<LibObjT>;
 
-    explicit CommonFieldClass(const LibObjPtr libObjPtr) noexcept
+    explicit CommonFieldClass(LibObjT * const libObjPtr) noexcept
         : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
@@ -566,11 +565,10 @@ template <typename LibObjT>
 class CommonBitArrayFieldClass final : public CommonFieldClass<LibObjT>
 {
 public:
-    using typename CommonFieldClass<LibObjT>::LibObjPtr;
     using Shared = SharedFieldClass<CommonBitArrayFieldClass<LibObjT>, LibObjT>;
     using Iterator = BorrowedObjectIterator<CommonBitArrayFieldClass>;
 
-    explicit CommonBitArrayFieldClass(const LibObjPtr libObjPtr) noexcept
+    explicit CommonBitArrayFieldClass(LibObjT * const libObjPtr) noexcept
         : CommonFieldClass<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isBitArray());
@@ -646,7 +644,6 @@ template <typename LibObjT>
 class CommonIntegerFieldClass : public CommonFieldClass<LibObjT>
 {
 public:
-    using typename CommonFieldClass<LibObjT>::LibObjPtr;
     using Shared = SharedFieldClass<CommonIntegerFieldClass<LibObjT>, LibObjT>;
 
     enum
@@ -654,7 +651,7 @@ public:
         SmallFieldValueHint = BT_FIELD_CLASS_INTEGER_FIELD_VALUE_HINT_SMALL,
     };
 
-    explicit CommonIntegerFieldClass(const LibObjPtr libObjPtr) noexcept
+    explicit CommonIntegerFieldClass(LibObjT * const libObjPtr) noexcept
         : CommonFieldClass<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isInteger());
@@ -728,12 +725,10 @@ private:
         std::is_same_v<LibObjT, const bt_field_class_enumeration_unsigned_mapping>;
 
 public:
-    using typename BorrowedObject<LibObjT>::LibObjPtr;
-
     using RangeSet =
         std::conditional_t<_isUnsigned, ConstUnsignedIntegerRangeSet, ConstSignedIntegerRangeSet>;
 
-    explicit ConstEnumerationFieldClassMapping(const LibObjPtr libObjPtr) noexcept
+    explicit ConstEnumerationFieldClassMapping(LibObjT * const libObjPtr) noexcept
         : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
@@ -765,10 +760,9 @@ template <typename LibObjT>
 class CommonBaseEnumerationFieldClass : public CommonIntegerFieldClass<LibObjT>
 {
 public:
-    using typename CommonFieldClass<LibObjT>::LibObjPtr;
     using Shared = SharedFieldClass<CommonBaseEnumerationFieldClass<LibObjT>, LibObjT>;
 
-    explicit CommonBaseEnumerationFieldClass(const LibObjPtr libObjPtr) noexcept
+    explicit CommonBaseEnumerationFieldClass(LibObjT * const libObjPtr) noexcept
         : CommonIntegerFieldClass<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isEnumeration());
@@ -794,12 +788,11 @@ private:
         std::is_same_v<MappingT, ConstUnsignedEnumerationFieldClassMapping>;
 
 public:
-    using typename CommonFieldClass<LibObjT>::LibObjPtr;
     using Shared = SharedFieldClass<CommonEnumerationFieldClass, LibObjT>;
     using Iterator = BorrowedObjectIterator<CommonEnumerationFieldClass>;
     using Mapping = MappingT;
 
-    explicit CommonEnumerationFieldClass(const LibObjPtr libObjPtr) noexcept
+    explicit CommonEnumerationFieldClass(LibObjT * const libObjPtr) noexcept
         : CommonBaseEnumerationFieldClass<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isEnumeration());
@@ -890,10 +883,9 @@ private:
     using _FieldClass = internal::DepFc<LibObjT>;
 
 public:
-    using typename BorrowedObject<LibObjT>::LibObjPtr;
     using UserAttributes = internal::DepUserAttrs<LibObjT>;
 
-    explicit CommonStructureFieldClassMember(const LibObjPtr libObjPtr) noexcept
+    explicit CommonStructureFieldClassMember(LibObjT * const libObjPtr) noexcept
         : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
@@ -953,14 +945,13 @@ template <typename LibObjT>
 class CommonStructureFieldClass final : public CommonFieldClass<LibObjT>
 {
 public:
-    using typename CommonFieldClass<LibObjT>::LibObjPtr;
     using Shared = SharedFieldClass<CommonStructureFieldClass<LibObjT>, LibObjT>;
     using Iterator = BorrowedObjectIterator<CommonStructureFieldClass<LibObjT>>;
 
     using Member =
         internal::DepType<LibObjT, StructureFieldClassMember, ConstStructureFieldClassMember>;
 
-    explicit CommonStructureFieldClass(const LibObjPtr libObjPtr) noexcept
+    explicit CommonStructureFieldClass(LibObjT * const libObjPtr) noexcept
         : CommonFieldClass<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isStructure());
@@ -1033,10 +1024,9 @@ private:
     using _FieldClass = internal::DepFc<LibObjT>;
 
 public:
-    using typename CommonFieldClass<LibObjT>::LibObjPtr;
     using Shared = SharedFieldClass<CommonArrayFieldClass<LibObjT>, LibObjT>;
 
-    explicit CommonArrayFieldClass(const LibObjPtr libObjPtr) noexcept
+    explicit CommonArrayFieldClass(LibObjT * const libObjPtr) noexcept
         : CommonFieldClass<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isArray());
@@ -1066,10 +1056,9 @@ template <typename LibObjT>
 class CommonStaticArrayFieldClass final : public CommonArrayFieldClass<LibObjT>
 {
 public:
-    using typename CommonFieldClass<LibObjT>::LibObjPtr;
     using Shared = SharedFieldClass<CommonStaticArrayFieldClass<LibObjT>, LibObjT>;
 
-    explicit CommonStaticArrayFieldClass(const LibObjPtr libObjPtr) noexcept
+    explicit CommonStaticArrayFieldClass(LibObjT * const libObjPtr) noexcept
         : CommonArrayFieldClass<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isStaticArray());
@@ -1094,10 +1083,9 @@ template <typename LibObjT>
 class CommonDynamicArrayWithLengthFieldClass final : public CommonArrayFieldClass<LibObjT>
 {
 public:
-    using typename CommonFieldClass<LibObjT>::LibObjPtr;
     using Shared = SharedFieldClass<CommonDynamicArrayWithLengthFieldClass<LibObjT>, LibObjT>;
 
-    explicit CommonDynamicArrayWithLengthFieldClass(const LibObjPtr libObjPtr) noexcept
+    explicit CommonDynamicArrayWithLengthFieldClass(LibObjT * const libObjPtr) noexcept
         : CommonArrayFieldClass<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isDynamicArrayWithLength());
@@ -1135,9 +1123,8 @@ class CommonBlobFieldClass : public CommonFieldClass<LibObjT>
 {
 public:
     using Shared = SharedFieldClass<CommonBlobFieldClass<LibObjT>, LibObjT>;
-    using typename CommonFieldClass<LibObjT>::LibObjPtr;
 
-    explicit CommonBlobFieldClass(const LibObjPtr libObjPtr) noexcept
+    explicit CommonBlobFieldClass(LibObjT * const libObjPtr) noexcept
         : CommonFieldClass<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isBlob());
@@ -1175,9 +1162,8 @@ class CommonStaticBlobFieldClass final : public CommonBlobFieldClass<LibObjT>
 {
 public:
     using Shared = SharedFieldClass<CommonStaticBlobFieldClass<LibObjT>, LibObjT>;
-    using typename CommonFieldClass<LibObjT>::LibObjPtr;
 
-    explicit CommonStaticBlobFieldClass(const LibObjPtr libObjPtr) noexcept
+    explicit CommonStaticBlobFieldClass(LibObjT * const libObjPtr) noexcept
         : CommonBlobFieldClass<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isStaticBlob());
@@ -1203,9 +1189,8 @@ class CommonDynamicBlobWithLengthFieldClass final : public CommonBlobFieldClass<
 {
 public:
     using Shared = SharedFieldClass<CommonDynamicBlobWithLengthFieldClass<LibObjT>, LibObjT>;
-    using typename CommonFieldClass<LibObjT>::LibObjPtr;
 
-    explicit CommonDynamicBlobWithLengthFieldClass(const LibObjPtr libObjPtr) noexcept
+    explicit CommonDynamicBlobWithLengthFieldClass(LibObjT * const libObjPtr) noexcept
         : CommonBlobFieldClass<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isDynamicBlobWithLength());
@@ -1238,10 +1223,9 @@ private:
     using _FieldClass = internal::DepFc<LibObjT>;
 
 public:
-    using typename CommonFieldClass<LibObjT>::LibObjPtr;
     using Shared = SharedFieldClass<CommonOptionFieldClass<LibObjT>, LibObjT>;
 
-    explicit CommonOptionFieldClass(const LibObjPtr libObjPtr) noexcept
+    explicit CommonOptionFieldClass(LibObjT * const libObjPtr) noexcept
         : CommonFieldClass<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isOption());
@@ -1270,10 +1254,9 @@ template <typename LibObjT>
 class CommonOptionWithSelectorFieldClass : public CommonOptionFieldClass<LibObjT>
 {
 public:
-    using typename CommonFieldClass<LibObjT>::LibObjPtr;
     using Shared = SharedFieldClass<CommonOptionWithSelectorFieldClass<LibObjT>, LibObjT>;
 
-    explicit CommonOptionWithSelectorFieldClass(const LibObjPtr libObjPtr) noexcept
+    explicit CommonOptionWithSelectorFieldClass(LibObjT * const libObjPtr) noexcept
         : CommonOptionFieldClass<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isOptionWithSelector());
@@ -1308,10 +1291,9 @@ template <typename LibObjT>
 class CommonOptionWithBoolSelectorFieldClass : public CommonOptionWithSelectorFieldClass<LibObjT>
 {
 public:
-    using typename CommonFieldClass<LibObjT>::LibObjPtr;
     using Shared = SharedFieldClass<CommonOptionWithBoolSelectorFieldClass<LibObjT>, LibObjT>;
 
-    explicit CommonOptionWithBoolSelectorFieldClass(const LibObjPtr libObjPtr) noexcept
+    explicit CommonOptionWithBoolSelectorFieldClass(LibObjT * const libObjPtr) noexcept
         : CommonOptionWithSelectorFieldClass<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isOptionWithBoolSelector());
@@ -1343,11 +1325,10 @@ private:
     static constexpr auto _isUnsigned = std::is_same_v<RangeSetT, ConstUnsignedIntegerRangeSet>;
 
 public:
-    using typename CommonFieldClass<LibObjT>::LibObjPtr;
     using Shared = SharedFieldClass<CommonOptionWithIntegerSelectorFieldClass, LibObjT>;
     using RangeSet = RangeSetT;
 
-    explicit CommonOptionWithIntegerSelectorFieldClass(const LibObjPtr libObjPtr) noexcept
+    explicit CommonOptionWithIntegerSelectorFieldClass(LibObjT * const libObjPtr) noexcept
         : CommonOptionWithSelectorFieldClass<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isOptionWithIntegerSelector());
@@ -1393,10 +1374,9 @@ private:
     using _FieldClass = internal::DepFc<LibObjT>;
 
 public:
-    using typename BorrowedObject<LibObjT>::LibObjPtr;
     using UserAttributes = internal::DepUserAttrs<LibObjT>;
 
-    explicit CommonVariantFieldClassOption(const LibObjPtr libObjPtr) noexcept
+    explicit CommonVariantFieldClassOption(LibObjT * const libObjPtr) noexcept
         : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
@@ -1460,12 +1440,10 @@ private:
                        const bt_field_class_variant_with_selector_field_integer_unsigned_option>;
 
 public:
-    using typename BorrowedObject<LibObjT>::LibObjPtr;
-
     using RangeSet =
         std::conditional_t<_isUnsigned, ConstUnsignedIntegerRangeSet, ConstSignedIntegerRangeSet>;
 
-    explicit ConstVariantWithIntegerSelectorFieldClassOption(const LibObjPtr libObjPtr) noexcept
+    explicit ConstVariantWithIntegerSelectorFieldClassOption(LibObjT * const libObjPtr) noexcept
         : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
@@ -1518,14 +1496,13 @@ template <typename LibObjT>
 class CommonVariantFieldClass : public CommonFieldClass<LibObjT>
 {
 public:
-    using typename CommonFieldClass<LibObjT>::LibObjPtr;
     using Shared = SharedFieldClass<CommonVariantFieldClass<LibObjT>, LibObjT>;
     using Iterator = BorrowedObjectIterator<CommonVariantFieldClass>;
 
     using Option =
         internal::DepType<LibObjT, VariantFieldClassOption, ConstVariantFieldClassOption>;
 
-    explicit CommonVariantFieldClass(const LibObjPtr libObjPtr) noexcept
+    explicit CommonVariantFieldClass(LibObjT * const libObjPtr) noexcept
         : CommonFieldClass<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isVariant());
@@ -1579,10 +1556,9 @@ template <typename LibObjT>
 class CommonVariantWithoutSelectorFieldClass : public CommonVariantFieldClass<LibObjT>
 {
 public:
-    using typename CommonFieldClass<LibObjT>::LibObjPtr;
     using Shared = SharedFieldClass<CommonVariantWithoutSelectorFieldClass<LibObjT>, LibObjT>;
 
-    explicit CommonVariantWithoutSelectorFieldClass(const LibObjPtr libObjPtr) noexcept
+    explicit CommonVariantWithoutSelectorFieldClass(LibObjT * const libObjPtr) noexcept
         : CommonVariantFieldClass<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isVariantWithoutSelector());
@@ -1633,10 +1609,9 @@ template <typename LibObjT>
 class CommonVariantWithSelectorFieldClass : public CommonVariantFieldClass<LibObjT>
 {
 public:
-    using typename CommonFieldClass<LibObjT>::LibObjPtr;
     using Shared = SharedFieldClass<CommonVariantWithSelectorFieldClass<LibObjT>, LibObjT>;
 
-    explicit CommonVariantWithSelectorFieldClass(const LibObjPtr libObjPtr) noexcept
+    explicit CommonVariantWithSelectorFieldClass(LibObjT * const libObjPtr) noexcept
         : CommonVariantFieldClass<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isVariantWithSelector());
@@ -1677,14 +1652,13 @@ private:
         std::is_same_v<OptionT, ConstVariantWithUnsignedIntegerSelectorFieldClassOption>;
 
 public:
-    using typename CommonFieldClass<LibObjT>::LibObjPtr;
     using Shared = SharedFieldClass<CommonVariantWithIntegerSelectorFieldClass, LibObjT>;
     using Option = OptionT;
 
     using Iterator =
         BorrowedObjectIterator<CommonVariantWithIntegerSelectorFieldClass<LibObjT, Option>>;
 
-    explicit CommonVariantWithIntegerSelectorFieldClass(const LibObjPtr libObjPtr) noexcept
+    explicit CommonVariantWithIntegerSelectorFieldClass(LibObjT * const libObjPtr) noexcept
         : CommonVariantWithSelectorFieldClass<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isVariantWithIntegerSelector());

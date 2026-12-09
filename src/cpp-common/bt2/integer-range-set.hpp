@@ -48,8 +48,6 @@ private:
     }();
 
 public:
-    using typename BorrowedObject<LibObjT>::LibObjPtr;
-
     using Shared = SharedObject<CommonIntegerRangeSet, LibObjT, _getRefFunc, _putRefFunc>;
 
     using Range =
@@ -58,7 +56,7 @@ public:
     using Value = typename Range::Value;
     using Iterator = BorrowedObjectIterator<CommonIntegerRangeSet>;
 
-    explicit CommonIntegerRangeSet(const LibObjPtr libObjPtr) noexcept
+    explicit CommonIntegerRangeSet(LibObjT * const libObjPtr) noexcept
         : BorrowedObject<LibObjT> {libObjPtr}
     {
     }

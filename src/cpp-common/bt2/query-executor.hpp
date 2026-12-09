@@ -22,11 +22,10 @@ template <typename LibObjT>
 class CommonQueryExecutor final : public BorrowedObject<LibObjT>
 {
 public:
-    using typename BorrowedObject<LibObjT>::LibObjPtr;
     using Shared = SharedObject<CommonQueryExecutor, LibObjT, bt_query_executor_get_ref,
                                 bt_query_executor_put_ref>;
 
-    explicit CommonQueryExecutor(const LibObjPtr libObjPtr) noexcept
+    explicit CommonQueryExecutor(LibObjT * const libObjPtr) noexcept
         : BorrowedObject<LibObjT> {libObjPtr}
     {
     }

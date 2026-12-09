@@ -76,10 +76,9 @@ template <typename LibObjT>
 class CommonField : public BorrowedObject<LibObjT>
 {
 public:
-    using typename BorrowedObject<LibObjT>::LibObjPtr;
     using Class = internal::DepFc<LibObjT>;
 
-    explicit CommonField(const LibObjPtr libObjPtr) noexcept
+    explicit CommonField(LibObjT * const libObjPtr) noexcept
         : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
@@ -280,10 +279,9 @@ template <typename LibObjT>
 class CommonBoolField final : public CommonField<LibObjT>
 {
 public:
-    using typename CommonField<LibObjT>::LibObjPtr;
     using Value = bool;
 
-    explicit CommonBoolField(const LibObjPtr libObjPtr) noexcept
+    explicit CommonBoolField(LibObjT * const libObjPtr) noexcept
         : CommonField<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isBool());
@@ -346,10 +344,9 @@ template <typename LibObjT>
 class CommonBitArrayField final : public CommonField<LibObjT>
 {
 public:
-    using typename CommonField<LibObjT>::LibObjPtr;
     using Class = internal::DepType<LibObjT, BitArrayFieldClass, ConstBitArrayFieldClass>;
 
-    explicit CommonBitArrayField(const LibObjPtr libObjPtr) noexcept
+    explicit CommonBitArrayField(LibObjT * const libObjPtr) noexcept
         : CommonField<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isBitArray());
@@ -406,11 +403,10 @@ template <typename LibObjT>
 class CommonUnsignedIntegerField : public CommonField<LibObjT>
 {
 public:
-    using typename CommonField<LibObjT>::LibObjPtr;
     using Value = std::uint64_t;
     using Class = internal::DepType<LibObjT, IntegerFieldClass, ConstIntegerFieldClass>;
 
-    explicit CommonUnsignedIntegerField(const LibObjPtr libObjPtr) noexcept
+    explicit CommonUnsignedIntegerField(LibObjT * const libObjPtr) noexcept
         : CommonField<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isUnsignedInteger());
@@ -454,11 +450,10 @@ template <typename LibObjT>
 class CommonSignedIntegerField : public CommonField<LibObjT>
 {
 public:
-    using typename CommonField<LibObjT>::LibObjPtr;
     using Value = std::int64_t;
     using Class = internal::DepType<LibObjT, IntegerFieldClass, ConstIntegerFieldClass>;
 
-    explicit CommonSignedIntegerField(const LibObjPtr libObjPtr) noexcept
+    explicit CommonSignedIntegerField(LibObjT * const libObjPtr) noexcept
         : CommonField<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isSignedInteger());
@@ -502,12 +497,10 @@ template <typename LibObjT>
 class CommonUnsignedEnumerationField final : public CommonUnsignedIntegerField<LibObjT>
 {
 public:
-    using typename CommonField<LibObjT>::LibObjPtr;
-
     using Class = internal::DepType<LibObjT, UnsignedEnumerationFieldClass,
                                     ConstUnsignedEnumerationFieldClass>;
 
-    explicit CommonUnsignedEnumerationField(const LibObjPtr libObjPtr) noexcept
+    explicit CommonUnsignedEnumerationField(LibObjT * const libObjPtr) noexcept
         : CommonUnsignedIntegerField<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isUnsignedEnumeration());
@@ -546,12 +539,10 @@ template <typename LibObjT>
 class CommonSignedEnumerationField final : public CommonSignedIntegerField<LibObjT>
 {
 public:
-    using typename CommonField<LibObjT>::LibObjPtr;
-
     using Class =
         internal::DepType<LibObjT, SignedEnumerationFieldClass, ConstSignedEnumerationFieldClass>;
 
-    explicit CommonSignedEnumerationField(const LibObjPtr libObjPtr) noexcept
+    explicit CommonSignedEnumerationField(LibObjT * const libObjPtr) noexcept
         : CommonSignedIntegerField<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isSignedEnumeration());
@@ -590,10 +581,9 @@ template <typename LibObjT>
 class CommonSinglePrecisionRealField final : public CommonField<LibObjT>
 {
 public:
-    using typename CommonField<LibObjT>::LibObjPtr;
     using Value = float;
 
-    explicit CommonSinglePrecisionRealField(const LibObjPtr libObjPtr) noexcept
+    explicit CommonSinglePrecisionRealField(LibObjT * const libObjPtr) noexcept
         : CommonField<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isSinglePrecisionReal());
@@ -632,10 +622,9 @@ template <typename LibObjT>
 class CommonDoublePrecisionRealField final : public CommonField<LibObjT>
 {
 public:
-    using typename CommonField<LibObjT>::LibObjPtr;
     using Value = double;
 
-    explicit CommonDoublePrecisionRealField(const LibObjPtr libObjPtr) noexcept
+    explicit CommonDoublePrecisionRealField(LibObjT * const libObjPtr) noexcept
         : CommonField<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isDoublePrecisionReal());
@@ -674,10 +663,9 @@ template <typename LibObjT>
 class CommonStringField final : public CommonField<LibObjT>
 {
 public:
-    using typename CommonField<LibObjT>::LibObjPtr;
     using Value = bt2c::CStringView;
 
-    explicit CommonStringField(const LibObjPtr libObjPtr) noexcept
+    explicit CommonStringField(LibObjT * const libObjPtr) noexcept
         : CommonField<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isString());
@@ -754,10 +742,7 @@ template <typename LibObjT>
 class CommonBlobField : public CommonField<LibObjT>
 {
 public:
-    using typename CommonField<LibObjT>::LibObjPtr;
-
-public:
-    explicit CommonBlobField(const LibObjPtr libObjPtr) noexcept
+    explicit CommonBlobField(LibObjT * const libObjPtr) noexcept
         : CommonField<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isBlob());
@@ -793,10 +778,7 @@ template <typename LibObjT>
 class CommonDynamicBlobField final : public CommonBlobField<LibObjT>
 {
 public:
-    using typename CommonBlobField<LibObjT>::LibObjPtr;
-
-public:
-    explicit CommonDynamicBlobField(const LibObjPtr libObjPtr) noexcept
+    explicit CommonDynamicBlobField(LibObjT * const libObjPtr) noexcept
         : CommonBlobField<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isDynamicBlob());
@@ -834,10 +816,9 @@ template <typename LibObjT>
 class CommonStructureField final : public CommonField<LibObjT>
 {
 public:
-    using typename CommonField<LibObjT>::LibObjPtr;
     using Class = internal::DepType<LibObjT, StructureFieldClass, ConstStructureFieldClass>;
 
-    explicit CommonStructureField(const LibObjPtr libObjPtr) noexcept
+    explicit CommonStructureField(LibObjT * const libObjPtr) noexcept
         : CommonField<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isStructure());
@@ -888,10 +869,9 @@ template <typename LibObjT>
 class CommonArrayField : public CommonField<LibObjT>
 {
 public:
-    using typename CommonField<LibObjT>::LibObjPtr;
     using Class = internal::DepType<LibObjT, ArrayFieldClass, ConstArrayFieldClass>;
 
-    explicit CommonArrayField(const LibObjPtr libObjPtr) noexcept
+    explicit CommonArrayField(LibObjT * const libObjPtr) noexcept
         : CommonField<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isArray());
@@ -932,9 +912,7 @@ template <typename LibObjT>
 class CommonDynamicArrayField : public CommonArrayField<LibObjT>
 {
 public:
-    using typename CommonField<LibObjT>::LibObjPtr;
-
-    explicit CommonDynamicArrayField(const LibObjPtr libObjPtr) noexcept
+    explicit CommonDynamicArrayField(LibObjT * const libObjPtr) noexcept
         : CommonArrayField<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isDynamicArray());
@@ -972,10 +950,9 @@ template <typename LibObjT>
 class CommonOptionField : public CommonField<LibObjT>
 {
 public:
-    using typename CommonField<LibObjT>::LibObjPtr;
     using Class = internal::DepType<LibObjT, OptionFieldClass, ConstOptionFieldClass>;
 
-    explicit CommonOptionField(const LibObjPtr libObjPtr) noexcept
+    explicit CommonOptionField(LibObjT * const libObjPtr) noexcept
         : CommonField<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isOption());
@@ -1022,10 +999,9 @@ template <typename LibObjT>
 class CommonVariantField : public CommonField<LibObjT>
 {
 public:
-    using typename CommonField<LibObjT>::LibObjPtr;
     using Class = internal::DepType<LibObjT, VariantFieldClass, ConstVariantFieldClass>;
 
-    explicit CommonVariantField(const LibObjPtr libObjPtr) noexcept
+    explicit CommonVariantField(LibObjT * const libObjPtr) noexcept
         : CommonField<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isVariant());
