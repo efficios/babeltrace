@@ -1009,7 +1009,7 @@ To create a C++ component class:
    bt2::UserComponent::_createMessageIterator().
 
    The wrapped self component pointer is always available with
-   bt2::UserComponent::_selfComp().
+   bt2::UserComponent::_selfComponent().
 
    A dedicated logger is available as bt2::UserComponent::_mLogger.
    Having it named \c _mLogger means you can use the

@@ -398,7 +398,7 @@ protected:
     @returns
         Corresponding self component wrapper.
     */
-    SelfCompT _selfComp() noexcept
+    SelfCompT _selfComponent() noexcept
     {
         return _mSelfComp;
     }
