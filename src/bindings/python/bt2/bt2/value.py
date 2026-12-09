@@ -123,7 +123,7 @@ class Value(ValueConst):
 class _NumericValueConst(ValueConst):
     @staticmethod
     def _extract_value(other):
-        if isinstance(other, BoolValueConst) or isinstance(other, bool):
+        if isinstance(other, (BoolValueConst, bool)):
             return bool(other)
 
         if isinstance(other, numbers.Integral):

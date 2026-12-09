@@ -142,7 +142,7 @@ class BitArrayField(BitArrayFieldConst, Field):
 class _NumericFieldConst(FieldConst):
     @staticmethod
     def _extract_value(other):
-        if isinstance(other, BoolFieldConst) or isinstance(other, bool):
+        if isinstance(other, (BoolFieldConst, bool)):
             return bool(other)
 
         if isinstance(other, numbers.Integral):

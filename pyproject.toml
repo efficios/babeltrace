@@ -61,6 +61,8 @@ select = [
     "PGH004",
     # common mistakes with mock objects
     "PGH005",
+    # multiple `isinstance()` calls on the same object
+    "SIM101",
 ]
 # E501: line too long
 ignore = ["E501"]
