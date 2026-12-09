@@ -575,7 +575,7 @@ _STREAM_PACKET_IDS = {
             id=f"{_STREAM_PACKET_IDS[stream_cs, packets]}-{begin}-to-{end}",
         )
         for (stream_cs, packets), times in _EXPECTED.items()
-        for (begin, end) in times.keys()
+        for (begin, end) in times
     ],
 )
 def test_trimming(

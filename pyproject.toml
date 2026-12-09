@@ -75,6 +75,8 @@ select = [
     "SIM114",
     # nested `with` statements which can be merged
     "SIM117",
+    # key-existence checks against `dict.keys()`
+    "SIM118",
 ]
 # E501: line too long
 ignore = ["E501"]
