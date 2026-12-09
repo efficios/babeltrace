@@ -29,6 +29,8 @@ select = [
     "UP031",
     # `str.format()` calls which can be f-strings
     "UP032",
+    # redundant `open()` modes
+    "UP015",
 ]
 # E501: line too long
 ignore = ["E501"]

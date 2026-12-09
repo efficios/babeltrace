@@ -614,7 +614,7 @@ class _FieldTestItem(pytest.Item):
 
     def runtest(self) -> None:
         # Parse the moultipart file
-        with open(self._mp_path, "r", encoding="utf-8") as f:
+        with open(self._mp_path, encoding="utf-8") as f:
             parts = moultipart.parse(f)
 
         # Create temporary directory for trace
