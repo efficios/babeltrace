@@ -89,6 +89,15 @@ public:
     }
 };
 
+/*
+ * Wraps a component (source, filter, or sink).
+ *
+ * Base of:
+ *
+ * • `ConstSourceComponent`
+ * • `ConstFilterComponent`
+ * • `ConstSinkComponent`
+ */
 template <typename LibObjT>
 class ConstSpecificComponent : public BorrowedObject<LibObjT>
 {
@@ -124,6 +133,39 @@ private:
 template <typename>
 class ConstPort;
 
+/*
+ * Wraps a component to access its input or output ports.
+ *
+ * Template for:
+ *
+ * • `ConstSourceComponent::OutputPorts`
+ * • `ConstFilterComponent::InputPorts`
+ * • `ConstFilterComponent::OutputPorts`
+ * • `ConstSinkComponent::InputPorts`
+ *
+ * `LibCompT` is the libbabeltrace2 component type, one of:
+ *
+ * • `const bt_component_source`
+ * • `const bt_component_filter`
+ * • `const bt_component_sink`
+ *
+ * `LibPortT` is the libbabeltrace2 port type, one of:
+ *
+ * • `const bt_port_input`
+ * • `const bt_port_output`
+ *
+ * `PortCountFuncV` is the libbabeltrace2 function which returns the
+ * number of ports of a `LibCompT` component, for example
+ * bt_component_filter_get_input_port_count().
+ *
+ * `PortByIndexFuncV` is the libbabeltrace2 function which borrows a
+ * port of a `LibCompT` component by index, for example
+ * bt_component_filter_borrow_input_port_by_index_const().
+ *
+ * `PortByNameFuncV` is the libbabeltrace2 function which borrows a port
+ * of a `LibCompT` component by name, for example
+ * bt_component_filter_borrow_input_port_by_name_const().
+ */
 template <typename LibCompT, typename LibPortT, auto PortCountFuncV, auto PortByIndexFuncV,
           auto PortByNameFuncV>
 class ConstComponentPorts final : public BorrowedObject<LibCompT>
@@ -253,6 +295,14 @@ inline ConstComponent::ConstComponent(const ConstSinkComponent other) noexcept
 {
 }
 
+/*
+ * Wraps a port (input or output).
+ *
+ * Template for:
+ *
+ * • `ConstInputPort`
+ * • `ConstOutputPort`
+ */
 template <typename LibObjT>
 class ConstPort final : public BorrowedObject<LibObjT>
 {

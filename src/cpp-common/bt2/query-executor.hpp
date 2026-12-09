@@ -19,6 +19,14 @@
 
 namespace bt2 {
 
+/*
+ * Wraps a query executor.
+ *
+ * Template for:
+ *
+ * • `QueryExecutor`
+ * • `ConstQueryExecutor`
+ */
 template <typename LibObjT>
 class CommonQueryExecutor final : public BorrowedObject<LibObjT>
 {
@@ -31,6 +39,9 @@ public:
     {
     }
 
+    /*
+     * Builds a `ConstQueryExecutor` from a `QueryExecutor`.
+     */
     template <typename OtherLibObjT>
     CommonQueryExecutor(const CommonQueryExecutor<OtherLibObjT> queryExec) noexcept
         : BorrowedObject<LibObjT> {queryExec}

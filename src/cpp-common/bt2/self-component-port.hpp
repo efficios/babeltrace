@@ -118,6 +118,25 @@ public:
     }
 };
 
+/*
+ * Wraps a self component port (input or output).
+ *
+ * Template for:
+ *
+ * • `SelfComponentInputPort`
+ * • `SelfComponentOutputPort`
+ *
+ * `LibSelfCompPortT` is the libbabeltrace2 self component port type,
+ * one of:
+ *
+ * • `bt_self_component_port_input`
+ * • `bt_self_component_port_output`
+ *
+ * `LibPortT` is the libbabeltrace2 port type, one of:
+ *
+ * • `const bt_port_input`
+ * • `const bt_port_output`
+ */
 template <typename LibSelfCompPortT, typename LibPortT>
 class SelfComponentPort final : public BorrowedObject<LibSelfCompPortT>
 {
@@ -180,6 +199,15 @@ using SelfComponentOutputPort =
 
 namespace internal {
 
+/*
+ * Wraps a self component (source, filter, or sink).
+ *
+ * Base of:
+ *
+ * • `SelfSourceComponent`
+ * • `SelfFilterComponent`
+ * • `SelfSinkComponent`
+ */
 template <typename LibObjT>
 class SelfSpecificComponent : public BorrowedObject<LibObjT>
 {
@@ -241,6 +269,49 @@ protected:
 
 } /* namespace internal */
 
+/*
+ * Wraps a self component to access its input or output ports.
+ *
+ * Template for:
+ *
+ * • `SelfSourceComponent::OutputPorts`
+ * • `SelfFilterComponent::InputPorts`
+ * • `SelfFilterComponent::OutputPorts`
+ * • `SelfSinkComponent::InputPorts`
+ *
+ * `LibSelfCompT` is the libbabeltrace2 self component type, one of:
+ *
+ * • `bt_self_component_source`
+ * • `bt_self_component_filter`
+ * • `bt_self_component_sink`
+ *
+ * `LibSelfCompPortT` is the libbabeltrace2 self component port type,
+ * one of:
+ *
+ * • `bt_self_component_port_input`
+ * • `bt_self_component_port_output`
+ *
+ * `LibPortT` is the libbabeltrace2 port type, one of:
+ *
+ * • `const bt_port_input`
+ * • `const bt_port_output`
+ *
+ * `AsCompFuncV` is the libbabeltrace2 function which upcasts a
+ * `LibSelfCompT` self component to a component, for example
+ * bt_self_component_filter_as_component_filter().
+ *
+ * `PortCountFuncV` is the libbabeltrace2 function which returns the
+ * number of ports of the component which `AsCompFuncV` returns, for
+ * example bt_component_filter_get_input_port_count().
+ *
+ * `PortByIndexFuncV` is the libbabeltrace2 function which borrows a
+ * self component port of a `LibSelfCompT` self component by index, for
+ * example bt_self_component_filter_borrow_input_port_by_index().
+ *
+ * `PortByNameFuncV` is the libbabeltrace2 function which borrows a self
+ * component port of a `LibSelfCompT` self component by name, for
+ * example bt_self_component_filter_borrow_input_port_by_name().
+ */
 template <typename LibSelfCompT, typename LibSelfCompPortT, typename LibPortT, auto AsCompFuncV,
           auto PortCountFuncV, auto PortByIndexFuncV, auto PortByNameFuncV>
 class SelfComponentPorts final : public BorrowedObject<LibSelfCompT>

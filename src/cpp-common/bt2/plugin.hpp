@@ -23,6 +23,34 @@
 
 namespace bt2 {
 
+/*
+ * Wraps a plugin to access its component classes of a given type
+ * (source, filter, or sink).
+ *
+ * Template for:
+ *
+ * • `ConstPlugin::SourceComponentClasses`
+ * • `ConstPlugin::FilterComponentClasses`
+ * • `ConstPlugin::SinkComponentClasses`
+ *
+ * `CompClsT` is the type of the component classes, one of:
+ *
+ * • `ConstSourceComponentClass`
+ * • `ConstFilterComponentClass`
+ * • `ConstSinkComponentClass`
+ *
+ * `CompClsCountFuncV` is the libbabeltrace2 function which returns the
+ * number of component classes of a plugin, for example
+ * bt_plugin_get_source_component_class_count().
+ *
+ * `CompClsByIndexFuncV` is the libbabeltrace2 function which borrows a
+ * component class of a plugin by index, for example
+ * bt_plugin_borrow_source_component_class_by_index_const().
+ *
+ * `CompClsByNameFuncV` is the libbabeltrace2 function which borrows a
+ * component class of a plugin by name, for example
+ * bt_plugin_borrow_source_component_class_by_name_const().
+ */
 template <typename CompClsT, auto CompClsCountFuncV, auto CompClsByIndexFuncV,
           auto CompClsByNameFuncV>
 class ConstPluginComponentClasses final : public BorrowedObject<const bt_plugin>

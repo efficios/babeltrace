@@ -22,6 +22,16 @@
 
 namespace bt2 {
 
+/*
+ * Wraps an integer range set (unsigned or signed).
+ *
+ * Template for:
+ *
+ * • `UnsignedIntegerRangeSet`
+ * • `ConstUnsignedIntegerRangeSet`
+ * • `SignedIntegerRangeSet`
+ * • `ConstSignedIntegerRangeSet`
+ */
 template <typename LibObjT>
 class CommonIntegerRangeSet final : public BorrowedObject<LibObjT>
 {
@@ -72,6 +82,14 @@ public:
         }));
     }
 
+    /*
+     * Builds one of:
+     *
+     * • A `ConstUnsignedIntegerRangeSet` from an
+     *   `UnsignedIntegerRangeSet`.
+     *
+     * • A `ConstSignedIntegerRangeSet` from a `SignedIntegerRangeSet`.
+     */
     template <typename OtherLibObjT>
     CommonIntegerRangeSet(const CommonIntegerRangeSet<OtherLibObjT> rangeSet) noexcept
         : BorrowedObject<LibObjT> {rangeSet}

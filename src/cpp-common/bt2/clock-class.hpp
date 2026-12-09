@@ -51,6 +51,14 @@ private:
 
 class ClockOriginView;
 
+/*
+ * Wraps a clock class.
+ *
+ * Template for:
+ *
+ * • `ClockClass`
+ * • `ConstClockClass`
+ */
 template <typename LibObjT>
 class CommonClockClass final : public BorrowedObject<LibObjT>
 {
@@ -64,6 +72,9 @@ public:
     {
     }
 
+    /*
+     * Builds a `ConstClockClass` from a `ClockClass`.
+     */
     template <typename OtherLibObjT>
     CommonClockClass(const CommonClockClass<OtherLibObjT> clkClass) noexcept
         : BorrowedObject<LibObjT> {clkClass}

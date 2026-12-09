@@ -16,6 +16,14 @@
 
 namespace bt2 {
 
+/*
+ * Wraps an integer range (unsigned or signed).
+ *
+ * Template for:
+ *
+ * • `ConstUnsignedIntegerRange`
+ * • `ConstSignedIntegerRange`
+ */
 template <typename LibObjT>
 class ConstIntegerRange final : public BorrowedObject<LibObjT>
 {

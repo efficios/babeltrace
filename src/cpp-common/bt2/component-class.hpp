@@ -32,6 +32,14 @@ WISE_ENUM_CLASS(ComponentClassType,
 template <typename LibObjT>
 class CommonSpecificComponentClass;
 
+/*
+ * Wraps a component class of any type.
+ *
+ * Template for:
+ *
+ * • `ComponentClass`
+ * • `ConstComponentClass`
+ */
 template <typename LibObjT>
 class CommonComponentClass : public BorrowedObject<LibObjT>
 {
@@ -44,13 +52,26 @@ public:
     {
     }
 
+    /*
+     * Builds a `ConstComponentClass` from a `ComponentClass`.
+     */
     template <typename OtherLibObjT>
     CommonComponentClass(const CommonComponentClass<OtherLibObjT> compCls) noexcept
         : BorrowedObject<LibObjT> {compCls}
     {
     }
 
-    /* Not `explicit` to make it behave like a copy constructor */
+    /*
+     * Builds one of:
+     *
+     * • A `ComponentClass` from a `SourceComponentClass`,
+     *   `FilterComponentClass`, or `SinkComponentClass`.
+     *
+     * • A `ConstComponentClass` from any of those or their const
+     *   versions.
+     *
+     * Not `explicit` to make it behave like a copy constructor.
+     */
     template <typename OtherLibObjT>
     CommonComponentClass(const CommonSpecificComponentClass<OtherLibObjT> other) noexcept
         : BorrowedObject<LibObjT> {other._libCompClsPtr()}
@@ -91,6 +112,18 @@ public:
 using ComponentClass = CommonComponentClass<bt_component_class>;
 using ConstComponentClass = CommonComponentClass<const bt_component_class>;
 
+/*
+ * Wraps a component class (source, filter, or sink).
+ *
+ * Template for:
+ *
+ * • `SourceComponentClass`
+ * • `ConstSourceComponentClass`
+ * • `FilterComponentClass`
+ * • `ConstFilterComponentClass`
+ * • `SinkComponentClass`
+ * • `ConstSinkComponentClass`
+ */
 template <typename LibObjT>
 class CommonSpecificComponentClass final : public BorrowedObject<LibObjT>
 {
