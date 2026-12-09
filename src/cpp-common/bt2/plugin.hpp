@@ -23,11 +23,12 @@
 
 namespace bt2 {
 
-template <typename PluginSpecCompClsT>
+template <typename CompClsT, auto CompClsCountFuncV, auto CompClsByIndexFuncV,
+          auto CompClsByNameFuncV>
 class ConstPluginComponentClasses final : public BorrowedObject<const bt_plugin>
 {
 public:
-    using Iterator = BorrowedObjectIterator<ConstPluginComponentClasses<PluginSpecCompClsT>>;
+    using Iterator = BorrowedObjectIterator<ConstPluginComponentClasses>;
 
     explicit ConstPluginComponentClasses(const LibObjPtr libPluginPtr) noexcept
         : BorrowedObject<const bt_plugin> {libPluginPtr}
@@ -36,7 +37,7 @@ public:
 
     std::uint64_t length() const noexcept
     {
-        return PluginSpecCompClsT::getCompClsCount(this->libObjPtr());
+        return CompClsCountFuncV(this->libObjPtr());
     }
 
     Iterator begin() const noexcept
@@ -49,94 +50,35 @@ public:
         return Iterator {*this, this->length()};
     }
 
-    typename PluginSpecCompClsT::CompCls operator[](const std::uint64_t index) const noexcept
+    CompClsT operator[](const std::uint64_t index) const noexcept
     {
-        return PluginSpecCompClsT::borrowCompClsByIndex(this->libObjPtr(), index);
+        return CompClsT {CompClsByIndexFuncV(this->libObjPtr(), index)};
     }
 
-    OptionalBorrowedObject<typename PluginSpecCompClsT::CompCls>
-    operator[](const bt2c::CStringView name) const noexcept
+    OptionalBorrowedObject<CompClsT> operator[](const bt2c::CStringView name) const noexcept
     {
-        return PluginSpecCompClsT::borrowCompClsByName(this->libObjPtr(), name);
-    }
-};
-
-namespace internal {
-
-struct PluginSourceCompClsFuncs final
-{
-    using CompCls = ConstSourceComponentClass;
-
-    static std::uint64_t getCompClsCount(const bt_plugin * const plugin) noexcept
-    {
-        return bt_plugin_get_source_component_class_count(plugin);
-    }
-
-    static const bt_component_class_source *borrowCompClsByIndex(const bt_plugin * const plugin,
-                                                                 const std::uint64_t index) noexcept
-    {
-        return bt_plugin_borrow_source_component_class_by_index_const(plugin, index);
-    }
-
-    static const bt_component_class_source *borrowCompClsByName(const bt_plugin * const plugin,
-                                                                const char * const name) noexcept
-    {
-        return bt_plugin_borrow_source_component_class_by_name_const(plugin, name);
+        return CompClsByNameFuncV(this->libObjPtr(), name);
     }
 };
-
-struct PluginFilterCompClsFuncs final
-{
-    using CompCls = ConstFilterComponentClass;
-
-    static std::uint64_t getCompClsCount(const bt_plugin * const plugin) noexcept
-    {
-        return bt_plugin_get_filter_component_class_count(plugin);
-    }
-
-    static const bt_component_class_filter *borrowCompClsByIndex(const bt_plugin * const plugin,
-                                                                 const std::uint64_t index) noexcept
-    {
-        return bt_plugin_borrow_filter_component_class_by_index_const(plugin, index);
-    }
-
-    static const bt_component_class_filter *borrowCompClsByName(const bt_plugin * const plugin,
-                                                                const char * const name) noexcept
-    {
-        return bt_plugin_borrow_filter_component_class_by_name_const(plugin, name);
-    }
-};
-
-struct PluginSinkCompClsFuncs final
-{
-    using CompCls = ConstSinkComponentClass;
-
-    static std::uint64_t getCompClsCount(const bt_plugin * const plugin) noexcept
-    {
-        return bt_plugin_get_sink_component_class_count(plugin);
-    }
-
-    static const bt_component_class_sink *borrowCompClsByIndex(const bt_plugin * const plugin,
-                                                               const std::uint64_t index) noexcept
-    {
-        return bt_plugin_borrow_sink_component_class_by_index_const(plugin, index);
-    }
-
-    static const bt_component_class_sink *borrowCompClsByName(const bt_plugin * const plugin,
-                                                              const char * const name) noexcept
-    {
-        return bt_plugin_borrow_sink_component_class_by_name_const(plugin, name);
-    }
-};
-
-} /* namespace internal */
 
 class ConstPlugin final : public BorrowedObject<const bt_plugin>
 {
 public:
-    using SourceComponentClasses = ConstPluginComponentClasses<internal::PluginSourceCompClsFuncs>;
-    using FilterComponentClasses = ConstPluginComponentClasses<internal::PluginFilterCompClsFuncs>;
-    using SinkComponentClasses = ConstPluginComponentClasses<internal::PluginSinkCompClsFuncs>;
+    using SourceComponentClasses =
+        ConstPluginComponentClasses<ConstSourceComponentClass,
+                                    bt_plugin_get_source_component_class_count,
+                                    bt_plugin_borrow_source_component_class_by_index_const,
+                                    bt_plugin_borrow_source_component_class_by_name_const>;
+    using FilterComponentClasses =
+        ConstPluginComponentClasses<ConstFilterComponentClass,
+                                    bt_plugin_get_filter_component_class_count,
+                                    bt_plugin_borrow_filter_component_class_by_index_const,
+                                    bt_plugin_borrow_filter_component_class_by_name_const>;
+    using SinkComponentClasses =
+        ConstPluginComponentClasses<ConstSinkComponentClass,
+                                    bt_plugin_get_sink_component_class_count,
+                                    bt_plugin_borrow_sink_component_class_by_index_const,
+                                    bt_plugin_borrow_sink_component_class_by_name_const>;
 
     using Shared = SharedObject<ConstPlugin, const bt_plugin, bt_plugin_get_ref, bt_plugin_put_ref>;
 
