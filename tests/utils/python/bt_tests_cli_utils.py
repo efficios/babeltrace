@@ -56,7 +56,7 @@ def cli_params_from_obj(obj: CliParamsObj, is_root: bool = True) -> str:
         return f'"{obj}"'
 
     if isinstance(obj, list) or isinstance(obj, bt2.ArrayValueConst):
-        return f"[{', '.join((cli_params_from_obj(item, False) for item in obj))}]"
+        return f"[{', '.join(cli_params_from_obj(item, False) for item in obj)}]"
 
     if isinstance(obj, dict) or isinstance(obj, bt2.MapValueConst):
         # Since this is used by tests that expect an exact string, sort the

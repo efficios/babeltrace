@@ -33,6 +33,8 @@ select = [
     "UP015",
     # unnecessary `str()`, `bytes()`, `int()`, etc. calls
     "UP018",
+    # extraneous parentheses
+    "UP034",
 ]
 # E501: line too long
 ignore = ["E501"]
