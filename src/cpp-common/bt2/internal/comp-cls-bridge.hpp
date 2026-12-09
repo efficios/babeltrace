@@ -7,11 +7,15 @@
 #ifndef BABELTRACE_CPP_COMMON_BT2_INTERNAL_COMP_CLS_BRIDGE_HPP
 #define BABELTRACE_CPP_COMMON_BT2_INTERNAL_COMP_CLS_BRIDGE_HPP
 
+#include <new>
+#include <optional>
+#include <type_traits>
+
 #include <babeltrace2/babeltrace.h>
 
-#include "cpp-common/bt2c/c-string-view.hpp"
 #include "logging/log-api.h"
 
+#include "../exc.hpp"
 #include "../integer-range-set.hpp"
 #include "../logging.hpp"
 #include "../private-query-executor.hpp"
@@ -23,14 +27,54 @@
 
 namespace bt2::internal {
 
-constexpr bt2c::CStringView unhandledExcLogStr() noexcept
+/*
+ * Calls the user function `func` and returns the status it returns.
+ *
+ * If `func` throws, returns the status which corresponds to the
+ * exception instead:
+ *
+ * `TryAgain`:
+ *     `*againStatus`, if set.
+ *
+ * `UnknownObject`:
+ *     `*unknownObjectStatus`, if set.
+ *
+ * `std::bad_alloc`:
+ *     `memErrorStatus`
+ *
+ * `Error`:
+ *     `errorStatus`
+ *
+ * With any other exception, logs a warning using the logging level
+ * which `logLevelFunc` returns, and then returns `errorStatus`.
+ */
+template <typename FuncT, typename LogLevelFuncT>
+std::invoke_result_t<FuncT> callUserFunc(
+    FuncT&& func, LogLevelFuncT&& logLevelFunc, const std::invoke_result_t<FuncT> memErrorStatus,
+    const std::invoke_result_t<FuncT> errorStatus,
+    const std::optional<std::invoke_result_t<FuncT>> againStatus = std::nullopt,
+    const std::optional<std::invoke_result_t<FuncT>> unknownObjectStatus = std::nullopt) noexcept
 {
-    return "Unhandled exception.";
-}
+    try {
+        return func();
+    } catch (const TryAgain&) {
+        if (againStatus) {
+            return *againStatus;
+        }
+    } catch (const UnknownObject&) {
+        if (unknownObjectStatus) {
+            return *unknownObjectStatus;
+        }
+    } catch (const std::bad_alloc&) {
+        return memErrorStatus;
+    } catch (const Error&) {
+        return errorStatus;
+    } catch (...) {
+    }
 
-constexpr bt2c::CStringView unhandledExcLogTag() noexcept
-{
-    return "PLUGIN-DEV-HPP";
+    BT_LOG_WRITE_CUR_LVL(BT_LOG_WARNING, static_cast<int>(logLevelFunc()), "PLUGIN-DEV-HPP",
+                         "Unhandled exception.");
+    return errorStatus;
 }
 
 /*
@@ -70,23 +114,20 @@ public:
     {
         const auto selfComp = typename TypesT::SelfComp {libSelfCompPtr};
 
-        try {
-            const auto comp =
-                new UserCompClsT {selfComp, ConstMapValue {libParamsPtr},
-                                  static_cast<typename UserCompClsT::InitData *>(initData)};
+        return callUserFunc(
+            [&] {
+                const auto comp =
+                    new UserCompClsT {selfComp, ConstMapValue {libParamsPtr},
+                                      static_cast<typename UserCompClsT::InitData *>(initData)};
 
-            selfComp.data(*comp);
-        } catch (const std::bad_alloc&) {
-            return BT_COMPONENT_CLASS_INITIALIZE_METHOD_STATUS_MEMORY_ERROR;
-        } catch (const Error&) {
-            return BT_COMPONENT_CLASS_INITIALIZE_METHOD_STATUS_ERROR;
-        } catch (...) {
-            BT_LOG_WRITE_CUR_LVL(BT_LOG_WARNING, static_cast<int>(selfComp.loggingLevel()),
-                                 unhandledExcLogTag(), unhandledExcLogStr());
-            return BT_COMPONENT_CLASS_INITIALIZE_METHOD_STATUS_ERROR;
-        }
-
-        return BT_COMPONENT_CLASS_INITIALIZE_METHOD_STATUS_OK;
+                selfComp.data(*comp);
+                return BT_COMPONENT_CLASS_INITIALIZE_METHOD_STATUS_OK;
+            },
+            [&] {
+                return selfComp.loggingLevel();
+            },
+            BT_COMPONENT_CLASS_INITIALIZE_METHOD_STATUS_MEMORY_ERROR,
+            BT_COMPONENT_CLASS_INITIALIZE_METHOD_STATUS_ERROR);
     }
 
     static void finalize(const _LibSelfCompPtr libSelfCompPtr) noexcept
@@ -100,22 +141,20 @@ public:
                             const bt_logging_level logLevel,
                             bt_integer_range_set_unsigned * const libSupportedVersionsPtr) noexcept
     {
-        try {
-            UserCompClsT::getSupportedMipVersions(
-                SelfComponentClass {libSelfCompClsPtr}, ConstMapValue {libParamsPtr},
-                static_cast<typename UserCompClsT::InitData *>(initData),
-                static_cast<LoggingLevel>(logLevel),
-                UnsignedIntegerRangeSet {libSupportedVersionsPtr});
-            return BT_COMPONENT_CLASS_GET_SUPPORTED_MIP_VERSIONS_METHOD_STATUS_OK;
-        } catch (const std::bad_alloc&) {
-            return BT_COMPONENT_CLASS_GET_SUPPORTED_MIP_VERSIONS_METHOD_STATUS_MEMORY_ERROR;
-        } catch (const Error&) {
-            return BT_COMPONENT_CLASS_GET_SUPPORTED_MIP_VERSIONS_METHOD_STATUS_ERROR;
-        } catch (...) {
-            BT_LOG_WRITE_CUR_LVL(BT_LOG_WARNING, static_cast<int>(logLevel), unhandledExcLogTag(),
-                                 unhandledExcLogStr());
-            return BT_COMPONENT_CLASS_GET_SUPPORTED_MIP_VERSIONS_METHOD_STATUS_ERROR;
-        }
+        return callUserFunc(
+            [&] {
+                UserCompClsT::getSupportedMipVersions(
+                    SelfComponentClass {libSelfCompClsPtr}, ConstMapValue {libParamsPtr},
+                    static_cast<typename UserCompClsT::InitData *>(initData),
+                    static_cast<LoggingLevel>(logLevel),
+                    UnsignedIntegerRangeSet {libSupportedVersionsPtr});
+                return BT_COMPONENT_CLASS_GET_SUPPORTED_MIP_VERSIONS_METHOD_STATUS_OK;
+            },
+            [&] {
+                return logLevel;
+            },
+            BT_COMPONENT_CLASS_GET_SUPPORTED_MIP_VERSIONS_METHOD_STATUS_MEMORY_ERROR,
+            BT_COMPONENT_CLASS_GET_SUPPORTED_MIP_VERSIONS_METHOD_STATUS_ERROR);
     }
 
     static bt_component_class_query_method_status
@@ -126,26 +165,23 @@ public:
     {
         const auto privQueryExec = PrivateQueryExecutor {libPrivQueryExecPtr};
 
-        try {
-            auto result = UserCompClsT::query(
-                SelfComponentClass {libSelfCompClsPtr}, privQueryExec, object,
-                ConstValue {libParamsPtr}, static_cast<typename UserCompClsT::QueryData *>(data));
+        return callUserFunc(
+            [&] {
+                auto result =
+                    UserCompClsT::query(SelfComponentClass {libSelfCompClsPtr}, privQueryExec,
+                                        object, ConstValue {libParamsPtr},
+                                        static_cast<typename UserCompClsT::QueryData *>(data));
 
-            *libResultPtr = result.release().libObjPtr();
-            return BT_COMPONENT_CLASS_QUERY_METHOD_STATUS_OK;
-        } catch (const TryAgain&) {
-            return BT_COMPONENT_CLASS_QUERY_METHOD_STATUS_AGAIN;
-        } catch (const UnknownObject&) {
-            return BT_COMPONENT_CLASS_QUERY_METHOD_STATUS_UNKNOWN_OBJECT;
-        } catch (const std::bad_alloc&) {
-            return BT_COMPONENT_CLASS_QUERY_METHOD_STATUS_MEMORY_ERROR;
-        } catch (const Error&) {
-            return BT_COMPONENT_CLASS_QUERY_METHOD_STATUS_ERROR;
-        } catch (...) {
-            BT_LOG_WRITE_CUR_LVL(BT_LOG_WARNING, static_cast<int>(privQueryExec.loggingLevel()),
-                                 unhandledExcLogTag(), unhandledExcLogStr());
-            return BT_COMPONENT_CLASS_QUERY_METHOD_STATUS_ERROR;
-        }
+                *libResultPtr = result.release().libObjPtr();
+                return BT_COMPONENT_CLASS_QUERY_METHOD_STATUS_OK;
+            },
+            [&] {
+                return privQueryExec.loggingLevel();
+            },
+            BT_COMPONENT_CLASS_QUERY_METHOD_STATUS_MEMORY_ERROR,
+            BT_COMPONENT_CLASS_QUERY_METHOD_STATUS_ERROR,
+            BT_COMPONENT_CLASS_QUERY_METHOD_STATUS_AGAIN,
+            BT_COMPONENT_CLASS_QUERY_METHOD_STATUS_UNKNOWN_OBJECT);
     }
 };
 
@@ -157,23 +193,18 @@ struct CompClsBridgeWithInputPorts
                        bt_self_component_port_input * const libSelfCompPortPtr,
                        const bt_port_output * const libOtherPortPtr) noexcept
     {
-        try {
-            SpecCompClsBridgeT::userCompFromLibSelfCompPtr(libSelfCompPtr)
-                .inputPortConnected(SelfComponentInputPort {libSelfCompPortPtr},
-                                    ConstOutputPort {libOtherPortPtr});
-        } catch (const std::bad_alloc&) {
-            return BT_COMPONENT_CLASS_PORT_CONNECTED_METHOD_STATUS_MEMORY_ERROR;
-        } catch (const Error&) {
-            return BT_COMPONENT_CLASS_PORT_CONNECTED_METHOD_STATUS_ERROR;
-        } catch (...) {
-            BT_LOG_WRITE_CUR_LVL(
-                BT_LOG_WARNING,
-                static_cast<int>(typename TypesT::SelfComp {libSelfCompPtr}.loggingLevel()),
-                unhandledExcLogTag(), unhandledExcLogStr());
-            return BT_COMPONENT_CLASS_PORT_CONNECTED_METHOD_STATUS_ERROR;
-        }
-
-        return BT_COMPONENT_CLASS_PORT_CONNECTED_METHOD_STATUS_OK;
+        return callUserFunc(
+            [&] {
+                SpecCompClsBridgeT::userCompFromLibSelfCompPtr(libSelfCompPtr)
+                    .inputPortConnected(SelfComponentInputPort {libSelfCompPortPtr},
+                                        ConstOutputPort {libOtherPortPtr});
+                return BT_COMPONENT_CLASS_PORT_CONNECTED_METHOD_STATUS_OK;
+            },
+            [&] {
+                return typename TypesT::SelfComp {libSelfCompPtr}.loggingLevel();
+            },
+            BT_COMPONENT_CLASS_PORT_CONNECTED_METHOD_STATUS_MEMORY_ERROR,
+            BT_COMPONENT_CLASS_PORT_CONNECTED_METHOD_STATUS_ERROR);
     }
 };
 
@@ -185,23 +216,18 @@ struct CompClsBridgeWithOutputPorts
                         bt_self_component_port_output * const libSelfCompPortPtr,
                         const bt_port_input * const libOtherPortPtr) noexcept
     {
-        try {
-            SpecCompClsBridgeT::userCompFromLibSelfCompPtr(libSelfCompPtr)
-                .outputPortConnected(SelfComponentOutputPort {libSelfCompPortPtr},
-                                     ConstInputPort {libOtherPortPtr});
-        } catch (const std::bad_alloc&) {
-            return BT_COMPONENT_CLASS_PORT_CONNECTED_METHOD_STATUS_MEMORY_ERROR;
-        } catch (const Error&) {
-            return BT_COMPONENT_CLASS_PORT_CONNECTED_METHOD_STATUS_ERROR;
-        } catch (...) {
-            BT_LOG_WRITE_CUR_LVL(
-                BT_LOG_WARNING,
-                static_cast<int>(typename TypesT::SelfComp {libSelfCompPtr}.loggingLevel()),
-                unhandledExcLogTag(), unhandledExcLogStr());
-            return BT_COMPONENT_CLASS_PORT_CONNECTED_METHOD_STATUS_ERROR;
-        }
-
-        return BT_COMPONENT_CLASS_PORT_CONNECTED_METHOD_STATUS_OK;
+        return callUserFunc(
+            [&] {
+                SpecCompClsBridgeT::userCompFromLibSelfCompPtr(libSelfCompPtr)
+                    .outputPortConnected(SelfComponentOutputPort {libSelfCompPortPtr},
+                                         ConstInputPort {libOtherPortPtr});
+                return BT_COMPONENT_CLASS_PORT_CONNECTED_METHOD_STATUS_OK;
+            },
+            [&] {
+                return typename TypesT::SelfComp {libSelfCompPtr}.loggingLevel();
+            },
+            BT_COMPONENT_CLASS_PORT_CONNECTED_METHOD_STATUS_MEMORY_ERROR,
+            BT_COMPONENT_CLASS_PORT_CONNECTED_METHOD_STATUS_ERROR);
     }
 };
 
@@ -255,42 +281,35 @@ public:
     static bt_component_class_sink_consume_method_status
     consume(bt_self_component_sink * const libSelfCompPtr) noexcept
     {
-        try {
-            if (userCompFromLibSelfCompPtr(libSelfCompPtr).consume()) {
-                return BT_COMPONENT_CLASS_SINK_CONSUME_METHOD_STATUS_OK;
-            } else {
-                return BT_COMPONENT_CLASS_SINK_CONSUME_METHOD_STATUS_END;
-            }
-        } catch (const TryAgain&) {
-            return BT_COMPONENT_CLASS_SINK_CONSUME_METHOD_STATUS_AGAIN;
-        } catch (const std::bad_alloc&) {
-            return BT_COMPONENT_CLASS_SINK_CONSUME_METHOD_STATUS_MEMORY_ERROR;
-        } catch (const Error&) {
-            return BT_COMPONENT_CLASS_SINK_CONSUME_METHOD_STATUS_ERROR;
-        } catch (...) {
-            BT_LOG_WRITE_CUR_LVL(
-                BT_LOG_WARNING, static_cast<int>(SelfSinkComponent {libSelfCompPtr}.loggingLevel()),
-                unhandledExcLogTag(), unhandledExcLogStr());
-            return BT_COMPONENT_CLASS_SINK_CONSUME_METHOD_STATUS_ERROR;
-        }
+        return callUserFunc(
+            [&] {
+                if (userCompFromLibSelfCompPtr(libSelfCompPtr).consume()) {
+                    return BT_COMPONENT_CLASS_SINK_CONSUME_METHOD_STATUS_OK;
+                } else {
+                    return BT_COMPONENT_CLASS_SINK_CONSUME_METHOD_STATUS_END;
+                }
+            },
+            [&] {
+                return SelfSinkComponent {libSelfCompPtr}.loggingLevel();
+            },
+            BT_COMPONENT_CLASS_SINK_CONSUME_METHOD_STATUS_MEMORY_ERROR,
+            BT_COMPONENT_CLASS_SINK_CONSUME_METHOD_STATUS_ERROR,
+            BT_COMPONENT_CLASS_SINK_CONSUME_METHOD_STATUS_AGAIN);
     }
 
     static bt_component_class_sink_graph_is_configured_method_status
     graphIsConfigured(bt_self_component_sink * const libSelfCompPtr) noexcept
     {
-        try {
-            userCompFromLibSelfCompPtr(libSelfCompPtr).graphIsConfigured();
-            return BT_COMPONENT_CLASS_SINK_GRAPH_IS_CONFIGURED_METHOD_STATUS_OK;
-        } catch (const std::bad_alloc&) {
-            return BT_COMPONENT_CLASS_SINK_GRAPH_IS_CONFIGURED_METHOD_STATUS_MEMORY_ERROR;
-        } catch (const Error&) {
-            return BT_COMPONENT_CLASS_SINK_GRAPH_IS_CONFIGURED_METHOD_STATUS_ERROR;
-        } catch (...) {
-            BT_LOG_WRITE_CUR_LVL(
-                BT_LOG_WARNING, static_cast<int>(SelfSinkComponent {libSelfCompPtr}.loggingLevel()),
-                unhandledExcLogTag(), unhandledExcLogStr());
-            return BT_COMPONENT_CLASS_SINK_GRAPH_IS_CONFIGURED_METHOD_STATUS_ERROR;
-        }
+        return callUserFunc(
+            [&] {
+                userCompFromLibSelfCompPtr(libSelfCompPtr).graphIsConfigured();
+                return BT_COMPONENT_CLASS_SINK_GRAPH_IS_CONFIGURED_METHOD_STATUS_OK;
+            },
+            [&] {
+                return SelfSinkComponent {libSelfCompPtr}.loggingLevel();
+            },
+            BT_COMPONENT_CLASS_SINK_GRAPH_IS_CONFIGURED_METHOD_STATUS_MEMORY_ERROR,
+            BT_COMPONENT_CLASS_SINK_GRAPH_IS_CONFIGURED_METHOD_STATUS_ERROR);
     }
 };
 
@@ -311,26 +330,18 @@ public:
     {
         const auto selfMsgIter = SelfMessageIterator {libSelfMsgIterPtr};
 
-        try {
-            const auto msgIter = new UserMsgIterT {
-                selfMsgIter, SelfMessageIteratorConfiguration {libSelfMsgIterConfigPtr},
-                SelfComponentOutputPort {libSelfCompPortPtr}};
+        return callUserFunc(
+            [&] {
+                const auto msgIter = new UserMsgIterT {
+                    selfMsgIter, SelfMessageIteratorConfiguration {libSelfMsgIterConfigPtr},
+                    SelfComponentOutputPort {libSelfCompPortPtr}};
 
-            selfMsgIter.data(*msgIter);
-        } catch (const std::bad_alloc&) {
-            return BT_MESSAGE_ITERATOR_CLASS_INITIALIZE_METHOD_STATUS_MEMORY_ERROR;
-        } catch (const Error&) {
-            return BT_MESSAGE_ITERATOR_CLASS_INITIALIZE_METHOD_STATUS_ERROR;
-        } catch (...) {
-            BT_LOG_WRITE_CUR_LVL(
-                BT_LOG_WARNING,
-                static_cast<int>(
-                    SelfMessageIterator {libSelfMsgIterPtr}.component().loggingLevel()),
-                unhandledExcLogTag(), unhandledExcLogStr());
-            return BT_MESSAGE_ITERATOR_CLASS_INITIALIZE_METHOD_STATUS_ERROR;
-        }
-
-        return BT_MESSAGE_ITERATOR_CLASS_INITIALIZE_METHOD_STATUS_OK;
+                selfMsgIter.data(*msgIter);
+                return BT_MESSAGE_ITERATOR_CLASS_INITIALIZE_METHOD_STATUS_OK;
+            },
+            _logLevelFunc(libSelfMsgIterPtr),
+            BT_MESSAGE_ITERATOR_CLASS_INITIALIZE_METHOD_STATUS_MEMORY_ERROR,
+            BT_MESSAGE_ITERATOR_CLASS_INITIALIZE_METHOD_STATUS_ERROR);
     }
 
     static void finalize(bt_self_message_iterator * const libSelfMsgIterPtr) noexcept
@@ -342,129 +353,97 @@ public:
     next(bt_self_message_iterator * const libSelfMsgIterPtr, bt_message_array_const libMsgsPtr,
          const uint64_t capacity, uint64_t * const count) noexcept
     {
-        try {
-            auto msgArray = ConstMessageArray::wrapEmpty(libMsgsPtr, capacity);
-            auto& msgIter = userMsgIterFromLibSelfMsgIterPtr(libSelfMsgIterPtr);
+        return callUserFunc(
+            [&] {
+                auto msgArray = ConstMessageArray::wrapEmpty(libMsgsPtr, capacity);
+                auto& msgIter = userMsgIterFromLibSelfMsgIterPtr(libSelfMsgIterPtr);
 
-            msgIter.next(msgArray);
-            *count = msgArray.release();
+                msgIter.next(msgArray);
+                *count = msgArray.release();
 
-            if (G_LIKELY(*count > 0)) {
-                return BT_MESSAGE_ITERATOR_CLASS_NEXT_METHOD_STATUS_OK;
-            } else {
-                return BT_MESSAGE_ITERATOR_CLASS_NEXT_METHOD_STATUS_END;
-            }
-        } catch (const TryAgain&) {
-            return BT_MESSAGE_ITERATOR_CLASS_NEXT_METHOD_STATUS_AGAIN;
-        } catch (const std::bad_alloc&) {
-            return BT_MESSAGE_ITERATOR_CLASS_NEXT_METHOD_STATUS_MEMORY_ERROR;
-        } catch (const Error&) {
-            return BT_MESSAGE_ITERATOR_CLASS_NEXT_METHOD_STATUS_ERROR;
-        } catch (...) {
-            BT_LOG_WRITE_CUR_LVL(
-                BT_LOG_WARNING,
-                static_cast<int>(
-                    SelfMessageIterator {libSelfMsgIterPtr}.component().loggingLevel()),
-                unhandledExcLogTag(), unhandledExcLogStr());
-            return BT_MESSAGE_ITERATOR_CLASS_NEXT_METHOD_STATUS_ERROR;
-        }
+                if (G_LIKELY(*count > 0)) {
+                    return BT_MESSAGE_ITERATOR_CLASS_NEXT_METHOD_STATUS_OK;
+                } else {
+                    return BT_MESSAGE_ITERATOR_CLASS_NEXT_METHOD_STATUS_END;
+                }
+            },
+            _logLevelFunc(libSelfMsgIterPtr),
+            BT_MESSAGE_ITERATOR_CLASS_NEXT_METHOD_STATUS_MEMORY_ERROR,
+            BT_MESSAGE_ITERATOR_CLASS_NEXT_METHOD_STATUS_ERROR,
+            BT_MESSAGE_ITERATOR_CLASS_NEXT_METHOD_STATUS_AGAIN);
     }
 
     static bt_message_iterator_class_can_seek_beginning_method_status
     canSeekBeginning(bt_self_message_iterator * const libSelfMsgIterPtr,
                      bt_bool * const canSeek) noexcept
     {
-        try {
-            *canSeek = static_cast<bt_bool>(
-                userMsgIterFromLibSelfMsgIterPtr(libSelfMsgIterPtr).canSeekBeginning());
-        } catch (const TryAgain&) {
-            return BT_MESSAGE_ITERATOR_CLASS_CAN_SEEK_BEGINNING_METHOD_STATUS_AGAIN;
-        } catch (const std::bad_alloc&) {
-            return BT_MESSAGE_ITERATOR_CLASS_CAN_SEEK_BEGINNING_METHOD_STATUS_MEMORY_ERROR;
-        } catch (const Error&) {
-            return BT_MESSAGE_ITERATOR_CLASS_CAN_SEEK_BEGINNING_METHOD_STATUS_ERROR;
-        } catch (...) {
-            BT_LOG_WRITE_CUR_LVL(
-                BT_LOG_WARNING,
-                static_cast<int>(
-                    SelfMessageIterator {libSelfMsgIterPtr}.component().loggingLevel()),
-                unhandledExcLogTag(), unhandledExcLogStr());
-            return BT_MESSAGE_ITERATOR_CLASS_CAN_SEEK_BEGINNING_METHOD_STATUS_ERROR;
-        }
-
-        return BT_MESSAGE_ITERATOR_CLASS_CAN_SEEK_BEGINNING_METHOD_STATUS_OK;
+        return callUserFunc(
+            [&] {
+                *canSeek = static_cast<bt_bool>(
+                    userMsgIterFromLibSelfMsgIterPtr(libSelfMsgIterPtr).canSeekBeginning());
+                return BT_MESSAGE_ITERATOR_CLASS_CAN_SEEK_BEGINNING_METHOD_STATUS_OK;
+            },
+            _logLevelFunc(libSelfMsgIterPtr),
+            BT_MESSAGE_ITERATOR_CLASS_CAN_SEEK_BEGINNING_METHOD_STATUS_MEMORY_ERROR,
+            BT_MESSAGE_ITERATOR_CLASS_CAN_SEEK_BEGINNING_METHOD_STATUS_ERROR,
+            BT_MESSAGE_ITERATOR_CLASS_CAN_SEEK_BEGINNING_METHOD_STATUS_AGAIN);
     }
 
     static bt_message_iterator_class_seek_beginning_method_status
     seekBeginning(bt_self_message_iterator * const libSelfMsgIterPtr) noexcept
     {
-        try {
-            userMsgIterFromLibSelfMsgIterPtr(libSelfMsgIterPtr).seekBeginning();
-        } catch (const TryAgain&) {
-            return BT_MESSAGE_ITERATOR_CLASS_SEEK_BEGINNING_METHOD_STATUS_AGAIN;
-        } catch (const std::bad_alloc&) {
-            return BT_MESSAGE_ITERATOR_CLASS_SEEK_BEGINNING_METHOD_STATUS_MEMORY_ERROR;
-        } catch (const Error&) {
-            return BT_MESSAGE_ITERATOR_CLASS_SEEK_BEGINNING_METHOD_STATUS_ERROR;
-        } catch (...) {
-            BT_LOG_WRITE_CUR_LVL(
-                BT_LOG_WARNING,
-                static_cast<int>(
-                    SelfMessageIterator {libSelfMsgIterPtr}.component().loggingLevel()),
-                unhandledExcLogTag(), unhandledExcLogStr());
-            return BT_MESSAGE_ITERATOR_CLASS_SEEK_BEGINNING_METHOD_STATUS_ERROR;
-        }
-
-        return BT_MESSAGE_ITERATOR_CLASS_SEEK_BEGINNING_METHOD_STATUS_OK;
+        return callUserFunc(
+            [&] {
+                userMsgIterFromLibSelfMsgIterPtr(libSelfMsgIterPtr).seekBeginning();
+                return BT_MESSAGE_ITERATOR_CLASS_SEEK_BEGINNING_METHOD_STATUS_OK;
+            },
+            _logLevelFunc(libSelfMsgIterPtr),
+            BT_MESSAGE_ITERATOR_CLASS_SEEK_BEGINNING_METHOD_STATUS_MEMORY_ERROR,
+            BT_MESSAGE_ITERATOR_CLASS_SEEK_BEGINNING_METHOD_STATUS_ERROR,
+            BT_MESSAGE_ITERATOR_CLASS_SEEK_BEGINNING_METHOD_STATUS_AGAIN);
     }
 
     static bt_message_iterator_class_can_seek_ns_from_origin_method_status
     canSeekNsFromOrigin(bt_self_message_iterator * const libSelfMsgIterPtr,
                         const std::int64_t nsFromOrigin, bt_bool * const canSeek) noexcept
     {
-        try {
-            *canSeek = static_cast<bt_bool>(userMsgIterFromLibSelfMsgIterPtr(libSelfMsgIterPtr)
-                                                .canSeekNsFromOrigin(nsFromOrigin));
-        } catch (const TryAgain&) {
-            return BT_MESSAGE_ITERATOR_CLASS_CAN_SEEK_NS_FROM_ORIGIN_METHOD_STATUS_AGAIN;
-        } catch (const std::bad_alloc&) {
-            return BT_MESSAGE_ITERATOR_CLASS_CAN_SEEK_NS_FROM_ORIGIN_METHOD_STATUS_MEMORY_ERROR;
-        } catch (const Error&) {
-            return BT_MESSAGE_ITERATOR_CLASS_CAN_SEEK_NS_FROM_ORIGIN_METHOD_STATUS_ERROR;
-        } catch (...) {
-            BT_LOG_WRITE_CUR_LVL(
-                BT_LOG_WARNING,
-                static_cast<int>(
-                    SelfMessageIterator {libSelfMsgIterPtr}.component().loggingLevel()),
-                unhandledExcLogTag(), unhandledExcLogStr());
-            return BT_MESSAGE_ITERATOR_CLASS_CAN_SEEK_NS_FROM_ORIGIN_METHOD_STATUS_ERROR;
-        }
-
-        return BT_MESSAGE_ITERATOR_CLASS_CAN_SEEK_NS_FROM_ORIGIN_METHOD_STATUS_OK;
+        return callUserFunc(
+            [&] {
+                *canSeek = static_cast<bt_bool>(userMsgIterFromLibSelfMsgIterPtr(libSelfMsgIterPtr)
+                                                    .canSeekNsFromOrigin(nsFromOrigin));
+                return BT_MESSAGE_ITERATOR_CLASS_CAN_SEEK_NS_FROM_ORIGIN_METHOD_STATUS_OK;
+            },
+            _logLevelFunc(libSelfMsgIterPtr),
+            BT_MESSAGE_ITERATOR_CLASS_CAN_SEEK_NS_FROM_ORIGIN_METHOD_STATUS_MEMORY_ERROR,
+            BT_MESSAGE_ITERATOR_CLASS_CAN_SEEK_NS_FROM_ORIGIN_METHOD_STATUS_ERROR,
+            BT_MESSAGE_ITERATOR_CLASS_CAN_SEEK_NS_FROM_ORIGIN_METHOD_STATUS_AGAIN);
     }
 
     static bt_message_iterator_class_seek_ns_from_origin_method_status
     seekNsFromOrigin(bt_self_message_iterator * const libSelfMsgIterPtr,
                      const std::int64_t nsFromOrigin) noexcept
     {
-        try {
-            userMsgIterFromLibSelfMsgIterPtr(libSelfMsgIterPtr).seekNsFromOrigin(nsFromOrigin);
-        } catch (const TryAgain&) {
-            return BT_MESSAGE_ITERATOR_CLASS_SEEK_NS_FROM_ORIGIN_METHOD_STATUS_AGAIN;
-        } catch (const std::bad_alloc&) {
-            return BT_MESSAGE_ITERATOR_CLASS_SEEK_NS_FROM_ORIGIN_METHOD_STATUS_MEMORY_ERROR;
-        } catch (const Error&) {
-            return BT_MESSAGE_ITERATOR_CLASS_SEEK_NS_FROM_ORIGIN_METHOD_STATUS_ERROR;
-        } catch (...) {
-            BT_LOG_WRITE_CUR_LVL(
-                BT_LOG_WARNING,
-                static_cast<int>(
-                    SelfMessageIterator {libSelfMsgIterPtr}.component().loggingLevel()),
-                unhandledExcLogTag(), unhandledExcLogStr());
-            return BT_MESSAGE_ITERATOR_CLASS_SEEK_NS_FROM_ORIGIN_METHOD_STATUS_ERROR;
-        }
+        return callUserFunc(
+            [&] {
+                userMsgIterFromLibSelfMsgIterPtr(libSelfMsgIterPtr).seekNsFromOrigin(nsFromOrigin);
+                return BT_MESSAGE_ITERATOR_CLASS_SEEK_NS_FROM_ORIGIN_METHOD_STATUS_OK;
+            },
+            _logLevelFunc(libSelfMsgIterPtr),
+            BT_MESSAGE_ITERATOR_CLASS_SEEK_NS_FROM_ORIGIN_METHOD_STATUS_MEMORY_ERROR,
+            BT_MESSAGE_ITERATOR_CLASS_SEEK_NS_FROM_ORIGIN_METHOD_STATUS_ERROR,
+            BT_MESSAGE_ITERATOR_CLASS_SEEK_NS_FROM_ORIGIN_METHOD_STATUS_AGAIN);
+    }
 
-        return BT_MESSAGE_ITERATOR_CLASS_SEEK_NS_FROM_ORIGIN_METHOD_STATUS_OK;
+private:
+    /*
+     * Returns a function which returns the logging level of the
+     * component of the message iterator `libSelfMsgIterPtr`.
+     */
+    static auto _logLevelFunc(bt_self_message_iterator * const libSelfMsgIterPtr) noexcept
+    {
+        return [libSelfMsgIterPtr] {
+            return SelfMessageIterator {libSelfMsgIterPtr}.component().loggingLevel();
+        };
     }
 };
 
