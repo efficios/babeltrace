@@ -213,10 +213,7 @@ public:
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstStream`.");
 
-        const auto libObjPtr = bt_packet_create(this->libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return Packet::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<Packet>(bt_packet_create(this->libObjPtr()));
     }
 
     Class cls() const noexcept
@@ -742,40 +739,32 @@ public:
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstStreamClass`.");
 
-        const auto libObjPtr = bt_stream_create(this->libObjPtr(), trace.libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return Stream::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<Stream>(
+            bt_stream_create(this->libObjPtr(), trace.libObjPtr()));
     }
 
     Stream::Shared instantiate(const Trace trace, const std::uint64_t id) const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstStreamClass`.");
 
-        const auto libObjPtr = bt_stream_create_with_id(this->libObjPtr(), trace.libObjPtr(), id);
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return Stream::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<Stream>(
+            bt_stream_create_with_id(this->libObjPtr(), trace.libObjPtr(), id));
     }
 
     EventClass::Shared createEventClass() const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstStreamClass`.");
 
-        const auto libObjPtr = bt_event_class_create(this->libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return EventClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<EventClass>(
+            bt_event_class_create(this->libObjPtr()));
     }
 
     EventClass::Shared createEventClass(const std::uint64_t id) const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstStreamClass`.");
 
-        const auto libObjPtr = bt_event_class_create_with_id(this->libObjPtr(), id);
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return EventClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<EventClass>(
+            bt_event_class_create_with_id(this->libObjPtr(), id));
     }
 
     _TraceClass traceClass() const noexcept
@@ -1086,10 +1075,7 @@ public:
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr = bt_trace_create(this->libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return Trace::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<Trace>(bt_trace_create(this->libObjPtr()));
     }
 
     std::uint64_t graphMipVersion() const noexcept
@@ -1102,12 +1088,9 @@ public:
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr =
+        return internal::sharedFromCreatedObjPtr<ConstFieldLocation>(
             bt_field_location_create(this->libObjPtr(), static_cast<bt_field_location_scope>(scope),
-                                     items.data(), items.size());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return ConstFieldLocation::Shared::createWithoutRef(libObjPtr);
+                                     items.data(), items.size()));
     }
 
     ConstFieldLocation::Shared createFieldLocation(const ConstFieldLocation::Scope scope,
@@ -1132,110 +1115,88 @@ public:
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr = bt_stream_class_create(this->libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return StreamClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<StreamClass>(
+            bt_stream_class_create(this->libObjPtr()));
     }
 
     StreamClass::Shared createStreamClass(const std::uint64_t id) const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr = bt_stream_class_create_with_id(this->libObjPtr(), id);
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return StreamClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<StreamClass>(
+            bt_stream_class_create_with_id(this->libObjPtr(), id));
     }
 
     FieldClass::Shared createBoolFieldClass() const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr = bt_field_class_bool_create(this->libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return FieldClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<FieldClass>(
+            bt_field_class_bool_create(this->libObjPtr()));
     }
 
     BitArrayFieldClass::Shared createBitArrayFieldClass(const std::uint64_t length) const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr = bt_field_class_bit_array_create(this->libObjPtr(), length);
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return BitArrayFieldClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<BitArrayFieldClass>(
+            bt_field_class_bit_array_create(this->libObjPtr(), length));
     }
 
     IntegerFieldClass::Shared createUnsignedIntegerFieldClass() const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr = bt_field_class_integer_unsigned_create(this->libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return IntegerFieldClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<IntegerFieldClass>(
+            bt_field_class_integer_unsigned_create(this->libObjPtr()));
     }
 
     IntegerFieldClass::Shared createSignedIntegerFieldClass() const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr = bt_field_class_integer_signed_create(this->libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return IntegerFieldClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<IntegerFieldClass>(
+            bt_field_class_integer_signed_create(this->libObjPtr()));
     }
 
     UnsignedEnumerationFieldClass::Shared createUnsignedEnumerationFieldClass() const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr = bt_field_class_enumeration_unsigned_create(this->libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return UnsignedEnumerationFieldClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<UnsignedEnumerationFieldClass>(
+            bt_field_class_enumeration_unsigned_create(this->libObjPtr()));
     }
 
     SignedEnumerationFieldClass::Shared createSignedEnumerationFieldClass() const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr = bt_field_class_enumeration_signed_create(this->libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return SignedEnumerationFieldClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<SignedEnumerationFieldClass>(
+            bt_field_class_enumeration_signed_create(this->libObjPtr()));
     }
 
     FieldClass::Shared createSinglePrecisionRealFieldClass() const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr = bt_field_class_real_single_precision_create(this->libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return FieldClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<FieldClass>(
+            bt_field_class_real_single_precision_create(this->libObjPtr()));
     }
 
     FieldClass::Shared createDoublePrecisionRealFieldClass() const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr = bt_field_class_real_double_precision_create(this->libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return FieldClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<FieldClass>(
+            bt_field_class_real_double_precision_create(this->libObjPtr()));
     }
 
     FieldClass::Shared createStringFieldClass() const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr = bt_field_class_string_create(this->libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return FieldClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<FieldClass>(
+            bt_field_class_string_create(this->libObjPtr()));
     }
 
     StaticArrayFieldClass::Shared createStaticArrayFieldClass(const FieldClass elementFieldClass,
@@ -1243,22 +1204,18 @@ public:
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr = bt_field_class_array_static_create(
-            this->libObjPtr(), elementFieldClass.libObjPtr(), length);
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return StaticArrayFieldClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<StaticArrayFieldClass>(
+            bt_field_class_array_static_create(this->libObjPtr(), elementFieldClass.libObjPtr(),
+                                               length));
     }
 
     ArrayFieldClass::Shared createDynamicArrayFieldClass(const FieldClass elementFieldClass) const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr = bt_field_class_array_dynamic_create(
-            this->libObjPtr(), elementFieldClass.libObjPtr(), nullptr);
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return ArrayFieldClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<ArrayFieldClass>(
+            bt_field_class_array_dynamic_create(this->libObjPtr(), elementFieldClass.libObjPtr(),
+                                                nullptr));
     }
 
     DynamicArrayWithLengthFieldClass::Shared
@@ -1267,11 +1224,9 @@ public:
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr = bt_field_class_array_dynamic_create(
-            this->libObjPtr(), elementFieldClass.libObjPtr(), lengthFieldClass.libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return DynamicArrayWithLengthFieldClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<DynamicArrayWithLengthFieldClass>(
+            bt_field_class_array_dynamic_create(this->libObjPtr(), elementFieldClass.libObjPtr(),
+                                                lengthFieldClass.libObjPtr()));
     }
 
     ArrayFieldClass::Shared
@@ -1279,11 +1234,9 @@ public:
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr = bt_field_class_array_dynamic_without_length_field_location_create(
-            this->libObjPtr(), elementFieldClass.libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return ArrayFieldClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<ArrayFieldClass>(
+            bt_field_class_array_dynamic_without_length_field_location_create(
+                this->libObjPtr(), elementFieldClass.libObjPtr()));
     }
 
     DynamicArrayWithLengthFieldClass::Shared createDynamicArrayWithLengthFieldLocationFieldClass(
@@ -1291,32 +1244,25 @@ public:
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr = bt_field_class_array_dynamic_with_length_field_location_create(
-            this->libObjPtr(), elementFieldClass.libObjPtr(), lengthFieldLocation.libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return DynamicArrayWithLengthFieldClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<DynamicArrayWithLengthFieldClass>(
+            bt_field_class_array_dynamic_with_length_field_location_create(
+                this->libObjPtr(), elementFieldClass.libObjPtr(), lengthFieldLocation.libObjPtr()));
     }
 
     StaticBlobFieldClass::Shared createStaticBlobFieldClass(const std::uint64_t length) const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr = bt_field_class_blob_static_create(this->libObjPtr(), length);
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return StaticBlobFieldClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<StaticBlobFieldClass>(
+            bt_field_class_blob_static_create(this->libObjPtr(), length));
     }
 
     BlobFieldClass::Shared createDynamicBlobWithoutLengthFieldLocationFieldClass() const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr =
-            bt_field_class_blob_dynamic_without_length_field_location_create(this->libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return BlobFieldClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<BlobFieldClass>(
+            bt_field_class_blob_dynamic_without_length_field_location_create(this->libObjPtr()));
     }
 
     DynamicBlobWithLengthFieldClass::Shared createDynamicBlobWithLengthFieldLocationFieldClass(
@@ -1324,32 +1270,26 @@ public:
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr = bt_field_class_blob_dynamic_with_length_field_location_create(
-            this->libObjPtr(), lengthFieldLocation.libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return DynamicBlobWithLengthFieldClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<DynamicBlobWithLengthFieldClass>(
+            bt_field_class_blob_dynamic_with_length_field_location_create(
+                this->libObjPtr(), lengthFieldLocation.libObjPtr()));
     }
 
     StructureFieldClass::Shared createStructureFieldClass() const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr = bt_field_class_structure_create(this->libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return StructureFieldClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<StructureFieldClass>(
+            bt_field_class_structure_create(this->libObjPtr()));
     }
 
     OptionFieldClass::Shared createOptionFieldClass(const FieldClass optionalFieldClass) const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr = bt_field_class_option_without_selector_create(
-            this->libObjPtr(), optionalFieldClass.libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return OptionFieldClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<OptionFieldClass>(
+            bt_field_class_option_without_selector_create(this->libObjPtr(),
+                                                          optionalFieldClass.libObjPtr()));
     }
 
     OptionFieldClass::Shared
@@ -1357,11 +1297,9 @@ public:
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr = bt_field_class_option_without_selector_field_location_create(
-            this->libObjPtr(), optionalFieldClass.libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return OptionFieldClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<OptionFieldClass>(
+            bt_field_class_option_without_selector_field_location_create(
+                this->libObjPtr(), optionalFieldClass.libObjPtr()));
     }
 
     OptionWithBoolSelectorFieldClass::Shared
@@ -1370,11 +1308,9 @@ public:
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr = bt_field_class_option_with_selector_field_bool_create(
-            this->libObjPtr(), optionalFieldClass.libObjPtr(), selectorFieldClass.libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return OptionWithBoolSelectorFieldClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<OptionWithBoolSelectorFieldClass>(
+            bt_field_class_option_with_selector_field_bool_create(
+                this->libObjPtr(), optionalFieldClass.libObjPtr(), selectorFieldClass.libObjPtr()));
     }
 
     OptionWithBoolSelectorFieldClass::Shared createOptionWithBoolSelectorFieldLocationFieldClass(
@@ -1382,11 +1318,10 @@ public:
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr = bt_field_class_option_with_selector_field_location_bool_create(
-            this->libObjPtr(), optionalFieldClass.libObjPtr(), selectorFieldLocation.libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return OptionWithBoolSelectorFieldClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<OptionWithBoolSelectorFieldClass>(
+            bt_field_class_option_with_selector_field_location_bool_create(
+                this->libObjPtr(), optionalFieldClass.libObjPtr(),
+                selectorFieldLocation.libObjPtr()));
     }
 
     OptionWithUnsignedIntegerSelectorFieldClass::Shared
@@ -1396,12 +1331,10 @@ public:
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr = bt_field_class_option_with_selector_field_integer_unsigned_create(
-            this->libObjPtr(), optionalFieldClass.libObjPtr(), selectorFieldClass.libObjPtr(),
-            ranges.libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return OptionWithUnsignedIntegerSelectorFieldClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<OptionWithUnsignedIntegerSelectorFieldClass>(
+            bt_field_class_option_with_selector_field_integer_unsigned_create(
+                this->libObjPtr(), optionalFieldClass.libObjPtr(), selectorFieldClass.libObjPtr(),
+                ranges.libObjPtr()));
     }
 
     OptionWithUnsignedIntegerSelectorFieldClass::Shared
@@ -1411,13 +1344,10 @@ public:
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr =
+        return internal::sharedFromCreatedObjPtr<OptionWithUnsignedIntegerSelectorFieldClass>(
             bt_field_class_option_with_selector_field_location_integer_unsigned_create(
                 this->libObjPtr(), optionalFieldClass.libObjPtr(),
-                selectorFieldLocation.libObjPtr(), ranges.libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return OptionWithUnsignedIntegerSelectorFieldClass::Shared::createWithoutRef(libObjPtr);
+                selectorFieldLocation.libObjPtr(), ranges.libObjPtr()));
     }
 
     OptionWithSignedIntegerSelectorFieldClass::Shared
@@ -1427,12 +1357,10 @@ public:
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr = bt_field_class_option_with_selector_field_integer_signed_create(
-            this->libObjPtr(), optionalFieldClass.libObjPtr(), selectorFieldClass.libObjPtr(),
-            ranges.libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return OptionWithSignedIntegerSelectorFieldClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<OptionWithSignedIntegerSelectorFieldClass>(
+            bt_field_class_option_with_selector_field_integer_signed_create(
+                this->libObjPtr(), optionalFieldClass.libObjPtr(), selectorFieldClass.libObjPtr(),
+                ranges.libObjPtr()));
     }
 
     OptionWithSignedIntegerSelectorFieldClass::Shared
@@ -1442,23 +1370,18 @@ public:
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr =
+        return internal::sharedFromCreatedObjPtr<OptionWithSignedIntegerSelectorFieldClass>(
             bt_field_class_option_with_selector_field_location_integer_signed_create(
                 this->libObjPtr(), optionalFieldClass.libObjPtr(),
-                selectorFieldLocation.libObjPtr(), ranges.libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return OptionWithSignedIntegerSelectorFieldClass::Shared::createWithoutRef(libObjPtr);
+                selectorFieldLocation.libObjPtr(), ranges.libObjPtr()));
     }
 
     VariantWithoutSelectorFieldClass::Shared createVariantFieldClass() const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr = bt_field_class_variant_create(this->libObjPtr(), nullptr);
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return VariantWithoutSelectorFieldClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<VariantWithoutSelectorFieldClass>(
+            bt_field_class_variant_create(this->libObjPtr(), nullptr));
     }
 
     VariantWithoutSelectorFieldClass::Shared
@@ -1466,11 +1389,8 @@ public:
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr =
-            bt_field_class_variant_without_selector_field_location_create(this->libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return VariantWithoutSelectorFieldClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<VariantWithoutSelectorFieldClass>(
+            bt_field_class_variant_without_selector_field_location_create(this->libObjPtr()));
     }
 
     VariantWithUnsignedIntegerSelectorFieldClass::Shared
@@ -1487,12 +1407,9 @@ public:
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr =
+        return internal::sharedFromCreatedObjPtr<VariantWithUnsignedIntegerSelectorFieldClass>(
             bt_field_class_variant_with_selector_field_location_integer_unsigned_create(
-                this->libObjPtr(), selectorFieldLocation.libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return VariantWithUnsignedIntegerSelectorFieldClass::Shared::createWithoutRef(libObjPtr);
+                this->libObjPtr(), selectorFieldLocation.libObjPtr()));
     }
 
     VariantWithSignedIntegerSelectorFieldClass::Shared
@@ -1509,12 +1426,9 @@ public:
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr =
+        return internal::sharedFromCreatedObjPtr<VariantWithSignedIntegerSelectorFieldClass>(
             bt_field_class_variant_with_selector_field_location_integer_signed_create(
-                this->libObjPtr(), selectorFieldLocation.libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return VariantWithSignedIntegerSelectorFieldClass::Shared::createWithoutRef(libObjPtr);
+                this->libObjPtr(), selectorFieldLocation.libObjPtr()));
     }
 
     CommonTraceClass assignsAutomaticStreamClassId(const bool val) const noexcept
@@ -1582,11 +1496,8 @@ private:
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        const auto libObjPtr =
-            bt_field_class_variant_create(this->libObjPtr(), selectorFieldClass.libObjPtr());
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return ObjT::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<ObjT>(
+            bt_field_class_variant_create(this->libObjPtr(), selectorFieldClass.libObjPtr()));
     }
 };
 

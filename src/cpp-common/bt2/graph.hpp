@@ -17,6 +17,7 @@
 #include "component-port.hpp"
 #include "connection.hpp"
 #include "exc.hpp"
+#include "internal/utils.hpp"
 #include "shared-object.hpp"
 #include "value.hpp"
 
@@ -34,13 +35,7 @@ public:
 
     static Shared create(const std::uint64_t mipVersion)
     {
-        const auto libObjPtr = bt_graph_create(mipVersion);
-
-        if (!libObjPtr) {
-            throw MemoryError {};
-        }
-
-        return Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<Graph>(bt_graph_create(mipVersion));
     }
 
     ConstSourceComponent addComponent(const ConstSourceComponentClass componentClass,

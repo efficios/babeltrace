@@ -393,10 +393,8 @@ public:
 
     static Shared create(const Value rawVal = false)
     {
-        const auto libObjPtr = bt_value_bool_create_init(static_cast<bt_bool>(rawVal));
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return CommonBoolValue::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<CommonBoolValue>(
+            bt_value_bool_create_init(static_cast<bt_bool>(rawVal)));
     }
 
     RawValueProxy<CommonBoolValue> operator*() const noexcept
@@ -436,10 +434,8 @@ public:
 
     static Shared create(const Value rawVal = 0)
     {
-        const auto libObjPtr = bt_value_integer_unsigned_create_init(rawVal);
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return CommonUnsignedIntegerValue::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<CommonUnsignedIntegerValue>(
+            bt_value_integer_unsigned_create_init(rawVal));
     }
 
     template <typename OtherLibObjT>
@@ -486,10 +482,8 @@ public:
 
     static Shared create(const Value rawVal = 0)
     {
-        const auto libObjPtr = bt_value_integer_signed_create_init(rawVal);
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return CommonSignedIntegerValue::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<CommonSignedIntegerValue>(
+            bt_value_integer_signed_create_init(rawVal));
     }
 
     template <typename OtherLibObjT>
@@ -536,10 +530,8 @@ public:
 
     static Shared create(const Value rawVal = 0)
     {
-        const auto libObjPtr = bt_value_real_create_init(rawVal);
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return CommonRealValue::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<CommonRealValue>(
+            bt_value_real_create_init(rawVal));
     }
 
     template <typename OtherLibObjT>
@@ -585,10 +577,8 @@ public:
 
     static Shared create(const bt2c::CStringView rawVal = "")
     {
-        const auto libObjPtr = bt_value_string_create_init(rawVal);
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return CommonStringValue::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<CommonStringValue>(
+            bt_value_string_create_init(rawVal));
     }
 
     template <typename OtherLibObjT>
@@ -638,10 +628,7 @@ public:
 
     static Shared create()
     {
-        const auto libObjPtr = bt_value_array_create();
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return CommonArrayValue::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<CommonArrayValue>(bt_value_array_create());
     }
 
     template <typename OtherLibObjT>
@@ -850,10 +837,7 @@ public:
 
     static Shared create()
     {
-        const auto libObjPtr = bt_value_map_create();
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return CommonMapValue::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<CommonMapValue>(bt_value_map_create());
     }
 
     template <typename OtherLibObjT>

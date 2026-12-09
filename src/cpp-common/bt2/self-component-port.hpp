@@ -19,6 +19,7 @@
 #include "borrowed-object-iterator.hpp"
 #include "borrowed-object.hpp"
 #include "component-port.hpp"
+#include "internal/utils.hpp"
 #include "message-iterator.hpp"
 
 namespace bt2 {
@@ -106,24 +107,14 @@ public:
 
     TraceClass::Shared createTraceClass() const
     {
-        const auto libObjPtr = bt_trace_class_create(this->libObjPtr());
-
-        if (!libObjPtr) {
-            throw MemoryError {};
-        }
-
-        return TraceClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<TraceClass>(
+            bt_trace_class_create(this->libObjPtr()));
     }
 
     ClockClass::Shared createClockClass() const
     {
-        const auto libObjPtr = bt_clock_class_create(this->libObjPtr());
-
-        if (!libObjPtr) {
-            throw MemoryError {};
-        }
-
-        return ClockClass::Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<ClockClass>(
+            bt_clock_class_create(this->libObjPtr()));
     }
 };
 

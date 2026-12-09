@@ -801,8 +801,13 @@ libbabeltrace2 type is as such:
       This clearly indicates what's happening when trying to modify a
       libbabeltrace2 object wrapped by \c bt2::ConstTaco.
 
-    - When you create a libbabeltrace2 object, validate the returned
-      raw pointer with bt2::internal::validateCreatedObjPtr().
+    - When you create a libbabeltrace2 object, pass the returned
+      raw pointer to bt2::internal::sharedFromCreatedObjPtr() to get
+      a shared object:
+
+      @code{.cpp}
+      return internal::sharedFromCreatedObjPtr<Taco>(bt_taco_create());
+      @endcode
 
       This function throws bt2::MemoryError when the pointer is
       <code>nullptr</code>.

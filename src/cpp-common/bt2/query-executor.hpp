@@ -13,6 +13,7 @@
 
 #include "borrowed-object.hpp"
 #include "component-class.hpp"
+#include "internal/utils.hpp"
 #include "shared-object.hpp"
 #include "value.hpp"
 
@@ -76,15 +77,10 @@ private:
                           const OptionalBorrowedObject<ConstValue> params,
                           QueryDataT * const queryData)
     {
-        const auto libObjPtr = bt_query_executor_create_with_method_data(
-            compCls.libObjPtr(), objectName, params ? params->libObjPtr() : nullptr,
-            const_cast<void *>(static_cast<const void *>(queryData)));
-
-        if (!libObjPtr) {
-            throw MemoryError {};
-        }
-
-        return Shared::createWithoutRef(libObjPtr);
+        return internal::sharedFromCreatedObjPtr<CommonQueryExecutor>(
+            bt_query_executor_create_with_method_data(
+                compCls.libObjPtr(), objectName, params ? params->libObjPtr() : nullptr,
+                const_cast<void *>(static_cast<const void *>(queryData))));
     }
 };
 

@@ -31,7 +31,9 @@ namespace internal {
 
 /*!
 @brief
-    Throws #MemoryError if \bt_p{libOjbPtr} is <code>nullptr</code>.
+    Returns a shared object which wraps the libbabeltrace2 object
+    \bt_p{libObjPtr}, which some libbabeltrace2 function just created,
+    without getting a reference.
 
 @ingroup common-cpp-bt2
 
@@ -41,15 +43,26 @@ namespace internal {
 
 To be used by internal \c bt2 code.
 
-@param[in] libOjbPtr
-    Pointer to check.
+@tparam ObjT
+    Wrapper type, which must have a \c Shared type alias.
+
+@param[in] libObjPtr
+    Pointer to the libbabeltrace2 object to wrap.
+
+@returns
+    Shared object wrapping \bt_p{libObjPtr}.
+
+@throws MemoryError
+    \bt_p{libObjPtr} is <code>nullptr</code>.
 */
-template <typename LibObjPtrT>
-void validateCreatedObjPtr(const LibObjPtrT libOjbPtr)
+template <typename ObjT>
+typename ObjT::Shared sharedFromCreatedObjPtr(const typename ObjT::LibObjPtr libObjPtr)
 {
-    if (!libOjbPtr) {
+    if (!libObjPtr) {
         throw MemoryError {};
     }
+
+    return ObjT::Shared::createWithoutRef(libObjPtr);
 }
 
 template <typename LibObjT, typename DepObjT, typename ConstDepObjT>

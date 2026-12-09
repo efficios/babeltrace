@@ -63,16 +63,13 @@ public:
 
     static Shared create()
     {
-        const auto libObjPtr = std::invoke([] {
+        return internal::sharedFromCreatedObjPtr<CommonIntegerRangeSet>(std::invoke([] {
             if constexpr (_isUnsigned) {
                 return bt_integer_range_set_unsigned_create();
             } else {
                 return bt_integer_range_set_signed_create();
             }
-        });
-
-        internal::validateCreatedObjPtr(libObjPtr);
-        return CommonIntegerRangeSet::Shared::createWithoutRef(libObjPtr);
+        }));
     }
 
     template <typename OtherLibObjT>
