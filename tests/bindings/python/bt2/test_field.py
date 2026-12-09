@@ -3,6 +3,7 @@
 
 import copy
 import math
+import typing
 import operator
 import functools
 import itertools
@@ -40,15 +41,13 @@ def _create_field(tc, fc):
 
 
 class TestBitArray:
+    _RAW_VAL = 15497
+
     @pytest.fixture
     def field(self, def_tc):
         f = _create_field(def_tc, def_tc.create_bit_array_field_class(24))
         f.value_as_integer = 15497
         return f
-
-    @btu.class_fixture
-    def raw_val(cls):
-        return 15497
 
     def test_assign_invalid_type(self, field):
         with pytest.raises(TypeError):
@@ -62,29 +61,29 @@ class TestBitArray:
         field.value_as_integer = 0xE1549BB
         assert field.value_as_integer == 0xE1549BB & ((1 << 24) - 1)
 
-    def test_eq(self, def_tc, raw_val):
+    def test_eq(self, def_tc):
         field1 = _create_field(def_tc, def_tc.create_bit_array_field_class(24))
-        field1.value_as_integer = raw_val
+        field1.value_as_integer = self._RAW_VAL
         field2 = _create_field(def_tc, def_tc.create_bit_array_field_class(24))
-        field2.value_as_integer = raw_val
+        field2.value_as_integer = self._RAW_VAL
         assert field1 == field2
 
-    def test_ne_same_type(self, def_tc, field, raw_val):
+    def test_ne_same_type(self, def_tc, field):
         other = _create_field(def_tc, def_tc.create_bit_array_field_class(24))
-        other.value_as_integer = raw_val - 1
+        other.value_as_integer = self._RAW_VAL - 1
         assert field != other
 
-    def test_ne_diff_type(self, field, raw_val):
-        assert field != raw_val
+    def test_ne_diff_type(self, field):
+        assert field != self._RAW_VAL
 
     def test_len(self, field):
         assert len(field) == 24
 
-    def test_str(self, field, raw_val):
-        assert str(field) == str(raw_val)
+    def test_str(self, field):
+        assert str(field) == str(self._RAW_VAL)
 
-    def test_repr(self, field, raw_val):
-        assert repr(field) == repr(raw_val)
+    def test_repr(self, field):
+        assert repr(field) == repr(self._RAW_VAL)
 
 
 # Base class for numeric field test cases.
@@ -94,12 +93,14 @@ class TestBitArray:
 # field() fixture:
 #     Returns a field object with an arbitrary value.
 #
-# raw_val() fixture:
-#     Returns the equivalent raw value of field().
+# `_RAW_VAL` class attribute:
+#     The equivalent raw value of field().
 #
 # const_field() fixture:
 #     Returns a const field object with an arbitrary value.
 class _TestNumeric:
+    _RAW_VAL: typing.Union[bool, int, float]
+
     # Binary operators
     _BIN_OPS = [
         operator.lt,
@@ -229,24 +230,24 @@ class _TestNumeric:
 
         return field_res, raw_val_res
 
-    def test_type_op(self, field, raw_val):
+    def test_type_op(self, field):
         for op in (bool, int, float, complex):
-            assert op(field) == op(raw_val)
+            assert op(field) == op(self._RAW_VAL)
 
-    def test_type_str(self, field, raw_val):
-        assert str(field) == str(raw_val)
+    def test_type_str(self, field):
+        assert str(field) == str(self._RAW_VAL)
 
     def test_hash_op(self, field):
         with pytest.raises(TypeError):
             hash(field)
 
-    def test_const_hash_op(self, const_field, raw_val):
-        assert hash(const_field) == hash(raw_val)
+    def test_const_hash_op(self, const_field):
+        assert hash(const_field) == hash(self._RAW_VAL)
 
-    def test_const_hash_dict(self, const_field, raw_val):
+    def test_const_hash_dict(self, const_field):
         my_dict = {}
         my_dict[const_field] = "my_val"
-        assert my_dict[raw_val] == "my_val"
+        assert my_dict[self._RAW_VAL] == "my_val"
 
     def test_eq_none(self, field):
         # Disable the "comparison to None" warning, as this is precisely
@@ -286,10 +287,10 @@ class _TestNumeric:
 
     # Tests that binary operators return the same type as the equivalent
     # operation on raw values (comparisons return `bool`).
-    def test_bin_op_type(self, field, raw_val, rhs_operands):
+    def test_bin_op_type(self, field, rhs_operands):
         for op in self._BIN_OPS:
             for rhs in rhs_operands:
-                field_res, raw_val_res = self._bin_op(field, raw_val, op, rhs)
+                field_res, raw_val_res = self._bin_op(field, self._RAW_VAL, op, rhs)
 
                 if field_res is not None:
                     if op in (operator.eq, operator.ne):
@@ -299,67 +300,69 @@ class _TestNumeric:
 
     # Tests that binary operators return the same value as the
     # equivalent operation on raw values.
-    def test_bin_op_val(self, field, raw_val, rhs_operands):
+    def test_bin_op_val(self, field, rhs_operands):
         for op in self._BIN_OPS:
             for rhs in rhs_operands:
-                field_res, raw_val_res = self._bin_op(field, raw_val, op, rhs)
+                field_res, raw_val_res = self._bin_op(field, self._RAW_VAL, op, rhs)
 
                 if field_res is not None:
                     assert field_res == raw_val_res
 
     # Tests that binary operators don't change the address of the
     # left-hand side field object.
-    def test_bin_op_lhs_addr_same(self, field, raw_val, rhs_operands):
+    def test_bin_op_lhs_addr_same(self, field, rhs_operands):
         for op in self._BIN_OPS:
             for rhs in rhs_operands:
                 addr_before = field.addr
-                self._bin_op(field, raw_val, op, rhs)
+                self._bin_op(field, self._RAW_VAL, op, rhs)
                 assert field.addr == addr_before
 
     # Tests that binary operators don't modify the left-hand side
     # field object.
-    def test_bin_op_lhs_val_same(self, field, raw_val, rhs_operands):
+    def test_bin_op_lhs_val_same(self, field, rhs_operands):
         for op in self._BIN_OPS:
             for rhs in rhs_operands:
-                val_before = copy.copy(raw_val)
-                self._bin_op(field, raw_val, op, rhs)
+                val_before = copy.copy(self._RAW_VAL)
+                self._bin_op(field, self._RAW_VAL, op, rhs)
                 assert field == val_before
 
     # Tests that unary operators return the same type as the equivalent
     # operation on raw values.
-    def test_unary_op_type(self, field, raw_val):
+    def test_unary_op_type(self, field):
         for op in self._UNARY_OPS:
-            field_res, raw_val_res = self._unary_op(field, raw_val, op)
+            field_res, raw_val_res = self._unary_op(field, self._RAW_VAL, op)
 
             if field_res is not None:
                 assert isinstance(field_res, type(raw_val_res))
 
     # Tests that unary operators return the same value as the equivalent
     # operation on raw values.
-    def test_unary_op_val(self, field, raw_val):
+    def test_unary_op_val(self, field):
         for op in self._UNARY_OPS:
-            field_res, raw_val_res = self._unary_op(field, raw_val, op)
+            field_res, raw_val_res = self._unary_op(field, self._RAW_VAL, op)
 
             if field_res is not None:
                 assert field_res == raw_val_res
 
     # Tests that unary operators don't change the address of the operand
     # field object.
-    def test_unary_op_addr_same(self, field, raw_val):
+    def test_unary_op_addr_same(self, field):
         for op in self._UNARY_OPS:
             addr_before = field.addr
-            self._unary_op(field, raw_val, op)
+            self._unary_op(field, self._RAW_VAL, op)
             assert field.addr == addr_before
 
     # Tests that unary operators don't modify the operand field object.
-    def test_unary_op_val_same(self, field, raw_val):
+    def test_unary_op_val_same(self, field):
         for op in self._UNARY_OPS:
-            val_before = copy.copy(raw_val)
-            self._unary_op(field, raw_val, op)
+            val_before = copy.copy(self._RAW_VAL)
+            self._unary_op(field, self._RAW_VAL, op)
             assert field == val_before
 
 
 class TestBool(_TestNumeric):
+    _RAW_VAL = True
+
     @pytest.fixture
     def fc(self, def_tc):
         return def_tc.create_bool_field_class()
@@ -369,10 +372,6 @@ class TestBool(_TestNumeric):
         f = _create_field(def_tc, fc)
         f.value = True
         return f
-
-    @btu.class_fixture
-    def raw_val(cls):
-        return True
 
     @pytest.fixture
     def const_field(self, def_tc):
@@ -412,25 +411,23 @@ class TestBool(_TestNumeric):
 #
 # Provides:
 #
-# • raw_val() fixture.
+# • `_RAW_VAL` class attribute.
 # • field() fixture.
 # • const_field() fixture.
 # • Common numeric field tests.
 class _TestInt(_TestNumeric):
-    @btu.class_fixture
-    def raw_val(cls):
-        return 17
+    _RAW_VAL = 17
 
     @pytest.fixture
-    def field(self, def_tc, fc, raw_val):
+    def field(self, def_tc, fc):
         f = _create_field(def_tc, fc)
-        f.value = raw_val
+        f.value = self._RAW_VAL
         return f
 
     @pytest.fixture
-    def const_field(self, def_tc, fc, raw_val):
+    def const_field(self, def_tc, fc):
         def value_setter(f):
-            f.value = raw_val
+            f.value = self._RAW_VAL
 
         return utils.create_const_field(def_tc, fc, value_setter)
 
@@ -519,14 +516,14 @@ class TestSignedEnum(TestSInt):
             ),
         )
 
-    def test_type_str(self, field, raw_val):
+    def test_type_str(self, field):
         expected_str_found = False
 
         # Establish all permutations of the three expected matches since
         # the order in which mappings are enumerated is not explicitly
         # part of the API.
         for p in itertools.permutations(["whole range", "something", "zip"]):
-            if f"{raw_val} ({', '.join(p)})" == str(field):
+            if f"{self._RAW_VAL} ({', '.join(p)})" == str(field):
                 expected_str_found = True
                 break
 
@@ -556,14 +553,14 @@ class TestUnsignedEnum(TestUInt):
             ),
         )
 
-    def test_type_str(self, field, raw_val):
+    def test_type_str(self, field):
         expected_str_found = False
 
         # Establish all permutations of the three expected matches since
         # the order in which mappings are enumerated is not explicitly
         # part of the API.
         for p in itertools.permutations(["whole range", "something", "zip"]):
-            if f"{raw_val} ({', '.join(p)})" == str(field):
+            if f"{self._RAW_VAL} ({', '.join(p)})" == str(field):
                 expected_str_found = True
                 break
 
@@ -584,25 +581,23 @@ class TestUnsignedEnum(TestUInt):
 #
 # Provides:
 #
-# • raw_val() fixture.
+# • `_RAW_VAL` class attribute.
 # • field() fixture.
 # • const_field() fixture.
 # • Common real field tests.
 class _TestReal(_TestNumeric):
-    @pytest.fixture
-    def raw_val(self):
-        return 52.0
+    _RAW_VAL = 52.0
 
     @pytest.fixture
-    def field(self, def_tc, fc, raw_val):
+    def field(self, def_tc, fc):
         f = _create_field(def_tc, fc)
-        f.value = raw_val
+        f.value = self._RAW_VAL
         return f
 
     @pytest.fixture
-    def const_field(self, def_tc, fc, raw_val):
+    def const_field(self, def_tc, fc):
         def value_setter(f):
-            f.value = raw_val
+            f.value = self._RAW_VAL
 
         return utils.create_const_field(def_tc, fc, value_setter)
 
@@ -679,8 +674,8 @@ class TestRealSingle(_TestReal):
         # field that is in single precision.
         assert round(field, 5) == raw_val
 
-    def test_str_op(self, field, raw_val):
-        assert str(round(field, 5)) == str(raw_val)
+    def test_str_op(self, field):
+        assert str(round(field, 5)) == str(self._RAW_VAL)
 
 
 class TestRealDouble(_TestReal):
@@ -704,6 +699,8 @@ class TestRealDouble(_TestReal):
 
 
 class TestStr:
+    _RAW_VAL = "Hello, World!"
+
     @staticmethod
     def _create_str_field(tc):
         field_name = "str_field"
@@ -715,19 +712,15 @@ class TestStr:
         )
 
     @pytest.fixture
-    def raw_val(self):
-        return "Hello, World!"
-
-    @pytest.fixture
-    def field(self, def_tc, raw_val):
+    def field(self, def_tc):
         f = self._create_str_field(def_tc)
-        f.value = raw_val
+        f.value = self._RAW_VAL
         return f
 
     @pytest.fixture
-    def const_field(self, def_tc, raw_val):
+    def const_field(self, def_tc):
         def value_setter(f):
-            f.value = raw_val
+            f.value = self._RAW_VAL
 
         return utils.create_const_field(
             def_tc, def_tc.create_string_field_class(), value_setter
@@ -742,11 +735,11 @@ class TestStr:
         field.value = "zorg"
         assert field == "zorg"
 
-    def test_eq(self, field, raw_val):
-        assert field == raw_val
+    def test_eq(self, field):
+        assert field == self._RAW_VAL
 
-    def test_const_eq(self, const_field, raw_val):
-        assert const_field == raw_val
+    def test_const_eq(self, const_field):
+        assert const_field == self._RAW_VAL
 
     def test_not_eq(self, field):
         assert field != 23
@@ -799,50 +792,50 @@ class TestStr:
         s1.value = "allo"
         assert "bateau" >= s1
 
-    def test_bool_op(self, field, raw_val):
-        assert bool(field) == bool(raw_val)
+    def test_bool_op(self, field):
+        assert bool(field) == bool(self._RAW_VAL)
 
-    def test_str_op(self, field, raw_val):
-        assert str(field) == str(raw_val)
+    def test_str_op(self, field):
+        assert str(field) == str(self._RAW_VAL)
 
-    def test_len(self, field, raw_val):
-        assert len(field) == len(raw_val)
+    def test_len(self, field):
+        assert len(field) == len(self._RAW_VAL)
 
-    def test_getitem(self, field, raw_val):
-        assert field[5] == raw_val[5]
+    def test_getitem(self, field):
+        assert field[5] == self._RAW_VAL[5]
 
-    def test_const_getitem(self, const_field, raw_val):
-        assert const_field[5] == raw_val[5]
+    def test_const_getitem(self, const_field):
+        assert const_field[5] == self._RAW_VAL[5]
 
-    def test_append_str(self, field, raw_val):
+    def test_append_str(self, field):
         to_append = "meow meow meow"
         field += to_append
-        assert field == raw_val + to_append
+        assert field == self._RAW_VAL + to_append
 
-    def test_const_append_str(self, const_field, raw_val):
+    def test_const_append_str(self, const_field):
         with pytest.raises(TypeError):
             const_field += "meow meow meow"
 
-        assert const_field == raw_val
+        assert const_field == self._RAW_VAL
 
-    def test_append_str_field(self, def_tc, field, raw_val):
+    def test_append_str_field(self, def_tc, field):
         other = self._create_str_field(def_tc)
         to_append = "meow meow meow"
         other.value = to_append
         field += other
-        assert field == raw_val + to_append
+        assert field == self._RAW_VAL + to_append
 
     def test_hash_op(self, field):
         with pytest.raises(TypeError):
             hash(field)
 
-    def test_const_hash_op(self, const_field, raw_val):
-        assert hash(const_field) == hash(raw_val)
+    def test_const_hash_op(self, const_field):
+        assert hash(const_field) == hash(self._RAW_VAL)
 
-    def test_const_hash_dict(self, const_field, raw_val):
+    def test_const_hash_dict(self, const_field):
         my_dict = {}
         my_dict[const_field] = "my_val"
-        assert my_dict[raw_val] == "my_val"
+        assert my_dict[self._RAW_VAL] == "my_val"
 
 
 # Base class for array field test cases.
@@ -1439,6 +1432,8 @@ class TestStruct:
     r"ignore:.*create_option_without_selector_field_class.*:DeprecationWarning"
 )
 class TestOpt:
+    _RAW_VAL = "hiboux"
+
     # Static method instead of fixture because some tests need to create
     # multiple independent field classes (a field class may only be used
     # at one location within a trace class).
@@ -1453,29 +1448,25 @@ class TestOpt:
         return self._create_fc(def_tc)
 
     @pytest.fixture
-    def raw_val(self):
-        return "hiboux"
-
-    @pytest.fixture
     def field(self, def_tc, fc):
         return _create_field(def_tc, fc)
 
     @pytest.fixture
-    def const_field(self, def_tc, fc, raw_val):
+    def const_field(self, def_tc, fc):
         def value_setter(f):
-            f.value = raw_val
+            f.value = self._RAW_VAL
 
         return utils.create_const_field(def_tc, fc, value_setter)
 
-    def test_val_prop(self, field, raw_val):
-        field.value = raw_val
-        assert field.field == raw_val
+    def test_val_prop(self, field):
+        field.value = self._RAW_VAL
+        assert field.field == self._RAW_VAL
         assert type(field) is bt2.OptionField
         assert type(field.field) is bt2.StringField
         assert field.has_field
 
-    def test_const_val_prop(self, const_field, raw_val):
-        assert const_field.field == raw_val
+    def test_const_val_prop(self, const_field):
+        assert const_field.field == self._RAW_VAL
         assert type(const_field) is bt2.OptionFieldConst
         assert type(const_field.field) is bt2.StringFieldConst
         assert const_field.has_field
@@ -1501,11 +1492,11 @@ class TestOpt:
         field.has_field = False
         assert field.field is None
 
-    def test_const_field_prop(self, const_field, raw_val):
+    def test_const_field_prop(self, const_field):
         with pytest.raises(AttributeError):
             const_field.has_field = False
 
-        assert const_field == raw_val
+        assert const_field == self._RAW_VAL
         assert const_field.has_field
 
     def test_field_prop_existing_then_none(self, field):
@@ -1520,11 +1511,11 @@ class TestOpt:
         field.value = "walk"
         assert field == other_field
 
-    def test_const_eq(self, def_tc, const_field, raw_val):
+    def test_const_eq(self, def_tc, const_field):
         other_field = _create_field(def_tc, self._create_fc(def_tc))
-        other_field.value = raw_val
+        other_field.value = self._RAW_VAL
         assert const_field == other_field
-        assert const_field == raw_val
+        assert const_field == self._RAW_VAL
 
     def test_eq_invalid_type(self, field):
         field.value = "gerry"
@@ -1540,6 +1531,8 @@ class TestOpt:
 
 
 class TestVar:
+    _RAW_VAL = 1334
+
     # Static method instead of fixture because some tests need to create
     # multiple independent field classes (a field class may only be used
     # at one location within a trace class).
@@ -1559,18 +1552,14 @@ class TestVar:
         return self._create_fc(def_tc)
 
     @pytest.fixture
-    def raw_val(self):
-        return 1334
-
-    @pytest.fixture
     def field(self, def_tc, fc):
         return _create_field(def_tc, fc)
 
     @pytest.fixture
-    def const_field(self, def_tc, fc, raw_val):
+    def const_field(self, def_tc, fc):
         def value_setter(f):
             f.selected_option_index = 3
-            f.value = raw_val
+            f.value = self._RAW_VAL
 
         return utils.create_const_field(def_tc, fc, value_setter)
 
@@ -1609,8 +1598,8 @@ class TestVar:
         assert field.selected_option == 1921
         assert type(field.selected_option) is bt2.SignedIntegerField
 
-    def test_const_selected_opt(self, const_field, raw_val):
-        assert const_field.selected_option == raw_val
+    def test_const_selected_opt(self, const_field):
+        assert const_field.selected_option == self._RAW_VAL
         assert type(const_field.selected_option) is bt2.SignedIntegerFieldConst
 
     def test_eq(self, def_tc, field):

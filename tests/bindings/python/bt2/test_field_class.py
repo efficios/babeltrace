@@ -6,7 +6,6 @@ import functools
 import bt2
 import utils
 import pytest
-import bt_tests_utils as btu
 
 
 # Subclass must define:
@@ -186,8 +185,8 @@ class TestUInt(_TestInt):
 # `_RANGE_SET_CONST_TYPE` class attribute:
 #     The range set const type for test_getitem() assertion.
 #
-# find_by_value() fixture:
-#     Returns the value to use in test_find_by_value().
+# `_FIND_BY_VALUE_VALUE` class attribute:
+#     The value to use in test_find_by_value().
 #
 # ranges_1() fixture:
 #     Returns the first range set.
@@ -203,6 +202,7 @@ class TestUInt(_TestInt):
 class _TestEnum(_TestInt):
     _MAPPING_TYPE: type
     _RANGE_SET_CONST_TYPE: type
+    _FIND_BY_VALUE_VALUE: int
 
     def test_create_from_invalid_type(self, create_fc_func):
         with pytest.raises(TypeError):
@@ -287,11 +287,14 @@ class _TestEnum(_TestInt):
         fc.add_mapping("c", ranges_3)
         assert sorted(fc) == ["a", "b", "c"]
 
-    def test_find_by_value(self, fc, ranges_1, ranges_2, ranges_3, find_by_value):
+    def test_find_by_value(self, fc, ranges_1, ranges_2, ranges_3):
         fc.add_mapping("a", ranges_1)
         fc.add_mapping("b", ranges_2)
         fc.add_mapping("c", ranges_3)
-        assert {mapping.label for mapping in fc.mappings_for_value(find_by_value)} == {
+        assert {
+            mapping.label
+            for mapping in fc.mappings_for_value(self._FIND_BY_VALUE_VALUE)
+        } == {
             "a",
             "c",
         }
@@ -302,12 +305,10 @@ class _TestEnum(_TestInt):
 
 
 class TestUnsignedEnum(_TestEnum):
+    _FIND_BY_VALUE_VALUE = 20
+
     _MAPPING_TYPE = bt2.UnsignedEnumerationFieldClassMappingConst
     _RANGE_SET_CONST_TYPE = bt2.UnsignedIntegerRangeSetConst
-
-    @btu.class_fixture
-    def find_by_value(cls):
-        return 20
 
     @pytest.fixture
     def create_fc_func(self, def_tc):
@@ -338,12 +339,10 @@ class TestUnsignedEnum(_TestEnum):
 
 
 class TestSignedEnum(_TestEnum):
+    _FIND_BY_VALUE_VALUE = -7
+
     _MAPPING_TYPE = bt2.SignedEnumerationFieldClassMappingConst
     _RANGE_SET_CONST_TYPE = bt2.SignedIntegerRangeSetConst
-
-    @btu.class_fixture
-    def find_by_value(cls):
-        return -7
 
     @pytest.fixture
     def create_fc_func(self, def_tc):

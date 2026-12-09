@@ -160,9 +160,11 @@ class _TestCopy:
 # val() fixture:
 #     Returns a value object with an arbitrary raw value.
 #
-# raw_val() fixture:
-#     Returns the equivalent raw value of val().
+# `_RAW_VAL` class attribute:
+#     The equivalent raw value of val().
 class _TestNumeric(_TestCopy):
+    _RAW_VAL: typing.Union[bool, int, float]
+
     # Binary operators
     _BIN_OPS = [
         operator.lt,
@@ -299,9 +301,9 @@ class _TestNumeric(_TestCopy):
 
         return val_res, raw_val_res
 
-    def test_type_conv_op(self, val, raw_val):
+    def test_type_conv_op(self, val):
         for type_conv in (bool, int, float, complex, str):
-            assert type_conv(val) == type_conv(raw_val)
+            assert type_conv(val) == type_conv(self._RAW_VAL)
 
     def test_eq_none(self, val):
         # Disable the "comparison to None" warning, as this is precisely
@@ -341,10 +343,10 @@ class _TestNumeric(_TestCopy):
 
     # Tests that binary operators return the same type as the equivalent
     # operation on raw values (comparisons return `bool`).
-    def test_bin_op_type(self, val, raw_val, rhs_operands):
+    def test_bin_op_type(self, val, rhs_operands):
         for op in self._BIN_OPS:
             for rhs in rhs_operands:
-                val_res, raw_val_res = self._bin_op(val, raw_val, op, rhs)
+                val_res, raw_val_res = self._bin_op(val, self._RAW_VAL, op, rhs)
 
                 if val_res is not None:
                     if op in (operator.eq, operator.ne):
@@ -354,74 +356,72 @@ class _TestNumeric(_TestCopy):
 
     # Tests that binary operators return the same value as the
     # equivalent operation on raw values.
-    def test_bin_op_val(self, val, raw_val, rhs_operands):
+    def test_bin_op_val(self, val, rhs_operands):
         for op in self._BIN_OPS:
             for rhs in rhs_operands:
-                val_res, raw_val_res = self._bin_op(val, raw_val, op, rhs)
+                val_res, raw_val_res = self._bin_op(val, self._RAW_VAL, op, rhs)
 
                 if val_res is not None:
                     assert val_res == raw_val_res
 
     # Tests that binary operators don't change the address of the
     # left-hand side value object.
-    def test_bin_op_lhs_addr_same(self, val, raw_val, rhs_operands):
+    def test_bin_op_lhs_addr_same(self, val, rhs_operands):
         for op in self._BIN_OPS:
             for rhs in rhs_operands:
                 addr_before = val.addr
-                self._bin_op(val, raw_val, op, rhs)
+                self._bin_op(val, self._RAW_VAL, op, rhs)
                 assert val.addr == addr_before
 
     # Tests that binary operators don't modify the left-hand side
     # value object.
-    def test_bin_op_lhs_val_same(self, val, raw_val, rhs_operands):
+    def test_bin_op_lhs_val_same(self, val, rhs_operands):
         for op in self._BIN_OPS:
             for rhs in rhs_operands:
                 val_before = val.__class__(val)
-                self._bin_op(val, raw_val, op, rhs)
+                self._bin_op(val, self._RAW_VAL, op, rhs)
                 assert val == val_before
 
     # Tests that unary operators return the same type as the equivalent
     # operation on raw values.
-    def test_unary_op_type(self, val, raw_val):
+    def test_unary_op_type(self, val):
         for op in self._UNARY_OPS:
-            val_res, raw_val_res = self._unary_op(val, raw_val, op)
+            val_res, raw_val_res = self._unary_op(val, self._RAW_VAL, op)
 
             if val_res is not None:
                 assert isinstance(val_res, type(raw_val_res))
 
     # Tests that unary operators return the same value as the equivalent
     # operation on raw values.
-    def test_unary_op_val(self, val, raw_val):
+    def test_unary_op_val(self, val):
         for op in self._UNARY_OPS:
-            val_res, raw_val_res = self._unary_op(val, raw_val, op)
+            val_res, raw_val_res = self._unary_op(val, self._RAW_VAL, op)
 
             if val_res is not None:
                 assert val_res == raw_val_res
 
     # Tests that unary operators don't change the address of the operand
     # value object.
-    def test_unary_op_addr_same(self, val, raw_val):
+    def test_unary_op_addr_same(self, val):
         for op in self._UNARY_OPS:
             addr_before = val.addr
-            self._unary_op(val, raw_val, op)
+            self._unary_op(val, self._RAW_VAL, op)
             assert val.addr == addr_before
 
     # Tests that unary operators don't modify the operand value object.
-    def test_unary_op_val_same(self, val, raw_val):
+    def test_unary_op_val_same(self, val):
         for op in self._UNARY_OPS:
             val_before = val.__class__(val)
-            self._unary_op(val, raw_val, op)
+            self._unary_op(val, self._RAW_VAL, op)
             assert val == val_before
 
 
 class TestBool(_TestNumeric):
+    _RAW_VAL = False
+
     @pytest.fixture
     def val(self):
         return bt2.BoolValue(False)
-
-    @btu.class_fixture
-    def raw_val(cls):
-        return False
 
     @pytest.fixture
     def true_val(self):
@@ -495,27 +495,30 @@ class TestBool(_TestNumeric):
 # Subclass must satisfy the requirements of `_TestNumeric` and define the
 # `_VAL_CLS` class attribute, the integer value class to test
 # (`bt2.UnsignedIntegerValue` or `bt2.SignedIntegerValue`).
+#
+# Provides:
+#
+# • `_RAW_VAL` class attribute.
+# • val() fixture.
+# • Common integer value tests.
 class _TestInt(_TestNumeric):
     _VAL_CLS: typing.Union[
         typing.Type[bt2.UnsignedIntegerValue], typing.Type[bt2.SignedIntegerValue]
     ]
-
-    @btu.class_fixture
-    def raw_val(cls):
-        return 23
+    _RAW_VAL = 23
 
     @pytest.fixture
-    def val(self, raw_val):
-        return self._VAL_CLS(raw_val)
+    def val(self):
+        return self._VAL_CLS(self._RAW_VAL)
 
     def test_create_def(self):
         assert self._VAL_CLS() == 0
 
-    def test_create_pos(self, val, raw_val):
-        assert val == raw_val
+    def test_create_pos(self, val):
+        assert val == self._RAW_VAL
 
-    def test_create_from_int_val(self, val, raw_val):
-        assert self._VAL_CLS(val) == raw_val
+    def test_create_from_int_val(self, val):
+        assert self._VAL_CLS(val) == self._RAW_VAL
 
     def test_create_from_false(self):
         assert not self._VAL_CLS(False)
@@ -563,17 +566,14 @@ class TestUInt(_TestInt):
 
 class TestSInt(_TestInt):
     _VAL_CLS = bt2.SignedIntegerValue
+    _NEG_RAW_VAL = -52
 
     @pytest.fixture
-    def neg_raw_val(self):
-        return -52
+    def neg_val(self):
+        return self._VAL_CLS(self._NEG_RAW_VAL)
 
-    @pytest.fixture
-    def neg_val(self, neg_raw_val):
-        return self._VAL_CLS(neg_raw_val)
-
-    def test_create_neg(self, neg_val, neg_raw_val):
-        assert neg_val == neg_raw_val
+    def test_create_neg(self, neg_val):
+        assert neg_val == self._NEG_RAW_VAL
 
     def test_create_pos_too_big(self):
         with pytest.raises(
@@ -600,30 +600,25 @@ class TestSInt(_TestInt):
 
 
 class TestReal(_TestNumeric):
-    @btu.class_fixture
-    def raw_val(cls):
-        return 23.4
+    _RAW_VAL = 23.4
+    _NEG_RAW_VAL = -52.7
 
     @pytest.fixture
-    def val(self, raw_val):
-        return bt2.RealValue(raw_val)
+    def val(self):
+        return bt2.RealValue(self._RAW_VAL)
 
     @pytest.fixture
-    def neg_raw_val(self):
-        return -52.7
-
-    @pytest.fixture
-    def neg_val(self, neg_raw_val):
-        return bt2.RealValue(neg_raw_val)
+    def neg_val(self):
+        return bt2.RealValue(self._NEG_RAW_VAL)
 
     def test_create_def(self):
         assert bt2.RealValue() == 0.0
 
-    def test_create_pos(self, val, raw_val):
-        assert val == raw_val
+    def test_create_pos(self, val):
+        assert val == self._RAW_VAL
 
-    def test_create_neg(self, neg_val, neg_raw_val):
-        assert neg_val == neg_raw_val
+    def test_create_neg(self, neg_val):
+        assert neg_val == self._NEG_RAW_VAL
 
     def test_create_from_false(self):
         assert not bt2.RealValue(False)
@@ -684,17 +679,15 @@ class TestReal(_TestNumeric):
 
 
 class TestStr(_TestCopy):
-    @btu.class_fixture
-    def raw_val(cls):
-        return "Hello, World!"
+    _RAW_VAL = "Hello, World!"
 
     @pytest.fixture
-    def val(self, raw_val):
-        return bt2.StringValue(raw_val)
+    def val(self):
+        return bt2.StringValue(self._RAW_VAL)
 
     @btu.class_fixture
-    def const_val(cls, raw_val):
-        return _create_const_val(raw_val)
+    def const_val(cls):
+        return _create_const_val(cls._RAW_VAL)
 
     def test_create_def(self):
         assert bt2.StringValue() == ""
@@ -725,11 +718,11 @@ class TestStr(_TestCopy):
         val.value = bt2.create_value("zorg")
         assert val == "zorg"
 
-    def test_eq(self, val, raw_val):
-        assert val == raw_val
+    def test_eq(self, val):
+        assert val == self._RAW_VAL
 
-    def test_const_eq(self, const_val, raw_val):
-        assert const_val == raw_val
+    def test_const_eq(self, const_val):
+        assert const_val == self._RAW_VAL
 
     def test_eq_raw(self, val):
         assert val != 23
@@ -764,39 +757,39 @@ class TestStr(_TestCopy):
     def test_in_str_val(self):
         assert bt2.StringValue("bateau") in bt2.StringValue("beau grand bateau")
 
-    def test_bool_op(self, val, raw_val):
-        assert bool(val) == bool(raw_val)
+    def test_bool_op(self, val):
+        assert bool(val) == bool(self._RAW_VAL)
 
-    def test_str_op(self, val, raw_val):
-        assert str(val) == str(raw_val)
+    def test_str_op(self, val):
+        assert str(val) == str(self._RAW_VAL)
 
-    def test_len(self, val, raw_val):
-        assert len(val) == len(raw_val)
+    def test_len(self, val):
+        assert len(val) == len(self._RAW_VAL)
 
-    def test_getitem(self, val, raw_val):
-        assert val[5] == raw_val[5]
+    def test_getitem(self, val):
+        assert val[5] == self._RAW_VAL[5]
 
-    def test_const_getitem(self, const_val, raw_val):
-        assert const_val[5] == raw_val[5]
+    def test_const_getitem(self, const_val):
+        assert const_val[5] == self._RAW_VAL[5]
 
-    def test_iadd_str(self, val, raw_val):
+    def test_iadd_str(self, val):
         to_append = "meow meow meow"
         val += to_append
-        assert val == raw_val + to_append
+        assert val == self._RAW_VAL + to_append
 
-    def test_const_iadd_str(self, const_val, raw_val):
+    def test_const_iadd_str(self, const_val):
         with pytest.raises(
             TypeError,
             match=r"unsupported operand type\(s\) for \+=: 'StringValueConst' and 'str'",
         ):
             const_val += "meow meow meow"
 
-        assert const_val == raw_val
+        assert const_val == self._RAW_VAL
 
-    def test_append_str_val(self, val, raw_val):
+    def test_append_str_val(self, val):
         to_append = "meow meow meow"
         val += bt2.create_value(to_append)
-        assert val == raw_val + to_append
+        assert val == self._RAW_VAL + to_append
 
 
 class TestArray(_TestCopy):
