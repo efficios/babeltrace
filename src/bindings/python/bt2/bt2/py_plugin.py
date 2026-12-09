@@ -49,11 +49,10 @@ def register_plugin(
     if license is not None:
         bt2_utils._check_str(license)
 
-    if version is not None:
-        if not _validate_version(version):
-            raise ValueError(
-                "wrong version: expecting a tuple: (major, minor, patch) or (major, minor, patch, extra)"
-            )
+    if version is not None and not _validate_version(version):
+        raise ValueError(
+            "wrong version: expecting a tuple: (major, minor, patch) or (major, minor, patch, extra)"
+        )
 
     sys.modules[module_name]._bt_plugin_info = _PluginInfo(
         name, description, author, license, version
@@ -79,9 +78,8 @@ def _validate_version(version):
     if not isinstance(version[2], int):
         return False
 
-    if len(version) == 4:
-        if not isinstance(version[3], str):
-            return False
+    if len(version) == 4 and not isinstance(version[3], str):
+        return False
 
     return True
 

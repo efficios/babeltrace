@@ -63,6 +63,8 @@ select = [
     "PGH005",
     # multiple `isinstance()` calls on the same object
     "SIM101",
+    # nested `if` statements which can be collapsed
+    "SIM102",
 ]
 # E501: line too long
 ignore = ["E501"]

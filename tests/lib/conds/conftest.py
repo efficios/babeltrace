@@ -109,11 +109,10 @@ class _CondTriggerTestItem(pytest.Item):
             )
 
         # Assert that the program aborted (only available on POSIX)
-        if os.name == "posix":
-            if result.returncode != -int(signal.SIGABRT):
-                pytest.fail(
-                    f"Expected return code {-int(signal.SIGABRT)} (SIGABRT); got {result.returncode}"
-                )
+        if os.name == "posix" and result.returncode != -int(signal.SIGABRT):
+            pytest.fail(
+                f"Expected return code {-int(signal.SIGABRT)} (SIGABRT); got {result.returncode}"
+            )
 
         # Assert that the standard error text contains the condition ID
         if f"Condition ID: `{self._descriptor.cond_id}`" not in result.stderr:
