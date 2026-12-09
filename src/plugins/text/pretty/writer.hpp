@@ -1207,7 +1207,7 @@ private:
                 return field.asUnsignedEnumeration().labels();
 
             case bt2::FieldClassType::SignedEnumeration:
-                return field.asSignedEnumeration().mappingLabels();
+                return field.asSignedEnumeration().labels();
 
             default:
                 bt_common_abort();

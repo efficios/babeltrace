@@ -352,14 +352,14 @@ TEST_CASE("Signed enumeration field: get labels for matching value")
         },
         [](const bt2::SignedEnumerationField field) {
             field.value(-5);
-            REQUIRE(field.mappingLabels().length() == 1);
-            CHECK(field.mappingLabels()[0] == "neg");
+            REQUIRE(field.labels().length() == 1);
+            CHECK(field.labels()[0] == "neg");
             field.value(0);
-            REQUIRE(field.mappingLabels().length() == 1);
-            CHECK(field.mappingLabels()[0] == "zero");
+            REQUIRE(field.labels().length() == 1);
+            CHECK(field.labels()[0] == "zero");
             field.value(7);
-            REQUIRE(field.mappingLabels().length() == 1);
-            CHECK(field.mappingLabels()[0] == "pos");
+            REQUIRE(field.labels().length() == 1);
+            CHECK(field.labels()[0] == "pos");
         });
 }
 
@@ -374,7 +374,7 @@ TEST_CASE("Signed enumeration field: no labels for unmapped value")
         },
         [](const bt2::SignedEnumerationField field) {
             field.value(-99);
-            CHECK(field.mappingLabels().length() == 0);
+            CHECK(field.labels().length() == 0);
         });
 }
 

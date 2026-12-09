@@ -43,7 +43,7 @@ PyObjUP uEnumFieldMappingLabels(const bt2::ConstUnsignedEnumerationField field)
 
 PyObjUP sEnumFieldMappingLabels(const bt2::ConstSignedEnumerationField field)
 {
-    return pyStrListFromLabels(field.mappingLabels());
+    return pyStrListFromLabels(field.labels());
 }
 
 /*

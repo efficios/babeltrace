@@ -533,7 +533,7 @@ public:
         return Class {CommonField<LibObjT>::cls().libObjPtr()};
     }
 
-    Labels<bt_field_class_enumeration_mapping_label_array> mappingLabels() const
+    Labels<bt_field_class_enumeration_mapping_label_array> labels() const
     {
         bt_field_class_enumeration_mapping_label_array labelArray;
         std::uint64_t count;
