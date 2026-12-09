@@ -191,7 +191,10 @@ public:
     {
     }
 
-    OutputPorts outputPorts() const noexcept;
+    OutputPorts outputPorts() const noexcept
+    {
+        return OutputPorts {this->libObjPtr()};
+    }
 
     Shared shared() const noexcept
     {
@@ -219,8 +222,15 @@ public:
     {
     }
 
-    InputPorts inputPorts() const noexcept;
-    OutputPorts outputPorts() const noexcept;
+    InputPorts inputPorts() const noexcept
+    {
+        return InputPorts {this->libObjPtr()};
+    }
+
+    OutputPorts outputPorts() const noexcept
+    {
+        return OutputPorts {this->libObjPtr()};
+    }
 
     Shared shared() const noexcept
     {
@@ -244,7 +254,10 @@ public:
     {
     }
 
-    InputPorts inputPorts() const noexcept;
+    InputPorts inputPorts() const noexcept
+    {
+        return InputPorts {this->libObjPtr()};
+    }
 
     Shared shared() const noexcept
     {
@@ -331,26 +344,6 @@ private:
 
 using ConstInputPort = ConstPort<const bt_port_input>;
 using ConstOutputPort = ConstPort<const bt_port_output>;
-
-inline ConstSourceComponent::OutputPorts ConstSourceComponent::outputPorts() const noexcept
-{
-    return OutputPorts {this->libObjPtr()};
-}
-
-inline ConstFilterComponent::OutputPorts ConstFilterComponent::outputPorts() const noexcept
-{
-    return OutputPorts {this->libObjPtr()};
-}
-
-inline ConstFilterComponent::InputPorts ConstFilterComponent::inputPorts() const noexcept
-{
-    return InputPorts {this->libObjPtr()};
-}
-
-inline ConstSinkComponent::InputPorts ConstSinkComponent::inputPorts() const noexcept
-{
-    return InputPorts {this->libObjPtr()};
-}
 
 } /* namespace bt2 */
 
