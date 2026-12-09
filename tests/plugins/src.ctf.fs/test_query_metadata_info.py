@@ -40,13 +40,10 @@ def test_query_metadata_info(ctf_fs_comp_cls, trace_name):
 
 
 def test_non_existent_trace_dir(ctf_fs_comp_cls):
-    with tempfile.TemporaryDirectory() as empty_dir:
-        with btu.raises_bt2_error_with_causes(
-            "No such file or directory", first_only=True
-        ):
-            bt2.QueryExecutor(
-                ctf_fs_comp_cls, "metadata-info", {"path": empty_dir}
-            ).query()
+    with tempfile.TemporaryDirectory() as empty_dir, btu.raises_bt2_error_with_causes(
+        "No such file or directory", first_only=True
+    ):
+        bt2.QueryExecutor(ctf_fs_comp_cls, "metadata-info", {"path": empty_dir}).query()
 
 
 def test_empty_metadata(ctf_fs_comp_cls):

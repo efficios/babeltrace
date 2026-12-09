@@ -73,6 +73,8 @@ select = [
     "SIM110",
     # `if` branches with identical bodies
     "SIM114",
+    # nested `with` statements which can be merged
+    "SIM117",
 ]
 # E501: line too long
 ignore = ["E501"]
