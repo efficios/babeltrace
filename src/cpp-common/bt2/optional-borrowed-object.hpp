@@ -149,51 +149,6 @@ public:
 
     /*!
     @brief
-        Makes this optional borrowed object have an instance of
-        \bt_p{ObjT} constructed from \bt_p{obj}.
-
-    It must be possible to construct an instance of \bt_p{ObjT} with an
-    instance of \bt_p{OtherObjT}.
-
-    @param[in] obj
-        Other wrapper.
-
-    @returns
-        This optional borrowed object.
-    */
-    template <typename OtherObjT>
-    OptionalBorrowedObject& operator=(const ObjT obj) noexcept
-    {
-        static_assert(std::is_constructible_v<ObjT, OtherObjT>,
-                      "`ObjT` is constructible with an instance of `OtherObjT`.");
-        _mLibObjPtr = obj.libObjPtr();
-        return *this;
-    }
-
-    /*!
-    @brief
-        Sets this optional borrowed object to \bt_p{optObj}.
-
-    It must be possible to construct an instance of \bt_p{ObjT} with an
-    instance of \bt_p{OtherObjT}.
-
-    @param[in] optObj
-        Other optional borrowed object.
-
-    @returns
-        This optional borrowed object.
-    */
-    template <typename OtherObjT>
-    OptionalBorrowedObject& operator=(const OptionalBorrowedObject<ObjT> optObj) noexcept
-    {
-        static_assert(std::is_constructible_v<ObjT, OtherObjT>,
-                      "`ObjT` is constructible with an instance of `OtherObjT`.");
-        _mLibObjPtr = optObj.libObjPtr();
-        return *this;
-    }
-
-    /*!
-    @brief
         Wrapped libbabeltrace2 object pointer
         (may be <code>nullptr</code>).
 
