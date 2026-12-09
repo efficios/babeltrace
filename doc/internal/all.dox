@@ -454,15 +454,15 @@ The most common ways to use those bindings are:
   <dt>Keep a reference of a wrapped libbabeltrace2 object
   <dd>
     Once you have a libbabeltrace2 object wrapper (see the
-    previous item), call its \c shared() method to get a shared object:
+    previous item), pass it to bt2::toShared() to get a shared object:
 
     @code{.cpp}
     // `clkCls` type is `const bt_clock_class *`
-    auto myClkCls = bt2::wrap(clkCls).shared();
+    auto myClkCls = bt2::toShared(bt2::wrap(clkCls));
     @endcode
 
-    \c shared() returns a bt2::SharedObject instance with the relevant
-    template configuration.
+    bt2::toShared() returns a bt2::SharedObject instance with the
+    relevant template configuration.
 
     bt2::SharedObject behaves more or less like
     <a href="https://en.cppreference.com/w/cpp/memory/shared_ptr"><code>std::shared_ptr</code></a>:
@@ -627,12 +627,12 @@ the bt2::SharedObject::reset() method to make a shared object empty.
 Check whether or not a shared object is empty with
 bt2::SharedObject::operator bool().
 
-Typically, a concrete borrowed object class offers the \c shared()
-method to create a shared object from the borrowed object, for example:
+bt2::toShared() creates a shared object from a borrowed object of which
+the class has a \c Shared type alias, for example:
 
 @code{.cpp}
 // `clkCls` type is `bt2::ConstClockClass`
-auto mySharedClkCls = clkCls.shared();
+auto mySharedClkCls = bt2::toShared(clkCls);
 @endcode
 
 @subsection common-cpp-bt2-shared-obj-ref-count Reference counting
@@ -669,8 +669,7 @@ To create a shared object out of a
     Create a shared object from a borrowed object, immediately
     getting a new reference.
 
-    This is usually what the \c shared() method of a borrowed object
-    class uses.
+    This is what bt2::toShared() uses.
 </dl>
 
 @section common-cpp-bt2-wrap Wrapper class pattern
@@ -841,16 +840,6 @@ libbabeltrace2 type is as such:
           <td>bt2::OverflowError
       </table>
 
-  - A \c shared() method to create a shared object:
-
-    @code{.cpp}
-    public:
-        Shared shared() const noexcept
-        {
-            return Shared::createWithRef(*this);
-        }
-    @endcode
-
   All methods must be \c noexcept.
 
 - There are constant and mutable wrapper type aliases:
@@ -860,7 +849,8 @@ libbabeltrace2 type is as such:
   using ConstTaco = CommonTaco<const bt_taco>;
   @endcode
 
-  bt2::asConst() returns a \c ConstTaco from a \c Taco.
+  bt2::asConst() returns a \c ConstTaco from a \c Taco and
+  bt2::toShared() returns a \c Taco::Shared from a \c Taco.
 
 Also make sure to add a <code>%bt2::wrap()</code> overload in
 cpp-common/bt2/wrap.hpp.

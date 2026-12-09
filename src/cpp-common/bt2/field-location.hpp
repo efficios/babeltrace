@@ -55,11 +55,6 @@ public:
     {
         return bt_field_location_get_item_by_index(this->libObjPtr(), index);
     }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
 };
 
 } /* namespace bt2 */

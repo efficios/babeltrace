@@ -550,11 +550,11 @@ bt2::ConstMapValue::Shared filterKnownUserAttrs(const bt2::ConstMapValue attrs)
     const auto btUserAttrs = attrs[jsonstr::btNs];
 
     if (!btUserAttrs) {
-        return attrs.shared();
+        return bt2::toShared(attrs);
     }
 
     if (!btUserAttrs->hasEntry(jsonstr::logLevel) && !btUserAttrs->hasEntry(jsonstr::emfUri)) {
-        return attrs.shared();
+        return bt2::toShared(attrs);
     }
 
     auto newAttrs = bt2::MapValue::create();
@@ -1528,7 +1528,7 @@ private:
 
         /* libFcFromFc() always translates a structure field class */
         BT_ASSERT(libFc);
-        return libFc->asStructure().shared();
+        return bt2::toShared(libFc->asStructure());
     }
 
     static bt2::OptionalBorrowedObject<bt2::ConstValue>

@@ -86,7 +86,7 @@ void MsgIter::_next(bt2::ConstMessageArray& msgs)
         this->_validateMsgClkCls(oldestUpstreamMsgIter.msg());
 
         /* Append the oldest message and discard it */
-        msgs.append(oldestUpstreamMsgIter.msg().shared());
+        msgs.append(bt2::toShared(oldestUpstreamMsgIter.msg()));
 
         if (_mLogger.wouldLogD()) {
             BT_CPPLOGD("Appended message to array: port-name={}, ts={}",

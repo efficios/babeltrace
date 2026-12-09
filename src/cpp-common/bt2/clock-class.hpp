@@ -316,11 +316,6 @@ public:
 
         return nsFromOrigin;
     }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
 };
 
 using ClockClass = CommonClockClass<bt_clock_class>;

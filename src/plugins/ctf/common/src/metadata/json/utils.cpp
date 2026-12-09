@@ -15,7 +15,7 @@ namespace ctf::src {
 bt2::MapValue::Shared bt2ValueOfObj(const bt2c::JsonObjVal& jsonObjVal, const std::string& key)
 {
     if (const auto jsonUserAttrsVal = jsonObjVal[key]) {
-        return bt2c::bt2ValueFromJsonVal(*jsonUserAttrsVal)->asMap().shared();
+        return bt2::toShared(bt2c::bt2ValueFromJsonVal(*jsonUserAttrsVal)->asMap());
     }
 
     return bt2::MapValue::Shared {};

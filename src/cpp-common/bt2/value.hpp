@@ -301,11 +301,6 @@ public:
     CommonArrayValue<bt_value> insertEmptyArray(bt2c::CStringView key) const;
     CommonMapValue<bt_value> insertEmptyMap(bt2c::CStringView key) const;
 
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
-
     template <typename ValueT>
     ValueT as() const noexcept
     {
@@ -382,11 +377,6 @@ public:
         : _ThisCommonValue {val}
     {
     }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
 };
 
 using NullValue = CommonNullValue<bt_value>;
@@ -439,11 +429,6 @@ public:
 
         bt_value_bool_set(this->libObjPtr(), static_cast<bt_bool>(val));
         return *this;
-    }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
     }
 };
 
@@ -499,11 +484,6 @@ public:
     {
         return bt_value_integer_unsigned_get(this->libObjPtr());
     }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
 };
 
 using UnsignedIntegerValue = CommonUnsignedIntegerValue<bt_value>;
@@ -558,11 +538,6 @@ public:
     {
         return bt_value_integer_signed_get(this->libObjPtr());
     }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
 };
 
 using SignedIntegerValue = CommonSignedIntegerValue<bt_value>;
@@ -615,11 +590,6 @@ public:
     Value value() const noexcept
     {
         return bt_value_real_get(this->libObjPtr());
-    }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
     }
 };
 
@@ -677,11 +647,6 @@ public:
     Value value() const noexcept
     {
         return bt_value_string_get(this->libObjPtr());
-    }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
     }
 };
 
@@ -853,11 +818,6 @@ public:
     void operator+=(const bt2c::CStringView rawVal) const
     {
         this->append(rawVal);
-    }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
     }
 
 private:
@@ -1078,11 +1038,6 @@ public:
                 bt_common_abort();
             }
         }
-    }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
     }
 
 private:

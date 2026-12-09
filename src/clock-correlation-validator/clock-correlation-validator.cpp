@@ -65,7 +65,7 @@ void ClockCorrelationValidator::_validate(const bt2::ConstMessage msg,
          * the clock class properties of the following messages.
          */
         if (clockCls) {
-            _mRefClockClass = clockCls->shared();
+            _mRefClockClass = bt2::toShared(*clockCls);
 
             if (clockClassHasKnownAndComparableOrigin(*clockCls, graphMipVersion)) {
                 _mExpectation = PropsExpectation::OriginKnown;

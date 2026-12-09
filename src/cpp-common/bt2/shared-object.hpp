@@ -409,6 +409,29 @@ private:
     OptionalBorrowedObject<ObjT> _mObj;
 };
 
+/*!
+@brief
+    Returns a shared object which wraps \bt_p{obj}, getting a new
+    reference.
+
+For example, when \bt_p{obj} is a bt2::ClockClass, this function
+returns a bt2::ClockClass::Shared.
+
+@tparam ObjT
+    Wrapper type, which must have a \c Shared type alias.
+
+@param[in] obj
+    Wrapper of which to get a shared object.
+
+@returns
+    Shared object wrapping \bt_p{obj}.
+*/
+template <typename ObjT>
+typename ObjT::Shared toShared(const ObjT obj) noexcept
+{
+    return ObjT::Shared::createWithRef(obj);
+}
+
 } /* namespace bt2 */
 
 #endif /* BABELTRACE_CPP_COMMON_BT2_SHARED_OBJECT_HPP */

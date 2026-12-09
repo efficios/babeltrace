@@ -90,11 +90,6 @@ public:
     {
         return static_cast<LoggingLevel>(bt_component_get_logging_level(this->libObjPtr()));
     }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
 };
 
 template <typename LibObjT>
@@ -122,7 +117,7 @@ public:
 
     ConstComponent::Shared sharedComponent() const noexcept
     {
-        return this->_constComponent().shared();
+        return toShared(this->_constComponent());
     }
 
 private:
@@ -195,11 +190,6 @@ public:
     {
         return OutputPorts {this->libObjPtr()};
     }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
 };
 
 class ConstFilterComponent final : public ConstSpecificComponent<const bt_component_filter>
@@ -231,11 +221,6 @@ public:
     {
         return OutputPorts {this->libObjPtr()};
     }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
 };
 
 class ConstSinkComponent final : public ConstSpecificComponent<const bt_component_sink>
@@ -257,11 +242,6 @@ public:
     InputPorts inputPorts() const noexcept
     {
         return InputPorts {this->libObjPtr()};
-    }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
     }
 };
 
@@ -324,11 +304,6 @@ public:
     ConstComponent component() const noexcept
     {
         return ConstComponent {bt_port_borrow_component_const(this->_libConstPortPtr())};
-    }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
     }
 
 private:

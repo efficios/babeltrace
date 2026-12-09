@@ -143,11 +143,6 @@ public:
         return this->type() == MessageType::MessageIteratorInactivity;
     }
 
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
-
     template <typename MessageT>
     MessageT as() const noexcept
     {
@@ -257,11 +252,6 @@ public:
 
         return {};
     }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
 };
 
 using StreamBeginningMessage = CommonStreamBeginningMessage<bt_message>;
@@ -326,11 +316,6 @@ public:
 
         return {};
     }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
 };
 
 using StreamEndMessage = CommonStreamEndMessage<bt_message>;
@@ -380,11 +365,6 @@ public:
             bt_message_packet_beginning_borrow_default_clock_snapshot_const(this->libObjPtr());
 
         return ConstClockSnapshot {libObjPtr};
-    }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
     }
 };
 
@@ -436,11 +416,6 @@ public:
 
         return ConstClockSnapshot {libObjPtr};
     }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
 };
 
 using PacketEndMessage = CommonPacketEndMessage<bt_message>;
@@ -489,11 +464,6 @@ public:
             bt_message_event_borrow_default_clock_snapshot_const(this->libObjPtr());
 
         return ConstClockSnapshot {libObjPtr};
-    }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
     }
 };
 
@@ -574,11 +544,6 @@ public:
 
         return std::nullopt;
     }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
 };
 
 using DiscardedEventsMessage = CommonDiscardedEventsMessage<bt_message>;
@@ -658,11 +623,6 @@ public:
 
         return std::nullopt;
     }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
 };
 
 using DiscardedPacketsMessage = CommonDiscardedPacketsMessage<bt_message>;
@@ -697,11 +657,6 @@ public:
             bt_message_message_iterator_inactivity_borrow_clock_snapshot_const(this->libObjPtr());
 
         return ConstClockSnapshot {libObjPtr};
-    }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
     }
 };
 

@@ -50,7 +50,7 @@ void addFrozenStreamTrigger(CondTriggers& triggers, FrozenStreamTripFunc tripFun
              * Still, append the message so that, if the assertion
              * regresses, the caller doesn't loop forever.
              */
-            msgs.append(evMsg->shared());
+            msgs.append(bt2::toShared(*evMsg));
         },
         CondTrigger::Type::Pre, condId, mipVersion, nameSuffix));
 }

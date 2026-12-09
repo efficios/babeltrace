@@ -185,11 +185,6 @@ public:
             return bt_packet_borrow_context_field(this->libObjPtr());
         }
     }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
 };
 
 using Packet = CommonPacket<bt_packet>;
@@ -286,11 +281,6 @@ public:
         } else {
             return UserAttributes {bt_stream_borrow_user_attributes(this->libObjPtr())};
         }
-    }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
     }
 };
 
@@ -492,11 +482,6 @@ public:
         } else {
             return UserAttributes {bt_trace_borrow_user_attributes(this->libObjPtr())};
         }
-    }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
     }
 };
 
@@ -728,11 +713,6 @@ public:
         } else {
             return UserAttributes {bt_event_class_borrow_user_attributes(this->libObjPtr())};
         }
-    }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
     }
 };
 
@@ -1086,11 +1066,6 @@ public:
         } else {
             return UserAttributes {bt_stream_class_borrow_user_attributes(this->libObjPtr())};
         }
-    }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
     }
 };
 
@@ -1614,11 +1589,6 @@ public:
         } else {
             return UserAttributes {bt_trace_class_borrow_user_attributes(this->libObjPtr())};
         }
-    }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
     }
 
 private:

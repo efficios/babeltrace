@@ -35,11 +35,6 @@ public:
     {
         return ConstInputPort {bt_connection_borrow_downstream_port_const(this->libObjPtr())};
     }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
 };
 
 } /* namespace bt2 */

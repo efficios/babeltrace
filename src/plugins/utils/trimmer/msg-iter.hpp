@@ -65,7 +65,7 @@ private:
     struct _StreamState final
     {
         explicit _StreamState(const bt2::ConstStream streamParam)
-            : stream {streamParam.shared()}
+            : stream {bt2::toShared(streamParam)}
         {
         }
 

@@ -536,11 +536,6 @@ public:
         return bt_field_class_get_graph_mip_version(this->libObjPtr());
     }
 
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
-
 protected:
     bool _libTypeIs(const bt_field_class_type type) const noexcept
     {
@@ -641,11 +636,6 @@ public:
     {
         return Iterator {*this, this->flagCount()};
     }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
 };
 
 using BitArrayFieldClass = CommonBitArrayFieldClass<bt_field_class>;
@@ -740,11 +730,6 @@ public:
         return static_cast<DisplayBase>(
             bt_field_class_integer_get_preferred_display_base(this->libObjPtr()));
     }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
 };
 
 using IntegerFieldClass = CommonIntegerFieldClass<bt_field_class>;
@@ -821,11 +806,6 @@ public:
     std::uint64_t length() const noexcept
     {
         return bt_field_class_enumeration_get_mapping_count(this->libObjPtr());
-    }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
     }
 };
 
@@ -910,11 +890,6 @@ public:
     Iterator end() const noexcept
     {
         return Iterator {*this, this->length()};
-    }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
     }
 };
 
@@ -1075,11 +1050,6 @@ public:
             return bt_field_class_structure_borrow_member_by_name(this->libObjPtr(), name);
         }
     }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
 };
 
 using StructureFieldClass = CommonStructureFieldClass<bt_field_class>;
@@ -1120,11 +1090,6 @@ public:
             return _FieldClass {bt_field_class_array_borrow_element_field_class(this->libObjPtr())};
         }
     }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
 };
 
 using ArrayFieldClass = CommonArrayFieldClass<bt_field_class>;
@@ -1155,11 +1120,6 @@ public:
     std::uint64_t length() const noexcept
     {
         return bt_field_class_array_static_get_length(this->libObjPtr());
-    }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
     }
 };
 
@@ -1201,11 +1161,6 @@ public:
         return ConstFieldLocation {
             bt_field_class_array_dynamic_with_length_field_borrow_length_field_location_const(
                 this->libObjPtr())};
-    }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
     }
 };
 
@@ -1255,11 +1210,6 @@ public:
 
         return *this;
     }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
 };
 
 using BlobFieldClass = CommonBlobFieldClass<bt_field_class>;
@@ -1290,11 +1240,6 @@ public:
     std::uint64_t length() const noexcept
     {
         return bt_field_class_blob_static_get_length(this->libObjPtr());
-    }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
     }
 };
 
@@ -1329,11 +1274,6 @@ public:
         return ConstFieldLocation {
             bt_field_class_blob_dynamic_with_length_field_borrow_length_field_location_const(
                 this->libObjPtr())};
-    }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
     }
 };
 
@@ -1375,11 +1315,6 @@ public:
         } else {
             return _FieldClass {bt_field_class_option_borrow_field_class(this->libObjPtr())};
         }
-    }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
     }
 };
 
@@ -1425,11 +1360,6 @@ public:
             bt_field_class_option_with_selector_field_borrow_selector_field_location_const(
                 this->libObjPtr())};
     }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
 };
 
 using OptionWithSelectorFieldClass = CommonOptionWithSelectorFieldClass<bt_field_class>;
@@ -1463,11 +1393,6 @@ public:
     {
         return bt_field_class_option_with_selector_field_bool_selector_is_reversed(
             this->libObjPtr());
-    }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
     }
 };
 
@@ -1514,11 +1439,6 @@ public:
                 bt_field_class_option_with_selector_field_integer_signed_borrow_selector_ranges_const(
                     this->libObjPtr())};
         }
-    }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
     }
 };
 
@@ -1727,11 +1647,6 @@ public:
             return bt_field_class_variant_borrow_option_by_name(this->libObjPtr(), name);
         }
     }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
 };
 
 using VariantFieldClass = CommonVariantFieldClass<bt_field_class>;
@@ -1788,11 +1703,6 @@ public:
     {
         return this->appendOption(name ? name->data() : nullptr, fc);
     }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
 };
 
 using VariantWithoutSelectorFieldClass = CommonVariantWithoutSelectorFieldClass<bt_field_class>;
@@ -1837,11 +1747,6 @@ public:
         return ConstFieldLocation {
             bt_field_class_variant_with_selector_field_borrow_selector_field_location_const(
                 this->libObjPtr())};
-    }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
     }
 };
 
@@ -1952,11 +1857,6 @@ public:
     Iterator end() const noexcept
     {
         return Iterator {*this, this->length()};
-    }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
     }
 };
 

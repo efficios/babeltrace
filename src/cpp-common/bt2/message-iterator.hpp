@@ -135,11 +135,6 @@ public:
     {
         return static_cast<bool>(bt_message_iterator_can_seek_forward(this->libObjPtr()));
     }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
 };
 
 } /* namespace bt2 */

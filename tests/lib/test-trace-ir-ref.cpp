@@ -160,14 +160,14 @@ void testExampleScenario(const bt2::SelfComponent selfComp)
         CHECK(getRefCount(weakEc3) == 0);
 
         /* User A has ownership of the trace */
-        userA.tc = tc1->shared();
+        userA.tc = bt2::toShared(*tc1);
     }
 
     CHECK(getRefCount(**userA.tc) == 1);
 
     /* User A acquires a reference to SC2 from TC1 */
     {
-        userA.sc = (**userA.tc)[1].shared();
+        userA.sc = bt2::toShared((**userA.tc)[1]);
         REQUIRE(userA.sc);
         CHECK(getRefCount(weakTc1) == 2);
         CHECK(getRefCount(weakSc2) == 1);
@@ -175,7 +175,7 @@ void testExampleScenario(const bt2::SelfComponent selfComp)
 
     /* User A acquires a reference to EC3 from SC2 */
     {
-        userA.ec = (**userA.sc)[0].shared();
+        userA.ec = bt2::toShared((**userA.sc)[0]);
         REQUIRE(userA.ec);
         CHECK(getRefCount(weakTc1) == 2);
         CHECK(getRefCount(weakSc2) == 2);
@@ -207,7 +207,7 @@ void testExampleScenario(const bt2::SelfComponent selfComp)
     /* User B acquires a reference to SC1 */
     {
         INFO("User B acquires a reference to SC1");
-        userB.sc = bt2::StreamClass {weakSc1}.shared();
+        userB.sc = bt2::toShared(bt2::StreamClass {weakSc1});
         CHECK(getRefCount(weakTc1) == 2);
         CHECK(getRefCount(weakSc1) == 1);
     }
@@ -215,7 +215,7 @@ void testExampleScenario(const bt2::SelfComponent selfComp)
     /* User C acquires a reference to EC1 */
     {
         INFO("User C acquires a reference to EC1");
-        userC.ec = (**userB.sc)[0].shared();
+        userC.ec = bt2::toShared((**userB.sc)[0]);
         CHECK(getRefCount(weakEc1) == 1);
         CHECK(getRefCount(weakSc1) == 2);
     }

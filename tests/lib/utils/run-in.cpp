@@ -76,7 +76,7 @@ public:
                                      bt2c::CStringView, bt2::ConstValue, RunIn *data)
     {
         data->onQuery(self);
-        return bt2::NullValue {}.shared();
+        return bt2::toShared(bt2::NullValue {});
     }
 
 private:

@@ -24,7 +24,7 @@ class Bt2ValueFromJsonValConverter final : public JsonValVisitor
 public:
     void visit(const JsonNullVal&) override
     {
-        _mCurBt2Val = bt2::NullValue {}.shared();
+        _mCurBt2Val = bt2::toShared(bt2::NullValue {});
     }
 
     void visit(const JsonBoolVal& jsonVal) override

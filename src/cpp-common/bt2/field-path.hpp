@@ -136,11 +136,6 @@ public:
     {
         return Iterator {*this, this->length()};
     }
-
-    Shared shared() const noexcept
-    {
-        return Shared::createWithRef(*this);
-    }
 };
 
 } /* namespace bt2 */

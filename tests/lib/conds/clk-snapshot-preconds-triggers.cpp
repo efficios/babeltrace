@@ -51,7 +51,7 @@ void addClkSnapshotTrigger(CondTriggers& triggers, ClkSnapshotTripFunc tripFunc,
              * expected to abort. Still, append the message so that, if
              * the assertion regresses, the caller doesn't loop forever.
              */
-            msgs.append(streamBegMsg->shared());
+            msgs.append(bt2::toShared(*streamBegMsg));
         },
         CondTrigger::Type::Pre, condId, 0));
 }

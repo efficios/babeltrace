@@ -331,7 +331,7 @@ private:
         if (str.empty()) {
             this->_errorExpecting("a value");
         } else if (str == "null" || str == "NULL" || str == "nul") {
-            return bt2::NullValue {}.shared();
+            return bt2::toShared(bt2::NullValue {});
         } else if (str == "true" || str == "TRUE" || str == "yes" || str == "YES") {
             return bt2::BoolValue::create(true);
         } else if (str == "false" || str == "FALSE" || str == "no" || str == "NO") {

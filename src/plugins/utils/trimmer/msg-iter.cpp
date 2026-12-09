@@ -386,7 +386,7 @@ bool MsgIter::_handleMsg(const bt2::ConstMessage msg)
         return true;
     }
 
-    _mOutputMsgs.emplace_back(msg.shared());
+    _mOutputMsgs.emplace_back(bt2::toShared(msg));
     return false;
 }
 
@@ -411,7 +411,7 @@ bool MsgIter::_handleMsgWithStream(const bt2::ConstMessage msg, const bt2::Const
         }
 
         streamState.seenClkSnapshot = true;
-        _mOutputMsgs.emplace_back(msg.shared());
+        _mOutputMsgs.emplace_back(bt2::toShared(msg));
         break;
     }
 
@@ -434,9 +434,9 @@ bool MsgIter::_handleMsgWithStream(const bt2::ConstMessage msg, const bt2::Const
             return true;
         }
 
-        streamState.curPacket = msg.asPacketBeginning().packet().shared();
+        streamState.curPacket = bt2::toShared(msg.asPacketBeginning().packet());
         streamState.seenClkSnapshot = true;
-        _mOutputMsgs.emplace_back(msg.shared());
+        _mOutputMsgs.emplace_back(bt2::toShared(msg));
         break;
     }
 
@@ -461,7 +461,7 @@ bool MsgIter::_handleMsgWithStream(const bt2::ConstMessage msg, const bt2::Const
 
         streamState.curPacket.reset();
         streamState.seenClkSnapshot = true;
-        _mOutputMsgs.emplace_back(msg.shared());
+        _mOutputMsgs.emplace_back(bt2::toShared(msg));
         break;
     }
 
@@ -518,7 +518,7 @@ bool MsgIter::_handleMsgWithStream(const bt2::ConstMessage msg, const bt2::Const
                     msg.asDiscardedPackets().beginningDefaultClockSnapshot().value(), endClkVal));
             }
         } else {
-            _mOutputMsgs.emplace_back(msg.shared());
+            _mOutputMsgs.emplace_back(bt2::toShared(msg));
         }
 
         break;
@@ -543,7 +543,7 @@ bool MsgIter::_handleMsgWithStream(const bt2::ConstMessage msg, const bt2::Const
             streamState.seenClkSnapshot = true;
         }
 
-        _mOutputMsgs.emplace_back(msg.shared());
+        _mOutputMsgs.emplace_back(bt2::toShared(msg));
         break;
     }
 
@@ -564,7 +564,7 @@ bool MsgIter::_handleMsgWithStream(const bt2::ConstMessage msg, const bt2::Const
          * trimming time range, or it doesn't have a time: in both
          * cases, pass the message unmodified.
          */
-        _mOutputMsgs.emplace_back(msg.shared());
+        _mOutputMsgs.emplace_back(bt2::toShared(msg));
 
         /* Forget about this stream */
         const auto erasedCount = _mStreamStates.erase(stream.libObjPtr());

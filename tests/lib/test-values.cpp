@@ -22,7 +22,7 @@ TEST_CASE("Null value")
 
     SECTION("Getting a shared reference doesn't cause a crash")
     {
-        const auto sharedNull = nullVal.shared();
+        const auto sharedNull = bt2::toShared(nullVal);
 
         CHECK(sharedNull);
     }
