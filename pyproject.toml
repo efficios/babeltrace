@@ -65,6 +65,8 @@ select = [
     "SIM101",
     # nested `if` statements which can be collapsed
     "SIM102",
+    # `if` statements which can be replaced with `bool`
+    "SIM103",
 ]
 # E501: line too long
 ignore = ["E501"]

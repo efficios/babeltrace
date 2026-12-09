@@ -1483,10 +1483,7 @@ def needs_new_metadata_section(
     if metadata_stream_state.next_section_timestamp is None:
         return False
 
-    if latest_timestamp >= metadata_stream_state.next_section_timestamp:
-        return True
-    else:
-        return False
+    return latest_timestamp >= metadata_stream_state.next_section_timestamp
 
 
 # An LTTng live viewer session manages a view on tracing sessions

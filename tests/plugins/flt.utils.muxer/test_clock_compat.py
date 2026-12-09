@@ -59,13 +59,10 @@ def _is_valid_combo(
     # Then there's no way for the first message to go through first.
     #
     # Exclude those cases.
-    if (
+    return not (
         msg_type_1 == _MsgType.MSG_ITER_INACTIVITY
         and create_clk_cls_func_2 is _create_no_clk_cls
-    ):
-        return False
-
-    return True
+    )
 
 
 class _TestSourceIter(bt2.UserMessageIterator):

@@ -78,10 +78,7 @@ def _validate_version(version):
     if not isinstance(version[2], int):
         return False
 
-    if len(version) == 4 and not isinstance(version[3], str):
-        return False
-
-    return True
+    return len(version) != 4 or isinstance(version[3], str)
 
 
 class _PluginInfo:
@@ -143,10 +140,7 @@ def _try_load_plugin_module(path):
         if not issubclass(obj, bt2_component.UserComponent):
             return False
 
-        if not hasattr(obj, "_bt_plugin_component_class"):
-            return False
-
-        return True
+        return hasattr(obj, "_bt_plugin_component_class")
 
     comp_class_entries = inspect.getmembers(mod, is_user_comp_class)
     comp_classes = [entry[1] for entry in comp_class_entries]
