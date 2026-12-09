@@ -373,6 +373,8 @@ public:
 
     CommonTrace uuid(const bt2c::UuidView& uuid) const noexcept
     {
+        static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTrace`.");
+
         bt_trace_set_uuid(this->libObjPtr(), uuid.begin());
         return *this;
     }
