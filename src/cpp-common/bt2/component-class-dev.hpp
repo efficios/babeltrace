@@ -1004,6 +1004,20 @@ protected:
         return _mSelfMsgIter.isInterrupted();
     }
 
+    /*!
+    @brief
+        Effective MIP version of the trace processing
+        graph which contains the component of this message iterator.
+
+    @returns
+        Effective MIP version of the trace processing
+        graph which contains the component of this message iterator.
+    */
+    std::uint64_t _graphMipVersion() const noexcept
+    {
+        return _mSelfMsgIter.graphMipVersion();
+    }
+
 private:
     UserMessageIteratorT& _userObj() noexcept
     {

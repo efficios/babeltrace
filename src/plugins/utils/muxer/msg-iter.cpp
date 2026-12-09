@@ -21,7 +21,7 @@ namespace bt2mux {
 MsgIter::MsgIter(const bt2::SelfMessageIterator selfMsgIter,
                  const bt2::SelfMessageIteratorConfiguration cfg, bt2::SelfComponentOutputPort)
     : UserMessageIterator {selfMsgIter, "MSG-ITER"},
-      _mHeap {_HeapComparator {_mLogger, selfMsgIter.component().graphMipVersion()}}
+      _mHeap {_HeapComparator {_mLogger, this->_graphMipVersion()}}
 {
     /*
      * Create one upstream message iterator for each connected
@@ -304,13 +304,13 @@ void MsgIter::_validateMsgClkCls(const bt2::ConstMessage msg)
     BT_CPPLOGD("Validating the clock class of a message: msg-type={}", msg.type());
 
     try {
-        _mClkCorrValidator.validate(msg, this->_component()._graphMipVersion());
+        _mClkCorrValidator.validate(msg, this->_graphMipVersion());
     } catch (const bt2ccv::ClockCorrelationError& error) {
         using Type = bt2ccv::ClockCorrelationError::Type;
 
         const auto actualClkCls = error.actualClockCls();
         const auto refClkCls = error.refClockCls();
-        const auto graphMipVersion = this->_component()._graphMipVersion();
+        const auto graphMipVersion = this->_graphMipVersion();
         const auto formatExpClkClsOrigin = [&] {
             return formatClkClsOrigin(refClkCls->origin(), "expected-");
         };
