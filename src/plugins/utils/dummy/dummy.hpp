@@ -17,11 +17,9 @@ class Comp final : public bt2::UserSinkComponent<Comp>
     friend UserComponent;
 
 public:
-    explicit Comp(bt2::SelfSinkComponent selfComp, bt2::ConstMapValue params, void *);
+    static constexpr auto maxSupportedMipVersion = 1;
 
-protected:
-    static void _getSupportedMipVersions(bt2::SelfComponentClass, bt2::ConstValue, void *,
-                                         bt2::LoggingLevel, bt2::UnsignedIntegerRangeSet ranges);
+    explicit Comp(bt2::SelfSinkComponent selfComp, bt2::ConstMapValue params, void *);
 
 private:
     void _graphIsConfigured();

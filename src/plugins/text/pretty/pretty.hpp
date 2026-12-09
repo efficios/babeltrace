@@ -30,16 +30,13 @@ public:
     static constexpr auto name = "pretty";
     static constexpr auto description = "Pretty-print messages (`text` format of Babeltrace 1).";
     static constexpr auto help = "See the babeltrace2-sink.text.pretty(7) manual page.";
+    static constexpr auto maxSupportedMipVersion = 1;
 
     explicit Comp(bt2::SelfSinkComponent selfComp, bt2::ConstMapValue params, void *);
     Comp(const Comp&) = delete;
     Comp(Comp&&) = delete;
     Comp& operator=(const Comp&) = delete;
     Comp& operator=(Comp&&) = delete;
-
-protected:
-    static void _getSupportedMipVersions(bt2::SelfComponentClass, bt2::ConstValue, void *,
-                                         bt2::LoggingLevel, bt2::UnsignedIntegerRangeSet ranges);
 
 private:
     void _graphIsConfigured();

@@ -47,11 +47,9 @@ class Comp final : public bt2::UserFilterComponent<Comp, MsgIter>
     friend UserComponent;
 
 public:
-    explicit Comp(bt2::SelfFilterComponent selfComp, bt2::ConstMapValue params, void *);
+    static constexpr auto maxSupportedMipVersion = 1;
 
-protected:
-    static void _getSupportedMipVersions(bt2::SelfComponentClass, bt2::ConstValue, void *,
-                                         bt2::LoggingLevel, bt2::UnsignedIntegerRangeSet ranges);
+    explicit Comp(bt2::SelfFilterComponent selfComp, bt2::ConstMapValue params, void *);
 
 private:
     /*

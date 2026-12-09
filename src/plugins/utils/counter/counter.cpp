@@ -66,12 +66,6 @@ Counter::~Counter()
     this->_tryPrintLast();
 }
 
-void Counter::_getSupportedMipVersions(bt2::SelfComponentClass, bt2::ConstValue, void *,
-                                       bt2::LoggingLevel, const bt2::UnsignedIntegerRangeSet ranges)
-{
-    ranges.addRange(0, 1);
-}
-
 void Counter::_graphIsConfigured()
 {
     _mMsgIter = this->_createMessageIterator(this->_inputPorts()["in"]);

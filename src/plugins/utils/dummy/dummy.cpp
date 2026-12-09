@@ -28,12 +28,6 @@ Comp::Comp(const bt2::SelfSinkComponent selfComp, const bt2::ConstMapValue param
     BT_CPPLOGI("Initialized component.");
 }
 
-void Comp::_getSupportedMipVersions(bt2::SelfComponentClass, bt2::ConstValue, void *,
-                                    bt2::LoggingLevel, const bt2::UnsignedIntegerRangeSet ranges)
-{
-    ranges.addRange(0, 1);
-}
-
 void Comp::_graphIsConfigured()
 {
     _mMsgIter = this->_createMessageIterator(this->_inputPorts()["in"]);

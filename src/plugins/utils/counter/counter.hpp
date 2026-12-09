@@ -20,12 +20,12 @@ class Counter final : public bt2::UserSinkComponent<Counter>
     friend UserComponent;
 
 public:
+    static constexpr auto maxSupportedMipVersion = 1;
+
     explicit Counter(bt2::SelfSinkComponent selfComp, bt2::ConstMapValue params, void *);
     ~Counter();
 
 private:
-    static void _getSupportedMipVersions(bt2::SelfComponentClass, bt2::ConstValue, void *,
-                                         bt2::LoggingLevel, bt2::UnsignedIntegerRangeSet ranges);
     void _graphIsConfigured();
     bool _consume();
 

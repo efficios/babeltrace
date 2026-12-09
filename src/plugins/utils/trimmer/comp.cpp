@@ -311,12 +311,6 @@ Comp::Comp(const bt2::SelfFilterComponent selfComp, const bt2::ConstMapValue par
     }
 }
 
-void Comp::_getSupportedMipVersions(bt2::SelfComponentClass, bt2::ConstValue, void *,
-                                    bt2::LoggingLevel, const bt2::UnsignedIntegerRangeSet ranges)
-{
-    ranges.addRange(0, 1);
-}
-
 Bound Comp::_boundFromParam(const bt2::ConstValue param) const
 {
     if (param.isSignedInteger()) {
