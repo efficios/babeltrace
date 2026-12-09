@@ -121,6 +121,12 @@ public:
     /// Default help text (overridable).
     static constexpr auto help = nullptr;
 
+    /// Default lowest supported MIP version (overridable).
+    static constexpr std::uint64_t minSupportedMipVersion = 0;
+
+    /// Default greatest supported MIP version (overridable).
+    static constexpr std::uint64_t maxSupportedMipVersion = 0;
+
     /*!
     @brief
         Type enumerator of this component class.
@@ -234,7 +240,9 @@ protected:
         “get supported Message Interchange Protocol versions”
         method of this component class.
 
-    This default version adds the [0,&nbsp;0] range to \bt_p{ranges}.
+    This default version adds the range from the
+    \c minSupportedMipVersion to the \c maxSupportedMipVersion static
+    members of your component class to \bt_p{ranges}.
 
     Yours may throw:
 
@@ -258,7 +266,8 @@ protected:
                                          LoggingLevel loggingLevel __attribute__((unused)),
                                          const UnsignedIntegerRangeSet ranges)
     {
-        ranges.addRange(0, 0);
+        ranges.addRange(UserComponentT::minSupportedMipVersion,
+                        UserComponentT::maxSupportedMipVersion);
     }
 
     /*!

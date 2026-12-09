@@ -975,10 +975,18 @@ To create a C++ component class:
        <code>BT_COMPONENT_CLASS_QUERY_METHOD_STATUS_UNKNOWN_OBJECT</code>
        status).
 
-     - A static override of the base
-       <code>_getSupportedMipVersions()</code> method.
+     - The static \c minSupportedMipVersion and
+       \c maxSupportedMipVersion members, of type
+       <code>std::uint64_t</code>, to provide the lowest and greatest
+       MIP versions which your component class supports
+       (both 0 by default).
 
-       The base implementation adds the [0,&nbsp;0] range.
+     - A static override of the base
+       <code>_getSupportedMipVersions()</code> method, if the supported
+       MIP versions depend on the initialization parameters or data.
+
+       The base implementation adds the range from
+       \c minSupportedMipVersion to \c maxSupportedMipVersion.
 
      - <strong>If you're defining a source or filter component
        class</strong>: an override of the base
