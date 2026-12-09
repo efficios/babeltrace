@@ -46,7 +46,7 @@ def _log_env_var(name: str) -> None:
 # pytest hook.
 def pytest_sessionstart(session: pytest.Session) -> None:
     btu.set_mctf_cache_dir(
-        getattr(session.config, "_tmp_path_factory").mktemp("mctf-cache")
+        getattr(session.config, "_tmp_path_factory").mktemp("mctf-cache")  # noqa: B009
     )
 
     _logger.info("pytest_sessionstart():")

@@ -47,12 +47,8 @@ select = [
     "PLE",
     # flake8-logging (`logging` module misuses)
     "LOG",
-    # `assert False`
-    "B011",
-    # `warnings.warn()` calls without `stacklevel`
-    "B028",
-    # `raise` without `from` in exception handlers
-    "B904",
+    # flake8-bugbear (likely bugs and design problems)
+    "B",
 ]
 # E501: line too long
 ignore = ["E501"]
@@ -61,6 +57,9 @@ ignore = ["E501"]
 # F401: has a bunch of (expectedly) unused imports.
 # E402: has code to set up the DLL search path before imports.
 "src/bindings/python/bt2/bt2/__init__.py" = ["F401", "E402"]
+# B018: useless expressions are expected within `pytest.raises()`
+#       contexts.
+"tests/**" = ["B018"]
 
 [tool.ruff.lint.isort]
 length-sort = true
