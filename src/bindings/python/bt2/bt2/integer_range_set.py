@@ -77,11 +77,7 @@ class _IntegerRangeSetConst(bt2_object._SharedObject, collections.abc.Set):
         )
 
     def __contains__(self, other_range: object) -> bool:
-        for rg in self:
-            if rg == other_range:
-                return True
-
-        return False
+        return any(rg == other_range for rg in self)
 
     def __iter__(self) -> typing.Iterator[_IntegerRangeConst]:
         for idx in range(len(self)):
@@ -101,11 +97,7 @@ class _IntegerRangeSetConst(bt2_object._SharedObject, collections.abc.Set):
         return self._is_equal(self._ptr, other._ptr)
 
     def contains_value(self, value: int) -> bool:
-        for rg in self:
-            if rg.contains(value):
-                return True
-
-        return False
+        return any(rg.contains(value) for rg in self)
 
 
 class _IntegerRangeSet(_IntegerRangeSetConst, collections.abc.MutableSet):

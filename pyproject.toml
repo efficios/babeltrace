@@ -69,6 +69,8 @@ select = [
     "SIM103",
     # `if`-`else` blocks which can be ternary operators
     "SIM108",
+    # `for` loops which can be `any()` or `all()`
+    "SIM110",
 ]
 # E501: line too long
 ignore = ["E501"]
