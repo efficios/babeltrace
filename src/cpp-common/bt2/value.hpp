@@ -79,17 +79,66 @@ public:
     {
     }
 
-    CommonValueRawValueProxy& operator=(bool rawVal) noexcept;
-    CommonValueRawValueProxy& operator=(std::int64_t rawVal) noexcept;
-    CommonValueRawValueProxy& operator=(std::uint64_t rawVal) noexcept;
-    CommonValueRawValueProxy& operator=(double rawVal) noexcept;
-    CommonValueRawValueProxy& operator=(const char *rawVal);
-    CommonValueRawValueProxy& operator=(bt2c::CStringView rawVal);
-    operator bool() const noexcept;
-    operator std::int64_t() const noexcept;
-    operator std::uint64_t() const noexcept;
-    operator double() const noexcept;
-    operator bt2c::CStringView() const noexcept;
+    CommonValueRawValueProxy& operator=(const bool rawVal) noexcept
+    {
+        _mObj.asBool().value(rawVal);
+        return *this;
+    }
+
+    CommonValueRawValueProxy& operator=(const std::int64_t rawVal) noexcept
+    {
+        _mObj.asSignedInteger().value(rawVal);
+        return *this;
+    }
+
+    CommonValueRawValueProxy& operator=(const std::uint64_t rawVal) noexcept
+    {
+        _mObj.asUnsignedInteger().value(rawVal);
+        return *this;
+    }
+
+    CommonValueRawValueProxy& operator=(const double rawVal) noexcept
+    {
+        _mObj.asReal().value(rawVal);
+        return *this;
+    }
+
+    CommonValueRawValueProxy& operator=(const char * const rawVal)
+    {
+        _mObj.asString().value(rawVal);
+        return *this;
+    }
+
+    CommonValueRawValueProxy& operator=(const bt2c::CStringView rawVal)
+    {
+        _mObj.asString().value(rawVal);
+        return *this;
+    }
+
+    operator bool() const noexcept
+    {
+        return _mObj.asBool().value();
+    }
+
+    operator std::int64_t() const noexcept
+    {
+        return _mObj.asSignedInteger().value();
+    }
+
+    operator std::uint64_t() const noexcept
+    {
+        return _mObj.asUnsignedInteger().value();
+    }
+
+    operator double() const noexcept
+    {
+        return _mObj.asReal().value();
+    }
+
+    operator bt2c::CStringView() const noexcept
+    {
+        return _mObj.asString().value();
+    }
 
 private:
     ValueObjT _mObj;
@@ -263,14 +312,46 @@ public:
         return ValueT {this->libObjPtr()};
     }
 
-    CommonNullValue<LibObjT> asNull() const noexcept;
-    CommonBoolValue<LibObjT> asBool() const noexcept;
-    CommonSignedIntegerValue<LibObjT> asSignedInteger() const noexcept;
-    CommonUnsignedIntegerValue<LibObjT> asUnsignedInteger() const noexcept;
-    CommonRealValue<LibObjT> asReal() const noexcept;
-    CommonStringValue<LibObjT> asString() const noexcept;
-    CommonArrayValue<LibObjT> asArray() const noexcept;
-    CommonMapValue<LibObjT> asMap() const noexcept;
+    CommonNullValue<LibObjT> asNull() const noexcept
+    {
+        BT_ASSERT_DBG(this->isNull());
+        return CommonNullValue<LibObjT> {};
+    }
+
+    CommonBoolValue<LibObjT> asBool() const noexcept
+    {
+        return CommonBoolValue<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonSignedIntegerValue<LibObjT> asSignedInteger() const noexcept
+    {
+        return CommonSignedIntegerValue<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonUnsignedIntegerValue<LibObjT> asUnsignedInteger() const noexcept
+    {
+        return CommonUnsignedIntegerValue<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonRealValue<LibObjT> asReal() const noexcept
+    {
+        return CommonRealValue<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonStringValue<LibObjT> asString() const noexcept
+    {
+        return CommonStringValue<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonArrayValue<LibObjT> asArray() const noexcept
+    {
+        return CommonArrayValue<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonMapValue<LibObjT> asMap() const noexcept
+    {
+        return CommonMapValue<LibObjT> {this->libObjPtr()};
+    }
 
 protected:
     bool _libTypeIs(const bt_value_type type) const noexcept
@@ -281,84 +362,6 @@ protected:
 
 using Value = CommonValue<bt_value>;
 using ConstValue = CommonValue<const bt_value>;
-
-template <typename ValueObjT>
-CommonValueRawValueProxy<ValueObjT>&
-CommonValueRawValueProxy<ValueObjT>::operator=(const bool rawVal) noexcept
-{
-    _mObj.asBool().value(rawVal);
-    return *this;
-}
-
-template <typename ValueObjT>
-CommonValueRawValueProxy<ValueObjT>&
-CommonValueRawValueProxy<ValueObjT>::operator=(const std::int64_t rawVal) noexcept
-{
-    _mObj.asSignedInteger().value(rawVal);
-    return *this;
-}
-
-template <typename ValueObjT>
-CommonValueRawValueProxy<ValueObjT>&
-CommonValueRawValueProxy<ValueObjT>::operator=(const std::uint64_t rawVal) noexcept
-{
-    _mObj.asUnsignedInteger().value(rawVal);
-    return *this;
-}
-
-template <typename ValueObjT>
-CommonValueRawValueProxy<ValueObjT>&
-CommonValueRawValueProxy<ValueObjT>::operator=(const double rawVal) noexcept
-{
-    _mObj.asReal().value(rawVal);
-    return *this;
-}
-
-template <typename ValueObjT>
-CommonValueRawValueProxy<ValueObjT>&
-CommonValueRawValueProxy<ValueObjT>::operator=(const char * const rawVal)
-{
-    _mObj.asString().value(rawVal);
-    return *this;
-}
-
-template <typename ValueObjT>
-CommonValueRawValueProxy<ValueObjT>&
-CommonValueRawValueProxy<ValueObjT>::operator=(const bt2c::CStringView rawVal)
-{
-    _mObj.asString().value(rawVal);
-    return *this;
-}
-
-template <typename ValueObjT>
-CommonValueRawValueProxy<ValueObjT>::operator bool() const noexcept
-{
-    return _mObj.asBool().value();
-}
-
-template <typename ValueObjT>
-CommonValueRawValueProxy<ValueObjT>::operator std::int64_t() const noexcept
-{
-    return _mObj.asSignedInteger().value();
-}
-
-template <typename ValueObjT>
-CommonValueRawValueProxy<ValueObjT>::operator std::uint64_t() const noexcept
-{
-    return _mObj.asUnsignedInteger().value();
-}
-
-template <typename ValueObjT>
-CommonValueRawValueProxy<ValueObjT>::operator double() const noexcept
-{
-    return _mObj.asReal().value();
-}
-
-template <typename ValueObjT>
-CommonValueRawValueProxy<ValueObjT>::operator bt2c::CStringView() const noexcept
-{
-    return _mObj.asString().value();
-}
 
 template <typename LibObjT>
 class CommonNullValue final : public CommonValue<LibObjT>
@@ -1116,55 +1119,6 @@ template <typename LibObjT>
 MapValue CommonValue<LibObjT>::insertEmptyMap(const bt2c::CStringView key) const
 {
     return this->asMap().insertEmptyMap(key);
-}
-
-template <typename LibObjT>
-CommonNullValue<LibObjT> CommonValue<LibObjT>::asNull() const noexcept
-{
-    BT_ASSERT_DBG(this->isNull());
-    return CommonNullValue<LibObjT> {};
-}
-
-template <typename LibObjT>
-CommonBoolValue<LibObjT> CommonValue<LibObjT>::asBool() const noexcept
-{
-    return CommonBoolValue<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonSignedIntegerValue<LibObjT> CommonValue<LibObjT>::asSignedInteger() const noexcept
-{
-    return CommonSignedIntegerValue<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonUnsignedIntegerValue<LibObjT> CommonValue<LibObjT>::asUnsignedInteger() const noexcept
-{
-    return CommonUnsignedIntegerValue<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonRealValue<LibObjT> CommonValue<LibObjT>::asReal() const noexcept
-{
-    return CommonRealValue<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonStringValue<LibObjT> CommonValue<LibObjT>::asString() const noexcept
-{
-    return CommonStringValue<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonArrayValue<LibObjT> CommonValue<LibObjT>::asArray() const noexcept
-{
-    return CommonArrayValue<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonMapValue<LibObjT> CommonValue<LibObjT>::asMap() const noexcept
-{
-    return CommonMapValue<LibObjT> {this->libObjPtr()};
 }
 
 template <typename LibObjT>
