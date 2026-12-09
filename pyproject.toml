@@ -55,6 +55,12 @@ select = [
     "C4",
     # flake8-pie (unnecessary code and miscellaneous likely bugs)
     "PIE",
+    # `type: ignore` annotations without specific codes
+    "PGH003",
+    # `noqa` annotations without specific codes
+    "PGH004",
+    # common mistakes with mock objects
+    "PGH005",
 ]
 # E501: line too long
 ignore = ["E501"]

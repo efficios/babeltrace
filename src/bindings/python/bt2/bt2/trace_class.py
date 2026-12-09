@@ -999,7 +999,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
 
         if options:
             # Rely on the type checks inside `__iadd__()`
-            fc += options  # type: ignore
+            fc += options
 
         return fc
 
@@ -1073,7 +1073,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
 
         if options:
             # Rely on the type checks inside `__iadd__()`
-            fc += options  # type: ignore
+            fc += options
 
         return fc
 
