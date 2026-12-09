@@ -164,6 +164,24 @@ WISE_ENUM_CLASS((FieldClassType, std::uint64_t),
 
 /* clang-format on */
 
+/*
+ * Wraps a field class of any type.
+ *
+ * Template for:
+ *
+ * • `FieldClass`
+ * • `ConstFieldClass`
+ *
+ * Base of:
+ *
+ * • `CommonBitArrayFieldClass`
+ * • `CommonIntegerFieldClass`
+ * • `CommonStructureFieldClass`
+ * • `CommonArrayFieldClass`
+ * • `CommonBlobFieldClass`
+ * • `CommonOptionFieldClass`
+ * • `CommonVariantFieldClass`
+ */
 template <typename LibObjT>
 class CommonFieldClass : public BorrowedObject<LibObjT>
 {
@@ -176,6 +194,9 @@ public:
     {
     }
 
+    /*
+     * Builds a `ConstFieldClass` from a `FieldClass`.
+     */
     template <typename OtherLibObjT>
     CommonFieldClass(const CommonFieldClass<OtherLibObjT> fc) noexcept
         : BorrowedObject<LibObjT> {fc}
@@ -565,6 +586,14 @@ public:
     }
 };
 
+/*
+ * Wraps a field class of type `BT_FIELD_CLASS_TYPE_BIT_ARRAY`.
+ *
+ * Template for:
+ *
+ * • `BitArrayFieldClass`
+ * • `ConstBitArrayFieldClass`
+ */
 template <typename LibObjT>
 class CommonBitArrayFieldClass final : public CommonFieldClass<LibObjT>
 {
@@ -578,6 +607,9 @@ public:
         BT_ASSERT_DBG(this->isBitArray());
     }
 
+    /*
+     * Builds a `ConstBitArrayFieldClass` from a `BitArrayFieldClass`.
+     */
     template <typename OtherLibObjT>
     CommonBitArrayFieldClass(const CommonBitArrayFieldClass<OtherLibObjT> fc) noexcept
         : CommonFieldClass<LibObjT> {fc}
@@ -644,6 +676,16 @@ WISE_ENUM_CLASS(DisplayBase,
 
 /* clang-format on */
 
+/*
+ * Wraps a field class of type `BT_FIELD_CLASS_TYPE_INTEGER`.
+ *
+ * Template for:
+ *
+ * • `IntegerFieldClass`
+ * • `ConstIntegerFieldClass`
+ *
+ * Base of `CommonEnumerationFieldClass`.
+ */
 template <typename LibObjT>
 class CommonIntegerFieldClass : public CommonFieldClass<LibObjT>
 {
@@ -661,6 +703,9 @@ public:
         BT_ASSERT_DBG(this->isInteger());
     }
 
+    /*
+     * Builds a `ConstIntegerFieldClass` from an `IntegerFieldClass`.
+     */
     template <typename OtherLibObjT>
     CommonIntegerFieldClass(const CommonIntegerFieldClass<OtherLibObjT> fc) noexcept
         : CommonFieldClass<LibObjT> {fc}
@@ -721,6 +766,14 @@ public:
 using IntegerFieldClass = CommonIntegerFieldClass<bt_field_class>;
 using ConstIntegerFieldClass = CommonIntegerFieldClass<const bt_field_class>;
 
+/*
+ * Wraps an enumeration field class mapping (unsigned or signed).
+ *
+ * Template for:
+ *
+ * • `ConstUnsignedEnumerationFieldClassMapping`
+ * • `ConstSignedEnumerationFieldClassMapping`
+ */
 template <typename LibObjT>
 class ConstEnumerationFieldClassMapping final : public BorrowedObject<LibObjT>
 {
@@ -760,6 +813,16 @@ public:
     }
 };
 
+/*
+ * Wraps a field class of type `BT_FIELD_CLASS_TYPE_ENUMERATION`.
+ *
+ * Template for:
+ *
+ * • `EnumerationFieldClass`
+ * • `ConstEnumerationFieldClass`
+ *
+ * Base of `CommonSpecificEnumerationFieldClass`.
+ */
 template <typename LibObjT>
 class CommonEnumerationFieldClass : public CommonIntegerFieldClass<LibObjT>
 {
@@ -772,6 +835,10 @@ public:
         BT_ASSERT_DBG(this->isEnumeration());
     }
 
+    /*
+     * Builds a `ConstEnumerationFieldClass` from an
+     * `EnumerationFieldClass`.
+     */
     template <typename OtherLibObjT>
     CommonEnumerationFieldClass(const CommonEnumerationFieldClass<OtherLibObjT> fc) noexcept
         : CommonIntegerFieldClass<LibObjT> {fc}
@@ -784,6 +851,23 @@ public:
     }
 };
 
+/*
+ * Wraps a field class of type
+ * `BT_FIELD_CLASS_TYPE_UNSIGNED_ENUMERATION` or
+ * `BT_FIELD_CLASS_TYPE_SIGNED_ENUMERATION`, depending on `MappingT`.
+ *
+ * Template for:
+ *
+ * • `UnsignedEnumerationFieldClass`
+ * • `ConstUnsignedEnumerationFieldClass`
+ * • `SignedEnumerationFieldClass`
+ * • `ConstSignedEnumerationFieldClass`
+ *
+ * `MappingT` is the type of the mappings, one of:
+ *
+ * • `ConstUnsignedEnumerationFieldClassMapping`
+ * • `ConstSignedEnumerationFieldClassMapping`
+ */
 template <typename LibObjT, typename MappingT>
 class CommonSpecificEnumerationFieldClass final : public CommonEnumerationFieldClass<LibObjT>
 {
@@ -802,6 +886,15 @@ public:
         BT_ASSERT_DBG(this->isEnumeration());
     }
 
+    /*
+     * Builds one of:
+     *
+     * • A `ConstUnsignedEnumerationFieldClass` from an
+     *   `UnsignedEnumerationFieldClass`.
+     *
+     * • A `ConstSignedEnumerationFieldClass` from a
+     *   `SignedEnumerationFieldClass`.
+     */
     template <typename OtherLibObjT>
     CommonSpecificEnumerationFieldClass(
         const CommonSpecificEnumerationFieldClass<OtherLibObjT, MappingT> fc) noexcept
@@ -882,6 +975,14 @@ using ConstSignedEnumerationFieldClass =
     CommonSpecificEnumerationFieldClass<const bt_field_class,
                                         ConstSignedEnumerationFieldClassMapping>;
 
+/*
+ * Wraps a structure field class member.
+ *
+ * Template for:
+ *
+ * • `StructureFieldClassMember`
+ * • `ConstStructureFieldClassMember`
+ */
 template <typename LibObjT>
 class CommonStructureFieldClassMember final : public BorrowedObject<LibObjT>
 {
@@ -896,6 +997,10 @@ public:
     {
     }
 
+    /*
+     * Builds a `ConstStructureFieldClassMember` from a
+     * `StructureFieldClassMember`.
+     */
     template <typename OtherLibObjT>
     CommonStructureFieldClassMember(const CommonStructureFieldClassMember<OtherLibObjT> fc) noexcept
         : BorrowedObject<LibObjT> {fc}
@@ -947,6 +1052,14 @@ using StructureFieldClassMember = CommonStructureFieldClassMember<bt_field_class
 using ConstStructureFieldClassMember =
     CommonStructureFieldClassMember<const bt_field_class_structure_member>;
 
+/*
+ * Wraps a field class of type `BT_FIELD_CLASS_TYPE_STRUCTURE`.
+ *
+ * Template for:
+ *
+ * • `StructureFieldClass`
+ * • `ConstStructureFieldClass`
+ */
 template <typename LibObjT>
 class CommonStructureFieldClass final : public CommonFieldClass<LibObjT>
 {
@@ -963,6 +1076,9 @@ public:
         BT_ASSERT_DBG(this->isStructure());
     }
 
+    /*
+     * Builds a `ConstStructureFieldClass` from a `StructureFieldClass`.
+     */
     template <typename OtherLibObjT>
     CommonStructureFieldClass(const CommonStructureFieldClass<OtherLibObjT> fc) noexcept
         : CommonFieldClass<LibObjT> {fc}
@@ -1023,6 +1139,19 @@ public:
 using StructureFieldClass = CommonStructureFieldClass<bt_field_class>;
 using ConstStructureFieldClass = CommonStructureFieldClass<const bt_field_class>;
 
+/*
+ * Wraps a field class of type `BT_FIELD_CLASS_TYPE_ARRAY`.
+ *
+ * Template for:
+ *
+ * • `ArrayFieldClass`
+ * • `ConstArrayFieldClass`
+ *
+ * Base of:
+ *
+ * • `CommonStaticArrayFieldClass`
+ * • `CommonDynamicArrayWithLengthFieldClass`
+ */
 template <typename LibObjT>
 class CommonArrayFieldClass : public CommonFieldClass<LibObjT>
 {
@@ -1038,6 +1167,9 @@ public:
         BT_ASSERT_DBG(this->isArray());
     }
 
+    /*
+     * Builds a `ConstArrayFieldClass` from an `ArrayFieldClass`.
+     */
     template <typename OtherLibObjT>
     CommonArrayFieldClass(const CommonArrayFieldClass<OtherLibObjT> fc) noexcept
         : CommonFieldClass<LibObjT> {fc}
@@ -1058,6 +1190,14 @@ public:
 using ArrayFieldClass = CommonArrayFieldClass<bt_field_class>;
 using ConstArrayFieldClass = CommonArrayFieldClass<const bt_field_class>;
 
+/*
+ * Wraps a field class of type `BT_FIELD_CLASS_TYPE_STATIC_ARRAY`.
+ *
+ * Template for:
+ *
+ * • `StaticArrayFieldClass`
+ * • `ConstStaticArrayFieldClass`
+ */
 template <typename LibObjT>
 class CommonStaticArrayFieldClass final : public CommonArrayFieldClass<LibObjT>
 {
@@ -1070,6 +1210,10 @@ public:
         BT_ASSERT_DBG(this->isStaticArray());
     }
 
+    /*
+     * Builds a `ConstStaticArrayFieldClass` from a
+     * `StaticArrayFieldClass`.
+     */
     template <typename OtherLibObjT>
     CommonStaticArrayFieldClass(const CommonStaticArrayFieldClass<OtherLibObjT> fc) noexcept
         : CommonArrayFieldClass<LibObjT> {fc}
@@ -1085,6 +1229,15 @@ public:
 using StaticArrayFieldClass = CommonStaticArrayFieldClass<bt_field_class>;
 using ConstStaticArrayFieldClass = CommonStaticArrayFieldClass<const bt_field_class>;
 
+/*
+ * Wraps a field class of type
+ * `BT_FIELD_CLASS_TYPE_DYNAMIC_ARRAY_WITH_LENGTH_FIELD`.
+ *
+ * Template for:
+ *
+ * • `DynamicArrayWithLengthFieldClass`
+ * • `ConstDynamicArrayWithLengthFieldClass`
+ */
 template <typename LibObjT>
 class CommonDynamicArrayWithLengthFieldClass final : public CommonArrayFieldClass<LibObjT>
 {
@@ -1097,6 +1250,10 @@ public:
         BT_ASSERT_DBG(this->isDynamicArrayWithLength());
     }
 
+    /*
+     * Builds a `ConstDynamicArrayWithLengthFieldClass` from a
+     * `DynamicArrayWithLengthFieldClass`.
+     */
     template <typename OtherLibObjT>
     CommonDynamicArrayWithLengthFieldClass(
         const CommonDynamicArrayWithLengthFieldClass<OtherLibObjT> fc) noexcept
@@ -1124,6 +1281,19 @@ using DynamicArrayWithLengthFieldClass = CommonDynamicArrayWithLengthFieldClass<
 using ConstDynamicArrayWithLengthFieldClass =
     CommonDynamicArrayWithLengthFieldClass<const bt_field_class>;
 
+/*
+ * Wraps a field class of type `BT_FIELD_CLASS_TYPE_BLOB`.
+ *
+ * Template for:
+ *
+ * • `BlobFieldClass`
+ * • `ConstBlobFieldClass`
+ *
+ * Base of:
+ *
+ * • `CommonStaticBlobFieldClass`
+ * • `CommonDynamicBlobWithLengthFieldClass`
+ */
 template <typename LibObjT>
 class CommonBlobFieldClass : public CommonFieldClass<LibObjT>
 {
@@ -1136,6 +1306,9 @@ public:
         BT_ASSERT_DBG(this->isBlob());
     }
 
+    /*
+     * Builds a `ConstBlobFieldClass` from a `BlobFieldClass`.
+     */
     template <typename OtherLibObjT>
     CommonBlobFieldClass(const CommonBlobFieldClass<OtherLibObjT> fc) noexcept
         : CommonFieldClass<LibObjT> {fc}
@@ -1163,6 +1336,14 @@ public:
 using BlobFieldClass = CommonBlobFieldClass<bt_field_class>;
 using ConstBlobFieldClass = CommonBlobFieldClass<const bt_field_class>;
 
+/*
+ * Wraps a field class of type `BT_FIELD_CLASS_TYPE_STATIC_BLOB`.
+ *
+ * Template for:
+ *
+ * • `StaticBlobFieldClass`
+ * • `ConstStaticBlobFieldClass`
+ */
 template <typename LibObjT>
 class CommonStaticBlobFieldClass final : public CommonBlobFieldClass<LibObjT>
 {
@@ -1175,6 +1356,10 @@ public:
         BT_ASSERT_DBG(this->isStaticBlob());
     }
 
+    /*
+     * Builds a `ConstStaticBlobFieldClass` from a
+     * `StaticBlobFieldClass`.
+     */
     template <typename OtherLibObjT>
     CommonStaticBlobFieldClass(const CommonStaticBlobFieldClass<OtherLibObjT> fc) noexcept
         : CommonBlobFieldClass<LibObjT> {fc}
@@ -1190,6 +1375,15 @@ public:
 using StaticBlobFieldClass = CommonStaticBlobFieldClass<bt_field_class>;
 using ConstStaticBlobFieldClass = CommonStaticBlobFieldClass<const bt_field_class>;
 
+/*
+ * Wraps a field class of type
+ * `BT_FIELD_CLASS_TYPE_DYNAMIC_BLOB_WITH_LENGTH_FIELD`.
+ *
+ * Template for:
+ *
+ * • `DynamicBlobWithLengthFieldClass`
+ * • `ConstDynamicBlobWithLengthFieldClass`
+ */
 template <typename LibObjT>
 class CommonDynamicBlobWithLengthFieldClass final : public CommonBlobFieldClass<LibObjT>
 {
@@ -1202,6 +1396,10 @@ public:
         BT_ASSERT_DBG(this->isDynamicBlobWithLength());
     }
 
+    /*
+     * Builds a `ConstDynamicBlobWithLengthFieldClass` from a
+     * `DynamicBlobWithLengthFieldClass`.
+     */
     template <typename OtherLibObjT>
     CommonDynamicBlobWithLengthFieldClass(
         const CommonDynamicBlobWithLengthFieldClass<OtherLibObjT> fc) noexcept
@@ -1222,6 +1420,16 @@ using DynamicBlobWithLengthFieldClass = CommonDynamicBlobWithLengthFieldClass<bt
 using ConstDynamicBlobWithLengthFieldClass =
     CommonDynamicBlobWithLengthFieldClass<const bt_field_class>;
 
+/*
+ * Wraps a field class of type `BT_FIELD_CLASS_TYPE_OPTION`.
+ *
+ * Template for:
+ *
+ * • `OptionFieldClass`
+ * • `ConstOptionFieldClass`
+ *
+ * Base of `CommonOptionWithSelectorFieldClass`.
+ */
 template <typename LibObjT>
 class CommonOptionFieldClass : public CommonFieldClass<LibObjT>
 {
@@ -1237,6 +1445,9 @@ public:
         BT_ASSERT_DBG(this->isOption());
     }
 
+    /*
+     * Builds a `ConstOptionFieldClass` from an `OptionFieldClass`.
+     */
     template <typename OtherLibObjT>
     CommonOptionFieldClass(const CommonOptionFieldClass<OtherLibObjT> fc) noexcept
         : CommonFieldClass<LibObjT> {fc}
@@ -1256,6 +1467,20 @@ public:
 using OptionFieldClass = CommonOptionFieldClass<bt_field_class>;
 using ConstOptionFieldClass = CommonOptionFieldClass<const bt_field_class>;
 
+/*
+ * Wraps a field class of type
+ * `BT_FIELD_CLASS_TYPE_OPTION_WITH_SELECTOR_FIELD`.
+ *
+ * Template for:
+ *
+ * • `OptionWithSelectorFieldClass`
+ * • `ConstOptionWithSelectorFieldClass`
+ *
+ * Base of:
+ *
+ * • `CommonOptionWithBoolSelectorFieldClass`
+ * • `CommonOptionWithSpecificIntegerSelectorFieldClass`
+ */
 template <typename LibObjT>
 class CommonOptionWithSelectorFieldClass : public CommonOptionFieldClass<LibObjT>
 {
@@ -1268,6 +1493,10 @@ public:
         BT_ASSERT_DBG(this->isOptionWithSelector());
     }
 
+    /*
+     * Builds a `ConstOptionWithSelectorFieldClass` from an
+     * `OptionWithSelectorFieldClass`.
+     */
     template <typename OtherLibObjT>
     CommonOptionWithSelectorFieldClass(
         const CommonOptionWithSelectorFieldClass<OtherLibObjT> fc) noexcept
@@ -1293,6 +1522,15 @@ public:
 using OptionWithSelectorFieldClass = CommonOptionWithSelectorFieldClass<bt_field_class>;
 using ConstOptionWithSelectorFieldClass = CommonOptionWithSelectorFieldClass<const bt_field_class>;
 
+/*
+ * Wraps a field class of type
+ * `BT_FIELD_CLASS_TYPE_OPTION_WITH_BOOL_SELECTOR_FIELD`.
+ *
+ * Template for:
+ *
+ * • `OptionWithBoolSelectorFieldClass`
+ * • `ConstOptionWithBoolSelectorFieldClass`
+ */
 template <typename LibObjT>
 class CommonOptionWithBoolSelectorFieldClass : public CommonOptionWithSelectorFieldClass<LibObjT>
 {
@@ -1305,6 +1543,10 @@ public:
         BT_ASSERT_DBG(this->isOptionWithBoolSelector());
     }
 
+    /*
+     * Builds a `ConstOptionWithBoolSelectorFieldClass` from an
+     * `OptionWithBoolSelectorFieldClass`.
+     */
     template <typename OtherLibObjT>
     CommonOptionWithBoolSelectorFieldClass(
         const CommonOptionWithBoolSelectorFieldClass<OtherLibObjT> fc) noexcept
@@ -1324,6 +1566,24 @@ using OptionWithBoolSelectorFieldClass = CommonOptionWithBoolSelectorFieldClass<
 using ConstOptionWithBoolSelectorFieldClass =
     CommonOptionWithBoolSelectorFieldClass<const bt_field_class>;
 
+/*
+ * Wraps a field class of type
+ * `BT_FIELD_CLASS_TYPE_OPTION_WITH_UNSIGNED_INTEGER_SELECTOR_FIELD` or
+ * `BT_FIELD_CLASS_TYPE_OPTION_WITH_SIGNED_INTEGER_SELECTOR_FIELD`,
+ * depending on `RangeSetT`.
+ *
+ * Template for:
+ *
+ * • `OptionWithUnsignedIntegerSelectorFieldClass`
+ * • `ConstOptionWithUnsignedIntegerSelectorFieldClass`
+ * • `OptionWithSignedIntegerSelectorFieldClass`
+ * • `ConstOptionWithSignedIntegerSelectorFieldClass`
+ *
+ * `RangeSetT` is the type of the selector field ranges, one of:
+ *
+ * • `ConstUnsignedIntegerRangeSet`
+ * • `ConstSignedIntegerRangeSet`
+ */
 template <typename LibObjT, typename RangeSetT>
 class CommonOptionWithSpecificIntegerSelectorFieldClass :
     public CommonOptionWithSelectorFieldClass<LibObjT>
@@ -1341,6 +1601,15 @@ public:
         BT_ASSERT_DBG(this->isOptionWithIntegerSelector());
     }
 
+    /*
+     * Builds one of:
+     *
+     * • A `ConstOptionWithUnsignedIntegerSelectorFieldClass` from an
+     *   `OptionWithUnsignedIntegerSelectorFieldClass`.
+     *
+     * • A `ConstOptionWithSignedIntegerSelectorFieldClass` from an
+     *   `OptionWithSignedIntegerSelectorFieldClass`.
+     */
     template <typename OtherLibObjT>
     CommonOptionWithSpecificIntegerSelectorFieldClass(
         const CommonOptionWithSpecificIntegerSelectorFieldClass<OtherLibObjT, RangeSetT>
@@ -1377,6 +1646,14 @@ using ConstOptionWithSignedIntegerSelectorFieldClass =
     CommonOptionWithSpecificIntegerSelectorFieldClass<const bt_field_class,
                                                       ConstSignedIntegerRangeSet>;
 
+/*
+ * Wraps a variant field class option.
+ *
+ * Template for:
+ *
+ * • `VariantFieldClassOption`
+ * • `ConstVariantFieldClassOption`
+ */
 template <typename LibObjT>
 class CommonVariantFieldClassOption : public BorrowedObject<LibObjT>
 {
@@ -1391,6 +1668,10 @@ public:
     {
     }
 
+    /*
+     * Builds a `ConstVariantFieldClassOption` from a
+     * `VariantFieldClassOption`.
+     */
     template <typename OtherLibObjT>
     CommonVariantFieldClassOption(const CommonVariantFieldClassOption<OtherLibObjT> fc) noexcept
         : BorrowedObject<LibObjT> {fc}
@@ -1441,6 +1722,15 @@ using VariantFieldClassOption = CommonVariantFieldClassOption<bt_field_class_var
 using ConstVariantFieldClassOption =
     CommonVariantFieldClassOption<const bt_field_class_variant_option>;
 
+/*
+ * Wraps an option of a variant field class with an unsigned or signed
+ * integer selector field.
+ *
+ * Template for:
+ *
+ * • `ConstVariantWithUnsignedIntegerSelectorFieldClassOption`
+ * • `ConstVariantWithSignedIntegerSelectorFieldClassOption`
+ */
 template <typename LibObjT>
 class ConstVariantWithIntegerSelectorFieldClassOption : public BorrowedObject<LibObjT>
 {
@@ -1495,6 +1785,19 @@ public:
     }
 };
 
+/*
+ * Wraps a field class of type `BT_FIELD_CLASS_TYPE_VARIANT`.
+ *
+ * Template for:
+ *
+ * • `VariantFieldClass`
+ * • `ConstVariantFieldClass`
+ *
+ * Base of:
+ *
+ * • `CommonVariantWithoutSelectorFieldClass`
+ * • `CommonVariantWithSelectorFieldClass`
+ */
 template <typename LibObjT>
 class CommonVariantFieldClass : public CommonFieldClass<LibObjT>
 {
@@ -1511,6 +1814,9 @@ public:
         BT_ASSERT_DBG(this->isVariant());
     }
 
+    /*
+     * Builds a `ConstVariantFieldClass` from a `VariantFieldClass`.
+     */
     template <typename OtherLibObjT>
     CommonVariantFieldClass(const CommonVariantFieldClass<OtherLibObjT> fc) noexcept
         : CommonFieldClass<LibObjT> {fc}
@@ -1555,6 +1861,15 @@ public:
 using VariantFieldClass = CommonVariantFieldClass<bt_field_class>;
 using ConstVariantFieldClass = CommonVariantFieldClass<const bt_field_class>;
 
+/*
+ * Wraps a field class of type
+ * `BT_FIELD_CLASS_TYPE_VARIANT_WITHOUT_SELECTOR_FIELD`.
+ *
+ * Template for:
+ *
+ * • `VariantWithoutSelectorFieldClass`
+ * • `ConstVariantWithoutSelectorFieldClass`
+ */
 template <typename LibObjT>
 class CommonVariantWithoutSelectorFieldClass : public CommonVariantFieldClass<LibObjT>
 {
@@ -1567,6 +1882,10 @@ public:
         BT_ASSERT_DBG(this->isVariantWithoutSelector());
     }
 
+    /*
+     * Builds a `ConstVariantWithoutSelectorFieldClass` from a
+     * `VariantWithoutSelectorFieldClass`.
+     */
     template <typename OtherLibObjT>
     CommonVariantWithoutSelectorFieldClass(
         const CommonVariantWithoutSelectorFieldClass<OtherLibObjT> fc) noexcept
@@ -1608,6 +1927,17 @@ using VariantWithoutSelectorFieldClass = CommonVariantWithoutSelectorFieldClass<
 using ConstVariantWithoutSelectorFieldClass =
     CommonVariantWithoutSelectorFieldClass<const bt_field_class>;
 
+/*
+ * Wraps a field class of type
+ * `BT_FIELD_CLASS_TYPE_VARIANT_WITH_SELECTOR_FIELD`.
+ *
+ * Template for:
+ *
+ * • `VariantWithSelectorFieldClass`
+ * • `ConstVariantWithSelectorFieldClass`
+ *
+ * Base of `CommonVariantWithSpecificIntegerSelectorFieldClass`.
+ */
 template <typename LibObjT>
 class CommonVariantWithSelectorFieldClass : public CommonVariantFieldClass<LibObjT>
 {
@@ -1620,6 +1950,10 @@ public:
         BT_ASSERT_DBG(this->isVariantWithSelector());
     }
 
+    /*
+     * Builds a `ConstVariantWithSelectorFieldClass` from a
+     * `VariantWithSelectorFieldClass`.
+     */
     template <typename OtherLibObjT>
     CommonVariantWithSelectorFieldClass(
         const CommonVariantWithSelectorFieldClass<OtherLibObjT> fc) noexcept
@@ -1646,6 +1980,24 @@ using VariantWithSelectorFieldClass = CommonVariantWithSelectorFieldClass<bt_fie
 using ConstVariantWithSelectorFieldClass =
     CommonVariantWithSelectorFieldClass<const bt_field_class>;
 
+/*
+ * Wraps a field class of type
+ * `BT_FIELD_CLASS_TYPE_VARIANT_WITH_UNSIGNED_INTEGER_SELECTOR_FIELD` or
+ * `BT_FIELD_CLASS_TYPE_VARIANT_WITH_SIGNED_INTEGER_SELECTOR_FIELD`,
+ * depending on `OptionT`.
+ *
+ * Template for:
+ *
+ * • `VariantWithUnsignedIntegerSelectorFieldClass`
+ * • `ConstVariantWithUnsignedIntegerSelectorFieldClass`
+ * • `VariantWithSignedIntegerSelectorFieldClass`
+ * • `ConstVariantWithSignedIntegerSelectorFieldClass`
+ *
+ * `OptionT` is the type of the options, one of:
+ *
+ * • `ConstVariantWithUnsignedIntegerSelectorFieldClassOption`
+ * • `ConstVariantWithSignedIntegerSelectorFieldClassOption`
+ */
 template <typename LibObjT, typename OptionT>
 class CommonVariantWithSpecificIntegerSelectorFieldClass :
     public CommonVariantWithSelectorFieldClass<LibObjT>
@@ -1667,6 +2019,15 @@ public:
         BT_ASSERT_DBG(this->isVariantWithIntegerSelector());
     }
 
+    /*
+     * Builds one of:
+     *
+     * • A `ConstVariantWithUnsignedIntegerSelectorFieldClass` from a
+     *   `VariantWithUnsignedIntegerSelectorFieldClass`.
+     *
+     * • A `ConstVariantWithSignedIntegerSelectorFieldClass` from a
+     *   `VariantWithSignedIntegerSelectorFieldClass`.
+     */
     template <typename OtherLibObjT>
     CommonVariantWithSpecificIntegerSelectorFieldClass(
         const CommonVariantWithSpecificIntegerSelectorFieldClass<OtherLibObjT, OptionT> fc) noexcept
