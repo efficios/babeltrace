@@ -7,6 +7,8 @@
 #ifndef BABELTRACE_CPP_COMMON_BT2_COMPONENT_CLASS_HPP
 #define BABELTRACE_CPP_COMMON_BT2_COMPONENT_CLASS_HPP
 
+#include <type_traits>
+
 #include <babeltrace2/babeltrace.h>
 
 #include "cpp-common/bt2c/c-string-view.hpp"
@@ -28,13 +30,7 @@ WISE_ENUM_CLASS(ComponentClassType,
 /* clang-format on */
 
 template <typename LibObjT>
-class CommonSourceComponentClass;
-
-template <typename LibObjT>
-class CommonFilterComponentClass;
-
-template <typename LibObjT>
-class CommonSinkComponentClass;
+class CommonSpecificComponentClass;
 
 template <typename LibObjT>
 class CommonComponentClass : public BorrowedObject<LibObjT>
@@ -54,18 +50,12 @@ public:
     {
     }
 
-    /* Not `explicit` to make them behave like copy constructors */
-    CommonComponentClass(
-        const CommonSourceComponentClass<const bt_component_class_source> other) noexcept;
-    CommonComponentClass(
-        const CommonSourceComponentClass<bt_component_class_source> other) noexcept;
-    CommonComponentClass(
-        const CommonFilterComponentClass<const bt_component_class_filter> other) noexcept;
-    CommonComponentClass(
-        const CommonFilterComponentClass<bt_component_class_filter> other) noexcept;
-    CommonComponentClass(
-        const CommonSinkComponentClass<const bt_component_class_sink> other) noexcept;
-    CommonComponentClass(const CommonSinkComponentClass<bt_component_class_sink> other) noexcept;
+    /* Not `explicit` to make it behave like a copy constructor */
+    template <typename OtherLibObjT>
+    CommonComponentClass(const CommonSpecificComponentClass<OtherLibObjT> other) noexcept
+        : BorrowedObject<LibObjT> {other._libCompClsPtr()}
+    {
+    }
 
     bool isSource() const noexcept
     {
@@ -102,182 +92,112 @@ using ComponentClass = CommonComponentClass<bt_component_class>;
 using ConstComponentClass = CommonComponentClass<const bt_component_class>;
 
 template <typename LibObjT>
-class CommonSourceComponentClass final : public BorrowedObject<LibObjT>
+class CommonSpecificComponentClass final : public BorrowedObject<LibObjT>
 {
-public:
-    using Shared =
-        SharedObject<CommonSourceComponentClass, LibObjT, bt_component_class_source_get_ref,
-                     bt_component_class_source_put_ref>;
+    template <typename>
+    friend class CommonComponentClass;
 
-    CommonSourceComponentClass(LibObjT * const libObjPtr) noexcept
+private:
+    using _ConstLibObjT = std::add_const_t<LibObjT>;
+
+    static constexpr auto _isSource =
+        std::is_same_v<_ConstLibObjT, const bt_component_class_source>;
+    static constexpr auto _isFilter =
+        std::is_same_v<_ConstLibObjT, const bt_component_class_filter>;
+
+    static_assert(_isSource || _isFilter ||
+                      std::is_same_v<_ConstLibObjT, const bt_component_class_sink>,
+                  "`LibObjT` is a specific libbabeltrace2 component class type.");
+
+    static constexpr auto _getRefFunc = [] {
+        if constexpr (_isSource) {
+            return bt_component_class_source_get_ref;
+        } else if constexpr (_isFilter) {
+            return bt_component_class_filter_get_ref;
+        } else {
+            return bt_component_class_sink_get_ref;
+        }
+    }();
+
+    static constexpr auto _putRefFunc = [] {
+        if constexpr (_isSource) {
+            return bt_component_class_source_put_ref;
+        } else if constexpr (_isFilter) {
+            return bt_component_class_filter_put_ref;
+        } else {
+            return bt_component_class_sink_put_ref;
+        }
+    }();
+
+public:
+    using Shared = SharedObject<CommonSpecificComponentClass, LibObjT, _getRefFunc, _putRefFunc>;
+
+    CommonSpecificComponentClass(LibObjT * const libObjPtr) noexcept
         : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
 
-    template <typename OtherLibObjT>
-    CommonSourceComponentClass(const CommonSourceComponentClass<OtherLibObjT> compCls) noexcept
+    /*
+     * Only participates in overload resolution when `OtherLibObjT` is
+     * the same specific libbabeltrace2 component class type as
+     * `LibObjT`, whatever its constness.
+     */
+    template <
+        typename OtherLibObjT,
+        std::enable_if_t<std::is_same_v<std::add_const_t<OtherLibObjT>, _ConstLibObjT>, int> = 0>
+    CommonSpecificComponentClass(const CommonSpecificComponentClass<OtherLibObjT> compCls) noexcept
         : BorrowedObject<LibObjT> {compCls}
     {
     }
 
     bt2c::CStringView name() const noexcept
     {
-        return this->_constComponentClass().name();
+        return ConstComponentClass {*this}.name();
     }
 
     bt2c::CStringView description() const noexcept
     {
-        return this->_constComponentClass().description();
+        return ConstComponentClass {*this}.description();
     }
 
     bt2c::CStringView help() const noexcept
     {
-        return this->_constComponentClass().help();
+        return ConstComponentClass {*this}.help();
     }
 
 private:
-    ConstComponentClass _constComponentClass() const noexcept
+    /*
+     * Returns the libbabeltrace2 pointer of this specific component
+     * class as a component class.
+     */
+    auto _libCompClsPtr() const noexcept
     {
-        return ConstComponentClass {
-            bt_component_class_source_as_component_class_const(this->libObjPtr())};
+        if constexpr (std::is_const_v<LibObjT>) {
+            if constexpr (_isSource) {
+                return bt_component_class_source_as_component_class_const(this->libObjPtr());
+            } else if constexpr (_isFilter) {
+                return bt_component_class_filter_as_component_class_const(this->libObjPtr());
+            } else {
+                return bt_component_class_sink_as_component_class_const(this->libObjPtr());
+            }
+        } else {
+            if constexpr (_isSource) {
+                return bt_component_class_source_as_component_class(this->libObjPtr());
+            } else if constexpr (_isFilter) {
+                return bt_component_class_filter_as_component_class(this->libObjPtr());
+            } else {
+                return bt_component_class_sink_as_component_class(this->libObjPtr());
+            }
+        }
     }
 };
 
-template <typename LibObjT>
-CommonComponentClass<LibObjT>::CommonComponentClass(
-    const CommonSourceComponentClass<const bt_component_class_source> other) noexcept
-    : BorrowedObject<LibObjT> {
-          bt_component_class_source_as_component_class_const(other.libObjPtr())}
-{
-}
-
-template <typename LibObjT>
-CommonComponentClass<LibObjT>::CommonComponentClass(
-    const CommonSourceComponentClass<bt_component_class_source> other) noexcept
-    : BorrowedObject<LibObjT> {bt_component_class_source_as_component_class(other.libObjPtr())}
-{
-}
-
-using SourceComponentClass = CommonSourceComponentClass<bt_component_class_source>;
-using ConstSourceComponentClass = CommonSourceComponentClass<const bt_component_class_source>;
-
-template <typename LibObjT>
-class CommonFilterComponentClass final : public BorrowedObject<LibObjT>
-{
-public:
-    using Shared =
-        SharedObject<CommonFilterComponentClass, LibObjT, bt_component_class_filter_get_ref,
-                     bt_component_class_filter_put_ref>;
-
-    CommonFilterComponentClass(LibObjT * const libObjPtr) noexcept
-        : BorrowedObject<LibObjT> {libObjPtr}
-    {
-    }
-
-    template <typename OtherLibObjT>
-    CommonFilterComponentClass(const CommonFilterComponentClass<OtherLibObjT> compCls) noexcept
-        : BorrowedObject<LibObjT> {compCls}
-    {
-    }
-
-    bt2c::CStringView name() const noexcept
-    {
-        return this->_constComponentClass().name();
-    }
-
-    bt2c::CStringView description() const noexcept
-    {
-        return this->_constComponentClass().description();
-    }
-
-    bt2c::CStringView help() const noexcept
-    {
-        return this->_constComponentClass().help();
-    }
-
-private:
-    ConstComponentClass _constComponentClass() const noexcept
-    {
-        return ConstComponentClass {
-            bt_component_class_filter_as_component_class_const(this->libObjPtr())};
-    }
-};
-
-template <typename LibObjT>
-CommonComponentClass<LibObjT>::CommonComponentClass(
-    const CommonFilterComponentClass<const bt_component_class_filter> other) noexcept
-    : BorrowedObject<LibObjT> {
-          bt_component_class_filter_as_component_class_const(other.libObjPtr())}
-{
-}
-
-template <typename LibObjT>
-CommonComponentClass<LibObjT>::CommonComponentClass(
-    const CommonFilterComponentClass<bt_component_class_filter> other) noexcept
-    : BorrowedObject<LibObjT> {bt_component_class_filter_as_component_class(other.libObjPtr())}
-{
-}
-
-using FilterComponentClass = CommonFilterComponentClass<bt_component_class_filter>;
-using ConstFilterComponentClass = CommonFilterComponentClass<const bt_component_class_filter>;
-
-template <typename LibObjT>
-class CommonSinkComponentClass final : public BorrowedObject<LibObjT>
-{
-public:
-    using Shared = SharedObject<CommonSinkComponentClass, LibObjT, bt_component_class_sink_get_ref,
-                                bt_component_class_sink_put_ref>;
-
-    CommonSinkComponentClass(LibObjT * const libObjPtr) noexcept
-        : BorrowedObject<LibObjT> {libObjPtr}
-    {
-    }
-
-    template <typename OtherLibObjT>
-    CommonSinkComponentClass(const CommonSinkComponentClass<OtherLibObjT> compCls) noexcept
-        : BorrowedObject<LibObjT> {compCls}
-    {
-    }
-
-    bt2c::CStringView name() const noexcept
-    {
-        return this->_constComponentClass().name();
-    }
-
-    bt2c::CStringView description() const noexcept
-    {
-        return this->_constComponentClass().description();
-    }
-
-    bt2c::CStringView help() const noexcept
-    {
-        return this->_constComponentClass().help();
-    }
-
-private:
-    ConstComponentClass _constComponentClass() const noexcept
-    {
-        return ConstComponentClass {
-            bt_component_class_sink_as_component_class_const(this->libObjPtr())};
-    }
-};
-
-template <typename LibObjT>
-CommonComponentClass<LibObjT>::CommonComponentClass(
-    const CommonSinkComponentClass<const bt_component_class_sink> other) noexcept
-    : BorrowedObject<LibObjT> {bt_component_class_sink_as_component_class_const(other.libObjPtr())}
-{
-}
-
-template <typename LibObjT>
-CommonComponentClass<LibObjT>::CommonComponentClass(
-    const CommonSinkComponentClass<bt_component_class_sink> other) noexcept
-    : BorrowedObject<LibObjT> {bt_component_class_sink_as_component_class(other.libObjPtr())}
-{
-}
-
-using SinkComponentClass = CommonSinkComponentClass<bt_component_class_sink>;
-using ConstSinkComponentClass = CommonSinkComponentClass<const bt_component_class_sink>;
+using SourceComponentClass = CommonSpecificComponentClass<bt_component_class_source>;
+using ConstSourceComponentClass = CommonSpecificComponentClass<const bt_component_class_source>;
+using FilterComponentClass = CommonSpecificComponentClass<bt_component_class_filter>;
+using ConstFilterComponentClass = CommonSpecificComponentClass<const bt_component_class_filter>;
+using SinkComponentClass = CommonSpecificComponentClass<bt_component_class_sink>;
+using ConstSinkComponentClass = CommonSpecificComponentClass<const bt_component_class_sink>;
 
 } /* namespace bt2 */
 
