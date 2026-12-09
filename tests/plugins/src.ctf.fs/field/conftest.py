@@ -670,7 +670,9 @@ class _FailFieldTestItem(_FieldTestItem):
             # Index 0 is the leaf (deepest) cause: the originating
             # error before any wrapping cause was appended.
             if expected not in exc[0].message:
-                raise _FailMismatchException(self._mp_path, expected, exc[0].message)
+                raise _FailMismatchException(
+                    self._mp_path, expected, exc[0].message
+                ) from exc
         else:
             raise _FailNoErrorException(self._mp_path, expected)
 

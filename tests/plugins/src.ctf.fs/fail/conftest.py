@@ -43,7 +43,7 @@ class _FailMctfItem(btu_mctf.MCtfTestItem):
                     expected_error,
                     "Actual error message",
                     exc[0].message,
-                )
+                ) from exc
         else:
             raise btu_mctf.MCtfNoErrorError(
                 self.mctf_path, expected_label, expected_error

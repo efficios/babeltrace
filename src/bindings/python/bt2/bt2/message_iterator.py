@@ -142,7 +142,7 @@ class UserMessageIterator(_MessageIterator):
         try:
             msg = next(self)
         except StopIteration:
-            raise bt2_utils.Stop
+            raise bt2_utils.Stop from None
         except Exception:
             raise
 

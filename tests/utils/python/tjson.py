@@ -153,7 +153,9 @@ class ArrayVal(Val, Sequence[Val]):
         try:
             elem = self._raw_val[index]
         except IndexError:
-            raise IndexError(f"`{self._path}`: array index {index} out of range")
+            raise IndexError(
+                f"`{self._path}`: array index {index} out of range"
+            ) from None
 
         return wrap(elem, self._path / index, expected_elem_type)
 
@@ -197,7 +199,7 @@ class ObjVal(Val, Mapping[str, Val]):
         try:
             val = self._raw_val[key]
         except KeyError:
-            raise KeyError(f"`{self._path}`: no value has the key `{key}`")
+            raise KeyError(f"`{self._path}`: no value has the key `{key}`") from None
 
         return wrap(val, self._path / key, expected_type)
 

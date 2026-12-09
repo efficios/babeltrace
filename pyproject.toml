@@ -51,6 +51,8 @@ select = [
     "B011",
     # `warnings.warn()` calls without `stacklevel`
     "B028",
+    # `raise` without `from` in exception handlers
+    "B904",
 ]
 # E501: line too long
 ignore = ["E501"]
