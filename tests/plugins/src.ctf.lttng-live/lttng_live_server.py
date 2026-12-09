@@ -19,11 +19,13 @@ import tempfile
 import multiprocessing
 from abc import ABC, abstractmethod
 from typing import (
+    Any,
     Dict,
     List,
     Type,
     Tuple,
     Union,
+    Callable,
     Iterable,
     Optional,
     Sequence,
@@ -31,11 +33,6 @@ from typing import (
 )
 
 import tjson
-
-# isort: off
-from typing import Any, Callable  # noqa: F401
-
-# isort: on
 
 _logger = logging.getLogger("LTTng live server")
 
