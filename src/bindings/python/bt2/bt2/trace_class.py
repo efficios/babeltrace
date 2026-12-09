@@ -692,6 +692,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
             "`create_option_without_selector_field_class()` is deprecated; "
             "use `create_option_field_class_without_selector_field()` instead",
             DeprecationWarning,
+            stacklevel=2,
         )
         return self.create_option_field_class_without_selector_field(*args, **kwargs)
 
@@ -750,6 +751,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
             "`create_option_with_bool_selector_field_class()` is deprecated; "
             "use `create_option_field_class_with_bool_selector_field()` instead",
             DeprecationWarning,
+            stacklevel=2,
         )
         return self.create_option_field_class_with_bool_selector_field(*args, **kwargs)
 
@@ -813,6 +815,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
             "`create_option_with_integer_selector_field_class()` is deprecated; "
             "use `create_option_field_class_with_integer_selector_field()` instead",
             DeprecationWarning,
+            stacklevel=2,
         )
         return self.create_option_field_class_with_integer_selector_field(
             *args, **kwargs

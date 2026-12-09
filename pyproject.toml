@@ -49,6 +49,8 @@ select = [
     "LOG",
     # `assert False`
     "B011",
+    # `warnings.warn()` calls without `stacklevel`
+    "B028",
 ]
 # E501: line too long
 ignore = ["E501"]

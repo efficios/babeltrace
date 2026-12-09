@@ -839,6 +839,14 @@ class _TestOpt(_TestBase):
     def content_fc(self, def_tc):
         return def_tc.create_signed_integer_field_class(23)
 
+    # The deprecation warning of the creation method must point to its
+    # caller, not to the bindings.
+    def test_create_deprecation_warning_location(self, create_fc_func):
+        with pytest.warns(DeprecationWarning) as record:
+            create_fc_func()
+
+        assert [w.filename for w in record] == [__file__]
+
     def test_attr_fc(self, fc):
         assert type(fc.field_class) is bt2.SignedIntegerFieldClass
 
