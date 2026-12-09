@@ -71,6 +71,8 @@ select = [
     "SIM108",
     # `for` loops which can be `any()` or `all()`
     "SIM110",
+    # `if` branches with identical bodies
+    "SIM114",
 ]
 # E501: line too long
 ignore = ["E501"]
