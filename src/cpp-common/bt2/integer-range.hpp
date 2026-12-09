@@ -20,8 +20,6 @@ template <typename LibObjT>
 class ConstIntegerRange final : public BorrowedObject<LibObjT>
 {
 private:
-    using typename BorrowedObject<LibObjT>::_ThisBorrowedObject;
-
     static constexpr auto _isUnsigned = std::is_same_v<LibObjT, const bt_integer_range_unsigned>;
 
 public:
@@ -31,7 +29,7 @@ public:
 
 public:
     explicit ConstIntegerRange(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
 

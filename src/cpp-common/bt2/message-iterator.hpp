@@ -27,7 +27,7 @@ public:
                                 bt_message_iterator_put_ref>;
 
     explicit MessageIterator(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject {libObjPtr}
     {
     }
 

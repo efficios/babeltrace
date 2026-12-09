@@ -65,7 +65,6 @@ template <typename LibObjT>
 class CommonEvent final : public BorrowedObject<LibObjT>
 {
 private:
-    using typename BorrowedObject<LibObjT>::_ThisBorrowedObject;
     using _Packet = internal::DepPacket<LibObjT>;
     using _Stream = internal::DepStream<LibObjT>;
     using _StructureField = internal::DepStructField<LibObjT>;
@@ -77,13 +76,13 @@ public:
                                     CommonEventClass<const bt_event_class>>;
 
     explicit CommonEvent(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
 
     template <typename OtherLibObjT>
     CommonEvent(const CommonEvent<OtherLibObjT> event) noexcept
-        : _ThisBorrowedObject {event}
+        : BorrowedObject<LibObjT> {event}
     {
     }
 
@@ -149,7 +148,6 @@ template <typename LibObjT>
 class CommonPacket final : public BorrowedObject<LibObjT>
 {
 private:
-    using typename BorrowedObject<LibObjT>::_ThisBorrowedObject;
     using _Stream = internal::DepStream<LibObjT>;
     using _StructureField = internal::DepStructField<LibObjT>;
 
@@ -158,13 +156,13 @@ public:
     using Shared = SharedObject<CommonPacket, LibObjT, bt_packet_get_ref, bt_packet_put_ref>;
 
     explicit CommonPacket(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
 
     template <typename OtherLibObjT>
     CommonPacket(const CommonPacket<OtherLibObjT> packet) noexcept
-        : _ThisBorrowedObject {packet}
+        : BorrowedObject<LibObjT> {packet}
     {
     }
 
@@ -194,7 +192,6 @@ template <typename LibObjT>
 class CommonStream final : public BorrowedObject<LibObjT>
 {
 private:
-    using typename BorrowedObject<LibObjT>::_ThisBorrowedObject;
     using _Trace = internal::DepType<LibObjT, CommonTrace<bt_trace>, CommonTrace<const bt_trace>>;
 
 public:
@@ -206,13 +203,13 @@ public:
                                     CommonStreamClass<const bt_stream_class>>;
 
     explicit CommonStream(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
 
     template <typename OtherLibObjT>
     CommonStream(const CommonStream<OtherLibObjT> stream) noexcept
-        : _ThisBorrowedObject {stream}
+        : BorrowedObject<LibObjT> {stream}
     {
     }
 
@@ -291,7 +288,6 @@ template <typename LibObjT>
 class CommonTrace final : public BorrowedObject<LibObjT>
 {
 private:
-    using typename BorrowedObject<LibObjT>::_ThisBorrowedObject;
     using _Stream = internal::DepStream<LibObjT>;
 
 public:
@@ -309,13 +305,13 @@ public:
     };
 
     explicit CommonTrace(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
 
     template <typename OtherLibObjT>
     CommonTrace(const CommonTrace<OtherLibObjT> trace) noexcept
-        : _ThisBorrowedObject {trace}
+        : BorrowedObject<LibObjT> {trace}
     {
     }
 
@@ -526,7 +522,6 @@ template <typename LibObjT>
 class CommonEventClass final : public BorrowedObject<LibObjT>
 {
 private:
-    using typename BorrowedObject<LibObjT>::_ThisBorrowedObject;
     using _StructureFieldClass = internal::DepStructFc<LibObjT>;
 
     using _StreamClass = internal::DepType<LibObjT, CommonStreamClass<bt_stream_class>,
@@ -539,13 +534,13 @@ public:
     using UserAttributes = internal::DepUserAttrs<LibObjT>;
 
     explicit CommonEventClass(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
 
     template <typename OtherLibObjT>
     CommonEventClass(const CommonEventClass<OtherLibObjT> eventClass) noexcept
-        : _ThisBorrowedObject {eventClass}
+        : BorrowedObject<LibObjT> {eventClass}
     {
     }
 
@@ -723,7 +718,6 @@ template <typename LibObjT>
 class CommonStreamClass final : public BorrowedObject<LibObjT>
 {
 private:
-    using typename BorrowedObject<LibObjT>::_ThisBorrowedObject;
     using _StructureFieldClass = internal::DepStructFc<LibObjT>;
 
     using _TraceClass = internal::DepType<LibObjT, CommonTraceClass<bt_trace_class>,
@@ -741,13 +735,13 @@ public:
     using UserAttributes = internal::DepUserAttrs<LibObjT>;
 
     explicit CommonStreamClass(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
 
     template <typename OtherLibObjT>
     CommonStreamClass(const CommonStreamClass<OtherLibObjT> streamClass) noexcept
-        : _ThisBorrowedObject {streamClass}
+        : BorrowedObject<LibObjT> {streamClass}
     {
     }
 
@@ -1076,8 +1070,6 @@ template <typename LibObjT>
 class CommonTraceClass final : public BorrowedObject<LibObjT>
 {
 private:
-    using typename BorrowedObject<LibObjT>::_ThisBorrowedObject;
-
     using _StreamClass = internal::DepType<LibObjT, CommonStreamClass<bt_stream_class>,
                                            CommonStreamClass<const bt_stream_class>>;
 
@@ -1088,13 +1080,13 @@ public:
     using UserAttributes = internal::DepUserAttrs<LibObjT>;
 
     explicit CommonTraceClass(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
 
     template <typename OtherLibObjT>
     CommonTraceClass(const CommonTraceClass<OtherLibObjT> traceClass) noexcept
-        : _ThisBorrowedObject {traceClass}
+        : BorrowedObject<LibObjT> {traceClass}
     {
     }
 

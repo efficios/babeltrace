@@ -21,22 +21,19 @@ namespace bt2 {
 template <typename LibObjT>
 class CommonQueryExecutor final : public BorrowedObject<LibObjT>
 {
-private:
-    using typename BorrowedObject<LibObjT>::_ThisBorrowedObject;
-
 public:
-    using typename _ThisBorrowedObject::LibObjPtr;
+    using typename BorrowedObject<LibObjT>::LibObjPtr;
     using Shared = SharedObject<CommonQueryExecutor, LibObjT, bt_query_executor_get_ref,
                                 bt_query_executor_put_ref>;
 
     explicit CommonQueryExecutor(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
 
     template <typename OtherLibObjT>
     CommonQueryExecutor(const CommonQueryExecutor<OtherLibObjT> queryExec) noexcept
-        : _ThisBorrowedObject {queryExec}
+        : BorrowedObject<LibObjT> {queryExec}
     {
     }
 

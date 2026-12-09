@@ -22,7 +22,7 @@ public:
                                 bt_connection_put_ref>;
 
     explicit ConstConnection(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject {libObjPtr}
     {
     }
 

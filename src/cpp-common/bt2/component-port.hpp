@@ -29,30 +29,27 @@ class ConstSinkComponent;
 
 class ConstComponent final : public BorrowedObject<const bt_component>
 {
-private:
-    using typename BorrowedObject<const bt_component>::_ThisBorrowedObject;
-
 public:
     using Shared = SharedObject<ConstComponent, const bt_component, bt_component_get_ref,
                                 bt_component_put_ref>;
 
     explicit ConstComponent(const bt_component * const libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject {libObjPtr}
     {
     }
 
     explicit ConstComponent(const bt_component_source * const libObjPtr) noexcept
-        : _ThisBorrowedObject {bt_component_source_as_component_const(libObjPtr)}
+        : BorrowedObject {bt_component_source_as_component_const(libObjPtr)}
     {
     }
 
     explicit ConstComponent(const bt_component_filter * const libObjPtr) noexcept
-        : _ThisBorrowedObject {bt_component_filter_as_component_const(libObjPtr)}
+        : BorrowedObject {bt_component_filter_as_component_const(libObjPtr)}
     {
     }
 
     explicit ConstComponent(const bt_component_sink * const libObjPtr) noexcept
-        : _ThisBorrowedObject {bt_component_sink_as_component_const(libObjPtr)}
+        : BorrowedObject {bt_component_sink_as_component_const(libObjPtr)}
     {
     }
 

@@ -18,7 +18,7 @@ class SelfMessageIteratorConfiguration final :
 {
 public:
     explicit SelfMessageIteratorConfiguration(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject {libObjPtr}
     {
     }
 

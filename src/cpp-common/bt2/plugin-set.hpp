@@ -27,7 +27,7 @@ public:
                                 bt_plugin_set_put_ref>;
 
     explicit ConstPluginSet(const bt_plugin_set * const plugin_set)
-        : _ThisBorrowedObject {plugin_set}
+        : BorrowedObject {plugin_set}
     {
     }
 

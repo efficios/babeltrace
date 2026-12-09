@@ -22,7 +22,7 @@ class ConstPluginProvider final : public BorrowedObject<const bt_plugin_provider
 {
 public:
     explicit ConstPluginProvider(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject {libObjPtr}
     {
     }
 

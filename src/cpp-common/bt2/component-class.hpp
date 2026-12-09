@@ -39,22 +39,19 @@ class CommonSinkComponentClass;
 template <typename LibObjT>
 class CommonComponentClass : public BorrowedObject<LibObjT>
 {
-private:
-    using _ThisBorrowedObject = BorrowedObject<LibObjT>;
-
 public:
-    using typename _ThisBorrowedObject::LibObjPtr;
+    using typename BorrowedObject<LibObjT>::LibObjPtr;
     using Shared = SharedObject<CommonComponentClass, LibObjT, bt_component_class_get_ref,
                                 bt_component_class_put_ref>;
 
     explicit CommonComponentClass(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
 
     template <typename OtherLibObjT>
     CommonComponentClass(const CommonComponentClass<OtherLibObjT> compCls) noexcept
-        : _ThisBorrowedObject {compCls}
+        : BorrowedObject<LibObjT> {compCls}
     {
     }
 
@@ -108,23 +105,20 @@ using ConstComponentClass = CommonComponentClass<const bt_component_class>;
 template <typename LibObjT>
 class CommonSourceComponentClass final : public BorrowedObject<LibObjT>
 {
-private:
-    using _ThisBorrowedObject = BorrowedObject<LibObjT>;
-
 public:
-    using typename _ThisBorrowedObject::LibObjPtr;
+    using typename BorrowedObject<LibObjT>::LibObjPtr;
     using Shared =
         SharedObject<CommonSourceComponentClass, LibObjT, bt_component_class_source_get_ref,
                      bt_component_class_source_put_ref>;
 
     CommonSourceComponentClass(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
 
     template <typename OtherLibObjT>
     CommonSourceComponentClass(const CommonSourceComponentClass<OtherLibObjT> compCls) noexcept
-        : _ThisBorrowedObject {compCls}
+        : BorrowedObject<LibObjT> {compCls}
     {
     }
 
@@ -154,14 +148,15 @@ private:
 template <typename LibObjT>
 CommonComponentClass<LibObjT>::CommonComponentClass(
     const CommonSourceComponentClass<const bt_component_class_source> other) noexcept
-    : _ThisBorrowedObject {bt_component_class_source_as_component_class_const(other.libObjPtr())}
+    : BorrowedObject<LibObjT> {
+          bt_component_class_source_as_component_class_const(other.libObjPtr())}
 {
 }
 
 template <typename LibObjT>
 CommonComponentClass<LibObjT>::CommonComponentClass(
     const CommonSourceComponentClass<bt_component_class_source> other) noexcept
-    : _ThisBorrowedObject {bt_component_class_source_as_component_class(other.libObjPtr())}
+    : BorrowedObject<LibObjT> {bt_component_class_source_as_component_class(other.libObjPtr())}
 {
 }
 
@@ -171,23 +166,20 @@ using ConstSourceComponentClass = CommonSourceComponentClass<const bt_component_
 template <typename LibObjT>
 class CommonFilterComponentClass final : public BorrowedObject<LibObjT>
 {
-private:
-    using _ThisBorrowedObject = BorrowedObject<LibObjT>;
-
 public:
-    using typename _ThisBorrowedObject::LibObjPtr;
+    using typename BorrowedObject<LibObjT>::LibObjPtr;
     using Shared =
         SharedObject<CommonFilterComponentClass, LibObjT, bt_component_class_filter_get_ref,
                      bt_component_class_filter_put_ref>;
 
     CommonFilterComponentClass(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
 
     template <typename OtherLibObjT>
     CommonFilterComponentClass(const CommonFilterComponentClass<OtherLibObjT> compCls) noexcept
-        : _ThisBorrowedObject {compCls}
+        : BorrowedObject<LibObjT> {compCls}
     {
     }
 
@@ -217,14 +209,15 @@ private:
 template <typename LibObjT>
 CommonComponentClass<LibObjT>::CommonComponentClass(
     const CommonFilterComponentClass<const bt_component_class_filter> other) noexcept
-    : _ThisBorrowedObject {bt_component_class_filter_as_component_class_const(other.libObjPtr())}
+    : BorrowedObject<LibObjT> {
+          bt_component_class_filter_as_component_class_const(other.libObjPtr())}
 {
 }
 
 template <typename LibObjT>
 CommonComponentClass<LibObjT>::CommonComponentClass(
     const CommonFilterComponentClass<bt_component_class_filter> other) noexcept
-    : _ThisBorrowedObject {bt_component_class_filter_as_component_class(other.libObjPtr())}
+    : BorrowedObject<LibObjT> {bt_component_class_filter_as_component_class(other.libObjPtr())}
 {
 }
 
@@ -234,22 +227,19 @@ using ConstFilterComponentClass = CommonFilterComponentClass<const bt_component_
 template <typename LibObjT>
 class CommonSinkComponentClass final : public BorrowedObject<LibObjT>
 {
-private:
-    using _ThisBorrowedObject = BorrowedObject<LibObjT>;
-
 public:
-    using typename _ThisBorrowedObject::LibObjPtr;
+    using typename BorrowedObject<LibObjT>::LibObjPtr;
     using Shared = SharedObject<CommonSinkComponentClass, LibObjT, bt_component_class_sink_get_ref,
                                 bt_component_class_sink_put_ref>;
 
     CommonSinkComponentClass(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
 
     template <typename OtherLibObjT>
     CommonSinkComponentClass(const CommonSinkComponentClass<OtherLibObjT> compCls) noexcept
-        : _ThisBorrowedObject {compCls}
+        : BorrowedObject<LibObjT> {compCls}
     {
     }
 
@@ -279,14 +269,14 @@ private:
 template <typename LibObjT>
 CommonComponentClass<LibObjT>::CommonComponentClass(
     const CommonSinkComponentClass<const bt_component_class_sink> other) noexcept
-    : _ThisBorrowedObject {bt_component_class_sink_as_component_class_const(other.libObjPtr())}
+    : BorrowedObject<LibObjT> {bt_component_class_sink_as_component_class_const(other.libObjPtr())}
 {
 }
 
 template <typename LibObjT>
 CommonComponentClass<LibObjT>::CommonComponentClass(
     const CommonSinkComponentClass<bt_component_class_sink> other) noexcept
-    : _ThisBorrowedObject {bt_component_class_sink_as_component_class(other.libObjPtr())}
+    : BorrowedObject<LibObjT> {bt_component_class_sink_as_component_class(other.libObjPtr())}
 {
 }
 

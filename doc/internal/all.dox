@@ -723,14 +723,6 @@ libbabeltrace2 type is as such:
 
   Within <code>CommonTaco</code>:
 
-  - A private reuse of
-    <code>BorrowedObject<LibObjT>::_ThisBorrowedObject</code>:
-
-    @code{.cpp}
-    private:
-        using typename BorrowedObject<LibObjT>::_ThisBorrowedObject;
-    @endcode
-
   - A public reuse of <code>BorrowedObject<LibObjT>::LibObjPtr</code>:
 
     @code{.cpp}
@@ -750,7 +742,7 @@ libbabeltrace2 type is as such:
     @code{.cpp}
     public:
         explicit CommonTaco(const LibObjPtr libObjPtr) noexcept :
-            _ThisBorrowedObject {libObjPtr}
+            BorrowedObject<LibObjT> {libObjPtr}
         {
         }
     @endcode
@@ -761,7 +753,7 @@ libbabeltrace2 type is as such:
     public:
         template <typename OtherLibObjT>
         CommonTaco(const CommonTaco<OtherLibObjT> otherTaco) noexcept :
-            _ThisBorrowedObject {otherTaco}
+            BorrowedObject<LibObjT> {otherTaco}
         {
         }
     @endcode

@@ -31,22 +31,22 @@ class SelfComponent final : public BorrowedObject<bt_self_component>
 {
 public:
     explicit SelfComponent(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject {libObjPtr}
     {
     }
 
     explicit SelfComponent(bt_self_component_source * const libObjPtr) noexcept
-        : _ThisBorrowedObject {bt_self_component_source_as_self_component(libObjPtr)}
+        : BorrowedObject {bt_self_component_source_as_self_component(libObjPtr)}
     {
     }
 
     explicit SelfComponent(bt_self_component_filter * const libObjPtr) noexcept
-        : _ThisBorrowedObject {bt_self_component_filter_as_self_component(libObjPtr)}
+        : BorrowedObject {bt_self_component_filter_as_self_component(libObjPtr)}
     {
     }
 
     explicit SelfComponent(bt_self_component_sink * const libObjPtr) noexcept
-        : _ThisBorrowedObject {bt_self_component_sink_as_self_component(libObjPtr)}
+        : BorrowedObject {bt_self_component_sink_as_self_component(libObjPtr)}
     {
     }
 
@@ -194,15 +194,12 @@ namespace internal {
 template <typename LibObjT>
 class SelfSpecificComponent : public BorrowedObject<LibObjT>
 {
-private:
-    using typename BorrowedObject<LibObjT>::_ThisBorrowedObject;
-
 public:
     using typename BorrowedObject<LibObjT>::LibObjPtr;
 
 protected:
     explicit SelfSpecificComponent(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
 
@@ -262,16 +259,13 @@ template <typename LibSelfCompT, typename LibSelfCompPortT, typename LibPortT, a
           auto PortCountFuncV, auto PortByIndexFuncV, auto PortByNameFuncV>
 class SelfComponentPorts final : public BorrowedObject<LibSelfCompT>
 {
-private:
-    using typename BorrowedObject<LibSelfCompT>::_ThisBorrowedObject;
-
 public:
     using typename BorrowedObject<LibSelfCompT>::LibObjPtr;
     using Port = SelfComponentPort<LibSelfCompPortT, LibPortT>;
     using Iterator = BorrowedObjectIterator<SelfComponentPorts>;
 
     explicit SelfComponentPorts(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject<LibSelfCompT> {libObjPtr}
     {
     }
 
@@ -313,8 +307,6 @@ public:
 
 class SelfSourceComponent final : public internal::SelfSpecificComponent<bt_self_component_source>
 {
-    using _ThisSelfSpecificComponent = internal::SelfSpecificComponent<bt_self_component_source>;
-
 public:
     using OutputPorts =
         SelfComponentPorts<bt_self_component_source, bt_self_component_port_output,
@@ -334,7 +326,7 @@ public:
             bt_self_component_source_as_component_source(this->libObjPtr())};
     }
 
-    using _ThisSelfSpecificComponent::data;
+    using SelfSpecificComponent::data;
 
     template <typename T>
     SelfSourceComponent data(T& obj) const noexcept
@@ -370,8 +362,6 @@ private:
 
 class SelfFilterComponent final : public internal::SelfSpecificComponent<bt_self_component_filter>
 {
-    using _ThisSelfSpecificComponent = internal::SelfSpecificComponent<bt_self_component_filter>;
-
 public:
     using InputPorts =
         SelfComponentPorts<bt_self_component_filter, bt_self_component_port_input,
@@ -397,7 +387,7 @@ public:
             bt_self_component_filter_as_component_filter(this->libObjPtr())};
     }
 
-    using _ThisSelfSpecificComponent::data;
+    using SelfSpecificComponent::data;
 
     template <typename T>
     SelfFilterComponent data(T& obj) const noexcept
@@ -456,8 +446,6 @@ private:
 
 class SelfSinkComponent final : public internal::SelfSpecificComponent<bt_self_component_sink>
 {
-    using _ThisSelfSpecificComponent = internal::SelfSpecificComponent<bt_self_component_sink>;
-
 public:
     using InputPorts =
         SelfComponentPorts<bt_self_component_sink, bt_self_component_port_input,
@@ -476,7 +464,7 @@ public:
         return ConstSinkComponent {bt_self_component_sink_as_component_sink(this->libObjPtr())};
     }
 
-    using _ThisSelfSpecificComponent::data;
+    using SelfSpecificComponent::data;
 
     template <typename T>
     SelfSinkComponent data(T& obj) const noexcept

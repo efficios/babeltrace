@@ -30,7 +30,7 @@ public:
     using Iterator = BorrowedObjectIterator<ConstPluginComponentClasses<PluginSpecCompClsT>>;
 
     explicit ConstPluginComponentClasses(const LibObjPtr libPluginPtr) noexcept
-        : _ThisBorrowedObject {libPluginPtr}
+        : BorrowedObject<const bt_plugin> {libPluginPtr}
     {
     }
 
@@ -141,7 +141,7 @@ public:
     using Shared = SharedObject<ConstPlugin, const bt_plugin, bt_plugin_get_ref, bt_plugin_put_ref>;
 
     explicit ConstPlugin(const LibObjPtr plugin)
-        : _ThisBorrowedObject {plugin}
+        : BorrowedObject {plugin}
     {
     }
 

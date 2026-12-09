@@ -77,24 +77,18 @@ BT_DIAG_POP
 template <typename LibObjT>
 class CommonMessage : public BorrowedObject<LibObjT>
 {
-private:
-    using typename BorrowedObject<LibObjT>::_ThisBorrowedObject;
-
-protected:
-    using _ThisCommonMessage = CommonMessage<LibObjT>;
-
 public:
     using typename BorrowedObject<LibObjT>::LibObjPtr;
     using Shared = SharedMessage<CommonMessage<LibObjT>, LibObjT>;
 
     explicit CommonMessage(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
 
     template <typename OtherLibObjT>
     CommonMessage(const CommonMessage<OtherLibObjT> val) noexcept
-        : _ThisBorrowedObject {val}
+        : BorrowedObject<LibObjT> {val}
     {
     }
 
@@ -197,7 +191,6 @@ template <typename LibObjT>
 class CommonStreamBeginningMessage final : public CommonMessage<LibObjT>
 {
 private:
-    using typename CommonMessage<LibObjT>::_ThisCommonMessage;
     using _Stream = internal::DepStream<LibObjT>;
 
 public:
@@ -205,14 +198,14 @@ public:
     using Shared = SharedMessage<CommonStreamBeginningMessage<LibObjT>, LibObjT>;
 
     explicit CommonStreamBeginningMessage(const LibObjPtr libObjPtr) noexcept
-        : _ThisCommonMessage {libObjPtr}
+        : CommonMessage<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isStreamBeginning());
     }
 
     template <typename OtherLibObjT>
     CommonStreamBeginningMessage(const CommonStreamBeginningMessage<OtherLibObjT> val) noexcept
-        : _ThisCommonMessage {val}
+        : CommonMessage<LibObjT> {val}
     {
     }
 
@@ -261,7 +254,6 @@ template <typename LibObjT>
 class CommonStreamEndMessage final : public CommonMessage<LibObjT>
 {
 private:
-    using typename CommonMessage<LibObjT>::_ThisCommonMessage;
     using _Stream = internal::DepStream<LibObjT>;
 
 public:
@@ -269,14 +261,14 @@ public:
     using Shared = SharedMessage<CommonStreamEndMessage<LibObjT>, LibObjT>;
 
     explicit CommonStreamEndMessage(const LibObjPtr libObjPtr) noexcept
-        : _ThisCommonMessage {libObjPtr}
+        : CommonMessage<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isStreamEnd());
     }
 
     template <typename OtherLibObjT>
     CommonStreamEndMessage(const CommonStreamEndMessage<OtherLibObjT> val) noexcept
-        : _ThisCommonMessage {val}
+        : CommonMessage<LibObjT> {val}
     {
     }
 
@@ -325,7 +317,6 @@ template <typename LibObjT>
 class CommonPacketBeginningMessage final : public CommonMessage<LibObjT>
 {
 private:
-    using typename CommonMessage<LibObjT>::_ThisCommonMessage;
     using _Packet = internal::DepPacket<LibObjT>;
 
 public:
@@ -333,14 +324,14 @@ public:
     using Shared = SharedMessage<CommonPacketBeginningMessage<LibObjT>, LibObjT>;
 
     explicit CommonPacketBeginningMessage(const LibObjPtr libObjPtr) noexcept
-        : _ThisCommonMessage {libObjPtr}
+        : CommonMessage<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isPacketBeginning());
     }
 
     template <typename OtherLibObjT>
     CommonPacketBeginningMessage(const CommonPacketBeginningMessage<OtherLibObjT> val) noexcept
-        : _ThisCommonMessage {val}
+        : CommonMessage<LibObjT> {val}
     {
     }
 
@@ -375,7 +366,6 @@ template <typename LibObjT>
 class CommonPacketEndMessage final : public CommonMessage<LibObjT>
 {
 private:
-    using typename CommonMessage<LibObjT>::_ThisCommonMessage;
     using _Packet = internal::DepPacket<LibObjT>;
 
 public:
@@ -383,14 +373,14 @@ public:
     using Shared = SharedMessage<CommonPacketEndMessage<LibObjT>, LibObjT>;
 
     explicit CommonPacketEndMessage(const LibObjPtr libObjPtr) noexcept
-        : _ThisCommonMessage {libObjPtr}
+        : CommonMessage<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isPacketEnd());
     }
 
     template <typename OtherLibObjT>
     CommonPacketEndMessage(const CommonPacketEndMessage<OtherLibObjT> val) noexcept
-        : _ThisCommonMessage {val}
+        : CommonMessage<LibObjT> {val}
     {
     }
 
@@ -425,7 +415,6 @@ template <typename LibObjT>
 class CommonEventMessage final : public CommonMessage<LibObjT>
 {
 private:
-    using typename CommonMessage<LibObjT>::_ThisCommonMessage;
     using _Event = internal::DepType<LibObjT, CommonEvent<bt_event>, CommonEvent<const bt_event>>;
 
 public:
@@ -433,14 +422,14 @@ public:
     using Shared = SharedMessage<CommonEventMessage<LibObjT>, LibObjT>;
 
     explicit CommonEventMessage(const LibObjPtr libObjPtr) noexcept
-        : _ThisCommonMessage {libObjPtr}
+        : CommonMessage<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isEvent());
     }
 
     template <typename OtherLibObjT>
     CommonEventMessage(const CommonEventMessage<OtherLibObjT> val) noexcept
-        : _ThisCommonMessage {val}
+        : CommonMessage<LibObjT> {val}
     {
     }
 
@@ -474,7 +463,6 @@ template <typename LibObjT>
 class CommonDiscardedEventsMessage final : public CommonMessage<LibObjT>
 {
 private:
-    using typename CommonMessage<LibObjT>::_ThisCommonMessage;
     using _Stream = internal::DepStream<LibObjT>;
 
 public:
@@ -482,14 +470,14 @@ public:
     using Shared = SharedMessage<CommonDiscardedEventsMessage<LibObjT>, LibObjT>;
 
     explicit CommonDiscardedEventsMessage(const LibObjPtr libObjPtr) noexcept
-        : _ThisCommonMessage {libObjPtr}
+        : CommonMessage<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isDiscardedEvents());
     }
 
     template <typename OtherLibObjT>
     CommonDiscardedEventsMessage(const CommonDiscardedEventsMessage<OtherLibObjT> val) noexcept
-        : _ThisCommonMessage {val}
+        : CommonMessage<LibObjT> {val}
     {
     }
 
@@ -553,7 +541,6 @@ template <typename LibObjT>
 class CommonDiscardedPacketsMessage final : public CommonMessage<LibObjT>
 {
 private:
-    using typename CommonMessage<LibObjT>::_ThisCommonMessage;
     using _Stream = internal::DepStream<LibObjT>;
 
 public:
@@ -561,14 +548,14 @@ public:
     using Shared = SharedMessage<CommonDiscardedPacketsMessage<LibObjT>, LibObjT>;
 
     explicit CommonDiscardedPacketsMessage(const LibObjPtr libObjPtr) noexcept
-        : _ThisCommonMessage {libObjPtr}
+        : CommonMessage<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isDiscardedPackets());
     }
 
     template <typename OtherLibObjT>
     CommonDiscardedPacketsMessage(const CommonDiscardedPacketsMessage<OtherLibObjT> val) noexcept
-        : _ThisCommonMessage {val}
+        : CommonMessage<LibObjT> {val}
     {
     }
 
@@ -631,15 +618,12 @@ using ConstDiscardedPacketsMessage = CommonDiscardedPacketsMessage<const bt_mess
 template <typename LibObjT>
 class CommonMessageIteratorInactivityMessage final : public CommonMessage<LibObjT>
 {
-private:
-    using typename CommonMessage<LibObjT>::_ThisCommonMessage;
-
 public:
     using typename CommonMessage<LibObjT>::LibObjPtr;
     using Shared = SharedMessage<CommonMessageIteratorInactivityMessage<LibObjT>, LibObjT>;
 
     explicit CommonMessageIteratorInactivityMessage(const LibObjPtr libObjPtr) noexcept
-        : _ThisCommonMessage {libObjPtr}
+        : CommonMessage<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isMessageIteratorInactivity());
     }
@@ -647,7 +631,7 @@ public:
     template <typename OtherLibObjT>
     CommonMessageIteratorInactivityMessage(
         const CommonMessageIteratorInactivityMessage<OtherLibObjT> val) noexcept
-        : _ThisCommonMessage {val}
+        : CommonMessage<LibObjT> {val}
     {
     }
 

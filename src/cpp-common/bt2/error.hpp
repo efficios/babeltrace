@@ -91,7 +91,7 @@ class ConstErrorCause : public BorrowedObject<const bt_error_cause>
 {
 public:
     explicit ConstErrorCause(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject {libObjPtr}
     {
     }
 

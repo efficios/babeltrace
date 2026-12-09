@@ -26,7 +26,7 @@ public:
     using Iterator = BorrowedObjectIterator<ConstPluginProviderSet>;
 
     explicit ConstPluginProviderSet(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject {libObjPtr}
     {
     }
 

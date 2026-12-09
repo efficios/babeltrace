@@ -28,7 +28,7 @@ public:
     using Shared = SharedObject<Graph, bt_graph, bt_graph_get_ref, bt_graph_put_ref>;
 
     explicit Graph(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject {libObjPtr}
     {
     }
 

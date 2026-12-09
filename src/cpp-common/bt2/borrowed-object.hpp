@@ -80,10 +80,6 @@ private:
     static constexpr bool _assignableFromConst =
         std::is_const_v<LibObjT> || !std::is_const_v<OtherLibObjT>;
 
-protected:
-    /// The type of this complete wrapper.
-    using _ThisBorrowedObject = BorrowedObject<LibObjT>;
-
 public:
     /// libbabeltrace2 object type.
     using LibObj = LibObjT;
@@ -113,7 +109,7 @@ protected:
         Generic "copy" constructor.
 
     This converting constructor accepts both an instance of
-    #_ThisBorrowedObject and an instance (\bt_p{other}) of
+    this class and an instance (\bt_p{other}) of
     <code>BorrowedObject&lt;ConstLibObjT&gt;</code>, where
     \c ConstLibObjT is the \c const version of
     \bt_p{LibObjT}, if applicable.
@@ -143,7 +139,7 @@ protected:
         Generic "assignment" operator.
 
     This operator accepts both an instance of
-    #_ThisBorrowedObject and an instance (\bt_p{other}) of
+    this class and an instance (\bt_p{other}) of
     <code>BorrowedObject&lt;ConstLibObjT&gt;</code>,
     where \c ConstLibObjT is the \c const version of
     \bt_p{LibObjT}, if applicable.
@@ -166,7 +162,7 @@ protected:
         This wrapper.
     */
     template <typename OtherLibObjT>
-    _ThisBorrowedObject operator=(const BorrowedObject<OtherLibObjT>& other) noexcept
+    BorrowedObject operator=(const BorrowedObject<OtherLibObjT>& other) noexcept
     {
         static_assert(_assignableFromConst<OtherLibObjT>,
                       "Don't assign a non-const wrapper from a const wrapper.");
@@ -201,7 +197,7 @@ public:
     @returns
         \c true if this object is the exact same as \bt_p{other}.
     */
-    bool isSame(const _ThisBorrowedObject& other) const noexcept
+    bool isSame(const BorrowedObject& other) const noexcept
     {
         return _mLibObjPtr == other._mLibObjPtr;
     }

@@ -20,22 +20,22 @@ class SelfComponentClass final : public BorrowedObject<bt_self_component_class>
 {
 public:
     explicit SelfComponentClass(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject {libObjPtr}
     {
     }
 
     explicit SelfComponentClass(bt_self_component_class_source * const libObjPtr) noexcept
-        : _ThisBorrowedObject {bt_self_component_class_source_as_self_component_class(libObjPtr)}
+        : BorrowedObject {bt_self_component_class_source_as_self_component_class(libObjPtr)}
     {
     }
 
     explicit SelfComponentClass(bt_self_component_class_filter * const libObjPtr) noexcept
-        : _ThisBorrowedObject {bt_self_component_class_filter_as_self_component_class(libObjPtr)}
+        : BorrowedObject {bt_self_component_class_filter_as_self_component_class(libObjPtr)}
     {
     }
 
     explicit SelfComponentClass(bt_self_component_class_sink * const libObjPtr) noexcept
-        : _ThisBorrowedObject {bt_self_component_class_sink_as_self_component_class(libObjPtr)}
+        : BorrowedObject {bt_self_component_class_sink_as_self_component_class(libObjPtr)}
     {
     }
 

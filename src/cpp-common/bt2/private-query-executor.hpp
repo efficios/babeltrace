@@ -19,7 +19,7 @@ class PrivateQueryExecutor final : public BorrowedObject<bt_private_query_execut
 {
 public:
     explicit PrivateQueryExecutor(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject {libObjPtr}
     {
     }
 

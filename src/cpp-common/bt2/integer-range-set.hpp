@@ -26,7 +26,6 @@ template <typename LibObjT>
 class CommonIntegerRangeSet final : public BorrowedObject<LibObjT>
 {
 private:
-    using typename BorrowedObject<LibObjT>::_ThisBorrowedObject;
     using _ConstLibObjT = std::add_const_t<LibObjT>;
 
     static constexpr auto _isUnsigned =
@@ -60,7 +59,7 @@ public:
     using Iterator = BorrowedObjectIterator<CommonIntegerRangeSet>;
 
     explicit CommonIntegerRangeSet(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
 
@@ -80,7 +79,7 @@ public:
 
     template <typename OtherLibObjT>
     CommonIntegerRangeSet(const CommonIntegerRangeSet<OtherLibObjT> rangeSet) noexcept
-        : _ThisBorrowedObject {rangeSet}
+        : BorrowedObject<LibObjT> {rangeSet}
     {
     }
 

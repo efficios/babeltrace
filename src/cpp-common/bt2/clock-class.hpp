@@ -54,9 +54,6 @@ class ClockOriginView;
 template <typename LibObjT>
 class CommonClockClass final : public BorrowedObject<LibObjT>
 {
-private:
-    using typename BorrowedObject<LibObjT>::_ThisBorrowedObject;
-
 public:
     using typename BorrowedObject<LibObjT>::LibObjPtr;
     using Shared =
@@ -64,13 +61,13 @@ public:
     using UserAttributes = internal::DepUserAttrs<LibObjT>;
 
     explicit CommonClockClass(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject<LibObjT> {libObjPtr}
     {
     }
 
     template <typename OtherLibObjT>
     CommonClockClass(const CommonClockClass<OtherLibObjT> clkClass) noexcept
-        : _ThisBorrowedObject {clkClass}
+        : BorrowedObject<LibObjT> {clkClass}
     {
     }
 

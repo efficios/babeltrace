@@ -37,7 +37,7 @@ public:
     /* clang-format on */
 
     explicit ConstFieldLocation(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject {libObjPtr}
     {
     }
 

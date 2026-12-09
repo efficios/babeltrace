@@ -36,7 +36,7 @@ class ConstFieldPathItem : public BorrowedObject<const bt_field_path_item>
 {
 public:
     explicit ConstFieldPathItem(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject {libObjPtr}
     {
     }
 
@@ -107,7 +107,7 @@ public:
     using Iterator = BorrowedObjectIterator<ConstFieldPath>;
 
     explicit ConstFieldPath(const LibObjPtr libObjPtr) noexcept
-        : _ThisBorrowedObject {libObjPtr}
+        : BorrowedObject {libObjPtr}
     {
     }
 
