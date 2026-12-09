@@ -390,7 +390,7 @@ class TestBool(_TestNumeric):
     @pytest.mark.parametrize("raw_val", [True, False])
     def test_assign_bool(self, field, raw_val):
         field.value = raw_val
-        assert field == raw_val  # noqa: E712
+        assert field == raw_val
 
     @pytest.mark.parametrize("raw_val", [True, False])
     def test_assign_bool_field(self, def_tc, raw_val):
@@ -398,7 +398,7 @@ class TestBool(_TestNumeric):
         field1.value = raw_val
         field2 = _create_field(def_tc, def_tc.create_bool_field_class())
         field2.value = field1
-        assert field2 == raw_val  # noqa: E712
+        assert field2 == raw_val
 
     def test_assign_invalid_type(self, field):
         with pytest.raises(TypeError):
@@ -437,7 +437,7 @@ class _TestInt(_TestNumeric):
     @pytest.mark.parametrize("raw_val", [True, False])
     def test_assign_bool(self, field, raw_val):
         field.value = raw_val
-        assert field == raw_val  # noqa: E712
+        assert field == raw_val
 
     def test_assign_int(self, field):
         field.value = 477

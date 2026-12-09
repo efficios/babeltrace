@@ -537,7 +537,7 @@ class _TestInt(_TestNumeric):
     )
     def test_assign(self, val, assign_val, expected):
         val.value = assign_val
-        assert val == expected  # noqa: E712
+        assert val == expected
 
 
 class TestUInt(_TestInt):
