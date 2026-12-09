@@ -45,6 +45,12 @@ class CommonIntegerFieldClass;
 template <typename LibObjT>
 class ConstEnumerationFieldClassMapping;
 
+using ConstUnsignedEnumerationFieldClassMapping =
+    ConstEnumerationFieldClassMapping<const bt_field_class_enumeration_unsigned_mapping>;
+
+using ConstSignedEnumerationFieldClassMapping =
+    ConstEnumerationFieldClassMapping<const bt_field_class_enumeration_signed_mapping>;
+
 template <typename LibObjT>
 class CommonBaseEnumerationFieldClass;
 
@@ -95,6 +101,14 @@ class CommonVariantWithSelectorFieldClass;
 
 template <typename LibObjT>
 class ConstVariantWithIntegerSelectorFieldClassOption;
+
+using ConstVariantWithUnsignedIntegerSelectorFieldClassOption =
+    ConstVariantWithIntegerSelectorFieldClassOption<
+        const bt_field_class_variant_with_selector_field_integer_unsigned_option>;
+
+using ConstVariantWithSignedIntegerSelectorFieldClassOption =
+    ConstVariantWithIntegerSelectorFieldClassOption<
+        const bt_field_class_variant_with_selector_field_integer_signed_option>;
 
 template <typename LibObjT, typename RangeSetT>
 class CommonVariantWithIntegerSelectorFieldClass;
@@ -366,47 +380,138 @@ public:
         return FieldClassT {this->libObjPtr()};
     }
 
-    CommonBitArrayFieldClass<LibObjT> asBitArray() const noexcept;
-    CommonIntegerFieldClass<LibObjT> asInteger() const noexcept;
-    CommonBaseEnumerationFieldClass<LibObjT> asEnumeration() const noexcept;
-    CommonEnumerationFieldClass<LibObjT, ConstEnumerationFieldClassMapping<
-                                             const bt_field_class_enumeration_unsigned_mapping>>
-    asUnsignedEnumeration() const noexcept;
+    CommonBitArrayFieldClass<LibObjT> asBitArray() const noexcept
+    {
+        return CommonBitArrayFieldClass<LibObjT> {this->libObjPtr()};
+    }
 
-    CommonEnumerationFieldClass<
-        LibObjT, ConstEnumerationFieldClassMapping<const bt_field_class_enumeration_signed_mapping>>
-    asSignedEnumeration() const noexcept;
+    CommonIntegerFieldClass<LibObjT> asInteger() const noexcept
+    {
+        return CommonIntegerFieldClass<LibObjT> {this->libObjPtr()};
+    }
 
-    CommonStructureFieldClass<LibObjT> asStructure() const noexcept;
-    CommonArrayFieldClass<LibObjT> asArray() const noexcept;
-    CommonStaticArrayFieldClass<LibObjT> asStaticArray() const noexcept;
-    CommonDynamicArrayWithLengthFieldClass<LibObjT> asDynamicArrayWithLength() const noexcept;
-    CommonBlobFieldClass<LibObjT> asBlob() const noexcept;
-    CommonStaticBlobFieldClass<LibObjT> asStaticBlob() const noexcept;
-    CommonDynamicBlobWithLengthFieldClass<LibObjT> asDynamicBlobWithLength() const noexcept;
-    CommonOptionFieldClass<LibObjT> asOption() const noexcept;
-    CommonOptionWithSelectorFieldClass<LibObjT> asOptionWithSelector() const noexcept;
-    CommonOptionWithBoolSelectorFieldClass<LibObjT> asOptionWithBoolSelector() const noexcept;
+    CommonBaseEnumerationFieldClass<LibObjT> asEnumeration() const noexcept
+    {
+        return CommonBaseEnumerationFieldClass<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonEnumerationFieldClass<LibObjT, ConstUnsignedEnumerationFieldClassMapping>
+    asUnsignedEnumeration() const noexcept
+    {
+        BT_ASSERT_DBG(this->isUnsignedEnumeration());
+        return CommonEnumerationFieldClass<LibObjT, ConstUnsignedEnumerationFieldClassMapping> {
+            this->libObjPtr()};
+    }
+
+    CommonEnumerationFieldClass<LibObjT, ConstSignedEnumerationFieldClassMapping>
+    asSignedEnumeration() const noexcept
+    {
+        BT_ASSERT_DBG(this->isSignedEnumeration());
+        return CommonEnumerationFieldClass<LibObjT, ConstSignedEnumerationFieldClassMapping> {
+            this->libObjPtr()};
+    }
+
+    CommonStructureFieldClass<LibObjT> asStructure() const noexcept
+    {
+        return CommonStructureFieldClass<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonArrayFieldClass<LibObjT> asArray() const noexcept
+    {
+        return CommonArrayFieldClass<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonStaticArrayFieldClass<LibObjT> asStaticArray() const noexcept
+    {
+        return CommonStaticArrayFieldClass<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonDynamicArrayWithLengthFieldClass<LibObjT> asDynamicArrayWithLength() const noexcept
+    {
+        return CommonDynamicArrayWithLengthFieldClass<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonBlobFieldClass<LibObjT> asBlob() const noexcept
+    {
+        BT_ASSERT_DBG(this->isBlob());
+        return CommonBlobFieldClass<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonStaticBlobFieldClass<LibObjT> asStaticBlob() const noexcept
+    {
+        BT_ASSERT_DBG(this->isStaticBlob());
+        return CommonStaticBlobFieldClass<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonDynamicBlobWithLengthFieldClass<LibObjT> asDynamicBlobWithLength() const noexcept
+    {
+        BT_ASSERT_DBG(this->isDynamicBlobWithLength());
+        return CommonDynamicBlobWithLengthFieldClass<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonOptionFieldClass<LibObjT> asOption() const noexcept
+    {
+        return CommonOptionFieldClass<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonOptionWithSelectorFieldClass<LibObjT> asOptionWithSelector() const noexcept
+    {
+        return CommonOptionWithSelectorFieldClass<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonOptionWithBoolSelectorFieldClass<LibObjT> asOptionWithBoolSelector() const noexcept
+    {
+        return CommonOptionWithBoolSelectorFieldClass<LibObjT> {this->libObjPtr()};
+    }
 
     CommonOptionWithIntegerSelectorFieldClass<LibObjT, ConstUnsignedIntegerRangeSet>
-    asOptionWithUnsignedIntegerSelector() const noexcept;
+    asOptionWithUnsignedIntegerSelector() const noexcept
+    {
+        BT_ASSERT_DBG(this->isOptionWithUnsignedIntegerSelector());
+        return CommonOptionWithIntegerSelectorFieldClass<LibObjT, ConstUnsignedIntegerRangeSet> {
+            this->libObjPtr()};
+    }
 
     CommonOptionWithIntegerSelectorFieldClass<LibObjT, ConstSignedIntegerRangeSet>
-    asOptionWithSignedIntegerSelector() const noexcept;
+    asOptionWithSignedIntegerSelector() const noexcept
+    {
+        BT_ASSERT_DBG(this->isOptionWithSignedIntegerSelector());
+        return CommonOptionWithIntegerSelectorFieldClass<LibObjT, ConstSignedIntegerRangeSet> {
+            this->libObjPtr()};
+    }
 
-    CommonVariantFieldClass<LibObjT> asVariant() const noexcept;
-    CommonVariantWithoutSelectorFieldClass<LibObjT> asVariantWithoutSelector() const noexcept;
-    CommonVariantWithSelectorFieldClass<LibObjT> asVariantWithSelector() const noexcept;
+    CommonVariantFieldClass<LibObjT> asVariant() const noexcept
+    {
+        return CommonVariantFieldClass<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonVariantWithoutSelectorFieldClass<LibObjT> asVariantWithoutSelector() const noexcept
+    {
+        return CommonVariantWithoutSelectorFieldClass<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonVariantWithSelectorFieldClass<LibObjT> asVariantWithSelector() const noexcept
+    {
+        return CommonVariantWithSelectorFieldClass<LibObjT> {this->libObjPtr()};
+    }
 
     CommonVariantWithIntegerSelectorFieldClass<
-        LibObjT, ConstVariantWithIntegerSelectorFieldClassOption<
-                     const bt_field_class_variant_with_selector_field_integer_unsigned_option>>
-    asVariantWithUnsignedIntegerSelector() const noexcept;
+        LibObjT, ConstVariantWithUnsignedIntegerSelectorFieldClassOption>
+    asVariantWithUnsignedIntegerSelector() const noexcept
+    {
+        BT_ASSERT_DBG(this->isVariantWithUnsignedIntegerSelector());
+        return CommonVariantWithIntegerSelectorFieldClass<
+            LibObjT, ConstVariantWithUnsignedIntegerSelectorFieldClassOption> {this->libObjPtr()};
+    }
 
     CommonVariantWithIntegerSelectorFieldClass<
-        LibObjT, ConstVariantWithIntegerSelectorFieldClassOption<
-                     const bt_field_class_variant_with_selector_field_integer_signed_option>>
-    asVariantWithSignedIntegerSelector() const noexcept;
+        LibObjT, ConstVariantWithSignedIntegerSelectorFieldClassOption>
+    asVariantWithSignedIntegerSelector() const noexcept
+    {
+        BT_ASSERT_DBG(this->isVariantWithSignedIntegerSelector());
+        return CommonVariantWithIntegerSelectorFieldClass<
+            LibObjT, ConstVariantWithSignedIntegerSelectorFieldClassOption> {this->libObjPtr()};
+    }
 
     template <typename LibValT>
     CommonFieldClass userAttributes(const CommonMapValue<LibValT> userAttrs) const noexcept
@@ -687,12 +792,6 @@ public:
         }
     }
 };
-
-using ConstUnsignedEnumerationFieldClassMapping =
-    ConstEnumerationFieldClassMapping<const bt_field_class_enumeration_unsigned_mapping>;
-
-using ConstSignedEnumerationFieldClassMapping =
-    ConstEnumerationFieldClassMapping<const bt_field_class_enumeration_signed_mapping>;
 
 template <typename LibObjT>
 class CommonBaseEnumerationFieldClass : public CommonIntegerFieldClass<LibObjT>
@@ -1566,14 +1665,6 @@ public:
     }
 };
 
-using ConstVariantWithUnsignedIntegerSelectorFieldClassOption =
-    ConstVariantWithIntegerSelectorFieldClassOption<
-        const bt_field_class_variant_with_selector_field_integer_unsigned_option>;
-
-using ConstVariantWithSignedIntegerSelectorFieldClassOption =
-    ConstVariantWithIntegerSelectorFieldClassOption<
-        const bt_field_class_variant_with_selector_field_integer_signed_option>;
-
 template <typename LibObjT>
 class CommonVariantFieldClass : public CommonFieldClass<LibObjT>
 {
@@ -1881,167 +1972,6 @@ using VariantWithSignedIntegerSelectorFieldClass = CommonVariantWithIntegerSelec
 
 using ConstVariantWithSignedIntegerSelectorFieldClass = CommonVariantWithIntegerSelectorFieldClass<
     const bt_field_class, ConstVariantWithSignedIntegerSelectorFieldClassOption>;
-
-template <typename LibObjT>
-CommonBitArrayFieldClass<LibObjT> CommonFieldClass<LibObjT>::asBitArray() const noexcept
-{
-    return CommonBitArrayFieldClass<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonIntegerFieldClass<LibObjT> CommonFieldClass<LibObjT>::asInteger() const noexcept
-{
-    return CommonIntegerFieldClass<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonBaseEnumerationFieldClass<LibObjT> CommonFieldClass<LibObjT>::asEnumeration() const noexcept
-{
-    return CommonBaseEnumerationFieldClass<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonEnumerationFieldClass<LibObjT, ConstUnsignedEnumerationFieldClassMapping>
-CommonFieldClass<LibObjT>::asUnsignedEnumeration() const noexcept
-{
-    BT_ASSERT_DBG(this->isUnsignedEnumeration());
-    return CommonEnumerationFieldClass<LibObjT, ConstUnsignedEnumerationFieldClassMapping> {
-        this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonEnumerationFieldClass<LibObjT, ConstSignedEnumerationFieldClassMapping>
-CommonFieldClass<LibObjT>::asSignedEnumeration() const noexcept
-{
-    BT_ASSERT_DBG(this->isSignedEnumeration());
-    return CommonEnumerationFieldClass<LibObjT, ConstSignedEnumerationFieldClassMapping> {
-        this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonStructureFieldClass<LibObjT> CommonFieldClass<LibObjT>::asStructure() const noexcept
-{
-    return CommonStructureFieldClass<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonArrayFieldClass<LibObjT> CommonFieldClass<LibObjT>::asArray() const noexcept
-{
-    return CommonArrayFieldClass<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonStaticArrayFieldClass<LibObjT> CommonFieldClass<LibObjT>::asStaticArray() const noexcept
-{
-    return CommonStaticArrayFieldClass<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonDynamicArrayWithLengthFieldClass<LibObjT>
-CommonFieldClass<LibObjT>::asDynamicArrayWithLength() const noexcept
-{
-    return CommonDynamicArrayWithLengthFieldClass<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonBlobFieldClass<LibObjT> CommonFieldClass<LibObjT>::asBlob() const noexcept
-{
-    BT_ASSERT_DBG(this->isBlob());
-    return CommonBlobFieldClass<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonStaticBlobFieldClass<LibObjT> CommonFieldClass<LibObjT>::asStaticBlob() const noexcept
-{
-    BT_ASSERT_DBG(this->isStaticBlob());
-    return CommonStaticBlobFieldClass<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonDynamicBlobWithLengthFieldClass<LibObjT>
-CommonFieldClass<LibObjT>::asDynamicBlobWithLength() const noexcept
-{
-    BT_ASSERT_DBG(this->isDynamicBlobWithLength());
-    return CommonDynamicBlobWithLengthFieldClass<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonOptionFieldClass<LibObjT> CommonFieldClass<LibObjT>::asOption() const noexcept
-{
-    return CommonOptionFieldClass<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonOptionWithSelectorFieldClass<LibObjT>
-CommonFieldClass<LibObjT>::asOptionWithSelector() const noexcept
-{
-    return CommonOptionWithSelectorFieldClass<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonOptionWithBoolSelectorFieldClass<LibObjT>
-CommonFieldClass<LibObjT>::asOptionWithBoolSelector() const noexcept
-{
-    return CommonOptionWithBoolSelectorFieldClass<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonOptionWithIntegerSelectorFieldClass<LibObjT, ConstUnsignedIntegerRangeSet>
-CommonFieldClass<LibObjT>::asOptionWithUnsignedIntegerSelector() const noexcept
-{
-    BT_ASSERT_DBG(this->isOptionWithUnsignedIntegerSelector());
-    return CommonOptionWithIntegerSelectorFieldClass<LibObjT, ConstUnsignedIntegerRangeSet> {
-        this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonOptionWithIntegerSelectorFieldClass<LibObjT, ConstSignedIntegerRangeSet>
-CommonFieldClass<LibObjT>::asOptionWithSignedIntegerSelector() const noexcept
-{
-    BT_ASSERT_DBG(this->isOptionWithSignedIntegerSelector());
-    return CommonOptionWithIntegerSelectorFieldClass<LibObjT, ConstSignedIntegerRangeSet> {
-        this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonVariantFieldClass<LibObjT> CommonFieldClass<LibObjT>::asVariant() const noexcept
-{
-    return CommonVariantFieldClass<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonVariantWithoutSelectorFieldClass<LibObjT>
-CommonFieldClass<LibObjT>::asVariantWithoutSelector() const noexcept
-{
-    return CommonVariantWithoutSelectorFieldClass<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonVariantWithSelectorFieldClass<LibObjT>
-CommonFieldClass<LibObjT>::asVariantWithSelector() const noexcept
-{
-    return CommonVariantWithSelectorFieldClass<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonVariantWithIntegerSelectorFieldClass<LibObjT,
-                                           ConstVariantWithUnsignedIntegerSelectorFieldClassOption>
-CommonFieldClass<LibObjT>::asVariantWithUnsignedIntegerSelector() const noexcept
-{
-    BT_ASSERT_DBG(this->isVariantWithUnsignedIntegerSelector());
-    return CommonVariantWithIntegerSelectorFieldClass<
-        LibObjT, ConstVariantWithUnsignedIntegerSelectorFieldClassOption> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonVariantWithIntegerSelectorFieldClass<LibObjT,
-                                           ConstVariantWithSignedIntegerSelectorFieldClassOption>
-CommonFieldClass<LibObjT>::asVariantWithSignedIntegerSelector() const noexcept
-{
-    BT_ASSERT_DBG(this->isVariantWithSignedIntegerSelector());
-    return CommonVariantWithIntegerSelectorFieldClass<
-        LibObjT, ConstVariantWithSignedIntegerSelectorFieldClassOption> {this->libObjPtr()};
-}
 
 } /* namespace bt2 */
 
