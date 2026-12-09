@@ -39,8 +39,10 @@ class TestClkClsAllMips:
 
     @pytest.fixture
     def raises_in_comp_init(self, mip_version):
-        return lambda expected_exc_type, user_func, expected_str=None: _raises_in_comp_init(
-            mip_version, expected_exc_type, user_func, expected_str
+        return lambda expected_exc_type, user_func, expected_str=None: (
+            _raises_in_comp_init(
+                mip_version, expected_exc_type, user_func, expected_str
+            )
         )
 
     def test_create_def(self, run_in_comp_init):

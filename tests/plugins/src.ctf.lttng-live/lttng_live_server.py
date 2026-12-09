@@ -861,7 +861,9 @@ class _LttngDataStreamIndex(Sequence[_LttngIndexEntryT]):
     @overload
     def __getitem__(self, index: slice) -> Sequence[_LttngIndexEntryT]: ...
 
-    def __getitem__(self, index: Union[int, slice]) -> Union[
+    def __getitem__(
+        self, index: Union[int, slice]
+    ) -> Union[
         _LttngIndexEntryT,
         Sequence[_LttngIndexEntryT],
     ]:

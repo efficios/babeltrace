@@ -14,5 +14,5 @@ for single-line if/else statements. Please refer to:
 - Linux kernel scripts/checkpatch.pl for a script which verify the patch
   coding style.
 
-All Python code shall be formatted using the latest version of the Black Python
-code formatter.
+All Python code shall be formatted using the version of the Ruff Python code
+formatter specified in `dev-requirements.txt`.

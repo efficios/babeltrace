@@ -4,24 +4,15 @@
 #
 
 repos:
-  - repo: https://github.com/psf/black-pre-commit-mirror
-    rev: 26.1.0
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
     hooks:
-      - id: black
-        types: [file]
+      - id: ruff-check
+        args: [--fix]
+        types_or: [file]
         files: \.(py|py.in)$
         exclude: 'tests/utils/python/vendor/.*'
-  - repo:  https://github.com/pycqa/flake8
-    rev: 7.3.0
-    hooks:
-      - id: flake8
-        types: [file]
-        files: \.(py|py.in)$
-        exclude: 'tests/utils/python/vendor/.*'
-  - repo: https://github.com/pycqa/isort
-    rev: 7.0.0
-    hooks:
-      - id: isort
-        types: [file]
+      - id: ruff-format
+        types_or: [file]
         files: \.(py|py.in)$
         exclude: 'tests/utils/python/vendor/.*'

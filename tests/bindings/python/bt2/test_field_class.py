@@ -733,7 +733,7 @@ class TestDynArrayWithLenField(_TestDynArray):
                 def_tc.create_signed_integer_field_class(23),
                 def_tc.create_unsigned_integer_field_class(12),
                 *args,
-                **kwargs
+                **kwargs,
             )
 
         return func

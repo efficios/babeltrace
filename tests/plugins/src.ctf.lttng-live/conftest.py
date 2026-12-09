@@ -83,9 +83,9 @@ def bad_v215_session_list_reply_case(
 # A server which you create this way is waited for (up to 10 seconds)
 # and closed when the test ends.
 @pytest.fixture
-def start_lttng_live_server() -> (
-    typing.Iterator[typing.Callable[..., LttngLiveServerProcess]]
-):
+def start_lttng_live_server() -> typing.Iterator[
+    typing.Callable[..., LttngLiveServerProcess]
+]:
     server: typing.Optional[LttngLiveServerProcess] = None
 
     def start(*args: typing.Any, **kwargs: typing.Any) -> LttngLiveServerProcess:

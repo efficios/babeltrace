@@ -98,6 +98,7 @@ pytestdebug.log
 *.swp
 *~
 .cache/
+.ruff_cache/
 .clangd
 .coverage
 .gdb_history

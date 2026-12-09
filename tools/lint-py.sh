@@ -8,8 +8,7 @@ exit_code=0
 
 set -x
 
-black --diff --check . || exit_code=1
-flake8 || exit_code=1
-isort . --diff --check || exit_code=1
+ruff format --diff . || exit_code=1
+ruff check . || exit_code=1
 
 exit $exit_code

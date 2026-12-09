@@ -619,6 +619,6 @@ def test_convert_run_args_failure(
     assert result.stdout == ""
 
     # Verify expected error message on standard error
-    assert (
-        expected_error_str in result.stderr
-    ), f"Expected error string `{expected_error_str}` not found in standard error:\n{result.stderr}"
+    assert expected_error_str in result.stderr, (
+        f"Expected error string `{expected_error_str}` not found in standard error:\n{result.stderr}"
+    )

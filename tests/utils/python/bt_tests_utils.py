@@ -1098,9 +1098,9 @@ def materialize_mctf(path: Union[str, pathlib.Path]) -> MaterializedMctf:
 
     abs_path = pathlib.Path(path).resolve()
 
-    assert (
-        abs_path.is_file() and abs_path.suffix == ".mctf"
-    ), f"`{path}` isn't a `.mctf` file"
+    assert abs_path.is_file() and abs_path.suffix == ".mctf", (
+        f"`{path}` isn't a `.mctf` file"
+    )
 
     if abs_path in _mctf_cache:
         return _mctf_cache[abs_path]

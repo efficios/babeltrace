@@ -522,9 +522,9 @@ def test_incompat_clk_classes(
 
     cause = error[0]
 
-    assert cause.message.startswith(
-        expected_cause_msg
-    ), f"Cause message mismatch: expected `{expected_cause_msg}`, got `{cause.message}`"
+    assert cause.message.startswith(expected_cause_msg), (
+        f"Cause message mismatch: expected `{expected_cause_msg}`, got `{cause.message}`"
+    )
 
     assert isinstance(cause, bt2.MessageIteratorErrorCause)
     assert cause.component_name == "the-muxer"

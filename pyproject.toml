@@ -2,28 +2,40 @@
 #
 # SPDX-License-Identifier: MIT
 
-[tool.black]
-  include = '''
-  (
-       \.pyi?$
-     | \.py\.in$
-  )
-  '''
-  exclude = '''
-  (
-       src/bindings/python/bt2/uninstalled/
-     | src/bindings/python/bt2/bt2/version\.py$
-     | tests/utils/python/vendor
-
-  )
-  '''
-
-[tool.isort]
-profile = "black"
-extend_skip_glob = [
-    "tests/utils/python/vendor/*",
+[tool.ruff]
+# The project supports Python 3.6 (see `configure.ac`), but 3.7 is
+# the oldest version Ruff supports.
+target-version = "py37"
+extend-include = ["*.py.in"]
+extend-exclude = [
+    "src/bindings/python/bt2/uninstalled",
+    "src/bindings/python/bt2/bt2/version.py",
+    "tests/utils/python/vendor",
 ]
-length_sort = true
+
+[tool.ruff.lint]
+select = [
+    # pycodestyle errors
+    "E",
+    # Pyflakes
+    "F",
+    # pycodestyle warnings
+    "W",
+    # isort (import sorting)
+    "I",
+    # unused `noqa` annotations
+    "RUF100",
+]
+# E501: line too long
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# F401: has a bunch of (expectedly) unused imports.
+# E402: has code to set up the DLL search path before imports.
+"src/bindings/python/bt2/bt2/__init__.py" = ["F401", "E402"]
+
+[tool.ruff.lint.isort]
+length-sort = true
 
 [tool.pytest.ini_options]
 python_files = [

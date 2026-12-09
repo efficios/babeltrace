@@ -33,9 +33,9 @@ def _extract_plugin_section(stdout, plugin_name, num_lines_after=12):
 
 
 def test_plugin_entry_present(cli_run):
-    assert (
-        _extract_plugin_section(cli_run.stdout, "this-is-a-plugin") is not None
-    ), "Entry for `this-is-a-plugin` not found in output"
+    assert _extract_plugin_section(cli_run.stdout, "this-is-a-plugin") is not None, (
+        "Entry for `this-is-a-plugin` not found in output"
+    )
 
 
 def test_plugin_entry_content(cli_run):

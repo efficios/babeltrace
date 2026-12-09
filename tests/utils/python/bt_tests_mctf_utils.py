@@ -132,14 +132,14 @@ class MCtfTestItem(pytest.Item):
 
     def _validate_parts(self, non_ctf_parts: Dict[str, moultipart.Part]) -> None:
         for header_info in non_ctf_parts:
-            assert (
-                header_info in self._allowed_non_ctf_parts
-            ), f"Unexpected non-CTF part `{header_info}` in `{self._mctf_path}`"
+            assert header_info in self._allowed_non_ctf_parts, (
+                f"Unexpected non-CTF part `{header_info}` in `{self._mctf_path}`"
+            )
 
         for required in self._required_non_ctf_parts:
-            assert (
-                required in non_ctf_parts
-            ), f"Missing `{required}` part in `{self._mctf_path}`"
+            assert required in non_ctf_parts, (
+                f"Missing `{required}` part in `{self._mctf_path}`"
+            )
 
     def runtest(self) -> None:
         trace = btu.materialize_mctf(self._mctf_path)

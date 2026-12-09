@@ -495,8 +495,7 @@ _INVALID_TZ_MSG = "Invalid `tz` entry of `ts-format` parameter"
         *[
             pytest.param(
                 {"ts-format": {"type": "date-time"}, legacy_param: False},
-                f"`ts-format` and `{legacy_param}` parameters are mutually "
-                "exclusive",
+                f"`ts-format` and `{legacy_param}` parameters are mutually exclusive",
                 id=f"with-{legacy_param}",
             )
             for legacy_param in (

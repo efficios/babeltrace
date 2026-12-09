@@ -60,7 +60,8 @@ def test_empty_metadata(ctf_fs_comp_cls):
 
 def test_invalid_metadata_path_in_error(ctf_fs_comp_cls, tmp_path):
     metadata_path = tmp_path / "metadata"
-    metadata_path.write_bytes(normand.parse("""
+    metadata_path.write_bytes(
+        normand.parse("""
         !le
         <beg>
         [0x75d11d57 : 32]      # magic
@@ -71,7 +72,8 @@ def test_invalid_metadata_path_in_error(ctf_fs_comp_cls, tmp_path):
         00 00 00               # compression, encryption, and checksum schemes
         02 00                  # unsupported 2.0 version
         <end>
-    """).data)
+    """).data
+    )
 
     with btu.raises_bt2_error_with_causes(
         f'Error reading metadata file: path="{metadata_path}"'
