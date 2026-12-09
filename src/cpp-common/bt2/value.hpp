@@ -144,6 +144,25 @@ private:
     ValueObjT _mObj;
 };
 
+/*
+ * Wraps a value of any type.
+ *
+ * Template for:
+ *
+ * • `Value`
+ * • `ConstValue`
+ *
+ * Base of:
+ *
+ * • `CommonNullValue`
+ * • `CommonBoolValue`
+ * • `CommonUnsignedIntegerValue`
+ * • `CommonSignedIntegerValue`
+ * • `CommonRealValue`
+ * • `CommonStringValue`
+ * • `CommonArrayValue`
+ * • `CommonMapValue`
+ */
 template <typename LibObjT>
 class CommonValue : public BorrowedObject<LibObjT>
 {
@@ -155,6 +174,9 @@ public:
     {
     }
 
+    /*
+     * Builds a `ConstValue` from a `Value`.
+     */
     template <typename OtherLibObjT>
     CommonValue(const CommonValue<OtherLibObjT> val) noexcept
         : BorrowedObject<LibObjT> {val}
@@ -351,6 +373,14 @@ protected:
 using Value = CommonValue<bt_value>;
 using ConstValue = CommonValue<const bt_value>;
 
+/*
+ * Wraps a value of type `BT_VALUE_TYPE_NULL`.
+ *
+ * Template for:
+ *
+ * • `NullValue`
+ * • `ConstNullValue`
+ */
 template <typename LibObjT>
 class CommonNullValue final : public CommonValue<LibObjT>
 {
@@ -362,6 +392,9 @@ public:
     {
     }
 
+    /*
+     * Builds a `ConstNullValue` from a `NullValue`.
+     */
     template <typename OtherLibObjT>
     CommonNullValue(const CommonNullValue<OtherLibObjT> val) noexcept
         : CommonValue<LibObjT> {val}
@@ -372,6 +405,14 @@ public:
 using NullValue = CommonNullValue<bt_value>;
 using ConstNullValue = CommonNullValue<const bt_value>;
 
+/*
+ * Wraps a value of type `BT_VALUE_TYPE_BOOL`.
+ *
+ * Template for:
+ *
+ * • `BoolValue`
+ * • `ConstBoolValue`
+ */
 template <typename LibObjT>
 class CommonBoolValue final : public CommonValue<LibObjT>
 {
@@ -385,6 +426,9 @@ public:
         BT_ASSERT_DBG(this->isBool());
     }
 
+    /*
+     * Builds a `ConstBoolValue` from a `BoolValue`.
+     */
     template <typename OtherLibObjT>
     CommonBoolValue(const CommonBoolValue<OtherLibObjT> val) noexcept
         : CommonValue<LibObjT> {val}
@@ -419,6 +463,14 @@ public:
 using BoolValue = CommonBoolValue<bt_value>;
 using ConstBoolValue = CommonBoolValue<const bt_value>;
 
+/*
+ * Wraps a value of type `BT_VALUE_TYPE_UNSIGNED_INTEGER`.
+ *
+ * Template for:
+ *
+ * • `UnsignedIntegerValue`
+ * • `ConstUnsignedIntegerValue`
+ */
 template <typename LibObjT>
 class CommonUnsignedIntegerValue final : public CommonValue<LibObjT>
 {
@@ -438,6 +490,10 @@ public:
             bt_value_integer_unsigned_create_init(rawVal));
     }
 
+    /*
+     * Builds a `ConstUnsignedIntegerValue` from an
+     * `UnsignedIntegerValue`.
+     */
     template <typename OtherLibObjT>
     CommonUnsignedIntegerValue(const CommonUnsignedIntegerValue<OtherLibObjT> val) noexcept
         : CommonValue<LibObjT> {val}
@@ -467,6 +523,14 @@ public:
 using UnsignedIntegerValue = CommonUnsignedIntegerValue<bt_value>;
 using ConstUnsignedIntegerValue = CommonUnsignedIntegerValue<const bt_value>;
 
+/*
+ * Wraps a value of type `BT_VALUE_TYPE_SIGNED_INTEGER`.
+ *
+ * Template for:
+ *
+ * • `SignedIntegerValue`
+ * • `ConstSignedIntegerValue`
+ */
 template <typename LibObjT>
 class CommonSignedIntegerValue final : public CommonValue<LibObjT>
 {
@@ -486,6 +550,9 @@ public:
             bt_value_integer_signed_create_init(rawVal));
     }
 
+    /*
+     * Builds a `ConstSignedIntegerValue` from a `SignedIntegerValue`.
+     */
     template <typename OtherLibObjT>
     CommonSignedIntegerValue(const CommonSignedIntegerValue<OtherLibObjT> val) noexcept
         : CommonValue<LibObjT> {val}
@@ -515,6 +582,14 @@ public:
 using SignedIntegerValue = CommonSignedIntegerValue<bt_value>;
 using ConstSignedIntegerValue = CommonSignedIntegerValue<const bt_value>;
 
+/*
+ * Wraps a value of type `BT_VALUE_TYPE_REAL`.
+ *
+ * Template for:
+ *
+ * • `RealValue`
+ * • `ConstRealValue`
+ */
 template <typename LibObjT>
 class CommonRealValue final : public CommonValue<LibObjT>
 {
@@ -534,6 +609,9 @@ public:
             bt_value_real_create_init(rawVal));
     }
 
+    /*
+     * Builds a `ConstRealValue` from a `RealValue`.
+     */
     template <typename OtherLibObjT>
     CommonRealValue(const CommonRealValue<OtherLibObjT> val) noexcept
         : CommonValue<LibObjT> {val}
@@ -562,6 +640,14 @@ public:
 using RealValue = CommonRealValue<bt_value>;
 using ConstRealValue = CommonRealValue<const bt_value>;
 
+/*
+ * Wraps a value of type `BT_VALUE_TYPE_STRING`.
+ *
+ * Template for:
+ *
+ * • `StringValue`
+ * • `ConstStringValue`
+ */
 template <typename LibObjT>
 class CommonStringValue final : public CommonValue<LibObjT>
 {
@@ -581,6 +667,9 @@ public:
             bt_value_string_create_init(rawVal));
     }
 
+    /*
+     * Builds a `ConstStringValue` from a `StringValue`.
+     */
     template <typename OtherLibObjT>
     CommonStringValue(const CommonStringValue<OtherLibObjT> val) noexcept
         : CommonValue<LibObjT> {val}
@@ -613,6 +702,14 @@ public:
 using StringValue = CommonStringValue<bt_value>;
 using ConstStringValue = CommonStringValue<const bt_value>;
 
+/*
+ * Wraps a value of type `BT_VALUE_TYPE_ARRAY`.
+ *
+ * Template for:
+ *
+ * • `ArrayValue`
+ * • `ConstArrayValue`
+ */
 template <typename LibObjT>
 class CommonArrayValue final : public CommonValue<LibObjT>
 {
@@ -631,6 +728,9 @@ public:
         return internal::sharedFromCreatedObjPtr<CommonArrayValue>(bt_value_array_create());
     }
 
+    /*
+     * Builds a `ConstArrayValue` from an `ArrayValue`.
+     */
     template <typename OtherLibObjT>
     CommonArrayValue(const CommonArrayValue<OtherLibObjT> val) noexcept
         : CommonValue<LibObjT> {val}
@@ -823,6 +923,14 @@ LibStatusT mapValueForEachLibFunc(const char * const key, LibObjT * const libObj
 
 } /* namespace internal */
 
+/*
+ * Wraps a value of type `BT_VALUE_TYPE_MAP`.
+ *
+ * Template for:
+ *
+ * • `MapValue`
+ * • `ConstMapValue`
+ */
 template <typename LibObjT>
 class CommonMapValue final : public CommonValue<LibObjT>
 {
@@ -840,6 +948,9 @@ public:
         return internal::sharedFromCreatedObjPtr<CommonMapValue>(bt_value_map_create());
     }
 
+    /*
+     * Builds a `ConstMapValue` from a `MapValue`.
+     */
     template <typename OtherLibObjT>
     CommonMapValue(const CommonMapValue<OtherLibObjT> val) noexcept
         : CommonValue<LibObjT> {val}
