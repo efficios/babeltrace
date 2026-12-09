@@ -127,6 +127,68 @@ public:
     }
 };
 
+template <typename LibSelfCompPortT, typename LibPortT>
+class SelfComponentPort final : public BorrowedObject<LibSelfCompPortT>
+{
+private:
+    static constexpr auto _isInput = std::is_same_v<LibSelfCompPortT, bt_self_component_port_input>;
+
+public:
+    using typename BorrowedObject<LibSelfCompPortT>::LibObjPtr;
+
+    explicit SelfComponentPort(const LibObjPtr libObjPtr) noexcept
+        : BorrowedObject<LibSelfCompPortT> {libObjPtr}
+    {
+    }
+
+    ConstPort<LibPortT> asConstPort() const noexcept
+    {
+        if constexpr (_isInput) {
+            return ConstPort<LibPortT> {
+                bt_self_component_port_input_as_port_input(this->libObjPtr())};
+        } else {
+            return ConstPort<LibPortT> {
+                bt_self_component_port_output_as_port_output(this->libObjPtr())};
+        }
+    }
+
+    bt2c::CStringView name() const noexcept
+    {
+        return this->asConstPort().name();
+    }
+
+    bool isConnected() const noexcept
+    {
+        return this->asConstPort().isConnected();
+    }
+
+    SelfComponent component() const noexcept
+    {
+        return SelfComponent {bt_self_component_port_borrow_component(this->_libSelfCompPortPtr())};
+    }
+
+    template <typename T>
+    T& data() const noexcept
+    {
+        return *static_cast<T *>(bt_self_component_port_get_data(this->_libSelfCompPortPtr()));
+    }
+
+private:
+    bt_self_component_port *_libSelfCompPortPtr() const noexcept
+    {
+        if constexpr (_isInput) {
+            return bt_self_component_port_input_as_self_component_port(this->libObjPtr());
+        } else {
+            return bt_self_component_port_output_as_self_component_port(this->libObjPtr());
+        }
+    }
+};
+
+using SelfComponentInputPort = SelfComponentPort<bt_self_component_port_input, const bt_port_input>;
+
+using SelfComponentOutputPort =
+    SelfComponentPort<bt_self_component_port_output, const bt_port_output>;
+
 namespace internal {
 
 template <typename LibObjT>
@@ -195,9 +257,6 @@ protected:
 };
 
 } /* namespace internal */
-
-template <typename LibSelfCompPortT, typename LibPortT>
-class SelfComponentPort;
 
 template <typename LibSelfCompT, typename LibSelfCompPortT, typename LibPortT, auto AsCompFuncV,
           auto PortCountFuncV, auto PortByIndexFuncV, auto PortByNameFuncV>
@@ -285,15 +344,28 @@ public:
     }
 
     template <typename DataT>
-    OutputPorts::Port addOutputPort(bt2c::CStringView name, DataT& dataParam) const;
+    OutputPorts::Port addOutputPort(const bt2c::CStringView name, DataT& dataParam) const
+    {
+        return this->_addOutputPort(name, &dataParam);
+    }
 
-    OutputPorts::Port addOutputPort(bt2c::CStringView name) const;
+    OutputPorts::Port addOutputPort(const bt2c::CStringView name) const
+    {
+        return this->_addOutputPort<void>(name, nullptr);
+    }
 
-    OutputPorts outputPorts() const noexcept;
+    OutputPorts outputPorts() const noexcept
+    {
+        return OutputPorts {this->libObjPtr()};
+    }
 
 private:
     template <typename DataT>
-    OutputPorts::Port _addOutputPort(const char *name, DataT *dataParam) const;
+    OutputPorts::Port _addOutputPort(const char * const name, DataT * const dataParam) const
+    {
+        return this->_addPort<OutputPorts::Port, bt_self_component_port_output>(
+            name, dataParam, bt_self_component_source_add_output_port);
+    }
 };
 
 class SelfFilterComponent final : public internal::SelfSpecificComponent<bt_self_component_filter>
@@ -335,25 +407,51 @@ public:
     }
 
     template <typename DataT>
-    InputPorts::Port addInputPort(bt2c::CStringView name, DataT& dataParam) const;
+    InputPorts::Port addInputPort(const bt2c::CStringView name, DataT& dataParam) const
+    {
+        return this->_addInputPort(name, &dataParam);
+    }
 
-    InputPorts::Port addInputPort(bt2c::CStringView name) const;
+    InputPorts::Port addInputPort(const bt2c::CStringView name) const
+    {
+        return this->_addInputPort<void>(name, nullptr);
+    }
 
-    InputPorts inputPorts() const noexcept;
+    InputPorts inputPorts() const noexcept
+    {
+        return InputPorts {this->libObjPtr()};
+    }
 
     template <typename DataT>
-    OutputPorts::Port addOutputPort(bt2c::CStringView name, DataT& dataParam) const;
+    OutputPorts::Port addOutputPort(const bt2c::CStringView name, DataT& dataParam) const
+    {
+        return this->_addOutputPort(name, &dataParam);
+    }
 
-    OutputPorts::Port addOutputPort(bt2c::CStringView name) const;
+    OutputPorts::Port addOutputPort(const bt2c::CStringView name) const
+    {
+        return this->_addOutputPort<void>(name, nullptr);
+    }
 
-    OutputPorts outputPorts() const noexcept;
+    OutputPorts outputPorts() const noexcept
+    {
+        return OutputPorts {this->libObjPtr()};
+    }
 
 private:
     template <typename DataT>
-    InputPorts::Port _addInputPort(const char *name, DataT *dataParam) const;
+    InputPorts::Port _addInputPort(const char * const name, DataT * const dataParam) const
+    {
+        return this->_addPort<InputPorts::Port, bt_self_component_port_input>(
+            name, dataParam, bt_self_component_filter_add_input_port);
+    }
 
     template <typename DataT>
-    OutputPorts::Port _addOutputPort(const char *name, DataT *dataParam) const;
+    OutputPorts::Port _addOutputPort(const char * const name, DataT * const dataParam) const
+    {
+        return this->_addPort<OutputPorts::Port, bt_self_component_port_output>(
+            name, dataParam, bt_self_component_filter_add_output_port);
+    }
 };
 
 class SelfSinkComponent final : public internal::SelfSpecificComponent<bt_self_component_sink>
@@ -387,7 +485,24 @@ public:
         return *this;
     }
 
-    MessageIterator::Shared createMessageIterator(InputPorts::Port port) const;
+    MessageIterator::Shared createMessageIterator(const InputPorts::Port port) const
+    {
+        bt_message_iterator *libMsgIterPtr = nullptr;
+
+        const auto status = bt_message_iterator_create_from_sink_component(
+            this->libObjPtr(), port.libObjPtr(), &libMsgIterPtr);
+
+        switch (status) {
+        case BT_MESSAGE_ITERATOR_CREATE_FROM_SINK_COMPONENT_STATUS_OK:
+            return MessageIterator::Shared::createWithoutRef(libMsgIterPtr);
+        case BT_MESSAGE_ITERATOR_CREATE_FROM_SINK_COMPONENT_STATUS_MEMORY_ERROR:
+            throw MemoryError {};
+        case BT_MESSAGE_ITERATOR_CREATE_FROM_SINK_COMPONENT_STATUS_ERROR:
+            throw Error {};
+        default:
+            bt_common_abort();
+        }
+    }
 
     bool isInterrupted() const noexcept
     {
@@ -395,15 +510,28 @@ public:
     }
 
     template <typename DataT>
-    InputPorts::Port addInputPort(bt2c::CStringView name, DataT& dataParam) const;
+    InputPorts::Port addInputPort(const bt2c::CStringView name, DataT& dataParam) const
+    {
+        return this->_addInputPort(name, &dataParam);
+    }
 
-    InputPorts::Port addInputPort(bt2c::CStringView name) const;
+    InputPorts::Port addInputPort(const bt2c::CStringView name) const
+    {
+        return this->_addInputPort<void>(name, nullptr);
+    }
 
-    InputPorts inputPorts() const noexcept;
+    InputPorts inputPorts() const noexcept
+    {
+        return InputPorts {this->libObjPtr()};
+    }
 
 private:
     template <typename DataT>
-    InputPorts::Port _addInputPort(const char *name, DataT *dataParam) const;
+    InputPorts::Port _addInputPort(const char * const name, DataT * const dataParam) const
+    {
+        return this->_addPort<InputPorts::Port, bt_self_component_port_input>(
+            name, dataParam, bt_self_component_sink_add_input_port);
+    }
 };
 
 inline SelfComponent::SelfComponent(const SelfSourceComponent other) noexcept
@@ -419,192 +547,6 @@ inline SelfComponent::SelfComponent(const SelfFilterComponent other) noexcept
 inline SelfComponent::SelfComponent(const SelfSinkComponent other) noexcept
     : SelfComponent {other.libObjPtr()}
 {
-}
-
-template <typename LibSelfCompPortT, typename LibPortT>
-class SelfComponentPort final : public BorrowedObject<LibSelfCompPortT>
-{
-private:
-    static constexpr auto _isInput = std::is_same_v<LibSelfCompPortT, bt_self_component_port_input>;
-
-public:
-    using typename BorrowedObject<LibSelfCompPortT>::LibObjPtr;
-
-    explicit SelfComponentPort(const LibObjPtr libObjPtr) noexcept
-        : BorrowedObject<LibSelfCompPortT> {libObjPtr}
-    {
-    }
-
-    ConstPort<LibPortT> asConstPort() const noexcept
-    {
-        if constexpr (_isInput) {
-            return ConstPort<LibPortT> {
-                bt_self_component_port_input_as_port_input(this->libObjPtr())};
-        } else {
-            return ConstPort<LibPortT> {
-                bt_self_component_port_output_as_port_output(this->libObjPtr())};
-        }
-    }
-
-    bt2c::CStringView name() const noexcept
-    {
-        return this->asConstPort().name();
-    }
-
-    bool isConnected() const noexcept
-    {
-        return this->asConstPort().isConnected();
-    }
-
-    SelfComponent component() const noexcept
-    {
-        return SelfComponent {bt_self_component_port_borrow_component(this->_libSelfCompPortPtr())};
-    }
-
-    template <typename T>
-    T& data() const noexcept
-    {
-        return *static_cast<T *>(bt_self_component_port_get_data(this->_libSelfCompPortPtr()));
-    }
-
-private:
-    bt_self_component_port *_libSelfCompPortPtr() const noexcept
-    {
-        if constexpr (_isInput) {
-            return bt_self_component_port_input_as_self_component_port(this->libObjPtr());
-        } else {
-            return bt_self_component_port_output_as_self_component_port(this->libObjPtr());
-        }
-    }
-};
-
-using SelfComponentInputPort = SelfComponentPort<bt_self_component_port_input, const bt_port_input>;
-
-using SelfComponentOutputPort =
-    SelfComponentPort<bt_self_component_port_output, const bt_port_output>;
-
-template <typename DataT>
-SelfSourceComponent::OutputPorts::Port
-SelfSourceComponent::_addOutputPort(const char * const name, DataT * const dataParam) const
-{
-    return this->_addPort<SelfSourceComponent::OutputPorts::Port, bt_self_component_port_output>(
-        name, dataParam, bt_self_component_source_add_output_port);
-}
-
-template <typename DataT>
-SelfSourceComponent::OutputPorts::Port
-SelfSourceComponent::addOutputPort(const bt2c::CStringView name, DataT& dataParam) const
-{
-    return this->_addOutputPort(name, &dataParam);
-}
-
-inline SelfSourceComponent::OutputPorts::Port
-SelfSourceComponent::addOutputPort(const bt2c::CStringView name) const
-{
-    return this->_addOutputPort<void>(name, nullptr);
-}
-
-inline SelfSourceComponent::OutputPorts SelfSourceComponent::outputPorts() const noexcept
-{
-    return OutputPorts {this->libObjPtr()};
-}
-
-template <typename DataT>
-SelfFilterComponent::OutputPorts::Port
-SelfFilterComponent::_addOutputPort(const char * const name, DataT * const dataParam) const
-{
-    return this->_addPort<SelfFilterComponent::OutputPorts::Port, bt_self_component_port_output>(
-        name, dataParam, bt_self_component_filter_add_output_port);
-}
-
-template <typename DataT>
-SelfFilterComponent::OutputPorts::Port
-SelfFilterComponent::addOutputPort(const bt2c::CStringView name, DataT& dataParam) const
-{
-    return this->_addOutputPort(name, &dataParam);
-}
-
-inline SelfFilterComponent::OutputPorts::Port
-SelfFilterComponent::addOutputPort(const bt2c::CStringView name) const
-{
-    return this->_addOutputPort<void>(name, nullptr);
-}
-
-inline SelfFilterComponent::OutputPorts SelfFilterComponent::outputPorts() const noexcept
-{
-    return OutputPorts {this->libObjPtr()};
-}
-
-template <typename DataT>
-SelfFilterComponent::InputPorts::Port
-SelfFilterComponent::_addInputPort(const char * const name, DataT * const dataParam) const
-{
-    return this->_addPort<SelfFilterComponent::InputPorts::Port, bt_self_component_port_input>(
-        name, dataParam, bt_self_component_filter_add_input_port);
-}
-
-template <typename DataT>
-SelfFilterComponent::InputPorts::Port
-SelfFilterComponent::addInputPort(const bt2c::CStringView name, DataT& dataParam) const
-{
-    return this->_addInputPort(name, &dataParam);
-}
-
-inline SelfFilterComponent::InputPorts::Port
-SelfFilterComponent::addInputPort(const bt2c::CStringView name) const
-{
-    return this->_addInputPort<void>(name, nullptr);
-}
-
-inline SelfFilterComponent::InputPorts SelfFilterComponent::inputPorts() const noexcept
-{
-    return InputPorts {this->libObjPtr()};
-}
-
-inline MessageIterator::Shared
-SelfSinkComponent::createMessageIterator(const InputPorts::Port port) const
-{
-    bt_message_iterator *libMsgIterPtr = nullptr;
-
-    const auto status = bt_message_iterator_create_from_sink_component(
-        this->libObjPtr(), port.libObjPtr(), &libMsgIterPtr);
-
-    switch (status) {
-    case BT_MESSAGE_ITERATOR_CREATE_FROM_SINK_COMPONENT_STATUS_OK:
-        return MessageIterator::Shared::createWithoutRef(libMsgIterPtr);
-    case BT_MESSAGE_ITERATOR_CREATE_FROM_SINK_COMPONENT_STATUS_MEMORY_ERROR:
-        throw MemoryError {};
-    case BT_MESSAGE_ITERATOR_CREATE_FROM_SINK_COMPONENT_STATUS_ERROR:
-        throw Error {};
-    default:
-        bt_common_abort();
-    }
-}
-
-template <typename DataT>
-SelfSinkComponent::InputPorts::Port SelfSinkComponent::_addInputPort(const char * const name,
-                                                                     DataT * const dataParam) const
-{
-    return this->_addPort<SelfSinkComponent::InputPorts::Port, bt_self_component_port_input>(
-        name, dataParam, bt_self_component_sink_add_input_port);
-}
-
-template <typename DataT>
-SelfSinkComponent::InputPorts::Port SelfSinkComponent::addInputPort(const bt2c::CStringView name,
-                                                                    DataT& dataParam) const
-{
-    return this->_addInputPort(name, &dataParam);
-}
-
-inline SelfSinkComponent::InputPorts::Port
-SelfSinkComponent::addInputPort(const bt2c::CStringView name) const
-{
-    return this->_addInputPort<void>(name, nullptr);
-}
-
-inline SelfSinkComponent::InputPorts SelfSinkComponent::inputPorts() const noexcept
-{
-    return InputPorts {this->libObjPtr()};
 }
 
 } /* namespace bt2 */
