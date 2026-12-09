@@ -49,6 +49,8 @@ select = [
     "LOG",
     # flake8-bugbear (likely bugs and design problems)
     "B",
+    # unescaped regex metacharacters in `pytest.raises()` patterns
+    "RUF043",
 ]
 # E501: line too long
 ignore = ["E501"]

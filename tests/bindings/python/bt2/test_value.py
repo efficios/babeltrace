@@ -144,11 +144,11 @@ class TestNull:
 # Subclass must define val() fixture which returns a value object.
 class _TestCopy:
     def test_copy(self, val):
-        with pytest.raises(NotImplementedError, match="^$"):
+        with pytest.raises(NotImplementedError, match=r"^$"):
             copy.copy(val)
 
     def test_deepcopy(self, val):
-        with pytest.raises(NotImplementedError, match="^$"):
+        with pytest.raises(NotImplementedError, match=r"^$"):
             copy.deepcopy(val)
 
 
