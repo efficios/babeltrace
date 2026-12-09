@@ -77,6 +77,8 @@ select = [
     "SIM117",
     # key-existence checks against `dict.keys()`
     "SIM118",
+    # `dict.get()` calls with `None` as the default value
+    "SIM910",
 ]
 # E501: line too long
 ignore = ["E501"]

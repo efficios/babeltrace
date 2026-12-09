@@ -18,7 +18,7 @@ def _bt2_connection():
 
 
 def _create_from_const_ptr_and_get_ref(ptr, port_type):
-    cls = _PORT_TYPE_TO_PYCLS.get(port_type, None)
+    cls = _PORT_TYPE_TO_PYCLS.get(port_type)
 
     if cls is None:
         raise TypeError(f"unknown port type: {port_type}")
@@ -27,7 +27,7 @@ def _create_from_const_ptr_and_get_ref(ptr, port_type):
 
 
 def _create_self_from_ptr_and_get_ref(ptr, port_type):
-    cls = _PORT_TYPE_TO_USER_PYCLS.get(port_type, None)
+    cls = _PORT_TYPE_TO_USER_PYCLS.get(port_type)
 
     if cls is None:
         raise TypeError(f"unknown port type: {port_type}")
