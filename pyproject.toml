@@ -67,6 +67,8 @@ select = [
     "SIM102",
     # `if` statements which can be replaced with `bool`
     "SIM103",
+    # `if`-`else` blocks which can be ternary operators
+    "SIM108",
 ]
 # E501: line too long
 ignore = ["E501"]

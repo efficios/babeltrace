@@ -552,11 +552,7 @@ class ArrayValue(ArrayValueConst, _Container, collections.abc.MutableSequence, V
     def __setitem__(self, index: int, value):
         index = self._check_index(index)
         value = create_value(value)
-
-        if value is None:
-            ptr = native_bt.value_null
-        else:
-            ptr = value._ptr
+        ptr = native_bt.value_null if value is None else value._ptr
 
         bt2_utils._handle_func_status(
             native_bt.value_array_set_element_by_index(self._ptr, index, ptr)
@@ -564,11 +560,7 @@ class ArrayValue(ArrayValueConst, _Container, collections.abc.MutableSequence, V
 
     def append(self, value):
         value = create_value(value)
-
-        if value is None:
-            ptr = native_bt.value_null
-        else:
-            ptr = value._ptr
+        ptr = native_bt.value_null if value is None else value._ptr
 
         bt2_utils._handle_func_status(
             native_bt.value_array_append_element(self._ptr, ptr)
@@ -672,11 +664,7 @@ class MapValue(MapValueConst, _Container, collections.abc.MutableMapping, Value)
     def __setitem__(self, key: str, value):
         self._check_key_type(key)
         value = create_value(value)
-
-        if value is None:
-            ptr = native_bt.value_null
-        else:
-            ptr = value._ptr
+        ptr = native_bt.value_null if value is None else value._ptr
 
         status = native_bt.value_map_insert_entry(self._ptr, key, ptr)
         bt2_utils._handle_func_status(status)

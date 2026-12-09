@@ -76,11 +76,7 @@ def _create_all_msgs(with_clk_cls, with_stream_msgs_cs=False):
 
             with_clk_cls = bool(params["with_clk_cls"])
             tc = self._create_trace_class()
-
-            if with_clk_cls:
-                clk_cls = self._create_clock_class()
-            else:
-                clk_cls = None
+            clk_cls = self._create_clock_class() if with_clk_cls else None
 
             sc = tc.create_stream_class(
                 default_clock_class=clk_cls,

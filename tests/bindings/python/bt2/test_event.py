@@ -98,11 +98,7 @@ def _const_ev_msg(
                 supports_packets=with_pkt,
             )
             stream = tc().create_stream(sc)
-
-            if with_pkt:
-                pkt = stream.create_packet()
-            else:
-                pkt = None
+            pkt = stream.create_packet() if with_pkt else None
 
             if pkt_fc_cfg is not None:
                 assert pkt is not None

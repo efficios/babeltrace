@@ -656,11 +656,7 @@ class _UserComponentType(type):
 
         # this can raise, but the native side checks the exception
         results = bt2_value.create_value(results)
-
-        if results is None:
-            results_ptr = native_bt.value_null
-        else:
-            results_ptr = results._ptr
+        results_ptr = native_bt.value_null if results is None else results._ptr
 
         # return new reference
         bt2_value.Value._get_ref(results_ptr)
