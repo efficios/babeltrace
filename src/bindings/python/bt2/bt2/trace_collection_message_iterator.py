@@ -691,7 +691,7 @@ class TraceCollectionMessageIterator(bt2_message_iterator._MessageIterator):
             # Keep a separate list because comp_and_spec.output_ports
             # could change during the connection of one of its ports.
             # Any new port is handled by self._graph_port_added().
-            out_ports = [port for port in comp_and_spec.comp.output_ports.values()]
+            out_ports = list(comp_and_spec.comp.output_ports.values())
 
             for out_port in out_ports:
                 if out_port.is_connected:

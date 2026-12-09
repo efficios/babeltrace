@@ -1039,7 +1039,7 @@ def _split_metadata_sections(
 
     sections: List[_LttngMetadataStreamSection] = []
     with open(metadata_file_path, encoding="utf-8") as metadata_file:
-        metadata_lines = [line for line in metadata_file]
+        metadata_lines = list(metadata_file)
 
     metadata_section_idx = 0
     curr_metadata_section = bytearray()
@@ -1464,10 +1464,8 @@ class _LttngLiveViewerSessionTracingSessionState:
     @property
     def has_new_metadata(self):
         return any(
-            [
-                ms.is_announced and not ms.all_data_is_sent
-                for ms in self._ms_states.values()
-            ]
+            ms.is_announced and not ms.all_data_is_sent
+            for ms in self._ms_states.values()
         )
 
     @property

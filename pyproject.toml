@@ -51,6 +51,8 @@ select = [
     "B",
     # unescaped regex metacharacters in `pytest.raises()` patterns
     "RUF043",
+    # flake8-comprehensions (unnecessary comprehensions and calls)
+    "C4",
 ]
 # E501: line too long
 ignore = ["E501"]
