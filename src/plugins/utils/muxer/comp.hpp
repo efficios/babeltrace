@@ -22,7 +22,7 @@ class Comp final : public bt2::UserFilterComponent<Comp, MsgIter>
 public:
     static constexpr auto maxSupportedMipVersion = 1;
 
-    explicit Comp(bt2::SelfFilterComponent selfComp, bt2::ConstMapValue params, void *);
+    explicit Comp(bt2::SelfFilterComponent selfComp, bt2::ConstMapValue params);
 
 private:
     void _inputPortConnected(bt2::SelfComponentInputPort selfPort, bt2::ConstOutputPort otherPort);

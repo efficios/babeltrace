@@ -10,7 +10,7 @@
 
 namespace bt2mux {
 
-Comp::Comp(const bt2::SelfFilterComponent selfComp, const bt2::ConstMapValue params, void *)
+Comp::Comp(const bt2::SelfFilterComponent selfComp, const bt2::ConstMapValue params)
     : UserComponent {selfComp, "PLUGIN/FLT.UTILS.MUXER"}
 {
     BT_CPPLOGI("Initializing component.");

@@ -19,7 +19,7 @@ class Comp final : public bt2::UserSinkComponent<Comp>
 public:
     static constexpr auto maxSupportedMipVersion = 1;
 
-    explicit Comp(bt2::SelfSinkComponent selfComp, bt2::ConstMapValue params, void *);
+    explicit Comp(bt2::SelfSinkComponent selfComp, bt2::ConstMapValue params);
 
 private:
     void _graphIsConfigured();

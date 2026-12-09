@@ -235,7 +235,7 @@ const char *tsFmtTypeName(const TsFmtType type) noexcept
 
 } /* namespace */
 
-Comp::Comp(const bt2::SelfFilterComponent selfComp, const bt2::ConstMapValue params, void *)
+Comp::Comp(const bt2::SelfFilterComponent selfComp, const bt2::ConstMapValue params)
     : UserComponent {selfComp, "PLUGIN/FLT.UTILS.TRIMMER"}
 {
     this->_addInputPort(_inPortName);

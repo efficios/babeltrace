@@ -116,11 +116,16 @@ public:
 
         return callUserFunc(
             [&] {
-                const auto comp =
-                    new UserCompClsT {selfComp, ConstMapValue {libParamsPtr},
-                                      static_cast<typename UserCompClsT::InitData *>(initData)};
+                const auto params = ConstMapValue {libParamsPtr};
 
-                selfComp.data(*comp);
+                if constexpr (std::is_void_v<typename UserCompClsT::InitData>) {
+                    selfComp.data(*new UserCompClsT {selfComp, params});
+                } else {
+                    selfComp.data(*new UserCompClsT {
+                        selfComp, params,
+                        static_cast<typename UserCompClsT::InitData *>(initData)});
+                }
+
                 return BT_COMPONENT_CLASS_INITIALIZE_METHOD_STATUS_OK;
             },
             [&] {

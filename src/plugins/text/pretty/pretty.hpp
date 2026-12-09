@@ -32,7 +32,7 @@ public:
     static constexpr auto help = "See the babeltrace2-sink.text.pretty(7) manual page.";
     static constexpr auto maxSupportedMipVersion = 1;
 
-    explicit Comp(bt2::SelfSinkComponent selfComp, bt2::ConstMapValue params, void *);
+    explicit Comp(bt2::SelfSinkComponent selfComp, bt2::ConstMapValue params);
     Comp(const Comp&) = delete;
     Comp(Comp&&) = delete;
     Comp& operator=(const Comp&) = delete;

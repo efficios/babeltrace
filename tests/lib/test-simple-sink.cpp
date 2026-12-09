@@ -77,7 +77,7 @@ class DummySource final : public bt2::UserSourceComponent<DummySource, DummySour
 public:
     static constexpr auto name = "dummy-source";
 
-    explicit DummySource(const bt2::SelfSourceComponent self, bt2::ConstMapValue, void *)
+    explicit DummySource(const bt2::SelfSourceComponent self, bt2::ConstMapValue)
         : UserComponent {self, "DUMMY-SRC"}
     {
         this->_addOutputPort("out");

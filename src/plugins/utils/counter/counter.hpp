@@ -22,7 +22,7 @@ class Counter final : public bt2::UserSinkComponent<Counter>
 public:
     static constexpr auto maxSupportedMipVersion = 1;
 
-    explicit Counter(bt2::SelfSinkComponent selfComp, bt2::ConstMapValue params, void *);
+    explicit Counter(bt2::SelfSinkComponent selfComp, bt2::ConstMapValue params);
     ~Counter();
 
 private:

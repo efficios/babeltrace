@@ -91,7 +91,7 @@ class RunInSink final : public bt2::UserSinkComponent<RunInSink>
 public:
     static constexpr auto name = "run-in-sink";
 
-    explicit RunInSink(const bt2::SelfSinkComponent self, bt2::ConstMapValue, void *)
+    explicit RunInSink(const bt2::SelfSinkComponent self, bt2::ConstMapValue)
         : UserComponent {self, "RUN-IN-SINK"}
     {
         this->_addInputPort("in");

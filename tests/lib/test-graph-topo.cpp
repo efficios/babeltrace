@@ -118,7 +118,7 @@ class TestSource final : public bt2::UserSourceComponent<TestSource, TestSourceM
 public:
     static constexpr const char *name = "test-source";
 
-    explicit TestSource(const bt2::SelfSourceComponent selfComp, bt2::ConstMapValue, void *)
+    explicit TestSource(const bt2::SelfSourceComponent selfComp, bt2::ConstMapValue)
         : UserComponent {selfComp, "TEST-SRC"}
     {
         this->_addOutputPort("out");
@@ -149,7 +149,7 @@ class TestSink final : public bt2::UserSinkComponent<TestSink>
 public:
     static constexpr const char *name = "test-sink";
 
-    explicit TestSink(const bt2::SelfSinkComponent selfComp, bt2::ConstMapValue, void *)
+    explicit TestSink(const bt2::SelfSinkComponent selfComp, bt2::ConstMapValue)
         : UserComponent {selfComp, "TEST-SINK"}
     {
         this->_addInputPort("in");

@@ -8,7 +8,7 @@
 
 namespace bt2dummy {
 
-Comp::Comp(const bt2::SelfSinkComponent selfComp, const bt2::ConstMapValue params, void *)
+Comp::Comp(const bt2::SelfSinkComponent selfComp, const bt2::ConstMapValue params)
     : UserComponent {selfComp, "PLUGIN/SINK.UTILS.DUMMY"}
 {
     BT_CPPLOGI("Initializing component.");

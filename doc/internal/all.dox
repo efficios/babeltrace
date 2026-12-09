@@ -901,6 +901,9 @@ To create a C++ component class:
          In other words, if your custom initialization data type is
          <code>QuartCuisse</code>, then your constructor must have a
          <code>QuartCuisse *</code> parameter.
+
+         With the default <code>void</code> type, your constructor has
+         no such parameter.
      <tr>
        <td>\bt_p{QueryDataT}
        <td>
@@ -937,7 +940,8 @@ To create a C++ component class:
 
      -# A bt2::ConstValue parameter (the initialization parameters).
 
-     -# An <code>InitDataT *</code> parameter
+     -# <strong>If \bt_p{InitDataT} isn't <code>void</code></strong>:
+        an <code>InitDataT *</code> parameter
         (the initialization method data).
 
    - <strong>If you're defining a sink component class</strong>: the

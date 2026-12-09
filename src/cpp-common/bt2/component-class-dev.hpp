@@ -68,7 +68,8 @@ to learn about the requirements of this base class.
     @endparblock
 @tparam InitDataT
     Type of the initialization data of which your constructor
-    parameter points to.
+    parameter points to, or \c void if your constructor has
+    no such parameter.
 @tparam QueryDataT
     Type of the query data of which your query method
     parameter points to.
@@ -567,7 +568,8 @@ to learn about the requirements of this base class.
     which must inherit bt2::UserMessageIterator.
 @tparam InitDataT
     Type of the initialization data of which your constructor
-    parameter points to.
+    parameter points to, or \c void if your constructor has
+    no such parameter.
 @tparam QueryDataT
     Type of the query data of which your query method
     parameter points to.
@@ -593,7 +595,8 @@ to learn about the requirements of this base class.
     which must inherit bt2::UserMessageIterator.
 @tparam InitDataT
     Type of the initialization data of which your constructor
-    parameter points to.
+    parameter points to, or \c void if your constructor has
+    no such parameter.
 @tparam QueryDataT
     Type of the query data of which your query method
     parameter points to.
@@ -616,7 +619,8 @@ to learn about the requirements of this base class.
     Your component class (CRTP).
 @tparam InitDataT
     Type of the initialization data of which your constructor
-    parameter points to.
+    parameter points to, or \c void if your constructor has
+    no such parameter.
 @tparam QueryDataT
     Type of the query data of which your query method
     parameter points to.
