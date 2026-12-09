@@ -102,6 +102,76 @@ protected:
 
     /*!
     @brief
+        Override to implement the query method of this component class.
+
+    This default version throws #UnknownObject.
+
+    Yours may throw:
+
+    - #Error
+    - #MemoryError
+    - #TryAgain
+    - #UnknownObject
+
+    @param[in] selfCompCls
+        Self component class wrapper.
+    @param[in] privQueryExec
+        Private query executor.
+    @param[in] object
+        Query object.
+    @param[in] params
+        Query parameters.
+    @param[in] queryData
+        Custom query data.
+
+    @returns
+        Query results.
+    */
+    [[noreturn]] static Value::Shared _query(SelfComponentClass selfCompCls __attribute__((unused)),
+                                             PrivateQueryExecutor privQueryExec
+                                             __attribute__((unused)),
+                                             bt2c::CStringView object __attribute__((unused)),
+                                             ConstValue params __attribute__((unused)),
+                                             QueryDataT *queryData __attribute__((unused)))
+    {
+        throw UnknownObject {};
+    }
+
+    /*!
+    @brief
+        Override to implement the
+        “get supported Message Interchange Protocol versions”
+        method of this component class.
+
+    This default version adds the [0,&nbsp;0] range to \bt_p{ranges}.
+
+    Yours may throw:
+
+    - #Error
+    - #MemoryError
+
+    @param[in] selfCompCls
+        Self component class wrapper.
+    @param[in] params
+        Initialization parameters.
+    @param[in] initData
+        Custom initialization data.
+    @param[in] loggingLevel
+        Logging level.
+    @param[in] ranges
+        Supported version ranges.
+    */
+    static void _getSupportedMipVersions(SelfComponentClass selfCompCls __attribute__((unused)),
+                                         ConstMapValue params __attribute__((unused)),
+                                         InitDataT *initData __attribute__((unused)),
+                                         LoggingLevel loggingLevel __attribute__((unused)),
+                                         const UnsignedIntegerRangeSet ranges)
+    {
+        ranges.addRange(0, 0);
+    }
+
+    /*!
+    @brief
         Name of this component.
 
     @returns
@@ -287,76 +357,6 @@ public:
 protected:
     /*!
     @brief
-        Override to implement the query method of this component class.
-
-    This default version throws #UnknownObject.
-
-    Yours may throw:
-
-    - #Error
-    - #MemoryError
-    - #TryAgain
-    - #UnknownObject
-
-    @param[in] selfCompCls
-        Self component class wrapper.
-    @param[in] privQueryExec
-        Private query executor.
-    @param[in] object
-        Query object.
-    @param[in] params
-        Query parameters.
-    @param[in] queryData
-        Custom query data.
-
-    @returns
-        Query results.
-    */
-    [[noreturn]] static Value::Shared _query(SelfComponentClass selfCompCls __attribute__((unused)),
-                                             PrivateQueryExecutor privQueryExec
-                                             __attribute__((unused)),
-                                             bt2c::CStringView object __attribute__((unused)),
-                                             ConstValue params __attribute__((unused)),
-                                             QueryDataT *queryData __attribute__((unused)))
-    {
-        throw UnknownObject {};
-    }
-
-    /*!
-    @brief
-        Override to implement the
-        “get supported Message Interchange Protocol versions”
-        method of this component class.
-
-    This default version adds the [0,&nbsp;0] range to \bt_p{ranges}.
-
-    Yours may throw:
-
-    - #Error
-    - #MemoryError
-
-    @param[in] selfCompCls
-        Self component class wrapper.
-    @param[in] params
-        Initialization parameters.
-    @param[in] initData
-        Custom initialization data.
-    @param[in] loggingLevel
-        Logging level.
-    @param[in] ranges
-        Supported version ranges.
-    */
-    static void _getSupportedMipVersions(SelfComponentClass selfCompCls __attribute__((unused)),
-                                         ConstMapValue params __attribute__((unused)),
-                                         InitDataT *initData __attribute__((unused)),
-                                         LoggingLevel loggingLevel __attribute__((unused)),
-                                         const UnsignedIntegerRangeSet ranges)
-    {
-        ranges.addRange(0, 0);
-    }
-
-    /*!
-    @brief
         Override to implement the “output port connected”
         method of this component class.
 
@@ -522,76 +522,6 @@ public:
     }
 
 protected:
-    /*!
-    @brief
-        Override to implement the query method of this component class.
-
-    This default version throws #UnknownObject.
-
-    Yours may throw:
-
-    - #Error
-    - #MemoryError
-    - #TryAgain
-    - #UnknownObject
-
-    @param[in] selfCompCls
-        Self component class wrapper.
-    @param[in] privQueryExec
-        Private query executor.
-    @param[in] object
-        Query object.
-    @param[in] params
-        Query parameters.
-    @param[in] queryData
-        Custom query data.
-
-    @returns
-        Query results.
-    */
-    [[noreturn]] static Value::Shared _query(SelfComponentClass selfCompCls __attribute__((unused)),
-                                             PrivateQueryExecutor privQueryExec
-                                             __attribute__((unused)),
-                                             bt2c::CStringView object __attribute__((unused)),
-                                             ConstValue params __attribute__((unused)),
-                                             QueryDataT *queryData __attribute__((unused)))
-    {
-        throw UnknownObject {};
-    }
-
-    /*!
-    @brief
-        Override to implement the
-        “get supported Message Interchange Protocol versions”
-        method of this component class.
-
-    This default version adds the [0,&nbsp;0] range to \bt_p{ranges}.
-
-    Yours may throw:
-
-    - #Error
-    - #MemoryError
-
-    @param[in] selfCompCls
-        Self component class wrapper.
-    @param[in] params
-        Initialization parameters.
-    @param[in] initData
-        Custom initialization data.
-    @param[in] loggingLevel
-        Logging level.
-    @param[in] ranges
-        Supported version ranges.
-    */
-    static void _getSupportedMipVersions(SelfComponentClass selfCompCls __attribute__((unused)),
-                                         ConstMapValue params __attribute__((unused)),
-                                         InitDataT *initData __attribute__((unused)),
-                                         LoggingLevel loggingLevel __attribute__((unused)),
-                                         const UnsignedIntegerRangeSet ranges)
-    {
-        ranges.addRange(0, 0);
-    }
-
     /*!
     @brief
         Override to implement the “input port connected”
@@ -817,76 +747,6 @@ public:
     }
 
 protected:
-    /*!
-    @brief
-        Override to implement the query method of this component class.
-
-    This default version throws #UnknownObject.
-
-    Yours may throw:
-
-    - #Error
-    - #MemoryError
-    - #TryAgain
-    - #UnknownObject
-
-    @param[in] selfCompCls
-        Self component class wrapper.
-    @param[in] privQueryExec
-        Private query executor.
-    @param[in] object
-        Query object.
-    @param[in] params
-        Query parameters.
-    @param[in] queryData
-        Custom query data.
-
-    @returns
-        Query results.
-    */
-    [[noreturn]] static Value::Shared _query(SelfComponentClass selfCompCls __attribute__((unused)),
-                                             PrivateQueryExecutor privQueryExec
-                                             __attribute__((unused)),
-                                             bt2c::CStringView object __attribute__((unused)),
-                                             ConstValue params __attribute__((unused)),
-                                             QueryDataT *queryData __attribute__((unused)))
-    {
-        throw UnknownObject {};
-    }
-
-    /*!
-    @brief
-        Override to implement the
-        “get supported Message Interchange Protocol versions”
-        method of this component class.
-
-    This default version adds the [0,&nbsp;0] range to \bt_p{ranges}.
-
-    Yours may throw:
-
-    - #Error
-    - #MemoryError
-
-    @param[in] selfCompCls
-        Self component class wrapper.
-    @param[in] params
-        Initialization parameters.
-    @param[in] initData
-        Custom initialization data.
-    @param[in] loggingLevel
-        Logging level.
-    @param[in] ranges
-        Supported version ranges.
-    */
-    static void _getSupportedMipVersions(SelfComponentClass selfCompCls __attribute__((unused)),
-                                         ConstMapValue params __attribute__((unused)),
-                                         InitDataT *initData __attribute__((unused)),
-                                         LoggingLevel loggingLevel __attribute__((unused)),
-                                         const UnsignedIntegerRangeSet ranges)
-    {
-        ranges.addRange(0, 0);
-    }
-
     /*!
     @brief
         Override to implement the “graph is configured”
