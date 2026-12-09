@@ -52,10 +52,10 @@ using ConstSignedEnumerationFieldClassMapping =
     ConstEnumerationFieldClassMapping<const bt_field_class_enumeration_signed_mapping>;
 
 template <typename LibObjT>
-class CommonBaseEnumerationFieldClass;
+class CommonEnumerationFieldClass;
 
 template <typename LibObjT, typename MappingT>
-class CommonEnumerationFieldClass;
+class CommonSpecificEnumerationFieldClass;
 
 template <typename LibObjT>
 class CommonStructureFieldClass;
@@ -91,7 +91,7 @@ template <typename LibObjT>
 class CommonVariantFieldClass;
 
 template <typename LibObjT, typename RangeSetT>
-class CommonOptionWithIntegerSelectorFieldClass;
+class CommonOptionWithSpecificIntegerSelectorFieldClass;
 
 template <typename LibObjT>
 class CommonVariantWithoutSelectorFieldClass;
@@ -111,7 +111,7 @@ using ConstVariantWithSignedIntegerSelectorFieldClassOption =
         const bt_field_class_variant_with_selector_field_integer_signed_option>;
 
 template <typename LibObjT, typename RangeSetT>
-class CommonVariantWithIntegerSelectorFieldClass;
+class CommonVariantWithSpecificIntegerSelectorFieldClass;
 
 template <typename LibObjT>
 class CommonEventClass;
@@ -383,24 +383,26 @@ public:
         return CommonIntegerFieldClass<LibObjT> {this->libObjPtr()};
     }
 
-    CommonBaseEnumerationFieldClass<LibObjT> asEnumeration() const noexcept
+    CommonEnumerationFieldClass<LibObjT> asEnumeration() const noexcept
     {
-        return CommonBaseEnumerationFieldClass<LibObjT> {this->libObjPtr()};
+        return CommonEnumerationFieldClass<LibObjT> {this->libObjPtr()};
     }
 
-    CommonEnumerationFieldClass<LibObjT, ConstUnsignedEnumerationFieldClassMapping>
+    CommonSpecificEnumerationFieldClass<LibObjT, ConstUnsignedEnumerationFieldClassMapping>
     asUnsignedEnumeration() const noexcept
     {
         BT_ASSERT_DBG(this->isUnsignedEnumeration());
-        return CommonEnumerationFieldClass<LibObjT, ConstUnsignedEnumerationFieldClassMapping> {
+        return CommonSpecificEnumerationFieldClass<LibObjT,
+                                                   ConstUnsignedEnumerationFieldClassMapping> {
             this->libObjPtr()};
     }
 
-    CommonEnumerationFieldClass<LibObjT, ConstSignedEnumerationFieldClassMapping>
+    CommonSpecificEnumerationFieldClass<LibObjT, ConstSignedEnumerationFieldClassMapping>
     asSignedEnumeration() const noexcept
     {
         BT_ASSERT_DBG(this->isSignedEnumeration());
-        return CommonEnumerationFieldClass<LibObjT, ConstSignedEnumerationFieldClassMapping> {
+        return CommonSpecificEnumerationFieldClass<LibObjT,
+                                                   ConstSignedEnumerationFieldClassMapping> {
             this->libObjPtr()};
     }
 
@@ -457,19 +459,21 @@ public:
         return CommonOptionWithBoolSelectorFieldClass<LibObjT> {this->libObjPtr()};
     }
 
-    CommonOptionWithIntegerSelectorFieldClass<LibObjT, ConstUnsignedIntegerRangeSet>
+    CommonOptionWithSpecificIntegerSelectorFieldClass<LibObjT, ConstUnsignedIntegerRangeSet>
     asOptionWithUnsignedIntegerSelector() const noexcept
     {
         BT_ASSERT_DBG(this->isOptionWithUnsignedIntegerSelector());
-        return CommonOptionWithIntegerSelectorFieldClass<LibObjT, ConstUnsignedIntegerRangeSet> {
+        return CommonOptionWithSpecificIntegerSelectorFieldClass<LibObjT,
+                                                                 ConstUnsignedIntegerRangeSet> {
             this->libObjPtr()};
     }
 
-    CommonOptionWithIntegerSelectorFieldClass<LibObjT, ConstSignedIntegerRangeSet>
+    CommonOptionWithSpecificIntegerSelectorFieldClass<LibObjT, ConstSignedIntegerRangeSet>
     asOptionWithSignedIntegerSelector() const noexcept
     {
         BT_ASSERT_DBG(this->isOptionWithSignedIntegerSelector());
-        return CommonOptionWithIntegerSelectorFieldClass<LibObjT, ConstSignedIntegerRangeSet> {
+        return CommonOptionWithSpecificIntegerSelectorFieldClass<LibObjT,
+                                                                 ConstSignedIntegerRangeSet> {
             this->libObjPtr()};
     }
 
@@ -488,21 +492,21 @@ public:
         return CommonVariantWithSelectorFieldClass<LibObjT> {this->libObjPtr()};
     }
 
-    CommonVariantWithIntegerSelectorFieldClass<
+    CommonVariantWithSpecificIntegerSelectorFieldClass<
         LibObjT, ConstVariantWithUnsignedIntegerSelectorFieldClassOption>
     asVariantWithUnsignedIntegerSelector() const noexcept
     {
         BT_ASSERT_DBG(this->isVariantWithUnsignedIntegerSelector());
-        return CommonVariantWithIntegerSelectorFieldClass<
+        return CommonVariantWithSpecificIntegerSelectorFieldClass<
             LibObjT, ConstVariantWithUnsignedIntegerSelectorFieldClassOption> {this->libObjPtr()};
     }
 
-    CommonVariantWithIntegerSelectorFieldClass<
+    CommonVariantWithSpecificIntegerSelectorFieldClass<
         LibObjT, ConstVariantWithSignedIntegerSelectorFieldClassOption>
     asVariantWithSignedIntegerSelector() const noexcept
     {
         BT_ASSERT_DBG(this->isVariantWithSignedIntegerSelector());
-        return CommonVariantWithIntegerSelectorFieldClass<
+        return CommonVariantWithSpecificIntegerSelectorFieldClass<
             LibObjT, ConstVariantWithSignedIntegerSelectorFieldClassOption> {this->libObjPtr()};
     }
 
@@ -757,19 +761,19 @@ public:
 };
 
 template <typename LibObjT>
-class CommonBaseEnumerationFieldClass : public CommonIntegerFieldClass<LibObjT>
+class CommonEnumerationFieldClass : public CommonIntegerFieldClass<LibObjT>
 {
 public:
-    using Shared = SharedFieldClass<CommonBaseEnumerationFieldClass<LibObjT>, LibObjT>;
+    using Shared = SharedFieldClass<CommonEnumerationFieldClass<LibObjT>, LibObjT>;
 
-    explicit CommonBaseEnumerationFieldClass(LibObjT * const libObjPtr) noexcept
+    explicit CommonEnumerationFieldClass(LibObjT * const libObjPtr) noexcept
         : CommonIntegerFieldClass<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isEnumeration());
     }
 
     template <typename OtherLibObjT>
-    CommonBaseEnumerationFieldClass(const CommonBaseEnumerationFieldClass<OtherLibObjT> fc) noexcept
+    CommonEnumerationFieldClass(const CommonEnumerationFieldClass<OtherLibObjT> fc) noexcept
         : CommonIntegerFieldClass<LibObjT> {fc}
     {
     }
@@ -781,27 +785,27 @@ public:
 };
 
 template <typename LibObjT, typename MappingT>
-class CommonEnumerationFieldClass final : public CommonBaseEnumerationFieldClass<LibObjT>
+class CommonSpecificEnumerationFieldClass final : public CommonEnumerationFieldClass<LibObjT>
 {
 private:
     static constexpr auto _isUnsigned =
         std::is_same_v<MappingT, ConstUnsignedEnumerationFieldClassMapping>;
 
 public:
-    using Shared = SharedFieldClass<CommonEnumerationFieldClass, LibObjT>;
-    using Iterator = BorrowedObjectIterator<CommonEnumerationFieldClass>;
+    using Shared = SharedFieldClass<CommonSpecificEnumerationFieldClass, LibObjT>;
+    using Iterator = BorrowedObjectIterator<CommonSpecificEnumerationFieldClass>;
     using Mapping = MappingT;
 
-    explicit CommonEnumerationFieldClass(LibObjT * const libObjPtr) noexcept
-        : CommonBaseEnumerationFieldClass<LibObjT> {libObjPtr}
+    explicit CommonSpecificEnumerationFieldClass(LibObjT * const libObjPtr) noexcept
+        : CommonEnumerationFieldClass<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isEnumeration());
     }
 
     template <typename OtherLibObjT>
-    CommonEnumerationFieldClass(
-        const CommonEnumerationFieldClass<OtherLibObjT, MappingT> fc) noexcept
-        : CommonBaseEnumerationFieldClass<LibObjT> {fc}
+    CommonSpecificEnumerationFieldClass(
+        const CommonSpecificEnumerationFieldClass<OtherLibObjT, MappingT> fc) noexcept
+        : CommonEnumerationFieldClass<LibObjT> {fc}
     {
     }
 
@@ -827,8 +831,8 @@ public:
         }
     }
 
-    CommonEnumerationFieldClass addMapping(const bt2c::CStringView label,
-                                           const typename Mapping::RangeSet ranges) const
+    CommonSpecificEnumerationFieldClass addMapping(const bt2c::CStringView label,
+                                                   const typename Mapping::RangeSet ranges) const
     {
         static_assert(!std::is_const_v<LibObjT>,
                       "Not available with `bt2::Const*EnumerationFieldClass`.");
@@ -861,20 +865,22 @@ public:
     }
 };
 
-using EnumerationFieldClass = CommonBaseEnumerationFieldClass<bt_field_class>;
-using ConstEnumerationFieldClass = CommonBaseEnumerationFieldClass<const bt_field_class>;
+using EnumerationFieldClass = CommonEnumerationFieldClass<bt_field_class>;
+using ConstEnumerationFieldClass = CommonEnumerationFieldClass<const bt_field_class>;
 
 using UnsignedEnumerationFieldClass =
-    CommonEnumerationFieldClass<bt_field_class, ConstUnsignedEnumerationFieldClassMapping>;
+    CommonSpecificEnumerationFieldClass<bt_field_class, ConstUnsignedEnumerationFieldClassMapping>;
 
 using ConstUnsignedEnumerationFieldClass =
-    CommonEnumerationFieldClass<const bt_field_class, ConstUnsignedEnumerationFieldClassMapping>;
+    CommonSpecificEnumerationFieldClass<const bt_field_class,
+                                        ConstUnsignedEnumerationFieldClassMapping>;
 
 using SignedEnumerationFieldClass =
-    CommonEnumerationFieldClass<bt_field_class, ConstSignedEnumerationFieldClassMapping>;
+    CommonSpecificEnumerationFieldClass<bt_field_class, ConstSignedEnumerationFieldClassMapping>;
 
 using ConstSignedEnumerationFieldClass =
-    CommonEnumerationFieldClass<const bt_field_class, ConstSignedEnumerationFieldClassMapping>;
+    CommonSpecificEnumerationFieldClass<const bt_field_class,
+                                        ConstSignedEnumerationFieldClassMapping>;
 
 template <typename LibObjT>
 class CommonStructureFieldClassMember final : public BorrowedObject<LibObjT>
@@ -1319,24 +1325,26 @@ using ConstOptionWithBoolSelectorFieldClass =
     CommonOptionWithBoolSelectorFieldClass<const bt_field_class>;
 
 template <typename LibObjT, typename RangeSetT>
-class CommonOptionWithIntegerSelectorFieldClass : public CommonOptionWithSelectorFieldClass<LibObjT>
+class CommonOptionWithSpecificIntegerSelectorFieldClass :
+    public CommonOptionWithSelectorFieldClass<LibObjT>
 {
 private:
     static constexpr auto _isUnsigned = std::is_same_v<RangeSetT, ConstUnsignedIntegerRangeSet>;
 
 public:
-    using Shared = SharedFieldClass<CommonOptionWithIntegerSelectorFieldClass, LibObjT>;
+    using Shared = SharedFieldClass<CommonOptionWithSpecificIntegerSelectorFieldClass, LibObjT>;
     using RangeSet = RangeSetT;
 
-    explicit CommonOptionWithIntegerSelectorFieldClass(LibObjT * const libObjPtr) noexcept
+    explicit CommonOptionWithSpecificIntegerSelectorFieldClass(LibObjT * const libObjPtr) noexcept
         : CommonOptionWithSelectorFieldClass<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isOptionWithIntegerSelector());
     }
 
     template <typename OtherLibObjT>
-    CommonOptionWithIntegerSelectorFieldClass(
-        const CommonOptionWithIntegerSelectorFieldClass<OtherLibObjT, RangeSetT> fc) noexcept
+    CommonOptionWithSpecificIntegerSelectorFieldClass(
+        const CommonOptionWithSpecificIntegerSelectorFieldClass<OtherLibObjT, RangeSetT>
+            fc) noexcept
         : CommonOptionWithSelectorFieldClass<LibObjT> {fc}
     {
     }
@@ -1356,16 +1364,18 @@ public:
 };
 
 using OptionWithUnsignedIntegerSelectorFieldClass =
-    CommonOptionWithIntegerSelectorFieldClass<bt_field_class, ConstUnsignedIntegerRangeSet>;
+    CommonOptionWithSpecificIntegerSelectorFieldClass<bt_field_class, ConstUnsignedIntegerRangeSet>;
 
 using ConstOptionWithUnsignedIntegerSelectorFieldClass =
-    CommonOptionWithIntegerSelectorFieldClass<const bt_field_class, ConstUnsignedIntegerRangeSet>;
+    CommonOptionWithSpecificIntegerSelectorFieldClass<const bt_field_class,
+                                                      ConstUnsignedIntegerRangeSet>;
 
 using OptionWithSignedIntegerSelectorFieldClass =
-    CommonOptionWithIntegerSelectorFieldClass<bt_field_class, ConstSignedIntegerRangeSet>;
+    CommonOptionWithSpecificIntegerSelectorFieldClass<bt_field_class, ConstSignedIntegerRangeSet>;
 
 using ConstOptionWithSignedIntegerSelectorFieldClass =
-    CommonOptionWithIntegerSelectorFieldClass<const bt_field_class, ConstSignedIntegerRangeSet>;
+    CommonOptionWithSpecificIntegerSelectorFieldClass<const bt_field_class,
+                                                      ConstSignedIntegerRangeSet>;
 
 template <typename LibObjT>
 class CommonVariantFieldClassOption : public BorrowedObject<LibObjT>
@@ -1637,7 +1647,7 @@ using ConstVariantWithSelectorFieldClass =
     CommonVariantWithSelectorFieldClass<const bt_field_class>;
 
 template <typename LibObjT, typename OptionT>
-class CommonVariantWithIntegerSelectorFieldClass :
+class CommonVariantWithSpecificIntegerSelectorFieldClass :
     public CommonVariantWithSelectorFieldClass<LibObjT>
 {
 private:
@@ -1645,21 +1655,21 @@ private:
         std::is_same_v<OptionT, ConstVariantWithUnsignedIntegerSelectorFieldClassOption>;
 
 public:
-    using Shared = SharedFieldClass<CommonVariantWithIntegerSelectorFieldClass, LibObjT>;
+    using Shared = SharedFieldClass<CommonVariantWithSpecificIntegerSelectorFieldClass, LibObjT>;
     using Option = OptionT;
 
     using Iterator =
-        BorrowedObjectIterator<CommonVariantWithIntegerSelectorFieldClass<LibObjT, Option>>;
+        BorrowedObjectIterator<CommonVariantWithSpecificIntegerSelectorFieldClass<LibObjT, Option>>;
 
-    explicit CommonVariantWithIntegerSelectorFieldClass(LibObjT * const libObjPtr) noexcept
+    explicit CommonVariantWithSpecificIntegerSelectorFieldClass(LibObjT * const libObjPtr) noexcept
         : CommonVariantWithSelectorFieldClass<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isVariantWithIntegerSelector());
     }
 
     template <typename OtherLibObjT>
-    CommonVariantWithIntegerSelectorFieldClass(
-        const CommonVariantWithIntegerSelectorFieldClass<OtherLibObjT, OptionT> fc) noexcept
+    CommonVariantWithSpecificIntegerSelectorFieldClass(
+        const CommonVariantWithSpecificIntegerSelectorFieldClass<OtherLibObjT, OptionT> fc) noexcept
         : CommonVariantWithSelectorFieldClass<LibObjT> {fc}
     {
     }
@@ -1688,7 +1698,7 @@ public:
         }
     }
 
-    CommonVariantWithIntegerSelectorFieldClass
+    CommonVariantWithSpecificIntegerSelectorFieldClass
     appendOption(const char * const name, const FieldClass fc,
                  const typename Option::RangeSet ranges) const
     {
@@ -1713,14 +1723,14 @@ public:
         return *this;
     }
 
-    CommonVariantWithIntegerSelectorFieldClass
+    CommonVariantWithSpecificIntegerSelectorFieldClass
     appendOption(const bt2c::CStringView name, const FieldClass fc,
                  const typename Option::RangeSet ranges) const
     {
         return this->appendOption(name.data(), fc, ranges);
     }
 
-    CommonVariantWithIntegerSelectorFieldClass
+    CommonVariantWithSpecificIntegerSelectorFieldClass
     appendOption(const std::optional<std::string>& name, const FieldClass fc,
                  const typename Option::RangeSet ranges) const
     {
@@ -1738,18 +1748,21 @@ public:
     }
 };
 
-using VariantWithUnsignedIntegerSelectorFieldClass = CommonVariantWithIntegerSelectorFieldClass<
-    bt_field_class, ConstVariantWithUnsignedIntegerSelectorFieldClassOption>;
+using VariantWithUnsignedIntegerSelectorFieldClass =
+    CommonVariantWithSpecificIntegerSelectorFieldClass<
+        bt_field_class, ConstVariantWithUnsignedIntegerSelectorFieldClassOption>;
 
 using ConstVariantWithUnsignedIntegerSelectorFieldClass =
-    CommonVariantWithIntegerSelectorFieldClass<
+    CommonVariantWithSpecificIntegerSelectorFieldClass<
         const bt_field_class, ConstVariantWithUnsignedIntegerSelectorFieldClassOption>;
 
-using VariantWithSignedIntegerSelectorFieldClass = CommonVariantWithIntegerSelectorFieldClass<
-    bt_field_class, ConstVariantWithSignedIntegerSelectorFieldClassOption>;
+using VariantWithSignedIntegerSelectorFieldClass =
+    CommonVariantWithSpecificIntegerSelectorFieldClass<
+        bt_field_class, ConstVariantWithSignedIntegerSelectorFieldClassOption>;
 
-using ConstVariantWithSignedIntegerSelectorFieldClass = CommonVariantWithIntegerSelectorFieldClass<
-    const bt_field_class, ConstVariantWithSignedIntegerSelectorFieldClassOption>;
+using ConstVariantWithSignedIntegerSelectorFieldClass =
+    CommonVariantWithSpecificIntegerSelectorFieldClass<
+        const bt_field_class, ConstVariantWithSignedIntegerSelectorFieldClassOption>;
 
 } /* namespace bt2 */
 
