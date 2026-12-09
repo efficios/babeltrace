@@ -37,6 +37,16 @@ select = [
     "UP034",
     # unnecessary quotes in type annotations
     "UP037",
+    # flake8-implicit-str-concat (implicit string concatenation)
+    "ISC",
+    # flake8-debugger (debugger calls and imports)
+    "T10",
+    # flake8-executable (shebang and executable bit)
+    "EXE",
+    # Pylint errors
+    "PLE",
+    # flake8-logging (`logging` module misuses)
+    "LOG",
 ]
 # E501: line too long
 ignore = ["E501"]
