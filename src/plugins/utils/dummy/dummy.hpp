@@ -17,6 +17,8 @@ class Comp final : public bt2::UserSinkComponent<Comp>
     friend UserComponent;
 
 public:
+    static constexpr auto description = "Consume messages and discard them.";
+    static constexpr auto help = "See the babeltrace2-sink.utils.dummy(7) manual page.";
     static constexpr auto maxSupportedMipVersion = 1;
 
     explicit Comp(bt2::SelfSinkComponent selfComp, bt2::ConstMapValue params);

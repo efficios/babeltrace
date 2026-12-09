@@ -47,6 +47,9 @@ class Comp final : public bt2::UserFilterComponent<Comp, MsgIter>
     friend UserComponent;
 
 public:
+    static constexpr auto description =
+        "Discard messages that occur outside a specific time range.";
+    static constexpr auto help = "See the babeltrace2-filter.utils.trimmer(7) manual page.";
     static constexpr auto maxSupportedMipVersion = 1;
 
     explicit Comp(bt2::SelfFilterComponent selfComp, bt2::ConstMapValue params);

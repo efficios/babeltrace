@@ -26,25 +26,12 @@ BT_PLUGIN_VERSION(2, 1, 0, NULL);
 
 /* sink.utils.dummy */
 BT_CPP_PLUGIN_SINK_COMPONENT_CLASS(dummy, bt2dummy::Comp);
-BT_PLUGIN_SINK_COMPONENT_CLASS_DESCRIPTION(dummy, "Consume messages and discard them.");
-BT_PLUGIN_SINK_COMPONENT_CLASS_HELP(dummy, "See the babeltrace2-sink.utils.dummy(7) manual page.");
 
 /* sink.utils.counter */
 BT_CPP_PLUGIN_SINK_COMPONENT_CLASS(counter, bt2counter::Counter);
-BT_PLUGIN_SINK_COMPONENT_CLASS_DESCRIPTION(counter, "Count messages and print the statistics.");
-BT_PLUGIN_SINK_COMPONENT_CLASS_HELP(counter,
-                                    "See the babeltrace2-sink.utils.counter(7) manual page.");
 
 /* flt.utils.trimmer */
 BT_CPP_PLUGIN_FILTER_COMPONENT_CLASS(trimmer, bt2trimmer::Comp);
-BT_PLUGIN_FILTER_COMPONENT_CLASS_DESCRIPTION(
-    trimmer, "Discard messages that occur outside a specific time range.");
-BT_PLUGIN_FILTER_COMPONENT_CLASS_HELP(trimmer,
-                                      "See the babeltrace2-filter.utils.trimmer(7) manual page.");
 
 /* flt.utils.muxer */
 BT_CPP_PLUGIN_FILTER_COMPONENT_CLASS(muxer, bt2mux::Comp);
-BT_PLUGIN_FILTER_COMPONENT_CLASS_DESCRIPTION(
-    muxer, "Sort messages from multiple input ports to a single output port by time.");
-BT_PLUGIN_FILTER_COMPONENT_CLASS_HELP(muxer,
-                                      "See the babeltrace2-filter.utils.muxer(7) manual page.");

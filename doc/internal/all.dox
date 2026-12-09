@@ -1237,6 +1237,10 @@ To develop a pure C++ plugin:
    BT_CPP_PLUGIN_FILTER_COMPONENT_CLASS_WITH_ID(), or
    BT_CPP_PLUGIN_SINK_COMPONENT_CLASS_WITH_ID() macros.
 
+   Those macros also set the description and the help text of the
+   component class from the static \c description and \c help members
+   of your C++ component class.
+
    Internally, those macros expand to public libbabeltrace2 plugin
    development macros, using internal component and message iterator
    class bridges to set callbacks which forward to your own methods.

@@ -17,6 +17,10 @@
     BT_PLUGIN_SOURCE_COMPONENT_CLASS_WITH_ID(                                                      \
         _pluginId, _componentClassId, _name,                                                       \
         bt2::internal::MsgIterClsBridge<_userComponentClass::MessageIterator>::next);              \
+    BT_PLUGIN_SOURCE_COMPONENT_CLASS_DESCRIPTION_WITH_ID(_pluginId, _componentClassId,             \
+                                                         _userComponentClass::description);        \
+    BT_PLUGIN_SOURCE_COMPONENT_CLASS_HELP_WITH_ID(_pluginId, _componentClassId,                    \
+                                                  _userComponentClass::help);                      \
     BT_PLUGIN_SOURCE_COMPONENT_CLASS_INITIALIZE_METHOD_WITH_ID(                                    \
         _pluginId, _componentClassId, bt2::internal::SrcCompClsBridge<_userComponentClass>::init); \
     BT_PLUGIN_SOURCE_COMPONENT_CLASS_FINALIZE_METHOD_WITH_ID(                                      \
@@ -52,6 +56,10 @@
     BT_PLUGIN_FILTER_COMPONENT_CLASS_WITH_ID(                                                      \
         _pluginId, _componentClassId, _name,                                                       \
         bt2::internal::MsgIterClsBridge<_userComponentClass::MessageIterator>::next);              \
+    BT_PLUGIN_FILTER_COMPONENT_CLASS_DESCRIPTION_WITH_ID(_pluginId, _componentClassId,             \
+                                                         _userComponentClass::description);        \
+    BT_PLUGIN_FILTER_COMPONENT_CLASS_HELP_WITH_ID(_pluginId, _componentClassId,                    \
+                                                  _userComponentClass::help);                      \
     BT_PLUGIN_FILTER_COMPONENT_CLASS_INITIALIZE_METHOD_WITH_ID(                                    \
         _pluginId, _componentClassId, bt2::internal::FltCompClsBridge<_userComponentClass>::init); \
     BT_PLUGIN_FILTER_COMPONENT_CLASS_FINALIZE_METHOD_WITH_ID(                                      \
@@ -90,6 +98,10 @@
     BT_PLUGIN_SINK_COMPONENT_CLASS_WITH_ID(                                                        \
         _pluginId, _componentClassId, _name,                                                       \
         bt2::internal::SinkCompClsBridge<_userComponentClass>::consume);                           \
+    BT_PLUGIN_SINK_COMPONENT_CLASS_DESCRIPTION_WITH_ID(_pluginId, _componentClassId,               \
+                                                       _userComponentClass::description);          \
+    BT_PLUGIN_SINK_COMPONENT_CLASS_HELP_WITH_ID(_pluginId, _componentClassId,                      \
+                                                _userComponentClass::help);                        \
     BT_PLUGIN_SINK_COMPONENT_CLASS_INITIALIZE_METHOD_WITH_ID(                                      \
         _pluginId, _componentClassId,                                                              \
         bt2::internal::SinkCompClsBridge<_userComponentClass>::init);                              \

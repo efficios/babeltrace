@@ -20,6 +20,8 @@ class Counter final : public bt2::UserSinkComponent<Counter>
     friend UserComponent;
 
 public:
+    static constexpr auto description = "Count messages and print the statistics.";
+    static constexpr auto help = "See the babeltrace2-sink.utils.counter(7) manual page.";
     static constexpr auto maxSupportedMipVersion = 1;
 
     explicit Counter(bt2::SelfSinkComponent selfComp, bt2::ConstMapValue params);

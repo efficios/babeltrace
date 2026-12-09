@@ -20,6 +20,9 @@ class Comp final : public bt2::UserFilterComponent<Comp, MsgIter>
     friend UserComponent;
 
 public:
+    static constexpr auto description =
+        "Sort messages from multiple input ports to a single output port by time.";
+    static constexpr auto help = "See the babeltrace2-filter.utils.muxer(7) manual page.";
     static constexpr auto maxSupportedMipVersion = 1;
 
     explicit Comp(bt2::SelfFilterComponent selfComp, bt2::ConstMapValue params);
