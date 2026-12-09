@@ -40,20 +40,18 @@ public:
                                 bt2::SelfMessageIteratorConfiguration,
                                 const bt2::SelfComponentOutputPort port)
         : UserMessageIterator {self, "RUN-IN-SRC-MSG-ITER"},
-          _mRunIn {&port.data<RunIn>()},
-          _mSelf {self}
+          _mRunIn {&port.data<RunIn>()}
     {
         _mRunIn->onMsgIterInit(self);
     }
 
     void _next(bt2::ConstMessageArray& msgs)
     {
-        _mRunIn->onMsgIterNext(_mSelf, msgs);
+        _mRunIn->onMsgIterNext(this->_selfMessageIterator(), msgs);
     }
 
 private:
     RunIn *_mRunIn;
-    bt2::SelfMessageIterator _mSelf;
 };
 
 class RunInSource final :

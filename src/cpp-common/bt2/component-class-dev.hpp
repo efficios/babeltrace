@@ -970,6 +970,18 @@ protected:
 
     /*!
     @brief
+        Corresponding self message iterator wrapper.
+
+    @returns
+        Corresponding self message iterator wrapper.
+    */
+    SelfMessageIterator _selfMessageIterator() noexcept
+    {
+        return _mSelfMsgIter;
+    }
+
+    /*!
+    @brief
         Output port.
 
     @returns

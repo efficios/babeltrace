@@ -1112,6 +1112,9 @@ expect a C++ message iterator class:
    bt2::UserMessageIterator::_createMessageIterator() and
    bt2::UserMessageIterator::_createEventMessage().
 
+   The wrapped self message iterator pointer is always available with
+   bt2::UserMessageIterator::_selfMessageIterator().
+
    A dedicated logger is available as
    bt2::UserMessageIterator::_mLogger. Having it named \c _mLogger means
    you can use the <code>BT_CPPLOG*()</code> macros within your
