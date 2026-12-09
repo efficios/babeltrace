@@ -180,11 +180,11 @@ class TestUInt(_TestInt):
 
 # Subclass must satisfy the requirements of `_TestInt` and define:
 #
-# mapping_type() fixture:
-#     Returns the mapping type for test_getitem() assertion.
+# `_MAPPING_TYPE` class attribute:
+#     The mapping type for test_getitem() assertion.
 #
-# range_set_const_type() fixture:
-#     Returns the range set const type for test_getitem() assertion.
+# `_RANGE_SET_CONST_TYPE` class attribute:
+#     The range set const type for test_getitem() assertion.
 #
 # find_by_value() fixture:
 #     Returns the value to use in test_find_by_value().
@@ -201,6 +201,9 @@ class TestUInt(_TestInt):
 # invalid_ranges() fixture:
 #     Returns an invalid range set (wrong signedness).
 class _TestEnum(_TestInt):
+    _MAPPING_TYPE: type
+    _RANGE_SET_CONST_TYPE: type
+
     def test_create_from_invalid_type(self, create_fc_func):
         with pytest.raises(TypeError):
             create_fc_func("coucou")
@@ -264,17 +267,15 @@ class _TestEnum(_TestInt):
         fc.add_mapping("c", ranges_3)
         assert len(fc) == 3
 
-    def test_getitem(
-        self, fc, ranges_1, ranges_2, ranges_3, mapping_type, range_set_const_type
-    ):
+    def test_getitem(self, fc, ranges_1, ranges_2, ranges_3):
         fc.add_mapping("a", ranges_1)
         fc.add_mapping("b", ranges_2)
         fc.add_mapping("c", ranges_3)
         mapping = fc["a"]
         assert mapping.label == "a"
         assert mapping.ranges == ranges_1
-        assert type(mapping) is mapping_type
-        assert type(mapping.ranges) is range_set_const_type
+        assert type(mapping) is self._MAPPING_TYPE
+        assert type(mapping.ranges) is self._RANGE_SET_CONST_TYPE
 
     def test_getitem_nonexistent(self, fc):
         with pytest.raises(KeyError):
@@ -301,13 +302,8 @@ class _TestEnum(_TestInt):
 
 
 class TestUnsignedEnum(_TestEnum):
-    @btu.class_fixture
-    def mapping_type(cls):
-        return bt2.UnsignedEnumerationFieldClassMappingConst
-
-    @btu.class_fixture
-    def range_set_const_type(cls):
-        return bt2.UnsignedIntegerRangeSetConst
+    _MAPPING_TYPE = bt2.UnsignedEnumerationFieldClassMappingConst
+    _RANGE_SET_CONST_TYPE = bt2.UnsignedIntegerRangeSetConst
 
     @btu.class_fixture
     def find_by_value(cls):
@@ -342,13 +338,8 @@ class TestUnsignedEnum(_TestEnum):
 
 
 class TestSignedEnum(_TestEnum):
-    @btu.class_fixture
-    def mapping_type(cls):
-        return bt2.SignedEnumerationFieldClassMappingConst
-
-    @btu.class_fixture
-    def range_set_const_type(cls):
-        return bt2.SignedIntegerRangeSetConst
+    _MAPPING_TYPE = bt2.SignedEnumerationFieldClassMappingConst
+    _RANGE_SET_CONST_TYPE = bt2.SignedIntegerRangeSetConst
 
     @btu.class_fixture
     def find_by_value(cls):

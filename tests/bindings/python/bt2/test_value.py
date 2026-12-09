@@ -3,6 +3,7 @@
 
 import copy
 import math
+import typing
 import operator
 import collections
 from functools import partial
@@ -491,40 +492,44 @@ class TestBool(_TestNumeric):
 
 # Base class for integer value test cases.
 #
-# Subclass must satisfy the requirements of `_TestNumeric` define the
-# val_cls() fixture which returns the integer value class to test
+# Subclass must satisfy the requirements of `_TestNumeric` and define the
+# `_VAL_CLS` class attribute, the integer value class to test
 # (`bt2.UnsignedIntegerValue` or `bt2.SignedIntegerValue`).
 class _TestInt(_TestNumeric):
+    _VAL_CLS: typing.Union[
+        typing.Type[bt2.UnsignedIntegerValue], typing.Type[bt2.SignedIntegerValue]
+    ]
+
     @btu.class_fixture
     def raw_val(cls):
         return 23
 
     @pytest.fixture
-    def val(self, val_cls, raw_val):
-        return val_cls(raw_val)
+    def val(self, raw_val):
+        return self._VAL_CLS(raw_val)
 
-    def test_create_def(self, val_cls):
-        assert val_cls() == 0
+    def test_create_def(self):
+        assert self._VAL_CLS() == 0
 
     def test_create_pos(self, val, raw_val):
         assert val == raw_val
 
-    def test_create_from_int_val(self, val_cls, val, raw_val):
-        assert val_cls(val) == raw_val
+    def test_create_from_int_val(self, val, raw_val):
+        assert self._VAL_CLS(val) == raw_val
 
-    def test_create_from_false(self, val_cls):
-        assert not val_cls(False)
+    def test_create_from_false(self):
+        assert not self._VAL_CLS(False)
 
-    def test_create_from_true(self, val_cls):
-        assert val_cls(True)
+    def test_create_from_true(self):
+        assert self._VAL_CLS(True)
 
-    def test_create_from_unknown(self, val_cls):
+    def test_create_from_unknown(self):
         with pytest.raises(TypeError, match="expecting an integral number object"):
-            val_cls(object())
+            self._VAL_CLS(object())
 
-    def test_create_from_array_val(self, val_cls):
+    def test_create_from_array_val(self):
         with pytest.raises(TypeError, match="expecting an integral number object"):
-            val_cls(bt2.ArrayValue())
+            self._VAL_CLS(bt2.ArrayValue())
 
     @pytest.mark.parametrize(
         ["assign_val", "expected"],
@@ -541,50 +546,46 @@ class _TestInt(_TestNumeric):
 
 
 class TestUInt(_TestInt):
-    @btu.class_fixture
-    def val_cls(cls):
-        return bt2.UnsignedIntegerValue
+    _VAL_CLS = bt2.UnsignedIntegerValue
 
-    def test_create_pos_too_big(self, val_cls):
+    def test_create_pos_too_big(self):
         with pytest.raises(
             ValueError, match="expecting an unsigned 64-bit integral value"
         ):
-            val_cls(2**64)
+            self._VAL_CLS(2**64)
 
-    def test_create_neg(self, val_cls):
+    def test_create_neg(self):
         with pytest.raises(
             ValueError, match="expecting an unsigned 64-bit integral value"
         ):
-            val_cls(-1)
+            self._VAL_CLS(-1)
 
 
 class TestSInt(_TestInt):
-    @btu.class_fixture
-    def val_cls(cls):
-        return bt2.SignedIntegerValue
+    _VAL_CLS = bt2.SignedIntegerValue
 
     @pytest.fixture
     def neg_raw_val(self):
         return -52
 
     @pytest.fixture
-    def neg_val(self, val_cls, neg_raw_val):
-        return val_cls(neg_raw_val)
+    def neg_val(self, neg_raw_val):
+        return self._VAL_CLS(neg_raw_val)
 
     def test_create_neg(self, neg_val, neg_raw_val):
         assert neg_val == neg_raw_val
 
-    def test_create_pos_too_big(self, val_cls):
+    def test_create_pos_too_big(self):
         with pytest.raises(
             ValueError, match="expecting a signed 64-bit integral value"
         ):
-            val_cls(2**63)
+            self._VAL_CLS(2**63)
 
-    def test_create_neg_too_big(self, val_cls):
+    def test_create_neg_too_big(self):
         with pytest.raises(
             ValueError, match="expecting a signed 64-bit integral value"
         ):
-            val_cls(-(2**63) - 1)
+            self._VAL_CLS(-(2**63) - 1)
 
     def test_assign_neg_int(self, val):
         val.value = -13
