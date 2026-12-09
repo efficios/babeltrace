@@ -35,7 +35,7 @@ class Base:
             # test can check that we received the exact object it passed.
             what = id(obj) if obj is not None else None
         else:
-            assert False
+            raise AssertionError(f"unexpected `what` parameter: `{params['what']}`")
 
         print(f"{comp_cls_name}: {what}")
 

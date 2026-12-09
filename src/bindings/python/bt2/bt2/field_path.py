@@ -70,4 +70,4 @@ class FieldPathConst(bt2_object._SharedObject, typing.Iterable[FieldPathItem]):
             elif item_type == native_bt.FIELD_PATH_ITEM_TYPE_CURRENT_OPTION_CONTENT:
                 yield CurrentOptionContentFieldPathItem._create()
             else:
-                assert False
+                raise AssertionError(f"unexpected field path item type: {item_type}")

@@ -47,6 +47,8 @@ select = [
     "PLE",
     # flake8-logging (`logging` module misuses)
     "LOG",
+    # `assert False`
+    "B011",
 ]
 # E501: line too long
 ignore = ["E501"]

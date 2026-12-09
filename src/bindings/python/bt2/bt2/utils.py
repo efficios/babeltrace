@@ -203,7 +203,7 @@ def _handle_func_status(status, msg=None):
         else:
             raise UnknownObject(msg)
     else:
-        assert False
+        raise AssertionError(f"unexpected function status: {status}")
 
 
 class ListenerHandle(bt2_object._NoPublicInit):
