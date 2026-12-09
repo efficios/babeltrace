@@ -1448,13 +1448,6 @@ public:
     {
     }
 
-    template <typename OtherLibObjT>
-    ConstVariantWithIntegerSelectorFieldClassOption(
-        const ConstVariantWithIntegerSelectorFieldClassOption<OtherLibObjT> fc) noexcept
-        : BorrowedObject<LibObjT> {fc}
-    {
-    }
-
     ConstVariantFieldClassOption asBaseOption() const noexcept
     {
         if constexpr (_isUnsigned) {
