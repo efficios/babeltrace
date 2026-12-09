@@ -72,6 +72,29 @@ class CommonOptionField;
 template <typename LibObjT>
 class CommonVariantField;
 
+/*
+ * Wraps a field of any type.
+ *
+ * Template for:
+ *
+ * • `Field`
+ * • `ConstField`
+ *
+ * Base of:
+ *
+ * • `CommonBoolField`
+ * • `CommonBitArrayField`
+ * • `CommonUnsignedIntegerField`
+ * • `CommonSignedIntegerField`
+ * • `CommonSinglePrecisionRealField`
+ * • `CommonDoublePrecisionRealField`
+ * • `CommonStringField`
+ * • `CommonBlobField`
+ * • `CommonStructureField`
+ * • `CommonArrayField`
+ * • `CommonOptionField`
+ * • `CommonVariantField`
+ */
 template <typename LibObjT>
 class CommonField : public BorrowedObject<LibObjT>
 {
@@ -83,6 +106,9 @@ public:
     {
     }
 
+    /*
+     * Builds a `ConstField` from a `Field`.
+     */
     template <typename OtherLibObjT>
     CommonField(const CommonField<OtherLibObjT> val) noexcept
         : BorrowedObject<LibObjT> {val}
@@ -275,6 +301,15 @@ public:
 using Field = CommonField<bt_field>;
 using ConstField = CommonField<const bt_field>;
 
+/*
+ * Wraps a field of which the class is of type
+ * `BT_FIELD_CLASS_TYPE_BOOL`.
+ *
+ * Template for:
+ *
+ * • `BoolField`
+ * • `ConstBoolField`
+ */
 template <typename LibObjT>
 class CommonBoolField final : public CommonField<LibObjT>
 {
@@ -287,6 +322,9 @@ public:
         BT_ASSERT_DBG(this->isBool());
     }
 
+    /*
+     * Builds a `ConstBoolField` from a `BoolField`.
+     */
     template <typename OtherLibObjT>
     CommonBoolField(const CommonBoolField<OtherLibObjT> val) noexcept
         : CommonField<LibObjT> {val}
@@ -340,6 +378,15 @@ private:
     std::uint64_t _mLen;
 };
 
+/*
+ * Wraps a field of which the class is of type
+ * `BT_FIELD_CLASS_TYPE_BIT_ARRAY`.
+ *
+ * Template for:
+ *
+ * • `BitArrayField`
+ * • `ConstBitArrayField`
+ */
 template <typename LibObjT>
 class CommonBitArrayField final : public CommonField<LibObjT>
 {
@@ -352,6 +399,9 @@ public:
         BT_ASSERT_DBG(this->isBitArray());
     }
 
+    /*
+     * Builds a `ConstBitArrayField` from a `BitArrayField`.
+     */
     template <typename OtherLibObjT>
     CommonBitArrayField(const CommonBitArrayField<OtherLibObjT> val) noexcept
         : CommonField<LibObjT> {val}
@@ -399,6 +449,17 @@ public:
 using BitArrayField = CommonBitArrayField<bt_field>;
 using ConstBitArrayField = CommonBitArrayField<const bt_field>;
 
+/*
+ * Wraps a field of which the class is of type
+ * `BT_FIELD_CLASS_TYPE_UNSIGNED_INTEGER`.
+ *
+ * Template for:
+ *
+ * • `UnsignedIntegerField`
+ * • `ConstUnsignedIntegerField`
+ *
+ * Base of `CommonUnsignedEnumerationField`.
+ */
 template <typename LibObjT>
 class CommonUnsignedIntegerField : public CommonField<LibObjT>
 {
@@ -412,6 +473,10 @@ public:
         BT_ASSERT_DBG(this->isUnsignedInteger());
     }
 
+    /*
+     * Builds a `ConstUnsignedIntegerField` from an
+     * `UnsignedIntegerField`.
+     */
     template <typename OtherLibObjT>
     CommonUnsignedIntegerField(const CommonUnsignedIntegerField<OtherLibObjT> val) noexcept
         : CommonField<LibObjT> {val}
@@ -446,6 +511,17 @@ public:
 using UnsignedIntegerField = CommonUnsignedIntegerField<bt_field>;
 using ConstUnsignedIntegerField = CommonUnsignedIntegerField<const bt_field>;
 
+/*
+ * Wraps a field of which the class is of type
+ * `BT_FIELD_CLASS_TYPE_SIGNED_INTEGER`.
+ *
+ * Template for:
+ *
+ * • `SignedIntegerField`
+ * • `ConstSignedIntegerField`
+ *
+ * Base of `CommonSignedEnumerationField`.
+ */
 template <typename LibObjT>
 class CommonSignedIntegerField : public CommonField<LibObjT>
 {
@@ -459,6 +535,9 @@ public:
         BT_ASSERT_DBG(this->isSignedInteger());
     }
 
+    /*
+     * Builds a `ConstSignedIntegerField` from a `SignedIntegerField`.
+     */
     template <typename OtherLibObjT>
     CommonSignedIntegerField(const CommonSignedIntegerField<OtherLibObjT> val) noexcept
         : CommonField<LibObjT> {val}
@@ -493,6 +572,15 @@ public:
 using SignedIntegerField = CommonSignedIntegerField<bt_field>;
 using ConstSignedIntegerField = CommonSignedIntegerField<const bt_field>;
 
+/*
+ * Wraps a field of which the class is of type
+ * `BT_FIELD_CLASS_TYPE_UNSIGNED_ENUMERATION`.
+ *
+ * Template for:
+ *
+ * • `UnsignedEnumerationField`
+ * • `ConstUnsignedEnumerationField`
+ */
 template <typename LibObjT>
 class CommonUnsignedEnumerationField final : public CommonUnsignedIntegerField<LibObjT>
 {
@@ -506,6 +594,10 @@ public:
         BT_ASSERT_DBG(this->isUnsignedEnumeration());
     }
 
+    /*
+     * Builds a `ConstUnsignedEnumerationField` from an
+     * `UnsignedEnumerationField`.
+     */
     template <typename OtherLibObjT>
     CommonUnsignedEnumerationField(const CommonUnsignedEnumerationField<OtherLibObjT> val) noexcept
         : CommonUnsignedIntegerField<LibObjT> {val}
@@ -535,6 +627,15 @@ public:
 using UnsignedEnumerationField = CommonUnsignedEnumerationField<bt_field>;
 using ConstUnsignedEnumerationField = CommonUnsignedEnumerationField<const bt_field>;
 
+/*
+ * Wraps a field of which the class is of type
+ * `BT_FIELD_CLASS_TYPE_SIGNED_ENUMERATION`.
+ *
+ * Template for:
+ *
+ * • `SignedEnumerationField`
+ * • `ConstSignedEnumerationField`
+ */
 template <typename LibObjT>
 class CommonSignedEnumerationField final : public CommonSignedIntegerField<LibObjT>
 {
@@ -548,6 +649,10 @@ public:
         BT_ASSERT_DBG(this->isSignedEnumeration());
     }
 
+    /*
+     * Builds a `ConstSignedEnumerationField` from a
+     * `SignedEnumerationField`.
+     */
     template <typename OtherLibObjT>
     CommonSignedEnumerationField(const CommonSignedEnumerationField<OtherLibObjT> val) noexcept
         : CommonSignedIntegerField<LibObjT> {val}
@@ -577,6 +682,15 @@ public:
 using SignedEnumerationField = CommonSignedEnumerationField<bt_field>;
 using ConstSignedEnumerationField = CommonSignedEnumerationField<const bt_field>;
 
+/*
+ * Wraps a field of which the class is of type
+ * `BT_FIELD_CLASS_TYPE_SINGLE_PRECISION_REAL`.
+ *
+ * Template for:
+ *
+ * • `SinglePrecisionRealField`
+ * • `ConstSinglePrecisionRealField`
+ */
 template <typename LibObjT>
 class CommonSinglePrecisionRealField final : public CommonField<LibObjT>
 {
@@ -589,6 +703,10 @@ public:
         BT_ASSERT_DBG(this->isSinglePrecisionReal());
     }
 
+    /*
+     * Builds a `ConstSinglePrecisionRealField` from a
+     * `SinglePrecisionRealField`.
+     */
     template <typename OtherLibObjT>
     CommonSinglePrecisionRealField(const CommonSinglePrecisionRealField<OtherLibObjT> val) noexcept
         : CommonField<LibObjT> {val}
@@ -618,6 +736,15 @@ public:
 using SinglePrecisionRealField = CommonSinglePrecisionRealField<bt_field>;
 using ConstSinglePrecisionRealField = CommonSinglePrecisionRealField<const bt_field>;
 
+/*
+ * Wraps a field of which the class is of type
+ * `BT_FIELD_CLASS_TYPE_DOUBLE_PRECISION_REAL`.
+ *
+ * Template for:
+ *
+ * • `DoublePrecisionRealField`
+ * • `ConstDoublePrecisionRealField`
+ */
 template <typename LibObjT>
 class CommonDoublePrecisionRealField final : public CommonField<LibObjT>
 {
@@ -630,6 +757,10 @@ public:
         BT_ASSERT_DBG(this->isDoublePrecisionReal());
     }
 
+    /*
+     * Builds a `ConstDoublePrecisionRealField` from a
+     * `DoublePrecisionRealField`.
+     */
     template <typename OtherLibObjT>
     CommonDoublePrecisionRealField(const CommonDoublePrecisionRealField<OtherLibObjT> val) noexcept
         : CommonField<LibObjT> {val}
@@ -659,6 +790,15 @@ public:
 using DoublePrecisionRealField = CommonDoublePrecisionRealField<bt_field>;
 using ConstDoublePrecisionRealField = CommonDoublePrecisionRealField<const bt_field>;
 
+/*
+ * Wraps a field of which the class is of type
+ * `BT_FIELD_CLASS_TYPE_STRING`.
+ *
+ * Template for:
+ *
+ * • `StringField`
+ * • `ConstStringField`
+ */
 template <typename LibObjT>
 class CommonStringField final : public CommonField<LibObjT>
 {
@@ -671,6 +811,9 @@ public:
         BT_ASSERT_DBG(this->isString());
     }
 
+    /*
+     * Builds a `ConstStringField` from a `StringField`.
+     */
     template <typename OtherLibObjT>
     CommonStringField(const CommonStringField<OtherLibObjT> val) noexcept
         : CommonField<LibObjT> {val}
@@ -738,6 +881,17 @@ public:
 using StringField = CommonStringField<bt_field>;
 using ConstStringField = CommonStringField<const bt_field>;
 
+/*
+ * Wraps a field of which the class is of type
+ * `BT_FIELD_CLASS_TYPE_BLOB`.
+ *
+ * Template for:
+ *
+ * • `BlobField`
+ * • `ConstBlobField`
+ *
+ * Base of `CommonDynamicBlobField`.
+ */
 template <typename LibObjT>
 class CommonBlobField : public CommonField<LibObjT>
 {
@@ -748,6 +902,9 @@ public:
         BT_ASSERT_DBG(this->isBlob());
     }
 
+    /*
+     * Builds a `ConstBlobField` from a `BlobField`.
+     */
     template <typename OtherLibObjT>
     CommonBlobField(const CommonBlobField<OtherLibObjT> val) noexcept
         : CommonField<LibObjT> {val}
@@ -774,6 +931,15 @@ public:
 using BlobField = CommonBlobField<bt_field>;
 using ConstBlobField = CommonBlobField<const bt_field>;
 
+/*
+ * Wraps a field of which the class is of type
+ * `BT_FIELD_CLASS_TYPE_DYNAMIC_BLOB`.
+ *
+ * Template for:
+ *
+ * • `DynamicBlobField`
+ * • `ConstDynamicBlobField`
+ */
 template <typename LibObjT>
 class CommonDynamicBlobField final : public CommonBlobField<LibObjT>
 {
@@ -784,6 +950,9 @@ public:
         BT_ASSERT_DBG(this->isDynamicBlob());
     }
 
+    /*
+     * Builds a `ConstDynamicBlobField` from a `DynamicBlobField`.
+     */
     template <typename OtherLibObjT>
     CommonDynamicBlobField(const CommonDynamicBlobField<OtherLibObjT> val) noexcept
         : CommonBlobField<LibObjT> {val}
@@ -812,6 +981,15 @@ public:
 using DynamicBlobField = CommonDynamicBlobField<bt_field>;
 using ConstDynamicBlobField = CommonDynamicBlobField<const bt_field>;
 
+/*
+ * Wraps a field of which the class is of type
+ * `BT_FIELD_CLASS_TYPE_STRUCTURE`.
+ *
+ * Template for:
+ *
+ * • `StructureField`
+ * • `ConstStructureField`
+ */
 template <typename LibObjT>
 class CommonStructureField final : public CommonField<LibObjT>
 {
@@ -824,6 +1002,9 @@ public:
         BT_ASSERT_DBG(this->isStructure());
     }
 
+    /*
+     * Builds a `ConstStructureField` from a `StructureField`.
+     */
     template <typename OtherLibObjT>
     CommonStructureField(const CommonStructureField<OtherLibObjT> val) noexcept
         : CommonField<LibObjT> {val}
@@ -865,6 +1046,17 @@ public:
 using StructureField = CommonStructureField<bt_field>;
 using ConstStructureField = CommonStructureField<const bt_field>;
 
+/*
+ * Wraps a field of which the class is of type
+ * `BT_FIELD_CLASS_TYPE_ARRAY`.
+ *
+ * Template for:
+ *
+ * • `ArrayField`
+ * • `ConstArrayField`
+ *
+ * Base of `CommonDynamicArrayField`.
+ */
 template <typename LibObjT>
 class CommonArrayField : public CommonField<LibObjT>
 {
@@ -877,6 +1069,9 @@ public:
         BT_ASSERT_DBG(this->isArray());
     }
 
+    /*
+     * Builds a `ConstArrayField` from an `ArrayField`.
+     */
     template <typename OtherLibObjT>
     CommonArrayField(const CommonArrayField<OtherLibObjT> val) noexcept
         : CommonField<LibObjT> {val}
@@ -908,6 +1103,15 @@ public:
 using ArrayField = CommonArrayField<bt_field>;
 using ConstArrayField = CommonArrayField<const bt_field>;
 
+/*
+ * Wraps a field of which the class is of type
+ * `BT_FIELD_CLASS_TYPE_DYNAMIC_ARRAY`.
+ *
+ * Template for:
+ *
+ * • `DynamicArrayField`
+ * • `ConstDynamicArrayField`
+ */
 template <typename LibObjT>
 class CommonDynamicArrayField : public CommonArrayField<LibObjT>
 {
@@ -918,6 +1122,9 @@ public:
         BT_ASSERT_DBG(this->isDynamicArray());
     }
 
+    /*
+     * Builds a `ConstDynamicArrayField` from a `DynamicArrayField`.
+     */
     template <typename OtherLibObjT>
     CommonDynamicArrayField(const CommonDynamicArrayField<OtherLibObjT> val) noexcept
         : CommonArrayField<LibObjT> {val}
@@ -946,6 +1153,15 @@ public:
 using DynamicArrayField = CommonDynamicArrayField<bt_field>;
 using ConstDynamicArrayField = CommonDynamicArrayField<const bt_field>;
 
+/*
+ * Wraps a field of which the class is of type
+ * `BT_FIELD_CLASS_TYPE_OPTION`.
+ *
+ * Template for:
+ *
+ * • `OptionField`
+ * • `ConstOptionField`
+ */
 template <typename LibObjT>
 class CommonOptionField : public CommonField<LibObjT>
 {
@@ -958,6 +1174,9 @@ public:
         BT_ASSERT_DBG(this->isOption());
     }
 
+    /*
+     * Builds a `ConstOptionField` from an `OptionField`.
+     */
     template <typename OtherLibObjT>
     CommonOptionField(const CommonOptionField<OtherLibObjT> val) noexcept
         : CommonField<LibObjT> {val}
@@ -995,6 +1214,15 @@ public:
 using OptionField = CommonOptionField<bt_field>;
 using ConstOptionField = CommonOptionField<const bt_field>;
 
+/*
+ * Wraps a field of which the class is of type
+ * `BT_FIELD_CLASS_TYPE_VARIANT`.
+ *
+ * Template for:
+ *
+ * • `VariantField`
+ * • `ConstVariantField`
+ */
 template <typename LibObjT>
 class CommonVariantField : public CommonField<LibObjT>
 {
@@ -1007,6 +1235,9 @@ public:
         BT_ASSERT_DBG(this->isVariant());
     }
 
+    /*
+     * Builds a `ConstVariantField` from a `VariantField`.
+     */
     template <typename OtherLibObjT>
     CommonVariantField(const CommonVariantField<OtherLibObjT> val) noexcept
         : CommonField<LibObjT> {val}
