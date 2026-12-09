@@ -87,9 +87,32 @@ public:
     {
     }
 
-    Class cls() const noexcept;
-    _Stream stream() const noexcept;
-    OptionalBorrowedObject<_Packet> packet() const noexcept;
+    Class cls() const noexcept
+    {
+        if constexpr (std::is_const_v<LibObjT>) {
+            return Class {bt_event_borrow_class_const(this->libObjPtr())};
+        } else {
+            return Class {bt_event_borrow_class(this->libObjPtr())};
+        }
+    }
+
+    _Stream stream() const noexcept
+    {
+        if constexpr (std::is_const_v<LibObjT>) {
+            return _Stream {bt_event_borrow_stream_const(this->libObjPtr())};
+        } else {
+            return _Stream {bt_event_borrow_stream(this->libObjPtr())};
+        }
+    }
+
+    OptionalBorrowedObject<_Packet> packet() const noexcept
+    {
+        if constexpr (std::is_const_v<LibObjT>) {
+            return bt_event_borrow_packet_const(this->libObjPtr());
+        } else {
+            return bt_event_borrow_packet(this->libObjPtr());
+        }
+    }
 
     OptionalBorrowedObject<_StructureField> payloadField() const noexcept
     {
@@ -145,7 +168,14 @@ public:
     {
     }
 
-    _Stream stream() const noexcept;
+    _Stream stream() const noexcept
+    {
+        if constexpr (std::is_const_v<LibObjT>) {
+            return _Stream {bt_packet_borrow_stream_const(this->libObjPtr())};
+        } else {
+            return _Stream {bt_packet_borrow_stream(this->libObjPtr())};
+        }
+    }
 
     OptionalBorrowedObject<_StructureField> contextField() const noexcept
     {
@@ -164,17 +194,6 @@ public:
 
 using Packet = CommonPacket<bt_packet>;
 using ConstPacket = CommonPacket<const bt_packet>;
-
-template <typename LibObjT>
-OptionalBorrowedObject<typename CommonEvent<LibObjT>::_Packet>
-CommonEvent<LibObjT>::packet() const noexcept
-{
-    if constexpr (std::is_const_v<LibObjT>) {
-        return bt_event_borrow_packet_const(this->libObjPtr());
-    } else {
-        return bt_event_borrow_packet(this->libObjPtr());
-    }
-}
 
 template <typename LibObjT>
 class CommonStream final : public BorrowedObject<LibObjT>
@@ -212,8 +231,23 @@ public:
         return Packet::Shared::createWithoutRef(libObjPtr);
     }
 
-    Class cls() const noexcept;
-    _Trace trace() const noexcept;
+    Class cls() const noexcept
+    {
+        if constexpr (std::is_const_v<LibObjT>) {
+            return Class {bt_stream_borrow_class_const(this->libObjPtr())};
+        } else {
+            return Class {bt_stream_borrow_class(this->libObjPtr())};
+        }
+    }
+
+    _Trace trace() const noexcept
+    {
+        if constexpr (std::is_const_v<LibObjT>) {
+            return _Trace {bt_stream_borrow_trace_const(this->libObjPtr())};
+        } else {
+            return _Trace {bt_stream_borrow_trace(this->libObjPtr())};
+        }
+    }
 
     std::uint64_t id() const noexcept
     {
@@ -264,26 +298,6 @@ using Stream = CommonStream<bt_stream>;
 using ConstStream = CommonStream<const bt_stream>;
 
 template <typename LibObjT>
-typename CommonEvent<LibObjT>::_Stream CommonEvent<LibObjT>::stream() const noexcept
-{
-    if constexpr (std::is_const_v<LibObjT>) {
-        return _Stream {bt_event_borrow_stream_const(this->libObjPtr())};
-    } else {
-        return _Stream {bt_event_borrow_stream(this->libObjPtr())};
-    }
-}
-
-template <typename LibObjT>
-typename CommonPacket<LibObjT>::_Stream CommonPacket<LibObjT>::stream() const noexcept
-{
-    if constexpr (std::is_const_v<LibObjT>) {
-        return _Stream {bt_packet_borrow_stream_const(this->libObjPtr())};
-    } else {
-        return _Stream {bt_packet_borrow_stream(this->libObjPtr())};
-    }
-}
-
-template <typename LibObjT>
 class CommonTrace final : public BorrowedObject<LibObjT>
 {
 private:
@@ -315,7 +329,14 @@ public:
     {
     }
 
-    Class cls() const noexcept;
+    Class cls() const noexcept
+    {
+        if constexpr (std::is_const_v<LibObjT>) {
+            return Class {bt_trace_borrow_class_const(this->libObjPtr())};
+        } else {
+            return Class {bt_trace_borrow_class(this->libObjPtr())};
+        }
+    }
 
     CommonTrace nameSpace(const bt2c::CStringView nameSpace) const
     {
@@ -482,16 +503,6 @@ public:
 using Trace = CommonTrace<bt_trace>;
 using ConstTrace = CommonTrace<const bt_trace>;
 
-template <typename LibObjT>
-typename CommonStream<LibObjT>::_Trace CommonStream<LibObjT>::trace() const noexcept
-{
-    if constexpr (std::is_const_v<LibObjT>) {
-        return _Trace {bt_stream_borrow_trace_const(this->libObjPtr())};
-    } else {
-        return _Trace {bt_stream_borrow_trace(this->libObjPtr())};
-    }
-}
-
 namespace internal {
 
 template <typename LibObjT>
@@ -553,7 +564,14 @@ public:
     {
     }
 
-    _StreamClass streamClass() const noexcept;
+    _StreamClass streamClass() const noexcept
+    {
+        if constexpr (std::is_const_v<LibObjT>) {
+            return _StreamClass {bt_event_class_borrow_stream_class_const(this->libObjPtr())};
+        } else {
+            return _StreamClass {bt_event_class_borrow_stream_class(this->libObjPtr())};
+        }
+    }
 
     std::uint64_t id() const noexcept
     {
@@ -722,16 +740,6 @@ using EventClass = CommonEventClass<bt_event_class>;
 using ConstEventClass = CommonEventClass<const bt_event_class>;
 
 template <typename LibObjT>
-typename CommonEvent<LibObjT>::Class CommonEvent<LibObjT>::cls() const noexcept
-{
-    if constexpr (std::is_const_v<LibObjT>) {
-        return Class {bt_event_borrow_class_const(this->libObjPtr())};
-    } else {
-        return Class {bt_event_borrow_class(this->libObjPtr())};
-    }
-}
-
-template <typename LibObjT>
 class CommonStreamClass final : public BorrowedObject<LibObjT>
 {
 private:
@@ -803,7 +811,14 @@ public:
         return EventClass::Shared::createWithoutRef(libObjPtr);
     }
 
-    _TraceClass traceClass() const noexcept;
+    _TraceClass traceClass() const noexcept
+    {
+        if constexpr (std::is_const_v<LibObjT>) {
+            return _TraceClass {bt_stream_class_borrow_trace_class_const(this->libObjPtr())};
+        } else {
+            return _TraceClass {bt_stream_class_borrow_trace_class(this->libObjPtr())};
+        }
+    }
 
     std::uint64_t id() const noexcept
     {
@@ -1081,27 +1096,6 @@ public:
 
 using StreamClass = CommonStreamClass<bt_stream_class>;
 using ConstStreamClass = CommonStreamClass<const bt_stream_class>;
-
-template <typename LibObjT>
-typename CommonEventClass<LibObjT>::_StreamClass
-CommonEventClass<LibObjT>::streamClass() const noexcept
-{
-    if constexpr (std::is_const_v<LibObjT>) {
-        return _StreamClass {bt_event_class_borrow_stream_class_const(this->libObjPtr())};
-    } else {
-        return _StreamClass {bt_event_class_borrow_stream_class(this->libObjPtr())};
-    }
-}
-
-template <typename LibObjT>
-typename CommonStream<LibObjT>::Class CommonStream<LibObjT>::cls() const noexcept
-{
-    if constexpr (std::is_const_v<LibObjT>) {
-        return Class {bt_stream_borrow_class_const(this->libObjPtr())};
-    } else {
-        return Class {bt_stream_borrow_class(this->libObjPtr())};
-    }
-}
 
 template <typename LibObjT>
 class CommonTraceClass final : public BorrowedObject<LibObjT>
@@ -1644,27 +1638,6 @@ private:
 
 using TraceClass = CommonTraceClass<bt_trace_class>;
 using ConstTraceClass = CommonTraceClass<const bt_trace_class>;
-
-template <typename LibObjT>
-typename CommonStreamClass<LibObjT>::_TraceClass
-CommonStreamClass<LibObjT>::traceClass() const noexcept
-{
-    if constexpr (std::is_const_v<LibObjT>) {
-        return _TraceClass {bt_stream_class_borrow_trace_class_const(this->libObjPtr())};
-    } else {
-        return _TraceClass {bt_stream_class_borrow_trace_class(this->libObjPtr())};
-    }
-}
-
-template <typename LibObjT>
-typename CommonTrace<LibObjT>::Class CommonTrace<LibObjT>::cls() const noexcept
-{
-    if constexpr (std::is_const_v<LibObjT>) {
-        return Class {bt_trace_borrow_class_const(this->libObjPtr())};
-    } else {
-        return Class {bt_trace_borrow_class(this->libObjPtr())};
-    }
-}
 
 } /* namespace bt2 */
 
