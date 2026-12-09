@@ -61,24 +61,8 @@ select = [
     "PGH004",
     # common mistakes with mock objects
     "PGH005",
-    # multiple `isinstance()` calls on the same object
-    "SIM101",
-    # nested `if` statements which can be collapsed
-    "SIM102",
-    # `if` statements which can be replaced with `bool`
-    "SIM103",
-    # `if`-`else` blocks which can be ternary operators
-    "SIM108",
-    # `for` loops which can be `any()` or `all()`
-    "SIM110",
-    # `if` branches with identical bodies
-    "SIM114",
-    # nested `with` statements which can be merged
-    "SIM117",
-    # key-existence checks against `dict.keys()`
-    "SIM118",
-    # `dict.get()` calls with `None` as the default value
-    "SIM910",
+    # flake8-simplify (code which can be simpler)
+    "SIM",
 ]
 # E501: line too long
 ignore = ["E501"]
@@ -89,7 +73,11 @@ ignore = ["E501"]
 "src/bindings/python/bt2/bt2/__init__.py" = ["F401", "E402"]
 # B018: useless expressions are expected within `pytest.raises()`
 #       contexts.
-"tests/**" = ["B018"]
+#
+# SIM201, SIM300: tests check the comparison operators of the bindings
+#                 with `not (a == b)` and with constants on the left-hand
+#                 side.
+"tests/**" = ["B018", "SIM201", "SIM300"]
 
 [tool.ruff.lint.isort]
 length-sort = true

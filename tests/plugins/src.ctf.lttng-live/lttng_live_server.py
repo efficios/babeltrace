@@ -906,7 +906,7 @@ class _LttngDataStream(_LttngStream):
         index_path = os.path.join(trace_dir, "index", f"{filename}.idx")
         self._index = _LttngDataStreamIndex(index_path, beacons_json)
         assert os.path.isfile(path)
-        self._file = open(path, "rb")
+        self._file = open(path, "rb")  # noqa: SIM115
         _logger.info(
             f'Built data stream: path="{path}", channel-name="{self._channel_name}"'
         )
