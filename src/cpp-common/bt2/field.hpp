@@ -196,22 +196,87 @@ public:
         return FieldT {this->libObjPtr()};
     }
 
-    CommonBoolField<LibObjT> asBool() const noexcept;
-    CommonBitArrayField<LibObjT> asBitArray() const noexcept;
-    CommonUnsignedIntegerField<LibObjT> asUnsignedInteger() const noexcept;
-    CommonSignedIntegerField<LibObjT> asSignedInteger() const noexcept;
-    CommonUnsignedEnumerationField<LibObjT> asUnsignedEnumeration() const noexcept;
-    CommonSignedEnumerationField<LibObjT> asSignedEnumeration() const noexcept;
-    CommonSinglePrecisionRealField<LibObjT> asSinglePrecisionReal() const noexcept;
-    CommonDoublePrecisionRealField<LibObjT> asDoublePrecisionReal() const noexcept;
-    CommonStringField<LibObjT> asString() const noexcept;
-    CommonBlobField<LibObjT> asBlob() const noexcept;
-    CommonDynamicBlobField<LibObjT> asDynamicBlob() const noexcept;
-    CommonStructureField<LibObjT> asStructure() const noexcept;
-    CommonArrayField<LibObjT> asArray() const noexcept;
-    CommonDynamicArrayField<LibObjT> asDynamicArray() const noexcept;
-    CommonOptionField<LibObjT> asOption() const noexcept;
-    CommonVariantField<LibObjT> asVariant() const noexcept;
+    CommonBoolField<LibObjT> asBool() const noexcept
+    {
+        return CommonBoolField<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonBitArrayField<LibObjT> asBitArray() const noexcept
+    {
+        return CommonBitArrayField<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonUnsignedIntegerField<LibObjT> asUnsignedInteger() const noexcept
+    {
+        return CommonUnsignedIntegerField<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonSignedIntegerField<LibObjT> asSignedInteger() const noexcept
+    {
+        return CommonSignedIntegerField<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonUnsignedEnumerationField<LibObjT> asUnsignedEnumeration() const noexcept
+    {
+        return CommonUnsignedEnumerationField<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonSignedEnumerationField<LibObjT> asSignedEnumeration() const noexcept
+    {
+        return CommonSignedEnumerationField<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonSinglePrecisionRealField<LibObjT> asSinglePrecisionReal() const noexcept
+    {
+        return CommonSinglePrecisionRealField<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonDoublePrecisionRealField<LibObjT> asDoublePrecisionReal() const noexcept
+    {
+        return CommonDoublePrecisionRealField<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonStringField<LibObjT> asString() const noexcept
+    {
+        return CommonStringField<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonBlobField<LibObjT> asBlob() const noexcept
+    {
+        BT_ASSERT_DBG(this->isBlob());
+        return CommonBlobField<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonDynamicBlobField<LibObjT> asDynamicBlob() const noexcept
+    {
+        BT_ASSERT_DBG(this->isDynamicBlob());
+        return CommonDynamicBlobField<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonStructureField<LibObjT> asStructure() const noexcept
+    {
+        return CommonStructureField<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonArrayField<LibObjT> asArray() const noexcept
+    {
+        return CommonArrayField<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonDynamicArrayField<LibObjT> asDynamicArray() const noexcept
+    {
+        return CommonDynamicArrayField<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonOptionField<LibObjT> asOption() const noexcept
+    {
+        return CommonOptionField<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonVariantField<LibObjT> asVariant() const noexcept
+    {
+        return CommonVariantField<LibObjT> {this->libObjPtr()};
+    }
 };
 
 using Field = CommonField<bt_field>;
@@ -1072,104 +1137,6 @@ public:
 
 using VariantField = CommonVariantField<bt_field>;
 using ConstVariantField = CommonVariantField<const bt_field>;
-
-template <typename LibObjT>
-CommonBoolField<LibObjT> CommonField<LibObjT>::asBool() const noexcept
-{
-    return CommonBoolField<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonBitArrayField<LibObjT> CommonField<LibObjT>::asBitArray() const noexcept
-{
-    return CommonBitArrayField<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonUnsignedIntegerField<LibObjT> CommonField<LibObjT>::asUnsignedInteger() const noexcept
-{
-    return CommonUnsignedIntegerField<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonSignedIntegerField<LibObjT> CommonField<LibObjT>::asSignedInteger() const noexcept
-{
-    return CommonSignedIntegerField<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonUnsignedEnumerationField<LibObjT> CommonField<LibObjT>::asUnsignedEnumeration() const noexcept
-{
-    return CommonUnsignedEnumerationField<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonSignedEnumerationField<LibObjT> CommonField<LibObjT>::asSignedEnumeration() const noexcept
-{
-    return CommonSignedEnumerationField<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonSinglePrecisionRealField<LibObjT> CommonField<LibObjT>::asSinglePrecisionReal() const noexcept
-{
-    return CommonSinglePrecisionRealField<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonDoublePrecisionRealField<LibObjT> CommonField<LibObjT>::asDoublePrecisionReal() const noexcept
-{
-    return CommonDoublePrecisionRealField<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonStringField<LibObjT> CommonField<LibObjT>::asString() const noexcept
-{
-    return CommonStringField<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonBlobField<LibObjT> CommonField<LibObjT>::asBlob() const noexcept
-{
-    BT_ASSERT_DBG(this->isBlob());
-    return CommonBlobField<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonDynamicBlobField<LibObjT> CommonField<LibObjT>::asDynamicBlob() const noexcept
-{
-    BT_ASSERT_DBG(this->isDynamicBlob());
-    return CommonDynamicBlobField<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonStructureField<LibObjT> CommonField<LibObjT>::asStructure() const noexcept
-{
-    return CommonStructureField<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonArrayField<LibObjT> CommonField<LibObjT>::asArray() const noexcept
-{
-    return CommonArrayField<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonDynamicArrayField<LibObjT> CommonField<LibObjT>::asDynamicArray() const noexcept
-{
-    return CommonDynamicArrayField<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonOptionField<LibObjT> CommonField<LibObjT>::asOption() const noexcept
-{
-    return CommonOptionField<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonVariantField<LibObjT> CommonField<LibObjT>::asVariant() const noexcept
-{
-    return CommonVariantField<LibObjT> {this->libObjPtr()};
-}
 
 } /* namespace bt2 */
 
