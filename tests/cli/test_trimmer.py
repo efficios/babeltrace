@@ -102,7 +102,7 @@ def test_trimmer_range(
 ):
     def fmt_time(time):
         hour, rest = time
-        text = "{:02}:{}".format(hour + hour_offset, rest)
+        text = f"{hour + hour_offset:02}:{rest}"
         return "2012-10-29 " + text if absolute else text
 
     cli_args = list(tz_args)
@@ -171,7 +171,7 @@ def test_trimmer_rfc_3339(
         hour, rest = time
         hour += hour_offset
         day = 29 + hour // 24
-        return "2012-10-{:02}T{:02}:{}{}".format(day, hour % 24, rest, offset)
+        return f"2012-10-{day:02}T{hour % 24:02}:{rest}{offset}"
 
     cli_args = list(tz_args)
 
@@ -187,10 +187,10 @@ def test_trimmer_rfc_3339(
 # Trims with RFC 3339 times with `--timerange`.
 @pytest.mark.parametrize("brackets", [False, True], ids=["no-brackets", "brackets"])
 def test_trimmer_rfc_3339_timerange(brackets):
-    arg = "2012-10-29T13:{}-04:00,2012-10-29T17:{}Z".format(_BEGIN, _END)
+    arg = f"2012-10-29T13:{_BEGIN}-04:00,2012-10-29T17:{_END}Z"
 
     if brackets:
-        arg = "[{}]".format(arg)
+        arg = f"[{arg}]"
 
     assert _trimmed_event_count(["--timerange", arg], _EST_ENV) == 7
 
@@ -356,7 +356,7 @@ def test_trimmer_ts_format_mismatch(ts_format, begin):
     )
     assert result.returncode != 0
     assert (
-        "Invalid `{}` format (`type` entry of `ts-format` parameter)".format(ts_format)
+        f"Invalid `{ts_format}` format (`type` entry of `ts-format` parameter)"
         in result.stderr
     )
 

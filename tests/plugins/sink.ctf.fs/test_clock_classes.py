@@ -28,7 +28,7 @@ class _Iter(bt2.UserMessageIterator):
 
     def _gen_msgs(self, trace, stream_clss, event_clss):
         for i, (sc, ec) in enumerate(zip(stream_clss, event_clss)):
-            stream = trace.create_stream(sc, name="stream-{}".format(i))
+            stream = trace.create_stream(sc, name=f"stream-{i}")
             yield self._create_stream_beginning_message(stream)
             yield self._create_event_message(ec, stream, default_clock_snapshot=100 + i)
             yield self._create_stream_end_message(stream)

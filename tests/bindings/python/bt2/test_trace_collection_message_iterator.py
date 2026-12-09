@@ -1022,8 +1022,8 @@ def test_ascd_log_level_in_query(
     # The component's `babeltrace.support-info` query prints the input name and
     # the effective log level on stdout, in the order the inputs are given.
     assert capsys.readouterr().out.splitlines() == [
-        "str1 {}".format(log_level_1 or bt2.LoggingLevel.NONE),
-        "str2 {}".format(log_level_2 or bt2.LoggingLevel.NONE),
+        f"str1 {log_level_1 or bt2.LoggingLevel.NONE}",
+        f"str2 {log_level_2 or bt2.LoggingLevel.NONE}",
     ]
 
 

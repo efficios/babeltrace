@@ -25,6 +25,10 @@ select = [
     "I",
     # unused `noqa` annotations
     "RUF100",
+    # `printf`-style string formatting
+    "UP031",
+    # `str.format()` calls which can be f-strings
+    "UP032",
 ]
 # E501: line too long
 ignore = ["E501"]
