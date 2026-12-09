@@ -154,14 +154,45 @@ public:
         return MessageT {this->libObjPtr()};
     }
 
-    CommonStreamBeginningMessage<LibObjT> asStreamBeginning() const noexcept;
-    CommonStreamEndMessage<LibObjT> asStreamEnd() const noexcept;
-    CommonEventMessage<LibObjT> asEvent() const noexcept;
-    CommonPacketBeginningMessage<LibObjT> asPacketBeginning() const noexcept;
-    CommonPacketEndMessage<LibObjT> asPacketEnd() const noexcept;
-    CommonDiscardedEventsMessage<LibObjT> asDiscardedEvents() const noexcept;
-    CommonDiscardedPacketsMessage<LibObjT> asDiscardedPackets() const noexcept;
-    CommonMessageIteratorInactivityMessage<LibObjT> asMessageIteratorInactivity() const noexcept;
+    CommonStreamBeginningMessage<LibObjT> asStreamBeginning() const noexcept
+    {
+        return CommonStreamBeginningMessage<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonStreamEndMessage<LibObjT> asStreamEnd() const noexcept
+    {
+        return CommonStreamEndMessage<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonEventMessage<LibObjT> asEvent() const noexcept
+    {
+        return CommonEventMessage<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonPacketBeginningMessage<LibObjT> asPacketBeginning() const noexcept
+    {
+        return CommonPacketBeginningMessage<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonPacketEndMessage<LibObjT> asPacketEnd() const noexcept
+    {
+        return CommonPacketEndMessage<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonDiscardedEventsMessage<LibObjT> asDiscardedEvents() const noexcept
+    {
+        return CommonDiscardedEventsMessage<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonDiscardedPacketsMessage<LibObjT> asDiscardedPackets() const noexcept
+    {
+        return CommonDiscardedPacketsMessage<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonMessageIteratorInactivityMessage<LibObjT> asMessageIteratorInactivity() const noexcept
+    {
+        return CommonMessageIteratorInactivityMessage<LibObjT> {this->libObjPtr()};
+    }
 };
 
 using Message = CommonMessage<bt_message>;
@@ -677,55 +708,6 @@ public:
 using MessageIteratorInactivityMessage = CommonMessageIteratorInactivityMessage<bt_message>;
 using ConstMessageIteratorInactivityMessage =
     CommonMessageIteratorInactivityMessage<const bt_message>;
-
-template <typename LibObjT>
-CommonStreamBeginningMessage<LibObjT> CommonMessage<LibObjT>::asStreamBeginning() const noexcept
-{
-    return CommonStreamBeginningMessage<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonStreamEndMessage<LibObjT> CommonMessage<LibObjT>::asStreamEnd() const noexcept
-{
-    return CommonStreamEndMessage<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonPacketBeginningMessage<LibObjT> CommonMessage<LibObjT>::asPacketBeginning() const noexcept
-{
-    return CommonPacketBeginningMessage<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonPacketEndMessage<LibObjT> CommonMessage<LibObjT>::asPacketEnd() const noexcept
-{
-    return CommonPacketEndMessage<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonEventMessage<LibObjT> CommonMessage<LibObjT>::asEvent() const noexcept
-{
-    return CommonEventMessage<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonDiscardedEventsMessage<LibObjT> CommonMessage<LibObjT>::asDiscardedEvents() const noexcept
-{
-    return CommonDiscardedEventsMessage<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonDiscardedPacketsMessage<LibObjT> CommonMessage<LibObjT>::asDiscardedPackets() const noexcept
-{
-    return CommonDiscardedPacketsMessage<LibObjT> {this->libObjPtr()};
-}
-
-template <typename LibObjT>
-CommonMessageIteratorInactivityMessage<LibObjT>
-CommonMessage<LibObjT>::asMessageIteratorInactivity() const noexcept
-{
-    return CommonMessageIteratorInactivityMessage<LibObjT> {this->libObjPtr()};
-}
 
 } /* namespace bt2 */
 
