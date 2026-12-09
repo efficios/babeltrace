@@ -1205,7 +1205,6 @@ class _LttngLiveViewerSessionStreamState:
         # to the LTTng live client in response to a "get new stream
         # infos" (`_LttngLiveViewerGetNewStreamInfosCommand`) command.
         self._announced: bool = False
-        pass
 
     @property
     def is_announced(self):

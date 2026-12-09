@@ -53,6 +53,8 @@ select = [
     "RUF043",
     # flake8-comprehensions (unnecessary comprehensions and calls)
     "C4",
+    # flake8-pie (unnecessary code and miscellaneous likely bugs)
+    "PIE",
 ]
 # E501: line too long
 ignore = ["E501"]

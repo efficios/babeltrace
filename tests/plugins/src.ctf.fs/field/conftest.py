@@ -522,7 +522,7 @@ def _make_ctf_2_metadata(payload_fc: str) -> str:
 
 
 def _make_ctf_metadata(payload_fc: str) -> str:
-    if payload_fc.startswith("{") or payload_fc.startswith('"'):
+    if payload_fc.startswith(("{", '"')):
         # CTF 2
         return _make_ctf_2_metadata(payload_fc)
     else:

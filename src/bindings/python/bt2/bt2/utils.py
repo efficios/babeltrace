@@ -17,8 +17,6 @@ class UnknownObject(Exception):
     know about.
     """
 
-    pass
-
 
 class OverflowError(bt2_error.Error, builtins.OverflowError):
     pass
