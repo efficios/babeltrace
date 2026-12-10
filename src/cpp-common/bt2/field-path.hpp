@@ -22,6 +22,8 @@
 namespace bt2 {
 
 class ConstIndexFieldPathItem;
+class ConstCurrentArrayElementFieldPathItem;
+class ConstCurrentOptionContentFieldPathItem;
 
 /* clang-format off */
 
@@ -61,6 +63,8 @@ public:
     }
 
     ConstIndexFieldPathItem asIndex() const noexcept;
+    ConstCurrentArrayElementFieldPathItem asCurrentArrayElement() const noexcept;
+    ConstCurrentOptionContentFieldPathItem asCurrentOptionContent() const noexcept;
 
 private:
     bt_field_path_item_type _libType() const noexcept
@@ -87,6 +91,38 @@ public:
 inline ConstIndexFieldPathItem ConstFieldPathItem::asIndex() const noexcept
 {
     return ConstIndexFieldPathItem {this->libObjPtr()};
+}
+
+class ConstCurrentArrayElementFieldPathItem final : public ConstFieldPathItem
+{
+public:
+    explicit ConstCurrentArrayElementFieldPathItem(const LibObjPtr libObjPtr) noexcept
+        : ConstFieldPathItem {libObjPtr}
+    {
+        BT_ASSERT_DBG(this->isCurrentArrayElement());
+    }
+};
+
+inline ConstCurrentArrayElementFieldPathItem
+ConstFieldPathItem::asCurrentArrayElement() const noexcept
+{
+    return ConstCurrentArrayElementFieldPathItem {this->libObjPtr()};
+}
+
+class ConstCurrentOptionContentFieldPathItem final : public ConstFieldPathItem
+{
+public:
+    explicit ConstCurrentOptionContentFieldPathItem(const LibObjPtr libObjPtr) noexcept
+        : ConstFieldPathItem {libObjPtr}
+    {
+        BT_ASSERT_DBG(this->isCurrentOptionContent());
+    }
+};
+
+inline ConstCurrentOptionContentFieldPathItem
+ConstFieldPathItem::asCurrentOptionContent() const noexcept
+{
+    return ConstCurrentOptionContentFieldPathItem {this->libObjPtr()};
 }
 
 /* clang-format off */
