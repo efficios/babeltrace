@@ -1410,81 +1410,58 @@ private:
      */
     void _writeField(const bt2::ConstField field, const bool writeNames)
     {
-        switch (field.cls().type()) {
-        case bt2::FieldClassType::Bool:
-            this->_withColor(_mTermCodes.numberVal, [&] {
-                this->_appendToBuf(field.asBool().value() ? "true" : "false");
+        bt2::visit(
+            field,
+            [this](const bt2::ConstBoolField boolField) {
+                this->_withColor(_mTermCodes.numberVal, [&] {
+                    this->_appendToBuf(boolField.value() ? "true" : "false");
+                });
+            },
+            [this](const bt2::ConstBitArrayField bitArrayField) {
+                this->_writeBitArrayField(bitArrayField);
+            },
+            [this](const bt2::ConstUnsignedEnumerationField enumField) {
+                this->_writeEnumField(enumField);
+            },
+            [this](const bt2::ConstSignedEnumerationField enumField) {
+                this->_writeEnumField(enumField);
+            },
+            [this](const bt2::ConstUnsignedIntegerField intField) {
+                this->_writeIntField(intField);
+            },
+            [this](const bt2::ConstSignedIntegerField intField) {
+                this->_writeIntField(intField);
+            },
+            [this](const bt2::ConstSinglePrecisionRealField realField) {
+                this->_withColor(_mTermCodes.numberVal, [&] {
+                    this->_appendFmtToBuf(FMT_COMPILE("{:g}"), realField.value());
+                });
+            },
+            [this](const bt2::ConstDoublePrecisionRealField realField) {
+                this->_withColor(_mTermCodes.numberVal, [&] {
+                    this->_appendFmtToBuf(FMT_COMPILE("{:g}"), realField.value());
+                });
+            },
+            [this](const bt2::ConstStringField strField) {
+                this->_withColor(_mTermCodes.strVal, [&] {
+                    this->_writeEscapedStr(strField.value());
+                });
+            },
+            [this, writeNames](const bt2::ConstStructureField structField) {
+                this->_writeStructField(structField, writeNames);
+            },
+            [this, writeNames](const bt2::ConstArrayField arrayField) {
+                this->_writeArrayField(arrayField, writeNames);
+            },
+            [this, writeNames](const bt2::ConstOptionField optField) {
+                this->_writeOptionField(optField, writeNames);
+            },
+            [this, writeNames](const bt2::ConstVariantField variantField) {
+                this->_writeVariantField(variantField, writeNames);
+            },
+            [this](const bt2::ConstBlobField blobField) {
+                this->_writeBlobField(blobField);
             });
-
-            break;
-
-        case bt2::FieldClassType::BitArray:
-            this->_writeBitArrayField(field);
-            break;
-
-        case bt2::FieldClassType::UnsignedInteger:
-        case bt2::FieldClassType::SignedInteger:
-            this->_writeIntField(field);
-            break;
-
-        case bt2::FieldClassType::UnsignedEnumeration:
-        case bt2::FieldClassType::SignedEnumeration:
-            this->_writeEnumField(field);
-            break;
-
-        case bt2::FieldClassType::SinglePrecisionReal:
-            this->_withColor(_mTermCodes.numberVal, [&] {
-                this->_appendFmtToBuf(FMT_COMPILE("{:g}"), field.asSinglePrecisionReal().value());
-            });
-
-            break;
-
-        case bt2::FieldClassType::DoublePrecisionReal:
-            this->_withColor(_mTermCodes.numberVal, [&] {
-                this->_appendFmtToBuf(FMT_COMPILE("{:g}"), field.asDoublePrecisionReal().value());
-            });
-
-            break;
-
-        case bt2::FieldClassType::String:
-            this->_withColor(_mTermCodes.strVal, [&] {
-                this->_writeEscapedStr(field.asString().value());
-            });
-
-            break;
-
-        case bt2::FieldClassType::Structure:
-            this->_writeStructField(field, writeNames);
-            break;
-
-        case bt2::FieldClassType::StaticArray:
-        case bt2::FieldClassType::DynamicArrayWithoutLengthField:
-        case bt2::FieldClassType::DynamicArrayWithLengthField:
-            this->_writeArrayField(field, writeNames);
-            break;
-
-        case bt2::FieldClassType::OptionWithoutSelectorField:
-        case bt2::FieldClassType::OptionWithBoolSelectorField:
-        case bt2::FieldClassType::OptionWithUnsignedIntegerSelectorField:
-        case bt2::FieldClassType::OptionWithSignedIntegerSelectorField:
-            this->_writeOptionField(field, writeNames);
-            break;
-
-        case bt2::FieldClassType::VariantWithoutSelectorField:
-        case bt2::FieldClassType::VariantWithUnsignedIntegerSelectorField:
-        case bt2::FieldClassType::VariantWithSignedIntegerSelectorField:
-            this->_writeVariantField(field, writeNames);
-            break;
-
-        case bt2::FieldClassType::StaticBlob:
-        case bt2::FieldClassType::DynamicBlobWithoutLengthField:
-        case bt2::FieldClassType::DynamicBlobWithLengthField:
-            this->_writeBlobField(field);
-            break;
-
-        default:
-            bt_common_abort();
-        }
     }
 
     /*
