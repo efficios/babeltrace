@@ -16,6 +16,7 @@
 #include <unistd.h>
 
 #include "common/assert.h"
+#include "cpp-common/bt2/visit.hpp"
 #include "cpp-common/bt2/wrap.hpp"
 #include "cpp-common/bt2c/fmt.hpp" /* IWYU pragma: keep */
 #include "cpp-common/bt2c/glib-up.hpp"
@@ -542,35 +543,39 @@ static enum lttng_live_iterator_status lttng_live_iterator_next_handle_one_quies
 static int live_get_msg_ts_ns(struct lttng_live_msg_iter *lttng_live_msg_iter,
                               bt2::ConstMessage msg, int64_t last_msg_ts_ns, int64_t *ts_ns)
 {
-    bt2::OptionalBorrowedObject<bt2::ConstClockSnapshot> clockSnapshot;
-
     BT_ASSERT_DBG(ts_ns);
 
     BT_CPPLOGD_SPEC(lttng_live_msg_iter->logger,
                     "Getting message's timestamp: iter-data-addr={}, msg-addr={}, last-msg-ts={}",
                     fmt::ptr(lttng_live_msg_iter), fmt::ptr(msg.libObjPtr()), last_msg_ts_ns);
 
-    switch (msg.type()) {
-    case bt2::MessageType::Event:
-        clockSnapshot = msg.asEvent().defaultClockSnapshot();
-        break;
-    case bt2::MessageType::PacketBeginning:
+    using OptCs = bt2::OptionalBorrowedObject<bt2::ConstClockSnapshot>;
 
-        clockSnapshot = msg.asPacketBeginning().defaultClockSnapshot();
-        break;
-    case bt2::MessageType::PacketEnd:
-        clockSnapshot = msg.asPacketEnd().defaultClockSnapshot();
-        break;
-    case bt2::MessageType::DiscardedEvents:
-        clockSnapshot = msg.asDiscardedEvents().beginningDefaultClockSnapshot();
-        break;
-    case bt2::MessageType::DiscardedPackets:
-        clockSnapshot = msg.asDiscardedPackets().beginningDefaultClockSnapshot();
-        break;
-    case bt2::MessageType::MessageIteratorInactivity:
-        clockSnapshot = msg.asMessageIteratorInactivity().clockSnapshot();
-        break;
-    default:
+    const auto clockSnapshot = bt2::visit(
+        msg,
+        [](const bt2::ConstEventMessage eventMsg) -> OptCs {
+            return eventMsg.defaultClockSnapshot();
+        },
+        [](const bt2::ConstPacketBeginningMessage packetBeginningMsg) -> OptCs {
+            return packetBeginningMsg.defaultClockSnapshot();
+        },
+        [](const bt2::ConstPacketEndMessage packetEndMsg) -> OptCs {
+            return packetEndMsg.defaultClockSnapshot();
+        },
+        [](const bt2::ConstDiscardedEventsMessage discEventsMsg) -> OptCs {
+            return discEventsMsg.beginningDefaultClockSnapshot();
+        },
+        [](const bt2::ConstDiscardedPacketsMessage discPacketsMsg) -> OptCs {
+            return discPacketsMsg.beginningDefaultClockSnapshot();
+        },
+        [](const bt2::ConstMessageIteratorInactivityMessage inactivityMsg) -> OptCs {
+            return inactivityMsg.clockSnapshot();
+        },
+        [](const bt2::ConstMessage) -> OptCs {
+            return {};
+        });
+
+    if (!clockSnapshot) {
         /* All the other messages have a higher priority */
         BT_CPPLOGD_SPEC(lttng_live_msg_iter->logger,
                         "Message has no timestamp, using the last message timestamp: "

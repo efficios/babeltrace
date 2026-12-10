@@ -10,6 +10,7 @@
 #include "common/common.h"
 #include "common/uuid.h"
 #include "cpp-common/bt2/message.hpp"
+#include "cpp-common/bt2/visit.hpp"
 
 #include "muxing.hpp"
 
@@ -320,33 +321,34 @@ namespace {
 
 bt2::OptionalBorrowedObject<bt2::ConstStream> borrowStream(const bt2::ConstMessage msg) noexcept
 {
-    switch (msg.type()) {
-    case bt2::MessageType::StreamBeginning:
-        return msg.asStreamBeginning().stream();
+    using OptStream = bt2::OptionalBorrowedObject<bt2::ConstStream>;
 
-    case bt2::MessageType::StreamEnd:
-        return msg.asStreamEnd().stream();
-
-    case bt2::MessageType::PacketBeginning:
-        return msg.asPacketBeginning().packet().stream();
-
-    case bt2::MessageType::PacketEnd:
-        return msg.asPacketEnd().packet().stream();
-
-    case bt2::MessageType::Event:
-        return msg.asEvent().event().stream();
-
-    case bt2::MessageType::DiscardedEvents:
-        return msg.asDiscardedEvents().stream();
-
-    case bt2::MessageType::DiscardedPackets:
-        return msg.asDiscardedPackets().stream();
-
-    case bt2::MessageType::MessageIteratorInactivity:
-        return {};
-    }
-
-    bt_common_abort();
+    return bt2::visit(
+        msg,
+        [](const bt2::ConstStreamBeginningMessage streamBeginningMsg) -> OptStream {
+            return streamBeginningMsg.stream();
+        },
+        [](const bt2::ConstStreamEndMessage streamEndMsg) -> OptStream {
+            return streamEndMsg.stream();
+        },
+        [](const bt2::ConstPacketBeginningMessage packetBeginningMsg) -> OptStream {
+            return packetBeginningMsg.packet().stream();
+        },
+        [](const bt2::ConstPacketEndMessage packetEndMsg) -> OptStream {
+            return packetEndMsg.packet().stream();
+        },
+        [](const bt2::ConstEventMessage eventMsg) -> OptStream {
+            return eventMsg.event().stream();
+        },
+        [](const bt2::ConstDiscardedEventsMessage discEventsMsg) -> OptStream {
+            return discEventsMsg.stream();
+        },
+        [](const bt2::ConstDiscardedPacketsMessage discPacketsMsg) -> OptStream {
+            return discPacketsMsg.stream();
+        },
+        [](const bt2::ConstMessageIteratorInactivityMessage) -> OptStream {
+            return {};
+        });
 }
 
 } /* namespace */

@@ -18,6 +18,7 @@
 #include "common/assert.h"
 #include "common/common.h"
 #include "cpp-common/bt2/clock-snapshot.hpp"
+#include "cpp-common/bt2/visit.hpp"
 #include "cpp-common/bt2c/fmt.hpp" /* IWYU pragma: keep */
 
 #include "comp.hpp"
@@ -247,83 +248,52 @@ std::optional<std::int64_t> MsgIter::_msgNsFromOrig(const bt2::ConstMessage msg)
 
     using OptClkSnapshot = bt2::OptionalBorrowedObject<bt2::ConstClockSnapshot>;
 
-    const auto clkSnapshot = std::invoke([&]() -> OptClkSnapshot {
-        switch (msg.type()) {
-        case bt2::MessageType::Event:
-        {
-            const auto eventMsg = msg.asEvent();
-
+    const auto clkSnapshot = bt2::visit(
+        msg,
+        [&validateHasClkCls](const bt2::ConstEventMessage eventMsg) -> OptClkSnapshot {
             validateHasClkCls(eventMsg.streamClassDefaultClockClass().hasObject());
             return eventMsg.defaultClockSnapshot();
-        }
-
-        case bt2::MessageType::PacketBeginning:
-        {
-            const auto packetBeginningMsg = msg.asPacketBeginning();
-
+        },
+        [](const bt2::ConstPacketBeginningMessage packetBeginningMsg) -> OptClkSnapshot {
             if (!packetBeginningMsg.packet().stream().cls().packetsHaveBeginningClockSnapshot()) {
                 return {};
             }
 
             return packetBeginningMsg.defaultClockSnapshot();
-        }
-
-        case bt2::MessageType::PacketEnd:
-        {
-            const auto packetEndMsg = msg.asPacketEnd();
-
+        },
+        [](const bt2::ConstPacketEndMessage packetEndMsg) -> OptClkSnapshot {
             if (!packetEndMsg.packet().stream().cls().packetsHaveEndClockSnapshot()) {
                 return {};
             }
 
             return packetEndMsg.defaultClockSnapshot();
-        }
-
-        case bt2::MessageType::StreamBeginning:
-        {
-            const auto streamBeginningMsg = msg.asStreamBeginning();
-
+        },
+        [&validateHasClkCls](
+            const bt2::ConstStreamBeginningMessage streamBeginningMsg) -> OptClkSnapshot {
             validateHasClkCls(streamBeginningMsg.streamClassDefaultClockClass().hasObject());
             return streamBeginningMsg.defaultClockSnapshot();
-        }
-
-        case bt2::MessageType::StreamEnd:
-        {
-            const auto streamEndMsg = msg.asStreamEnd();
-
+        },
+        [&validateHasClkCls](const bt2::ConstStreamEndMessage streamEndMsg) -> OptClkSnapshot {
             validateHasClkCls(streamEndMsg.streamClassDefaultClockClass().hasObject());
             return streamEndMsg.defaultClockSnapshot();
-        }
-
-        case bt2::MessageType::DiscardedEvents:
-        {
-            const auto discEventsMsg = msg.asDiscardedEvents();
-
+        },
+        [](const bt2::ConstDiscardedEventsMessage discEventsMsg) -> OptClkSnapshot {
             if (!discEventsMsg.stream().cls().discardedEventsHaveDefaultClockSnapshots()) {
                 return {};
             }
 
             return discEventsMsg.beginningDefaultClockSnapshot();
-        }
-
-        case bt2::MessageType::DiscardedPackets:
-        {
-            const auto discPacketsMsg = msg.asDiscardedPackets();
-
+        },
+        [](const bt2::ConstDiscardedPacketsMessage discPacketsMsg) -> OptClkSnapshot {
             if (!discPacketsMsg.stream().cls().discardedPacketsHaveDefaultClockSnapshots()) {
                 return {};
             }
 
             return discPacketsMsg.beginningDefaultClockSnapshot();
-        }
-
-        case bt2::MessageType::MessageIteratorInactivity:
-            return msg.asMessageIteratorInactivity().clockSnapshot();
-
-        default:
-            return {};
-        }
-    });
+        },
+        [](const bt2::ConstMessageIteratorInactivityMessage inactivityMsg) -> OptClkSnapshot {
+            return inactivityMsg.clockSnapshot();
+        });
 
     if (!clkSnapshot) {
         return std::nullopt;
@@ -360,26 +330,34 @@ std::uint64_t MsgIter::_endClkVal(const bt2::ConstClockClass clkCls) const
 bool MsgIter::_handleMsg(const bt2::ConstMessage msg)
 {
     /* Find the associated stream of the message */
-    const auto stream = std::invoke([msg]() -> bt2::OptionalBorrowedObject<bt2::ConstStream> {
-        switch (msg.type()) {
-        case bt2::MessageType::Event:
-            return msg.asEvent().event().stream();
-        case bt2::MessageType::PacketBeginning:
-            return msg.asPacketBeginning().packet().stream();
-        case bt2::MessageType::PacketEnd:
-            return msg.asPacketEnd().packet().stream();
-        case bt2::MessageType::DiscardedEvents:
-            return msg.asDiscardedEvents().stream();
-        case bt2::MessageType::DiscardedPackets:
-            return msg.asDiscardedPackets().stream();
-        case bt2::MessageType::StreamBeginning:
-            return msg.asStreamBeginning().stream();
-        case bt2::MessageType::StreamEnd:
-            return msg.asStreamEnd().stream();
-        default:
+    using OptStream = bt2::OptionalBorrowedObject<bt2::ConstStream>;
+
+    const auto stream = bt2::visit(
+        msg,
+        [](const bt2::ConstEventMessage eventMsg) -> OptStream {
+            return eventMsg.event().stream();
+        },
+        [](const bt2::ConstPacketBeginningMessage packetBeginningMsg) -> OptStream {
+            return packetBeginningMsg.packet().stream();
+        },
+        [](const bt2::ConstPacketEndMessage packetEndMsg) -> OptStream {
+            return packetEndMsg.packet().stream();
+        },
+        [](const bt2::ConstDiscardedEventsMessage discEventsMsg) -> OptStream {
+            return discEventsMsg.stream();
+        },
+        [](const bt2::ConstDiscardedPacketsMessage discPacketsMsg) -> OptStream {
+            return discPacketsMsg.stream();
+        },
+        [](const bt2::ConstStreamBeginningMessage streamBeginningMsg) -> OptStream {
+            return streamBeginningMsg.stream();
+        },
+        [](const bt2::ConstStreamEndMessage streamEndMsg) -> OptStream {
+            return streamEndMsg.stream();
+        },
+        [](const bt2::ConstMessageIteratorInactivityMessage) -> OptStream {
             return {};
-        }
-    });
+        });
 
     /* Retrieve the time of the message */
     const auto nsFromOrig = this->_msgNsFromOrig(msg);

@@ -9,6 +9,7 @@
 #include <glib.h>
 
 #include "cpp-common/bt2/optional-borrowed-object.hpp"
+#include "cpp-common/bt2/visit.hpp"
 #include "cpp-common/bt2c/logging.hpp"
 
 #include "upstream-msg-iter.hpp"
@@ -32,56 +33,62 @@ namespace {
  */
 bt2::OptionalBorrowedObject<bt2::ConstClockSnapshot> msgCs(const bt2::ConstMessage msg) noexcept
 {
-    switch (msg.type()) {
-    case bt2::MessageType::Event:
-        if (msg.asEvent().streamClassDefaultClockClass()) {
-            return msg.asEvent().defaultClockSnapshot();
-        }
+    using OptCs = bt2::OptionalBorrowedObject<bt2::ConstClockSnapshot>;
 
-        break;
-    case bt2::MessageType::PacketBeginning:
-        if (msg.asPacketBeginning().packet().stream().cls().packetsHaveBeginningClockSnapshot()) {
-            return msg.asPacketBeginning().defaultClockSnapshot();
-        }
+    return bt2::visit(
+        msg,
+        [](const bt2::ConstEventMessage eventMsg) -> OptCs {
+            if (eventMsg.streamClassDefaultClockClass()) {
+                return eventMsg.defaultClockSnapshot();
+            }
 
-        break;
-    case bt2::MessageType::PacketEnd:
-        if (msg.asPacketEnd().packet().stream().cls().packetsHaveEndClockSnapshot()) {
-            return msg.asPacketEnd().defaultClockSnapshot();
-        }
+            return {};
+        },
+        [](const bt2::ConstPacketBeginningMessage packetBeginningMsg) -> OptCs {
+            if (packetBeginningMsg.packet().stream().cls().packetsHaveBeginningClockSnapshot()) {
+                return packetBeginningMsg.defaultClockSnapshot();
+            }
 
-        break;
-    case bt2::MessageType::DiscardedEvents:
-        if (msg.asDiscardedEvents().stream().cls().discardedEventsHaveDefaultClockSnapshots()) {
-            return msg.asDiscardedEvents().beginningDefaultClockSnapshot();
-        }
+            return {};
+        },
+        [](const bt2::ConstPacketEndMessage packetEndMsg) -> OptCs {
+            if (packetEndMsg.packet().stream().cls().packetsHaveEndClockSnapshot()) {
+                return packetEndMsg.defaultClockSnapshot();
+            }
 
-        break;
-    case bt2::MessageType::DiscardedPackets:
-        if (msg.asDiscardedPackets().stream().cls().discardedPacketsHaveDefaultClockSnapshots()) {
-            return msg.asDiscardedPackets().beginningDefaultClockSnapshot();
-        }
+            return {};
+        },
+        [](const bt2::ConstDiscardedEventsMessage discEventsMsg) -> OptCs {
+            if (discEventsMsg.stream().cls().discardedEventsHaveDefaultClockSnapshots()) {
+                return discEventsMsg.beginningDefaultClockSnapshot();
+            }
 
-        break;
-    case bt2::MessageType::MessageIteratorInactivity:
-        return msg.asMessageIteratorInactivity().clockSnapshot();
-    case bt2::MessageType::StreamBeginning:
-        if (msg.asStreamBeginning().streamClassDefaultClockClass()) {
-            return msg.asStreamBeginning().defaultClockSnapshot();
-        }
+            return {};
+        },
+        [](const bt2::ConstDiscardedPacketsMessage discPacketsMsg) -> OptCs {
+            if (discPacketsMsg.stream().cls().discardedPacketsHaveDefaultClockSnapshots()) {
+                return discPacketsMsg.beginningDefaultClockSnapshot();
+            }
 
-        break;
-    case bt2::MessageType::StreamEnd:
-        if (msg.asStreamEnd().streamClassDefaultClockClass()) {
-            return msg.asStreamEnd().defaultClockSnapshot();
-        }
+            return {};
+        },
+        [](const bt2::ConstMessageIteratorInactivityMessage inactivityMsg) -> OptCs {
+            return inactivityMsg.clockSnapshot();
+        },
+        [](const bt2::ConstStreamBeginningMessage streamBeginningMsg) -> OptCs {
+            if (streamBeginningMsg.streamClassDefaultClockClass()) {
+                return streamBeginningMsg.defaultClockSnapshot();
+            }
 
-        break;
-    default:
-        bt_common_abort();
-    }
+            return {};
+        },
+        [](const bt2::ConstStreamEndMessage streamEndMsg) -> OptCs {
+            if (streamEndMsg.streamClassDefaultClockClass()) {
+                return streamEndMsg.defaultClockSnapshot();
+            }
 
-    return {};
+            return {};
+        });
 }
 
 } /* namespace */

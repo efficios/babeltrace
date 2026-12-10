@@ -31,6 +31,7 @@
 #include "common/assert.h"
 #include "common/common.h"
 #include "cpp-common/bt2/message.hpp"
+#include "cpp-common/bt2/visit.hpp"
 #include "cpp-common/bt2c/c-string-view.hpp"
 #include "cpp-common/bt2c/date-time.hpp"
 #include "cpp-common/bt2c/exc.hpp"
@@ -179,19 +180,25 @@ public:
         _mBuf.clear();
         _mWroteFirstItem = false;
 
-        switch (msg.type()) {
-        case bt2::MessageType::Event:
-            this->_writeEventMsg(msg.asEvent());
-            break;
-
-        case bt2::MessageType::DiscardedEvents:
-        case bt2::MessageType::DiscardedPackets:
-            this->_writeDiscardedItemsMsg(msg);
-            break;
-
-        default:
-            break;
-        }
+        bt2::visit(
+            msg,
+            [this](const bt2::ConstEventMessage eventMsg) {
+                this->_writeEventMsg(eventMsg);
+            },
+            [this](const bt2::ConstDiscardedEventsMessage discEventsMsg) {
+                this->_writeDiscardedItemsMsg(
+                    discEventsMsg,
+                    discEventsMsg.stream().cls().discardedEventsHaveDefaultClockSnapshots(),
+                    "event");
+            },
+            [this](const bt2::ConstDiscardedPacketsMessage discPacketsMsg) {
+                this->_writeDiscardedItemsMsg(
+                    discPacketsMsg,
+                    discPacketsMsg.stream().cls().discardedPacketsHaveDefaultClockSnapshots(),
+                    "packet");
+            },
+            [](const bt2::ConstMessage) {
+            });
     }
 
 private:
@@ -1686,45 +1693,24 @@ private:
     }
 
     /*
-     * Extracts the stream, clock snapshots, and count from the
-     * discarded events/packets message `msg`, and then calls
-     * _writeDiscardedItemsMsgDetails() to write the warning.
+     * Extracts the stream, clock snapshots (if `hasClkSnapshots` is
+     * true), and count from the discarded events/packets message
+     * `msg`, and then calls _writeDiscardedItemsMsgDetails() to write
+     * the warning.
      */
-    void _writeDiscardedItemsMsg(const bt2::ConstMessage msg)
+    template <typename DiscMsgT>
+    void _writeDiscardedItemsMsg(const DiscMsgT msg, const bool hasClkSnapshots,
+                                 const std::string_view elemType)
     {
-        bt2::OptionalBorrowedObject<bt2::ConstStream> stream;
         bt2::OptionalBorrowedObject<bt2::ConstClockSnapshot> beginCs;
         bt2::OptionalBorrowedObject<bt2::ConstClockSnapshot> endCs;
-        std::optional<std::uint64_t> count;
-        std::string_view elemType;
 
-        const auto extractVars = [&](const auto discMsg, const auto hasClkSnapshots,
-                                     const auto name) {
-            stream = discMsg.stream();
-            count = discMsg.count();
-            elemType = name;
-
-            if (hasClkSnapshots) {
-                beginCs = discMsg.beginningDefaultClockSnapshot();
-                endCs = discMsg.endDefaultClockSnapshot();
-            }
-        };
-
-        if (msg.isDiscardedEvents()) {
-            const auto discMsg = msg.asDiscardedEvents();
-
-            extractVars(discMsg, discMsg.stream().cls().discardedEventsHaveDefaultClockSnapshots(),
-                        "event");
-        } else {
-            BT_ASSERT(msg.isDiscardedPackets());
-            const auto discMsg = msg.asDiscardedPackets();
-
-            extractVars(discMsg, discMsg.stream().cls().discardedPacketsHaveDefaultClockSnapshots(),
-                        "packet");
+        if (hasClkSnapshots) {
+            beginCs = msg.beginningDefaultClockSnapshot();
+            endCs = msg.endDefaultClockSnapshot();
         }
 
-        BT_ASSERT(stream);
-        this->_writeDiscardedItemsMsgDetails(*stream, beginCs, endCs, count, elemType);
+        this->_writeDiscardedItemsMsgDetails(msg.stream(), beginCs, endCs, msg.count(), elemType);
     }
 
     /* Pretty-printing options */
