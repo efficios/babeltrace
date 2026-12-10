@@ -9,6 +9,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <tuple>
 
 #include <fmt/format.h> /* IWYU pragma: keep */
 
@@ -22,6 +23,7 @@
 #include "borrowed-object.hpp"
 #include "component-class.hpp"
 #include "fmt-wise-enum.hpp" /* IWYU pragma: keep */
+#include "visit.hpp"
 
 /*
  * ERROR MANAGEMENT
@@ -263,6 +265,45 @@ inline ConstMessageIteratorErrorCause ConstErrorCause::asMessageIterator() const
 {
     return ConstMessageIteratorErrorCause {this->libObjPtr()};
 }
+
+namespace internal {
+
+/*
+ * Visiting traits of the error cause hierarchy.
+ *
+ * `ConstErrorCause` is itself the final class of an error cause having
+ * an unknown actor.
+ */
+template <>
+struct VisitTraits<bt_error_cause> final
+{
+    /* clang-format off */
+    template <typename>
+    using FinalObjs = std::tuple<ConstErrorCause,
+                                 ConstComponentClassErrorCause,
+                                 ConstComponentErrorCause,
+                                 ConstMessageIteratorErrorCause>;
+    /* clang-format on */
+
+    template <typename FuncT>
+    static decltype(auto) dispatch(const ConstErrorCause cause, const FuncT& func)
+    {
+        switch (cause.actorType()) {
+        case ErrorCauseActorType::Unknown:
+            return func(cause);
+        case ErrorCauseActorType::ComponentClass:
+            return func(cause.asComponentClass());
+        case ErrorCauseActorType::Component:
+            return func(cause.asComponent());
+        case ErrorCauseActorType::MessageIterator:
+            return func(cause.asMessageIterator());
+        }
+
+        bt_common_abort();
+    }
+};
+
+} /* namespace internal */
 
 class ConstError;
 
