@@ -9,6 +9,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <tuple>
 #include <type_traits>
 
 #include <babeltrace2/babeltrace.h>
@@ -24,6 +25,7 @@
 #include "optional-borrowed-object.hpp"
 #include "shared-object.hpp"
 #include "trace-ir.hpp"
+#include "visit.hpp"
 
 namespace bt2 {
 
@@ -754,6 +756,54 @@ public:
 using MessageIteratorInactivityMessage = CommonMessageIteratorInactivityMessage<bt_message>;
 using ConstMessageIteratorInactivityMessage =
     CommonMessageIteratorInactivityMessage<const bt_message>;
+
+namespace internal {
+
+/*
+ * Visiting traits of the message hierarchy.
+ */
+template <>
+struct VisitTraits<bt_message> final
+{
+    /* clang-format off */
+    template <typename LibObjT>
+    using FinalObjs = std::tuple<CommonStreamBeginningMessage<LibObjT>,
+                                 CommonStreamEndMessage<LibObjT>,
+                                 CommonEventMessage<LibObjT>,
+                                 CommonPacketBeginningMessage<LibObjT>,
+                                 CommonPacketEndMessage<LibObjT>,
+                                 CommonDiscardedEventsMessage<LibObjT>,
+                                 CommonDiscardedPacketsMessage<LibObjT>,
+                                 CommonMessageIteratorInactivityMessage<LibObjT>>;
+    /* clang-format on */
+
+    template <typename LibObjT, typename FuncT>
+    static decltype(auto) dispatch(const CommonMessage<LibObjT> msg, const FuncT& func)
+    {
+        switch (msg.type()) {
+        case MessageType::StreamBeginning:
+            return func(msg.asStreamBeginning());
+        case MessageType::StreamEnd:
+            return func(msg.asStreamEnd());
+        case MessageType::Event:
+            return func(msg.asEvent());
+        case MessageType::PacketBeginning:
+            return func(msg.asPacketBeginning());
+        case MessageType::PacketEnd:
+            return func(msg.asPacketEnd());
+        case MessageType::DiscardedEvents:
+            return func(msg.asDiscardedEvents());
+        case MessageType::DiscardedPackets:
+            return func(msg.asDiscardedPackets());
+        case MessageType::MessageIteratorInactivity:
+            return func(msg.asMessageIteratorInactivity());
+        }
+
+        bt_common_abort();
+    }
+};
+
+} /* namespace internal */
 
 } /* namespace bt2 */
 
