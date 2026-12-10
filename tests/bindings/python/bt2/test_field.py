@@ -1463,50 +1463,54 @@ class TestStruct:
         assert expected_str_found
 
 
-class TestOpt:
+# Subclass must define:
+#
+# field() fixture:
+#     Returns an option field with a string content field class.
+#
+# const_field() fixture:
+#     Returns a const option field with a string content field class and
+#     the `_RAW_VAL` content value.
+#
+# other_field() fixture:
+#     Returns another option field with the same type as `field`.
+#
+# `_FIELD_TYPE` and `_CONST_FIELD_TYPE` class attributes:
+#     The expected (const) option field type.
+class _TestOptBase:
     _RAW_VAL = "hiboux"
+    _FIELD_TYPE: type
+    _CONST_FIELD_TYPE: type
 
-    # Static method instead of fixture because some tests need to create
-    # multiple independent field classes (a field class may only be used
-    # at one location within a trace class).
-    @staticmethod
-    def _create_fc(tc):
-        return tc.create_option_field_class_without_selector_field(
-            tc.create_string_field_class()
-        )
+    def test_type(self, field):
+        assert type(field) is self._FIELD_TYPE
 
-    @pytest.fixture
-    def fc(self, def_tc):
-        return self._create_fc(def_tc)
-
-    @pytest.fixture
-    def field(self, def_tc, fc):
-        return _create_field(def_tc, fc)
-
-    @pytest.fixture
-    def const_field(self, def_tc, fc):
-        def value_setter(f):
-            f.value = self._RAW_VAL
-
-        return utils.create_const_field(def_tc, fc, value_setter)
+    def test_const_type(self, const_field):
+        assert type(const_field) is self._CONST_FIELD_TYPE
 
     def test_val_prop(self, field):
         field.value = self._RAW_VAL
-        assert field.field == self._RAW_VAL
-        assert type(field) is bt2.OptionField
-        assert type(field.field) is bt2.StringField
         assert field.has_field
+        assert field.field == self._RAW_VAL
+        assert type(field.field) is bt2.StringField
 
     def test_const_val_prop(self, const_field):
-        assert const_field.field == self._RAW_VAL
-        assert type(const_field) is bt2.OptionFieldConst
-        assert type(const_field.field) is bt2.StringFieldConst
         assert const_field.has_field
+        assert const_field.field == self._RAW_VAL
+        assert type(const_field.field) is bt2.StringFieldConst
+
+    def test_const_set_has_field(self, const_field):
+        with pytest.raises(
+            AttributeError,
+            match=rf"can't set attribute|property 'has_field' of '{self._CONST_FIELD_TYPE.__name__}' object has no setter",
+        ):
+            const_field.has_field = False
 
     @pytest.mark.parametrize("has_field", [True, False])
     def test_has_field_prop(self, field, has_field):
         field.has_field = has_field
         assert field.has_field == has_field
+        assert bool(field) == has_field
 
     def test_bool_op_true(self, field):
         field.value = "allo"
@@ -1516,20 +1520,9 @@ class TestOpt:
         field.has_field = False
         assert not field
 
-    def test_field_prop_existing(self, field):
-        field.value = "meow"
-        assert field.field == "meow"
-
     def test_field_prop_none(self, field):
         field.has_field = False
         assert field.field is None
-
-    def test_const_field_prop(self, const_field):
-        with pytest.raises(AttributeError):
-            const_field.has_field = False
-
-        assert const_field == self._RAW_VAL
-        assert const_field.has_field
 
     def test_field_prop_existing_then_none(self, field):
         field.value = "meow"
@@ -1537,14 +1530,13 @@ class TestOpt:
         field.has_field = False
         assert field.field is None
 
-    def test_eq(self, def_tc, field):
-        other_field = _create_field(def_tc, self._create_fc(def_tc))
+    def test_eq(self, field, other_field):
         other_field.value = "walk"
         field.value = "walk"
         assert field == other_field
+        assert field == "walk"
 
-    def test_const_eq(self, def_tc, const_field):
-        other_field = _create_field(def_tc, self._create_fc(def_tc))
+    def test_const_eq(self, const_field, other_field):
         other_field.value = self._RAW_VAL
         assert const_field == other_field
         assert const_field == self._RAW_VAL
@@ -1560,6 +1552,35 @@ class TestOpt:
     def test_repr_op(self, field):
         field.value = "mireille"
         assert repr(field) == repr(field.field)
+
+
+class TestOpt(_TestOptBase):
+    _FIELD_TYPE = bt2.OptionField
+    _CONST_FIELD_TYPE = bt2.OptionFieldConst
+
+    # Static method instead of fixture because some fixtures need to
+    # create multiple independent field classes (a field class may only
+    # be used at one location within a trace class).
+    @staticmethod
+    def _create_fc(tc):
+        return tc.create_option_field_class_without_selector_field(
+            tc.create_string_field_class()
+        )
+
+    @pytest.fixture
+    def field(self, def_tc):
+        return _create_field(def_tc, self._create_fc(def_tc))
+
+    @pytest.fixture
+    def other_field(self, def_tc):
+        return _create_field(def_tc, self._create_fc(def_tc))
+
+    @pytest.fixture
+    def const_field(self, def_tc):
+        def value_setter(f):
+            f.value = self._RAW_VAL
+
+        return utils.create_const_field(def_tc, self._create_fc(def_tc), value_setter)
 
 
 # Uses MIP 0-only field class creation methods.
