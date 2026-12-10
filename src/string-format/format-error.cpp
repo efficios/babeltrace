@@ -4,6 +4,7 @@
  * Copyright EfficiOS, Inc.
  */
 
+#include "cpp-common/bt2/visit.hpp"
 #include "cpp-common/bt2c/glib-up.hpp"
 #include "string-format/format-plugin-comp-cls-name.hpp"
 
@@ -24,49 +25,32 @@ static std::string formatBtErrorCauseInt(const bt2::ConstErrorCause cause,
     const auto codes = bt_common_color_get_codes(useColors);
 
     /* Print actor name */
-    switch (cause.actorType()) {
-    case bt2::ErrorCauseActorType::Unknown:
-        fmt::format_to(std::back_inserter(str), "{}{}{}", codes.bold, cause.moduleName(),
-                       codes.reset);
-        break;
-
-    case bt2::ErrorCauseActorType::Component:
-    {
-        const auto compCause = cause.asComponent();
-
-        fmt::format_to(std::back_inserter(str), "{}{}{}: {}", codes.bold, compCause.componentName(),
-                       codes.reset,
-                       formatPluginCompClsOpt(compCause.pluginName(),
-                                              compCause.componentClassName(),
-                                              compCause.componentClassType(), useColors));
-        break;
-    }
-
-    case bt2::ErrorCauseActorType::ComponentClass:
-    {
-        const auto compClsCause = cause.asComponentClass();
-
-        str += formatPluginCompClsOpt(compClsCause.pluginName(), compClsCause.componentClassName(),
-                                      compClsCause.componentClassType(), useColors);
-        break;
-    }
-
-    case bt2::ErrorCauseActorType::MessageIterator:
-    {
-        const auto msgIterCause = cause.asMessageIterator();
-
-        fmt::format_to(std::back_inserter(str), "{}{}{} ({}{}{}): {}", codes.bold,
-                       msgIterCause.componentName(), codes.reset, codes.bold,
-                       msgIterCause.componentOutputPortName(), codes.reset,
-                       formatPluginCompClsOpt(msgIterCause.pluginName(),
-                                              msgIterCause.componentClassName(),
-                                              msgIterCause.componentClassType(), useColors));
-        break;
-    }
-
-    default:
-        bt_common_abort();
-    }
+    bt2::visit(
+        cause,
+        [&](const bt2::ConstComponentErrorCause compCause) {
+            fmt::format_to(std::back_inserter(str), "{}{}{}: {}", codes.bold,
+                           compCause.componentName(), codes.reset,
+                           formatPluginCompClsOpt(compCause.pluginName(),
+                                                  compCause.componentClassName(),
+                                                  compCause.componentClassType(), useColors));
+        },
+        [&](const bt2::ConstComponentClassErrorCause compClsCause) {
+            str +=
+                formatPluginCompClsOpt(compClsCause.pluginName(), compClsCause.componentClassName(),
+                                       compClsCause.componentClassType(), useColors);
+        },
+        [&](const bt2::ConstMessageIteratorErrorCause msgIterCause) {
+            fmt::format_to(std::back_inserter(str), "{}{}{} ({}{}{}): {}", codes.bold,
+                           msgIterCause.componentName(), codes.reset, codes.bold,
+                           msgIterCause.componentOutputPortName(), codes.reset,
+                           formatPluginCompClsOpt(msgIterCause.pluginName(),
+                                                  msgIterCause.componentClassName(),
+                                                  msgIterCause.componentClassType(), useColors));
+        },
+        [&](const bt2::ConstErrorCause unknownCause) {
+            fmt::format_to(std::back_inserter(str), "{}{}{}", codes.bold, unknownCause.moduleName(),
+                           codes.reset);
+        });
 
     /* Print file name and line number */
     fmt::format_to(std::back_inserter(str), "] ({}{}{}{}:{}{}{})\n", codes.bold,
