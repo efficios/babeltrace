@@ -1041,7 +1041,24 @@ validate_opts:
         g_string_assign(name_buf, "");
 
         if (ctx->ctf_version == 1) {
-            if (!fc->tag_is_before) {
+            if (fc->tag_is_before) {
+                /*
+                 * This component generates the selector field
+                 * class: use the option name, protected if
+                 * needed.
+                 */
+                const auto name = bt2::wrap(fc->base.ir_fc).asVariant()[i].name();
+
+                /* Variant FC option names are mandatory with MIP 0 */
+                BT_ASSERT(name);
+
+                if (must_protect_identifier(*name)) {
+                    g_string_assign(name_buf, "_");
+                    g_string_append(name_buf, *name);
+                } else {
+                    g_string_assign(name_buf, *name);
+                }
+            } else {
                 BT_ASSERT(ctx->ctf_version == 1);
                 BT_ASSERT(tgt_fc->ir_fc);
                 ret = maybe_protect_variant_option_name(fc->base.ir_fc, tgt_fc->ir_fc, i, name_buf);
