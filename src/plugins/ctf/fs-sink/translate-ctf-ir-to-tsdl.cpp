@@ -407,13 +407,13 @@ static void append_struct_field_class_members(ctf::sink::CtfIrToTsdlCtx *ctx,
                 g_string_append(ctx->tsdl, " {\n");
                 ctx->indent_level++;
 
-                for (i = 0; i < var_fc->options->len; i++) {
+                for (uint64_t opt_i = 0; opt_i < var_fc->options->len; opt_i++) {
                     struct fs_sink_ctf_named_field_class *option_named_fc =
-                        fs_sink_ctf_field_class_variant_borrow_option_by_index(var_fc, i);
+                        fs_sink_ctf_field_class_variant_borrow_option_by_index(var_fc, opt_i);
 
                     append_indent(ctx);
                     g_string_append_printf(ctx->tsdl, "\"%s\" = %" PRIu64 ",\n",
-                                           option_named_fc->name->str, i);
+                                           option_named_fc->name->str, opt_i);
                 }
 
                 append_end_block(ctx);
