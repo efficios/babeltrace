@@ -317,6 +317,7 @@ class CommonBoolField final : public CommonField<LibObjT>
 {
 public:
     using Value = bool;
+    using Class = internal::DepType<LibObjT, BoolFieldClass, ConstBoolFieldClass>;
 
     explicit CommonBoolField(LibObjT * const libObjPtr) noexcept
         : CommonField<LibObjT> {libObjPtr}
@@ -331,6 +332,11 @@ public:
     CommonBoolField(const CommonBoolField<OtherLibObjT> val) noexcept
         : CommonField<LibObjT> {val}
     {
+    }
+
+    Class cls() const noexcept
+    {
+        return Class {CommonField<LibObjT>::cls().libObjPtr()};
     }
 
     RawValueProxy<CommonBoolField> operator*() const noexcept
@@ -699,6 +705,8 @@ class CommonSinglePrecisionRealField final : public CommonField<LibObjT>
 {
 public:
     using Value = float;
+    using Class = internal::DepType<LibObjT, SinglePrecisionRealFieldClass,
+                                    ConstSinglePrecisionRealFieldClass>;
 
     explicit CommonSinglePrecisionRealField(LibObjT * const libObjPtr) noexcept
         : CommonField<LibObjT> {libObjPtr}
@@ -714,6 +722,11 @@ public:
     CommonSinglePrecisionRealField(const CommonSinglePrecisionRealField<OtherLibObjT> val) noexcept
         : CommonField<LibObjT> {val}
     {
+    }
+
+    Class cls() const noexcept
+    {
+        return Class {CommonField<LibObjT>::cls().libObjPtr()};
     }
 
     RawValueProxy<CommonSinglePrecisionRealField> operator*() const noexcept
@@ -753,6 +766,8 @@ class CommonDoublePrecisionRealField final : public CommonField<LibObjT>
 {
 public:
     using Value = double;
+    using Class = internal::DepType<LibObjT, DoublePrecisionRealFieldClass,
+                                    ConstDoublePrecisionRealFieldClass>;
 
     explicit CommonDoublePrecisionRealField(LibObjT * const libObjPtr) noexcept
         : CommonField<LibObjT> {libObjPtr}
@@ -768,6 +783,11 @@ public:
     CommonDoublePrecisionRealField(const CommonDoublePrecisionRealField<OtherLibObjT> val) noexcept
         : CommonField<LibObjT> {val}
     {
+    }
+
+    Class cls() const noexcept
+    {
+        return Class {CommonField<LibObjT>::cls().libObjPtr()};
     }
 
     RawValueProxy<CommonDoublePrecisionRealField> operator*() const noexcept
@@ -807,6 +827,7 @@ class CommonStringField final : public CommonField<LibObjT>
 {
 public:
     using Value = bt2c::CStringView;
+    using Class = internal::DepType<LibObjT, StringFieldClass, ConstStringFieldClass>;
 
     explicit CommonStringField(LibObjT * const libObjPtr) noexcept
         : CommonField<LibObjT> {libObjPtr}
@@ -821,6 +842,11 @@ public:
     CommonStringField(const CommonStringField<OtherLibObjT> val) noexcept
         : CommonField<LibObjT> {val}
     {
+    }
+
+    Class cls() const noexcept
+    {
+        return Class {CommonField<LibObjT>::cls().libObjPtr()};
     }
 
     RawValueProxy<CommonStringField> operator*() const noexcept

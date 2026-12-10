@@ -37,6 +37,9 @@ using SharedFieldClass =
     SharedObject<ObjT, LibObjT, bt_field_class_get_ref, bt_field_class_put_ref>;
 
 template <typename LibObjT>
+class CommonBoolFieldClass;
+
+template <typename LibObjT>
 class CommonBitArrayFieldClass;
 
 template <typename LibObjT>
@@ -62,6 +65,18 @@ class CommonEnumerationFieldClass;
 
 template <typename LibObjT, typename MappingT>
 class CommonSpecificEnumerationFieldClass;
+
+template <typename LibObjT>
+class CommonRealFieldClass;
+
+template <typename LibObjT>
+class CommonSinglePrecisionRealFieldClass;
+
+template <typename LibObjT>
+class CommonDoublePrecisionRealFieldClass;
+
+template <typename LibObjT>
+class CommonStringFieldClass;
 
 template <typename LibObjT>
 class CommonStructureFieldClass;
@@ -180,8 +195,11 @@ WISE_ENUM_CLASS((FieldClassType, std::uint64_t),
  *
  * Base of:
  *
+ * • `CommonBoolFieldClass`
  * • `CommonBitArrayFieldClass`
  * • `CommonIntegerFieldClass`
+ * • `CommonRealFieldClass`
+ * • `CommonStringFieldClass`
  * • `CommonStructureFieldClass`
  * • `CommonArrayFieldClass`
  * • `CommonBlobFieldClass`
@@ -400,6 +418,11 @@ public:
         return FieldClassT {this->libObjPtr()};
     }
 
+    CommonBoolFieldClass<LibObjT> asBool() const noexcept
+    {
+        return CommonBoolFieldClass<LibObjT> {this->libObjPtr()};
+    }
+
     CommonBitArrayFieldClass<LibObjT> asBitArray() const noexcept
     {
         return CommonBitArrayFieldClass<LibObjT> {this->libObjPtr()};
@@ -441,6 +464,26 @@ public:
         return CommonSpecificEnumerationFieldClass<LibObjT,
                                                    ConstSignedEnumerationFieldClassMapping> {
             this->libObjPtr()};
+    }
+
+    CommonRealFieldClass<LibObjT> asReal() const noexcept
+    {
+        return CommonRealFieldClass<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonSinglePrecisionRealFieldClass<LibObjT> asSinglePrecisionReal() const noexcept
+    {
+        return CommonSinglePrecisionRealFieldClass<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonDoublePrecisionRealFieldClass<LibObjT> asDoublePrecisionReal() const noexcept
+    {
+        return CommonDoublePrecisionRealFieldClass<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonStringFieldClass<LibObjT> asString() const noexcept
+    {
+        return CommonStringFieldClass<LibObjT> {this->libObjPtr()};
     }
 
     CommonStructureFieldClass<LibObjT> asStructure() const noexcept
@@ -579,6 +622,39 @@ protected:
 
 using FieldClass = CommonFieldClass<bt_field_class>;
 using ConstFieldClass = CommonFieldClass<const bt_field_class>;
+
+/*
+ * Wraps a field class of type `BT_FIELD_CLASS_TYPE_BOOL`.
+ *
+ * Template for:
+ *
+ * • `BoolFieldClass`
+ * • `ConstBoolFieldClass`
+ */
+template <typename LibObjT>
+class CommonBoolFieldClass final : public CommonFieldClass<LibObjT>
+{
+public:
+    using Shared = SharedFieldClass<CommonBoolFieldClass<LibObjT>, LibObjT>;
+
+    explicit CommonBoolFieldClass(LibObjT * const libObjPtr) noexcept
+        : CommonFieldClass<LibObjT> {libObjPtr}
+    {
+        BT_ASSERT_DBG(this->isBool());
+    }
+
+    /*
+     * Builds a `ConstBoolFieldClass` from a `BoolFieldClass`.
+     */
+    template <typename OtherLibObjT>
+    CommonBoolFieldClass(const CommonBoolFieldClass<OtherLibObjT> fc) noexcept
+        : CommonFieldClass<LibObjT> {fc}
+    {
+    }
+};
+
+using BoolFieldClass = CommonBoolFieldClass<bt_field_class>;
+using ConstBoolFieldClass = CommonBoolFieldClass<const bt_field_class>;
 
 class ConstBitArrayFieldClassFlag final : public BorrowedObject<const bt_field_class_bit_array_flag>
 {
@@ -1115,6 +1191,151 @@ using SignedEnumerationFieldClass =
 using ConstSignedEnumerationFieldClass =
     CommonSpecificEnumerationFieldClass<const bt_field_class,
                                         ConstSignedEnumerationFieldClassMapping>;
+
+/*
+ * Wraps a field class of type `BT_FIELD_CLASS_TYPE_REAL`.
+ *
+ * Template for:
+ *
+ * • `RealFieldClass`
+ * • `ConstRealFieldClass`
+ *
+ * Base of:
+ *
+ * • `CommonSinglePrecisionRealFieldClass`
+ * • `CommonDoublePrecisionRealFieldClass`
+ */
+template <typename LibObjT>
+class CommonRealFieldClass : public CommonFieldClass<LibObjT>
+{
+public:
+    using Shared = SharedFieldClass<CommonRealFieldClass<LibObjT>, LibObjT>;
+
+    explicit CommonRealFieldClass(LibObjT * const libObjPtr) noexcept
+        : CommonFieldClass<LibObjT> {libObjPtr}
+    {
+        BT_ASSERT_DBG(this->isReal());
+    }
+
+    /*
+     * Builds a `ConstRealFieldClass` from a `RealFieldClass`.
+     */
+    template <typename OtherLibObjT>
+    CommonRealFieldClass(const CommonRealFieldClass<OtherLibObjT> fc) noexcept
+        : CommonFieldClass<LibObjT> {fc}
+    {
+    }
+};
+
+using RealFieldClass = CommonRealFieldClass<bt_field_class>;
+using ConstRealFieldClass = CommonRealFieldClass<const bt_field_class>;
+
+/*
+ * Wraps a field class of type `BT_FIELD_CLASS_TYPE_SINGLE_PRECISION_REAL`.
+ *
+ * Template for:
+ *
+ * • `SinglePrecisionRealFieldClass`
+ * • `ConstSinglePrecisionRealFieldClass`
+ */
+template <typename LibObjT>
+class CommonSinglePrecisionRealFieldClass final : public CommonRealFieldClass<LibObjT>
+{
+public:
+    using Shared = SharedFieldClass<CommonSinglePrecisionRealFieldClass<LibObjT>, LibObjT>;
+
+    explicit CommonSinglePrecisionRealFieldClass(LibObjT * const libObjPtr) noexcept
+        : CommonRealFieldClass<LibObjT> {libObjPtr}
+    {
+        BT_ASSERT_DBG(this->isSinglePrecisionReal());
+    }
+
+    /*
+     * Builds a `ConstSinglePrecisionRealFieldClass` from a
+     * `SinglePrecisionRealFieldClass`.
+     */
+    template <typename OtherLibObjT>
+    CommonSinglePrecisionRealFieldClass(
+        const CommonSinglePrecisionRealFieldClass<OtherLibObjT> fc) noexcept
+        : CommonRealFieldClass<LibObjT> {fc}
+    {
+    }
+};
+
+using SinglePrecisionRealFieldClass = CommonSinglePrecisionRealFieldClass<bt_field_class>;
+
+using ConstSinglePrecisionRealFieldClass =
+    CommonSinglePrecisionRealFieldClass<const bt_field_class>;
+
+/*
+ * Wraps a field class of type `BT_FIELD_CLASS_TYPE_DOUBLE_PRECISION_REAL`.
+ *
+ * Template for:
+ *
+ * • `DoublePrecisionRealFieldClass`
+ * • `ConstDoublePrecisionRealFieldClass`
+ */
+template <typename LibObjT>
+class CommonDoublePrecisionRealFieldClass final : public CommonRealFieldClass<LibObjT>
+{
+public:
+    using Shared = SharedFieldClass<CommonDoublePrecisionRealFieldClass<LibObjT>, LibObjT>;
+
+    explicit CommonDoublePrecisionRealFieldClass(LibObjT * const libObjPtr) noexcept
+        : CommonRealFieldClass<LibObjT> {libObjPtr}
+    {
+        BT_ASSERT_DBG(this->isDoublePrecisionReal());
+    }
+
+    /*
+     * Builds a `ConstDoublePrecisionRealFieldClass` from a
+     * `DoublePrecisionRealFieldClass`.
+     */
+    template <typename OtherLibObjT>
+    CommonDoublePrecisionRealFieldClass(
+        const CommonDoublePrecisionRealFieldClass<OtherLibObjT> fc) noexcept
+        : CommonRealFieldClass<LibObjT> {fc}
+    {
+    }
+};
+
+using DoublePrecisionRealFieldClass = CommonDoublePrecisionRealFieldClass<bt_field_class>;
+
+using ConstDoublePrecisionRealFieldClass =
+    CommonDoublePrecisionRealFieldClass<const bt_field_class>;
+
+/*
+ * Wraps a field class of type `BT_FIELD_CLASS_TYPE_STRING`.
+ *
+ * Template for:
+ *
+ * • `StringFieldClass`
+ * • `ConstStringFieldClass`
+ */
+template <typename LibObjT>
+class CommonStringFieldClass final : public CommonFieldClass<LibObjT>
+{
+public:
+    using Shared = SharedFieldClass<CommonStringFieldClass<LibObjT>, LibObjT>;
+
+    explicit CommonStringFieldClass(LibObjT * const libObjPtr) noexcept
+        : CommonFieldClass<LibObjT> {libObjPtr}
+    {
+        BT_ASSERT_DBG(this->isString());
+    }
+
+    /*
+     * Builds a `ConstStringFieldClass` from a `StringFieldClass`.
+     */
+    template <typename OtherLibObjT>
+    CommonStringFieldClass(const CommonStringFieldClass<OtherLibObjT> fc) noexcept
+        : CommonFieldClass<LibObjT> {fc}
+    {
+    }
+};
+
+using StringFieldClass = CommonStringFieldClass<bt_field_class>;
+using ConstStringFieldClass = CommonStringFieldClass<const bt_field_class>;
 
 /*
  * Wraps a structure field class member.

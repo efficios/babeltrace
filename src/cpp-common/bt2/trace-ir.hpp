@@ -1213,11 +1213,11 @@ public:
             bt_stream_class_create_with_id(this->libObjPtr(), id));
     }
 
-    FieldClass::Shared createBoolFieldClass() const
+    BoolFieldClass::Shared createBoolFieldClass() const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        return internal::sharedFromCreatedObjPtr<FieldClass>(
+        return internal::sharedFromCreatedObjPtr<BoolFieldClass>(
             bt_field_class_bool_create(this->libObjPtr()));
     }
 
@@ -1283,27 +1283,27 @@ public:
         return fc;
     }
 
-    FieldClass::Shared createSinglePrecisionRealFieldClass() const
+    SinglePrecisionRealFieldClass::Shared createSinglePrecisionRealFieldClass() const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        return internal::sharedFromCreatedObjPtr<FieldClass>(
+        return internal::sharedFromCreatedObjPtr<SinglePrecisionRealFieldClass>(
             bt_field_class_real_single_precision_create(this->libObjPtr()));
     }
 
-    FieldClass::Shared createDoublePrecisionRealFieldClass() const
+    DoublePrecisionRealFieldClass::Shared createDoublePrecisionRealFieldClass() const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        return internal::sharedFromCreatedObjPtr<FieldClass>(
+        return internal::sharedFromCreatedObjPtr<DoublePrecisionRealFieldClass>(
             bt_field_class_real_double_precision_create(this->libObjPtr()));
     }
 
-    FieldClass::Shared createStringFieldClass() const
+    StringFieldClass::Shared createStringFieldClass() const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        return internal::sharedFromCreatedObjPtr<FieldClass>(
+        return internal::sharedFromCreatedObjPtr<StringFieldClass>(
             bt_field_class_string_create(this->libObjPtr()));
     }
 
