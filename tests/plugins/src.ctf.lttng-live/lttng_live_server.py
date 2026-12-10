@@ -749,9 +749,9 @@ class _LttngLiveViewerProtocolCodec:
 
             for info in reply.stream_infos:
                 data += self._encode_stream_info(info)
-        elif type(reply) in (
-            _LttngLiveViewerCreateViewerSessionReply,
-            _LttngLiveViewerDetachFromTracingSessionReply,
+        elif (
+            type(reply) is _LttngLiveViewerCreateViewerSessionReply
+            or type(reply) is _LttngLiveViewerDetachFromTracingSessionReply
         ):
             data = self._pack("I", reply.status)
         else:
