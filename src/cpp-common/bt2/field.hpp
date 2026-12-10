@@ -973,6 +973,8 @@ template <typename LibObjT>
 class CommonDynamicBlobField final : public CommonBlobField<LibObjT>
 {
 public:
+    using Class = internal::DepType<LibObjT, DynamicBlobFieldClass, ConstDynamicBlobFieldClass>;
+
     explicit CommonDynamicBlobField(LibObjT * const libObjPtr) noexcept
         : CommonBlobField<LibObjT> {libObjPtr}
     {
@@ -986,6 +988,11 @@ public:
     CommonDynamicBlobField(const CommonDynamicBlobField<OtherLibObjT> val) noexcept
         : CommonBlobField<LibObjT> {val}
     {
+    }
+
+    Class cls() const noexcept
+    {
+        return Class {CommonField<LibObjT>::cls().libObjPtr()};
     }
 
     std::uint64_t length() const noexcept
@@ -1145,6 +1152,8 @@ template <typename LibObjT>
 class CommonDynamicArrayField : public CommonArrayField<LibObjT>
 {
 public:
+    using Class = internal::DepType<LibObjT, DynamicArrayFieldClass, ConstDynamicArrayFieldClass>;
+
     explicit CommonDynamicArrayField(LibObjT * const libObjPtr) noexcept
         : CommonArrayField<LibObjT> {libObjPtr}
     {
@@ -1158,6 +1167,11 @@ public:
     CommonDynamicArrayField(const CommonDynamicArrayField<OtherLibObjT> val) noexcept
         : CommonArrayField<LibObjT> {val}
     {
+    }
+
+    Class cls() const noexcept
+    {
+        return Class {CommonField<LibObjT>::cls().libObjPtr()};
     }
 
     std::uint64_t length() const noexcept

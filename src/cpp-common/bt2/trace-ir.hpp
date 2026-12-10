@@ -1317,11 +1317,12 @@ public:
                                                length));
     }
 
-    ArrayFieldClass::Shared createDynamicArrayFieldClass(const FieldClass elementFieldClass) const
+    DynamicArrayFieldClass::Shared
+    createDynamicArrayFieldClass(const FieldClass elementFieldClass) const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        return internal::sharedFromCreatedObjPtr<ArrayFieldClass>(
+        return internal::sharedFromCreatedObjPtr<DynamicArrayFieldClass>(
             bt_field_class_array_dynamic_create(this->libObjPtr(), elementFieldClass.libObjPtr(),
                                                 nullptr));
     }
@@ -1337,12 +1338,12 @@ public:
                                                 lengthFieldClass.libObjPtr()));
     }
 
-    ArrayFieldClass::Shared
+    DynamicArrayFieldClass::Shared
     createDynamicArrayWithoutLengthFieldLocationFieldClass(const FieldClass elementFieldClass) const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        return internal::sharedFromCreatedObjPtr<ArrayFieldClass>(
+        return internal::sharedFromCreatedObjPtr<DynamicArrayFieldClass>(
             bt_field_class_array_dynamic_without_length_field_location_create(
                 this->libObjPtr(), elementFieldClass.libObjPtr()));
     }
@@ -1365,11 +1366,11 @@ public:
             bt_field_class_blob_static_create(this->libObjPtr(), length));
     }
 
-    BlobFieldClass::Shared createDynamicBlobWithoutLengthFieldLocationFieldClass() const
+    DynamicBlobFieldClass::Shared createDynamicBlobWithoutLengthFieldLocationFieldClass() const
     {
         static_assert(!std::is_const_v<LibObjT>, "Not available with `bt2::ConstTraceClass`.");
 
-        return internal::sharedFromCreatedObjPtr<BlobFieldClass>(
+        return internal::sharedFromCreatedObjPtr<DynamicBlobFieldClass>(
             bt_field_class_blob_dynamic_without_length_field_location_create(this->libObjPtr()));
     }
 

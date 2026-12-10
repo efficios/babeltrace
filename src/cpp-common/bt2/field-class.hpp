@@ -88,6 +88,9 @@ template <typename LibObjT>
 class CommonStaticArrayFieldClass;
 
 template <typename LibObjT>
+class CommonDynamicArrayFieldClass;
+
+template <typename LibObjT>
 class CommonDynamicArrayWithLengthFieldClass;
 
 template <typename LibObjT>
@@ -95,6 +98,9 @@ class CommonBlobFieldClass;
 
 template <typename LibObjT>
 class CommonStaticBlobFieldClass;
+
+template <typename LibObjT>
+class CommonDynamicBlobFieldClass;
 
 template <typename LibObjT>
 class CommonDynamicBlobWithLengthFieldClass;
@@ -501,6 +507,11 @@ public:
         return CommonStaticArrayFieldClass<LibObjT> {this->libObjPtr()};
     }
 
+    CommonDynamicArrayFieldClass<LibObjT> asDynamicArray() const noexcept
+    {
+        return CommonDynamicArrayFieldClass<LibObjT> {this->libObjPtr()};
+    }
+
     CommonDynamicArrayWithLengthFieldClass<LibObjT> asDynamicArrayWithLength() const noexcept
     {
         return CommonDynamicArrayWithLengthFieldClass<LibObjT> {this->libObjPtr()};
@@ -516,6 +527,11 @@ public:
     {
         BT_ASSERT_DBG(this->isStaticBlob());
         return CommonStaticBlobFieldClass<LibObjT> {this->libObjPtr()};
+    }
+
+    CommonDynamicBlobFieldClass<LibObjT> asDynamicBlob() const noexcept
+    {
+        return CommonDynamicBlobFieldClass<LibObjT> {this->libObjPtr()};
     }
 
     CommonDynamicBlobWithLengthFieldClass<LibObjT> asDynamicBlobWithLength() const noexcept
@@ -1531,7 +1547,7 @@ using ConstStructureFieldClass = CommonStructureFieldClass<const bt_field_class>
  * Base of:
  *
  * • `CommonStaticArrayFieldClass`
- * • `CommonDynamicArrayWithLengthFieldClass`
+ * • `CommonDynamicArrayFieldClass`
  */
 template <typename LibObjT>
 class CommonArrayFieldClass : public CommonFieldClass<LibObjT>
@@ -1611,6 +1627,42 @@ using StaticArrayFieldClass = CommonStaticArrayFieldClass<bt_field_class>;
 using ConstStaticArrayFieldClass = CommonStaticArrayFieldClass<const bt_field_class>;
 
 /*
+ * Wraps a field class of type `BT_FIELD_CLASS_TYPE_DYNAMIC_ARRAY`.
+ *
+ * Template for:
+ *
+ * • `DynamicArrayFieldClass`
+ * • `ConstDynamicArrayFieldClass`
+ *
+ * Base of `CommonDynamicArrayWithLengthFieldClass`.
+ */
+template <typename LibObjT>
+class CommonDynamicArrayFieldClass : public CommonArrayFieldClass<LibObjT>
+{
+public:
+    using Shared = SharedFieldClass<CommonDynamicArrayFieldClass<LibObjT>, LibObjT>;
+
+    explicit CommonDynamicArrayFieldClass(LibObjT * const libObjPtr) noexcept
+        : CommonArrayFieldClass<LibObjT> {libObjPtr}
+    {
+        BT_ASSERT_DBG(this->isDynamicArray());
+    }
+
+    /*
+     * Builds a `ConstDynamicArrayFieldClass` from a
+     * `DynamicArrayFieldClass`.
+     */
+    template <typename OtherLibObjT>
+    CommonDynamicArrayFieldClass(const CommonDynamicArrayFieldClass<OtherLibObjT> fc) noexcept
+        : CommonArrayFieldClass<LibObjT> {fc}
+    {
+    }
+};
+
+using DynamicArrayFieldClass = CommonDynamicArrayFieldClass<bt_field_class>;
+using ConstDynamicArrayFieldClass = CommonDynamicArrayFieldClass<const bt_field_class>;
+
+/*
  * Wraps a field class of type
  * `BT_FIELD_CLASS_TYPE_DYNAMIC_ARRAY_WITH_LENGTH_FIELD`.
  *
@@ -1620,13 +1672,13 @@ using ConstStaticArrayFieldClass = CommonStaticArrayFieldClass<const bt_field_cl
  * • `ConstDynamicArrayWithLengthFieldClass`
  */
 template <typename LibObjT>
-class CommonDynamicArrayWithLengthFieldClass final : public CommonArrayFieldClass<LibObjT>
+class CommonDynamicArrayWithLengthFieldClass final : public CommonDynamicArrayFieldClass<LibObjT>
 {
 public:
     using Shared = SharedFieldClass<CommonDynamicArrayWithLengthFieldClass<LibObjT>, LibObjT>;
 
     explicit CommonDynamicArrayWithLengthFieldClass(LibObjT * const libObjPtr) noexcept
-        : CommonArrayFieldClass<LibObjT> {libObjPtr}
+        : CommonDynamicArrayFieldClass<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isDynamicArrayWithLength());
     }
@@ -1638,7 +1690,7 @@ public:
     template <typename OtherLibObjT>
     CommonDynamicArrayWithLengthFieldClass(
         const CommonDynamicArrayWithLengthFieldClass<OtherLibObjT> fc) noexcept
-        : CommonArrayFieldClass<LibObjT> {fc}
+        : CommonDynamicArrayFieldClass<LibObjT> {fc}
     {
     }
 
@@ -1673,7 +1725,7 @@ using ConstDynamicArrayWithLengthFieldClass =
  * Base of:
  *
  * • `CommonStaticBlobFieldClass`
- * • `CommonDynamicBlobWithLengthFieldClass`
+ * • `CommonDynamicBlobFieldClass`
  */
 template <typename LibObjT>
 class CommonBlobFieldClass : public CommonFieldClass<LibObjT>
@@ -1757,6 +1809,42 @@ using StaticBlobFieldClass = CommonStaticBlobFieldClass<bt_field_class>;
 using ConstStaticBlobFieldClass = CommonStaticBlobFieldClass<const bt_field_class>;
 
 /*
+ * Wraps a field class of type `BT_FIELD_CLASS_TYPE_DYNAMIC_BLOB`.
+ *
+ * Template for:
+ *
+ * • `DynamicBlobFieldClass`
+ * • `ConstDynamicBlobFieldClass`
+ *
+ * Base of `CommonDynamicBlobWithLengthFieldClass`.
+ */
+template <typename LibObjT>
+class CommonDynamicBlobFieldClass : public CommonBlobFieldClass<LibObjT>
+{
+public:
+    using Shared = SharedFieldClass<CommonDynamicBlobFieldClass<LibObjT>, LibObjT>;
+
+    explicit CommonDynamicBlobFieldClass(LibObjT * const libObjPtr) noexcept
+        : CommonBlobFieldClass<LibObjT> {libObjPtr}
+    {
+        BT_ASSERT_DBG(this->isDynamicBlob());
+    }
+
+    /*
+     * Builds a `ConstDynamicBlobFieldClass` from a
+     * `DynamicBlobFieldClass`.
+     */
+    template <typename OtherLibObjT>
+    CommonDynamicBlobFieldClass(const CommonDynamicBlobFieldClass<OtherLibObjT> fc) noexcept
+        : CommonBlobFieldClass<LibObjT> {fc}
+    {
+    }
+};
+
+using DynamicBlobFieldClass = CommonDynamicBlobFieldClass<bt_field_class>;
+using ConstDynamicBlobFieldClass = CommonDynamicBlobFieldClass<const bt_field_class>;
+
+/*
  * Wraps a field class of type
  * `BT_FIELD_CLASS_TYPE_DYNAMIC_BLOB_WITH_LENGTH_FIELD`.
  *
@@ -1766,13 +1854,13 @@ using ConstStaticBlobFieldClass = CommonStaticBlobFieldClass<const bt_field_clas
  * • `ConstDynamicBlobWithLengthFieldClass`
  */
 template <typename LibObjT>
-class CommonDynamicBlobWithLengthFieldClass final : public CommonBlobFieldClass<LibObjT>
+class CommonDynamicBlobWithLengthFieldClass final : public CommonDynamicBlobFieldClass<LibObjT>
 {
 public:
     using Shared = SharedFieldClass<CommonDynamicBlobWithLengthFieldClass<LibObjT>, LibObjT>;
 
     explicit CommonDynamicBlobWithLengthFieldClass(LibObjT * const libObjPtr) noexcept
-        : CommonBlobFieldClass<LibObjT> {libObjPtr}
+        : CommonDynamicBlobFieldClass<LibObjT> {libObjPtr}
     {
         BT_ASSERT_DBG(this->isDynamicBlobWithLength());
     }
@@ -1784,7 +1872,7 @@ public:
     template <typename OtherLibObjT>
     CommonDynamicBlobWithLengthFieldClass(
         const CommonDynamicBlobWithLengthFieldClass<OtherLibObjT> fc) noexcept
-        : CommonBlobFieldClass<LibObjT> {fc}
+        : CommonDynamicBlobFieldClass<LibObjT> {fc}
     {
     }
 
