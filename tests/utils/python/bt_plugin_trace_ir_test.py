@@ -20,6 +20,24 @@ def c(field: bt2.Field, expected_type: typing.Type[_FieldType]) -> _FieldType:
     return field
 
 
+# Returns a function which returns its name parameter, with `_` in place
+# of any `-` if `underscore_names` is true.
+def _name_func(underscore_names: bool) -> typing.Callable[[str], str]:
+    def func(name: str):
+        return name.replace("-", "_") if underscore_names else name
+
+    return func
+
+
+# User data of the output port of an `AllFields` component.
+class _AllFieldsPortData(typing.NamedTuple):
+    # Event class of the single event message
+    ec: bt2.EventClass
+
+    # Whether or not the member names contain `_` instead of `-`
+    underscore_names: bool
+
+
 class AllFieldsIter(bt2.UserMessageIterator):
     def __init__(
         self,
@@ -27,7 +45,9 @@ class AllFieldsIter(bt2.UserMessageIterator):
         output_port: bt2.UserComponentOutputPort,
     ):
         mip = self._component._graph_mip_version
-        ec = typing.cast(bt2.EventClass, output_port.user_data)
+        port_data = typing.cast(_AllFieldsPortData, output_port.user_data)
+        ec = port_data.ec
+        n = _name_func(port_data.underscore_names)
         sc = ec.stream_class
         tc = sc.trace_class
         stream = tc().create_stream(sc)
@@ -41,7 +61,7 @@ class AllFieldsIter(bt2.UserMessageIterator):
         payload["real_double"] = math.pi
 
         # Bit array (with flags if MIP > 0)
-        c(payload["bit-array"], bt2.BitArrayField).value_as_integer = 0b1000000
+        c(payload[n("bit-array")], bt2.BitArrayField).value_as_integer = 0b1000000
 
         payload["int32"] = 121
         payload["int3"] = -1
@@ -58,46 +78,46 @@ class AllFieldsIter(bt2.UserMessageIterator):
         payload["string"] = "🎉"
 
         # Static array
-        payload["static-array"] = ["🕰", "🦴", " 🎍"]
+        payload[n("static-array")] = ["🕰", "🦴", " 🎍"]
 
         # Dynamic array without length field
-        payload["dynamic-array-without-length-field"] = [1.2, 2 / 3, 42.3, math.pi]
+        payload[n("dynamic-array-without-length-field")] = [1.2, 2 / 3, 42.3, math.pi]
 
         # Dynamic array with length field
-        payload["dynamic-array-with-length-field-length"] = 4
-        payload["dynamic-array-with-length-field"] = [5.2, 5 / 3, 42.5, math.pi * 12]
+        payload[n("dynamic-array-with-length-field-length")] = 4
+        payload[n("dynamic-array-with-length-field")] = [5.2, 5 / 3, 42.5, math.pi * 12]
 
         # Option without selector field
-        payload["option-without-selector-field-with-value"] = "NORMANDIN"
+        payload[n("option-without-selector-field-with-value")] = "NORMANDIN"
 
         # Options with bool selector field
-        payload["option-with-bool-selector-field-selector-true"] = True
-        payload["option-with-bool-selector-field-selector-false"] = False
-        payload["option-with-bool-selector-field-with-value"] = "Mike's"
-        payload["option-with-reversed-bool-selector-field-with-value"] = "Boustan"
+        payload[n("option-with-bool-selector-field-selector-true")] = True
+        payload[n("option-with-bool-selector-field-selector-false")] = False
+        payload[n("option-with-bool-selector-field-with-value")] = "Mike's"
+        payload[n("option-with-reversed-bool-selector-field-with-value")] = "Boustan"
 
         # Option with unsigned integer selector field
-        payload["option-with-unsigned-integer-selector-field-selector"] = 1
-        payload["option-with-unsigned-integer-selector-field"] = (
+        payload[n("option-with-unsigned-integer-selector-field-selector")] = 1
+        payload[n("option-with-unsigned-integer-selector-field")] = (
             "Barbies resto bar grill"
         )
 
         # Option with signed integer selector field
-        payload["option-with-signed-integer-selector-field-selector"] = 1
-        payload["option-with-signed-integer-selector-field"] = "Pacini"
+        payload[n("option-with-signed-integer-selector-field-selector")] = 1
+        payload[n("option-with-signed-integer-selector-field")] = "Pacini"
 
         # Variant without selector field
-        variant = c(payload["variant-without-selector-field"], bt2.VariantField)
+        variant = c(payload[n("variant-without-selector-field")], bt2.VariantField)
         variant.selected_option_index = 1
         variant.value = "Couche-Tard"
 
         # Variant with unsigned integer selector field
         c(
-            payload["variant-with-unsigned-integer-selector-field-selector"],
+            payload[n("variant-with-unsigned-integer-selector-field-selector")],
             bt2.UnsignedIntegerField,
         ).value = 5
         variant_with_unsigned_integer_selector_field = c(
-            payload["variant-with-unsigned-integer-selector-field"],
+            payload[n("variant-with-unsigned-integer-selector-field")],
             bt2.VariantFieldWithUnsignedIntegerSelectorField,
         )
         variant_with_unsigned_integer_selector_field.selected_option_index = 0
@@ -105,11 +125,11 @@ class AllFieldsIter(bt2.UserMessageIterator):
 
         # Variant with signed integer selector field
         c(
-            payload["variant-with-signed-integer-selector-field-selector"],
+            payload[n("variant-with-signed-integer-selector-field-selector")],
             bt2.SignedIntegerField,
         ).value = 5
         variant_with_signed_integer_selector_field = c(
-            payload["variant-with-signed-integer-selector-field"],
+            payload[n("variant-with-signed-integer-selector-field")],
             bt2.VariantFieldWithSignedIntegerSelectorField,
         )
         variant_with_signed_integer_selector_field.selected_option_index = 0
@@ -117,22 +137,22 @@ class AllFieldsIter(bt2.UserMessageIterator):
 
         if mip > 0:
             # Static blob
-            c(payload["static-blob"], bt2.StaticBlobField).data = b"Masbourian"
+            c(payload[n("static-blob")], bt2.StaticBlobField).data = b"Masbourian"
 
             # Dynamic blob without length field
             dynamic_blob_without_length_field = c(
-                payload["dynamic-blob-without-length-field"], bt2.DynamicBlobField
+                payload[n("dynamic-blob-without-length-field")], bt2.DynamicBlobField
             )
             dynamic_blob_without_length_field.length = 3
             dynamic_blob_without_length_field.data = b"mdr"
 
             # Dynamic blob with length field
             c(
-                payload["dynamic-blob-with-length-field-length"],
+                payload[n("dynamic-blob-with-length-field-length")],
                 bt2.UnsignedIntegerField,
             ).value = 5
             dynamic_blob_with_length_field = c(
-                payload["dynamic-blob-with-length-field"],
+                payload[n("dynamic-blob-with-length-field")],
                 bt2.DynamicBlobFieldWithLengthField,
             )
             dynamic_blob_with_length_field.length = 5
@@ -149,6 +169,13 @@ class AllFieldsIter(bt2.UserMessageIterator):
         return next(self._msgs)
 
 
+# Source component class which creates a single event message having a
+# payload field of which the members exercise many field classes.
+#
+# Initialization parameter:
+#
+# `underscore-names` (optional boolean, default: false):
+#     If true, use `_` instead of `-` in the member names.
 @bt2.plugin_component_class
 class AllFields(bt2.UserSourceComponent, message_iterator_class=AllFieldsIter):
     @staticmethod
@@ -164,6 +191,13 @@ class AllFields(bt2.UserSourceComponent, message_iterator_class=AllFieldsIter):
         obj: object,
     ):
         mip = self._graph_mip_version
+        underscore_names_param = params.get("underscore-names")
+        underscore_names = (
+            bool(underscore_names_param)
+            if underscore_names_param is not None
+            else False
+        )
+        n = _name_func(underscore_names)
         tc = self._create_trace_class()
 
         # Dynamic array with length field
@@ -177,7 +211,7 @@ class AllFields(bt2.UserSourceComponent, message_iterator_class=AllFieldsIter):
         option_with_bool_selector_field_selector_true_fl = (
             tc.create_field_location(
                 bt2.FieldLocationScope.EVENT_PAYLOAD,
-                ["option-with-bool-selector-field-selector-true"],
+                [n("option-with-bool-selector-field-selector-true")],
             )
             if mip > 0
             else None
@@ -185,7 +219,7 @@ class AllFields(bt2.UserSourceComponent, message_iterator_class=AllFieldsIter):
         option_with_bool_selector_field_selector_false_fl = (
             tc.create_field_location(
                 bt2.FieldLocationScope.EVENT_PAYLOAD,
-                ["option-with-bool-selector-field-selector-false"],
+                [n("option-with-bool-selector-field-selector-false")],
             )
             if mip > 0
             else None
@@ -233,7 +267,7 @@ class AllFields(bt2.UserSourceComponent, message_iterator_class=AllFieldsIter):
                 ("real_single", tc.create_single_precision_real_field_class()),
                 ("real_double", tc.create_double_precision_real_field_class()),
                 (
-                    "bit-array",
+                    n("bit-array"),
                     tc.create_bit_array_field_class(
                         16,
                         flags=(
@@ -282,17 +316,17 @@ class AllFields(bt2.UserSourceComponent, message_iterator_class=AllFieldsIter):
                 ),
                 ("string", tc.create_string_field_class()),
                 (
-                    "dynamic-array-without-length-field",
+                    n("dynamic-array-without-length-field"),
                     tc.create_dynamic_array_field_class(
                         tc.create_double_precision_real_field_class()
                     ),
                 ),
                 (
-                    "dynamic-array-with-length-field-length",
+                    n("dynamic-array-with-length-field-length"),
                     dynamic_array_with_length_field_length,
                 ),
                 (
-                    "dynamic-array-with-length-field",
+                    n("dynamic-array-with-length-field"),
                     (
                         tc.create_dynamic_array_field_class(
                             tc.create_double_precision_real_field_class(),
@@ -303,39 +337,39 @@ class AllFields(bt2.UserSourceComponent, message_iterator_class=AllFieldsIter):
                             tc.create_double_precision_real_field_class(),
                             length_field_location=tc.create_field_location(
                                 bt2.FieldLocationScope.EVENT_PAYLOAD,
-                                ["dynamic-array-with-length-field-length"],
+                                [n("dynamic-array-with-length-field-length")],
                             ),
                         )
                     ),
                 ),
                 (
-                    "static-array",
+                    n("static-array"),
                     tc.create_static_array_field_class(
                         tc.create_string_field_class(), 3
                     ),
                 ),
                 (
-                    "option-without-selector-field-without-value",
+                    n("option-without-selector-field-without-value"),
                     tc.create_option_field_class_without_selector_field(
                         tc.create_double_precision_real_field_class()
                     ),
                 ),
                 (
-                    "option-without-selector-field-with-value",
+                    n("option-without-selector-field-with-value"),
                     tc.create_option_field_class_without_selector_field(
                         tc.create_string_field_class()
                     ),
                 ),
                 (
-                    "option-with-bool-selector-field-selector-true",
+                    n("option-with-bool-selector-field-selector-true"),
                     option_with_bool_selector_field_selector_true,
                 ),
                 (
-                    "option-with-bool-selector-field-selector-false",
+                    n("option-with-bool-selector-field-selector-false"),
                     option_with_bool_selector_field_selector_false,
                 ),
                 (
-                    "option-with-bool-selector-field-with-value",
+                    n("option-with-bool-selector-field-with-value"),
                     (
                         (
                             tc.create_option_field_class_with_bool_selector_field(
@@ -353,7 +387,7 @@ class AllFields(bt2.UserSourceComponent, message_iterator_class=AllFieldsIter):
                     ),
                 ),
                 (
-                    "option-with-bool-selector-field-without-value",
+                    n("option-with-bool-selector-field-without-value"),
                     (
                         (
                             tc.create_option_field_class_with_bool_selector_field(
@@ -371,7 +405,7 @@ class AllFields(bt2.UserSourceComponent, message_iterator_class=AllFieldsIter):
                     ),
                 ),
                 (
-                    "option-with-reversed-bool-selector-field-with-value",
+                    n("option-with-reversed-bool-selector-field-with-value"),
                     (
                         (
                             tc.create_option_field_class_with_bool_selector_field(
@@ -391,7 +425,7 @@ class AllFields(bt2.UserSourceComponent, message_iterator_class=AllFieldsIter):
                     ),
                 ),
                 (
-                    "option-with-reversed-bool-selector-field-without-value",
+                    n("option-with-reversed-bool-selector-field-without-value"),
                     (
                         (
                             tc.create_option_field_class_with_bool_selector_field(
@@ -411,11 +445,11 @@ class AllFields(bt2.UserSourceComponent, message_iterator_class=AllFieldsIter):
                     ),
                 ),
                 (
-                    "option-with-unsigned-integer-selector-field-selector",
+                    n("option-with-unsigned-integer-selector-field-selector"),
                     option_with_unsigned_integer_selector_field_selector,
                 ),
                 (
-                    "option-with-unsigned-integer-selector-field",
+                    n("option-with-unsigned-integer-selector-field"),
                     (
                         (
                             tc.create_option_field_class_with_integer_selector_field(
@@ -431,7 +465,9 @@ class AllFields(bt2.UserSourceComponent, message_iterator_class=AllFieldsIter):
                                 selector_field_location=tc.create_field_location(
                                     bt2.FieldLocationScope.EVENT_PAYLOAD,
                                     [
-                                        "option-with-unsigned-integer-selector-field-selector"
+                                        n(
+                                            "option-with-unsigned-integer-selector-field-selector"
+                                        )
                                     ],
                                 ),
                                 ranges=option_with_unsigned_integer_selector_field_ranges,
@@ -440,11 +476,11 @@ class AllFields(bt2.UserSourceComponent, message_iterator_class=AllFieldsIter):
                     ),
                 ),
                 (
-                    "option-with-signed-integer-selector-field-selector",
+                    n("option-with-signed-integer-selector-field-selector"),
                     option_with_signed_integer_selector_field_selector,
                 ),
                 (
-                    "option-with-signed-integer-selector-field",
+                    n("option-with-signed-integer-selector-field"),
                     (
                         (
                             tc.create_option_field_class_with_integer_selector_field(
@@ -460,7 +496,9 @@ class AllFields(bt2.UserSourceComponent, message_iterator_class=AllFieldsIter):
                                 selector_field_location=tc.create_field_location(
                                     bt2.FieldLocationScope.EVENT_PAYLOAD,
                                     [
-                                        "option-with-signed-integer-selector-field-selector"
+                                        n(
+                                            "option-with-signed-integer-selector-field-selector"
+                                        )
                                     ],
                                 ),
                                 ranges=option_with_signed_integer_selector_field_ranges,
@@ -469,7 +507,7 @@ class AllFields(bt2.UserSourceComponent, message_iterator_class=AllFieldsIter):
                     ),
                 ),
                 (
-                    "variant-without-selector-field",
+                    n("variant-without-selector-field"),
                     (
                         tc.create_variant_field_class(
                             options=(
@@ -487,11 +525,11 @@ class AllFields(bt2.UserSourceComponent, message_iterator_class=AllFieldsIter):
                     ),
                 ),
                 (
-                    "variant-with-unsigned-integer-selector-field-selector",
+                    n("variant-with-unsigned-integer-selector-field-selector"),
                     variant_with_unsigned_selector_field_selector,
                 ),
                 (
-                    "variant-with-unsigned-integer-selector-field",
+                    n("variant-with-unsigned-integer-selector-field"),
                     (
                         tc.create_variant_field_class(
                             selector_fc=variant_with_unsigned_selector_field_selector,
@@ -503,7 +541,9 @@ class AllFields(bt2.UserSourceComponent, message_iterator_class=AllFieldsIter):
                                 selector_field_location=tc.create_field_location(
                                     bt2.FieldLocationScope.EVENT_PAYLOAD,
                                     [
-                                        "variant-with-unsigned-integer-selector-field-selector"
+                                        n(
+                                            "variant-with-unsigned-integer-selector-field-selector"
+                                        )
                                     ],
                                 ),
                                 options=variant_with_unsigned_selector_field_options,
@@ -512,11 +552,11 @@ class AllFields(bt2.UserSourceComponent, message_iterator_class=AllFieldsIter):
                     ),
                 ),
                 (
-                    "variant-with-signed-integer-selector-field-selector",
+                    n("variant-with-signed-integer-selector-field-selector"),
                     variant_with_signed_selector_field_selector,
                 ),
                 (
-                    "variant-with-signed-integer-selector-field",
+                    n("variant-with-signed-integer-selector-field"),
                     (
                         tc.create_variant_field_class(
                             selector_fc=variant_with_signed_selector_field_selector,
@@ -528,7 +568,9 @@ class AllFields(bt2.UserSourceComponent, message_iterator_class=AllFieldsIter):
                                 selector_field_location=tc.create_field_location(
                                     bt2.FieldLocationScope.EVENT_PAYLOAD,
                                     [
-                                        "variant-with-signed-integer-selector-field-selector"
+                                        n(
+                                            "variant-with-signed-integer-selector-field-selector"
+                                        )
                                     ],
                                 ),
                                 options=variant_with_signed_selector_field_options,
@@ -542,27 +584,27 @@ class AllFields(bt2.UserSourceComponent, message_iterator_class=AllFieldsIter):
         if mip > 0:
             payload += (
                 (
-                    "static-blob",
+                    n("static-blob"),
                     tc.create_static_blob_field_class(
                         10, media_type="application/x-gameboy-rom"
                     ),
                 ),
                 (
-                    "dynamic-blob-without-length-field",
+                    n("dynamic-blob-without-length-field"),
                     tc.create_dynamic_blob_field_class(
                         media_type="application/x-shockwave-flash"
                     ),
                 ),
                 (
-                    "dynamic-blob-with-length-field-length",
+                    n("dynamic-blob-with-length-field-length"),
                     tc.create_unsigned_integer_field_class(8),
                 ),
                 (
-                    "dynamic-blob-with-length-field",
+                    n("dynamic-blob-with-length-field"),
                     tc.create_dynamic_blob_field_class(
                         length_field_location=tc.create_field_location(
                             bt2.FieldLocationScope.EVENT_PAYLOAD,
-                            ["dynamic-blob-with-length-field-length"],
+                            [n("dynamic-blob-with-length-field-length")],
                         ),
                         media_type="application/vnd.wordperfect",
                     ),
@@ -571,5 +613,10 @@ class AllFields(bt2.UserSourceComponent, message_iterator_class=AllFieldsIter):
 
         self._add_output_port(
             "out",
-            tc.create_stream_class().create_event_class(payload_field_class=payload),
+            _AllFieldsPortData(
+                tc.create_stream_class().create_event_class(
+                    payload_field_class=payload
+                ),
+                underscore_names,
+            ),
         )
