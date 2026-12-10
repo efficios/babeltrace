@@ -20,6 +20,7 @@
 #include "cpp-common/bt2/field-location.hpp"
 #include "cpp-common/bt2/trace-ir.hpp"
 #include "cpp-common/bt2/value.hpp"
+#include "cpp-common/bt2/visit.hpp"
 #include "cpp-common/bt2/wrap.hpp"
 #include "cpp-common/bt2c/c-string-view.hpp"
 #include "cpp-common/bt2c/uuid.hpp"
@@ -36,50 +37,44 @@ using nljson = nlohmann::json;
 
 nljson jsonFromIrValue(const bt2::ConstValue val)
 {
-    switch (val.type()) {
-    case bt2::ValueType::Null:
-        return nullptr;
-
-    case bt2::ValueType::Bool:
-        return val.asBool().value();
-
-    case bt2::ValueType::SignedInteger:
-        return val.asSignedInteger().value();
-
-    case bt2::ValueType::UnsignedInteger:
-        return val.asUnsignedInteger().value();
-
-    case bt2::ValueType::Real:
-        return val.asReal().value();
-
-    case bt2::ValueType::String:
-        return *val.asString().value();
-
-    case bt2::ValueType::Array:
-        return std::invoke([val] {
+    return bt2::visit(
+        val,
+        [](const bt2::ConstNullValue) -> nljson {
+            return nullptr;
+        },
+        [](const bt2::ConstBoolValue boolVal) -> nljson {
+            return boolVal.value();
+        },
+        [](const bt2::ConstSignedIntegerValue intVal) -> nljson {
+            return intVal.value();
+        },
+        [](const bt2::ConstUnsignedIntegerValue intVal) -> nljson {
+            return intVal.value();
+        },
+        [](const bt2::ConstRealValue realVal) -> nljson {
+            return realVal.value();
+        },
+        [](const bt2::ConstStringValue strVal) -> nljson {
+            return *strVal.value();
+        },
+        [](const bt2::ConstArrayValue arrayVal) {
             auto json = nljson::array();
 
-            for (const auto elemVal : val.asArray()) {
+            for (const auto elemVal : arrayVal) {
                 json.emplace_back(jsonFromIrValue(elemVal));
             }
 
             return json;
-        });
-
-    case bt2::ValueType::Map:
-        return std::invoke([val] {
+        },
+        [](const bt2::ConstMapValue mapVal) {
             auto json = nljson::object();
 
-            val.asMap().forEach([&json](const auto name, const auto itemVal) {
+            mapVal.forEach([&json](const auto name, const auto itemVal) {
                 json[name] = jsonFromIrValue(itemVal);
             });
 
             return json;
         });
-
-    default:
-        bt_common_abort();
-    }
 }
 
 template <typename IrObjT>
@@ -854,15 +849,22 @@ nljson jsonTraceClsFromFs(const fs_sink_ctf_trace& fsTrace)
             auto jsonEnv = nljson::object();
 
             for (std::uint64_t i = 0; i < irTrace.environmentSize(); ++i) {
-                if (const auto envEntry = irTrace.environmentEntry(i);
-                    envEntry.value.isUnsignedInteger()) {
-                    jsonEnv[*envEntry.name] = envEntry.value.asUnsignedInteger().value();
-                } else if (envEntry.value.isSignedInteger()) {
-                    jsonEnv[*envEntry.name] = envEntry.value.asSignedInteger().value();
-                } else {
-                    BT_ASSERT(envEntry.value.isString());
-                    jsonEnv[*envEntry.name] = *envEntry.value.asString().value();
-                }
+                const auto envEntry = irTrace.environmentEntry(i);
+
+                jsonEnv[*envEntry.name] = bt2::visit(
+                    envEntry.value,
+                    [](const bt2::ConstUnsignedIntegerValue intVal) -> nljson {
+                        return intVal.value();
+                    },
+                    [](const bt2::ConstSignedIntegerValue intVal) -> nljson {
+                        return intVal.value();
+                    },
+                    [](const bt2::ConstStringValue strVal) -> nljson {
+                        return *strVal.value();
+                    },
+                    [](const bt2::ConstValue) -> nljson {
+                        bt_common_abort();
+                    });
             }
 
             jsonTraceCls[jsonstr::env] = std::move(jsonEnv);

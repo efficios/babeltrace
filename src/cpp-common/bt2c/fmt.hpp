@@ -35,6 +35,7 @@
 #include <fmt/format.h> /* IWYU pragma: keep */
 
 #include "cpp-common/bt2/value.hpp"
+#include "cpp-common/bt2/visit.hpp"
 
 #include "data-len.hpp"
 #include "date-time.hpp"
@@ -44,55 +45,50 @@ namespace bt2 {
 
 inline std::string format_as(const bt2::ConstValue val) noexcept
 {
-    switch (val.type()) {
-    case ValueType::Null:
-        return "null";
+    return bt2::visit(
+        val,
+        [](const ConstNullValue) -> std::string {
+            return "null";
+        },
+        [](const ConstBoolValue boolVal) -> std::string {
+            return boolVal.value() ? "true" : "false";
+        },
+        [](const ConstUnsignedIntegerValue intVal) {
+            return fmt::format("{}u", intVal.value());
+        },
+        [](const ConstSignedIntegerValue intVal) {
+            return fmt::format("{}", intVal.value());
+        },
+        [](const ConstRealValue realVal) {
+            return fmt::format("{}", realVal.value());
+        },
+        [](const ConstStringValue strVal) {
+            return fmt::format("\"{}\"", strVal.value());
+        },
+        [](const ConstArrayValue arrayVal) {
+            std::string ret {'['};
+            const char *maybeComma = "";
 
-    case ValueType::Bool:
-        return val.asBool().value() ? "true" : "false";
+            for (const auto elem : arrayVal) {
+                ret += fmt::format("{}{}", maybeComma, elem);
+                maybeComma = ", ";
+            }
 
-    case ValueType::UnsignedInteger:
-        return fmt::format("{}u", val.asUnsignedInteger().value());
+            ret += ']';
+            return ret;
+        },
+        [](const ConstMapValue mapVal) {
+            std::string ret {'{'};
+            const char *maybeComma = "";
 
-    case ValueType::SignedInteger:
-        return fmt::format("{}", val.asSignedInteger().value());
+            mapVal.forEach([&](const auto k, const auto v) {
+                ret += fmt::format("{}{}: {}", maybeComma, k, v);
+                maybeComma = ", ";
+            });
 
-    case ValueType::Real:
-        return fmt::format("{}", val.asReal().value());
-
-    case ValueType::String:
-        return fmt::format("\"{}\"", val.asString().value());
-
-    case ValueType::Array:
-    {
-        std::string ret {'['};
-        const char *maybeComma = "";
-
-        for (const auto elem : val.asArray()) {
-            ret += fmt::format("{}{}", maybeComma, elem);
-            maybeComma = ", ";
-        }
-
-        ret += ']';
-        return ret;
-    }
-
-    case ValueType::Map:
-    {
-        std::string ret {'{'};
-        const char *maybeComma = "";
-
-        val.asMap().forEach([&](const auto k, const auto v) {
-            ret += fmt::format("{}{}: {}", maybeComma, k, v);
-            maybeComma = ", ";
+            ret += '}';
+            return ret;
         });
-
-        ret += '}';
-        return ret;
-    }
-    }
-
-    bt_common_abort();
 }
 
 } /* namespace bt2 */
