@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <functional>
 #include <initializer_list>
+#include <tuple>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -29,6 +30,7 @@
 #include "optional-borrowed-object.hpp"
 #include "raw-value-proxy.hpp"
 #include "shared-object.hpp"
+#include "visit.hpp"
 
 namespace bt2 {
 
@@ -1301,6 +1303,53 @@ inline StringValue::Shared createValue(const bt2c::CStringView rawVal)
     return StringValue::create(rawVal);
 }
 
+namespace internal {
+
+/*
+ * Visiting traits of the value hierarchy.
+ */
+template <>
+struct VisitTraits<bt_value> final
+{
+    /* clang-format off */
+    template <typename LibObjT>
+    using FinalObjs = std::tuple<CommonNullValue<LibObjT>,
+                                 CommonBoolValue<LibObjT>,
+                                 CommonUnsignedIntegerValue<LibObjT>,
+                                 CommonSignedIntegerValue<LibObjT>,
+                                 CommonRealValue<LibObjT>,
+                                 CommonStringValue<LibObjT>,
+                                 CommonArrayValue<LibObjT>,
+                                 CommonMapValue<LibObjT>>;
+    /* clang-format on */
+
+    template <typename LibObjT, typename FuncT>
+    static decltype(auto) dispatch(const CommonValue<LibObjT> val, const FuncT& func)
+    {
+        switch (val.type()) {
+        case ValueType::Null:
+            return func(val.asNull());
+        case ValueType::Bool:
+            return func(val.asBool());
+        case ValueType::UnsignedInteger:
+            return func(val.asUnsignedInteger());
+        case ValueType::SignedInteger:
+            return func(val.asSignedInteger());
+        case ValueType::Real:
+            return func(val.asReal());
+        case ValueType::String:
+            return func(val.asString());
+        case ValueType::Array:
+            return func(val.asArray());
+        case ValueType::Map:
+            return func(val.asMap());
+        }
+
+        bt_common_abort();
+    }
+};
+
+} /* namespace internal */
 } /* namespace bt2 */
 
 #endif /* BABELTRACE_CPP_COMMON_BT2_VALUE_HPP */

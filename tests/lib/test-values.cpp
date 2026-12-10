@@ -7,9 +7,13 @@
  * Babeltrace value objects tests
  */
 
+#include <string>
+#include <type_traits>
+
 #include <babeltrace2/babeltrace.h>
 
 #include "cpp-common/bt2/value.hpp"
+#include "cpp-common/bt2/visit.hpp"
 
 #include "catch2/catch_test_macros.hpp"
 
@@ -629,4 +633,130 @@ TEST_CASE("Value copy")
     CHECK(arrayCopyObj->asArray()[3].libObjPtr() != realObj->libObjPtr());
     CHECK(arrayCopyObj->asArray()[4].libObjPtr() == bt_value_null);
     CHECK(*mapObj == *mapCopyObj);
+}
+
+namespace {
+
+bt2::ArrayValue::Shared createArrayOfAllValueTypes()
+{
+    const auto arrayObj = bt2::ArrayValue::create();
+
+    arrayObj->append(bt2::NullValue {});
+    arrayObj->append(true);
+    arrayObj->append(std::uint64_t {23});
+    arrayObj->append(std::int64_t {-17});
+    arrayObj->append(1.5);
+    arrayObj->append("meow");
+    arrayObj->appendEmptyArray();
+    arrayObj->appendEmptyMap();
+    return arrayObj;
+}
+
+} /* namespace */
+
+TEST_CASE("Value visiting: one function per final class")
+{
+    const auto arrayObj = createArrayOfAllValueTypes();
+    std::string str;
+
+    for (const auto val : bt2::asConst(*arrayObj)) {
+        str += bt2::visit(
+            val,
+            [](const bt2::ConstNullValue) {
+                return std::string {"null "};
+            },
+            [](const bt2::ConstBoolValue boolVal) {
+                return std::string {boolVal.value() ? "true " : "false "};
+            },
+            [](const bt2::ConstUnsignedIntegerValue intVal) {
+                return std::to_string(intVal.value()) + "u ";
+            },
+            [](const bt2::ConstSignedIntegerValue intVal) {
+                return std::to_string(intVal.value()) + " ";
+            },
+            [](const bt2::ConstRealValue realVal) {
+                return std::string {realVal.value() == 1.5 ? "1.5 " : "? "};
+            },
+            [](const bt2::ConstStringValue strVal) {
+                return std::string {strVal.value()} + " ";
+            },
+            [](const bt2::ConstArrayValue) {
+                return std::string {"array "};
+            },
+            [](const bt2::ConstMapValue) {
+                return std::string {"map"};
+            });
+    }
+
+    CHECK(str == "null true 23u -17 1.5 meow array map");
+}
+
+TEST_CASE("Value visiting: root class function as the default")
+{
+    const auto arrayObj = createArrayOfAllValueTypes();
+    std::string str;
+
+    for (const auto val : bt2::asConst(*arrayObj)) {
+        str += bt2::visit(
+            val,
+            [](const bt2::ConstStringValue strVal) {
+                return std::string {strVal.value()};
+            },
+            [](const bt2::ConstMapValue) {
+                return std::string {"M"};
+            },
+            [](const bt2::ConstValue) {
+                return std::string {"."};
+            });
+    }
+
+    CHECK(str == ".....meow.M");
+}
+
+TEST_CASE("Value visiting: mutable value")
+{
+    const auto arrayObj = createArrayOfAllValueTypes();
+
+    for (const auto val : *arrayObj) {
+        bt2::visit(
+            val,
+            [](const bt2::SignedIntegerValue intVal) {
+                intVal.value(intVal.value() * 2);
+            },
+            [](const bt2::StringValue strVal) {
+                strVal.value("mix");
+            },
+            [](const bt2::Value) {
+            });
+    }
+
+    CHECK(*(*arrayObj)[3].asSignedInteger() == -34);
+    CHECK((*arrayObj)[5].asString().value() == "mix");
+    CHECK(*(*arrayObj)[2].asUnsignedInteger() == 23);
+}
+
+TEST_CASE("Value visiting: final class object")
+{
+    const auto boolObj = bt2::BoolValue::create(true);
+
+    /* Only the functions accepting a base of the final class matter */
+    CHECK(bt2::visit(bt2::asConst(*boolObj), [](const bt2::ConstBoolValue boolVal) {
+        return boolVal.value();
+    }));
+}
+
+TEST_CASE("Value visiting: result type")
+{
+    const auto strObj = bt2::StringValue::create("hello");
+    const auto len = bt2::visit(
+        bt2::asConst(*strObj),
+        [](const bt2::ConstStringValue strVal) {
+            return std::string {strVal.value()}.size();
+        },
+        [](const bt2::ConstValue) {
+            return std::string::size_type {0};
+        });
+
+    static_assert(std::is_same_v<decltype(len), const std::string::size_type>);
+    CHECK(len == 5);
 }
