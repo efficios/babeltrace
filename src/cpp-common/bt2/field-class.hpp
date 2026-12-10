@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <functional>
 #include <optional>
+#include <tuple>
 #include <type_traits>
 
 #include <babeltrace2/babeltrace.h>
@@ -29,6 +30,7 @@
 #include "optional-borrowed-object.hpp"
 #include "shared-object.hpp"
 #include "value.hpp"
+#include "visit.hpp"
 
 namespace bt2 {
 
@@ -2642,6 +2644,133 @@ using ConstVariantWithSignedIntegerSelectorFieldClass =
     CommonVariantWithSpecificIntegerSelectorFieldClass<
         const bt_field_class, ConstVariantWithSignedIntegerSelectorFieldClassOption>;
 
+namespace internal {
+
+/*
+ * Visiting traits of the field class hierarchy.
+ *
+ * Some final classes are also base classes:
+ *
+ * `CommonUnsignedIntegerFieldClass`, `CommonSignedIntegerFieldClass`:
+ *     Final classes of integer field classes which aren't enumeration
+ *     field classes.
+ *
+ * `CommonDynamicBlobFieldClass`:
+ *     Final class of dynamic BLOB field classes without a length field.
+ *
+ * `CommonDynamicArrayFieldClass`:
+ *     Final class of dynamic array field classes without a
+ *     length field.
+ *
+ * `CommonOptionFieldClass`:
+ *     Final class of option field classes without a selector field.
+ */
+template <>
+struct VisitTraits<bt_field_class> final
+{
+    /* clang-format off */
+    template <typename LibObjT>
+    using FinalObjs = std::tuple<
+        CommonBoolFieldClass<LibObjT>,
+        CommonBitArrayFieldClass<LibObjT>,
+        CommonUnsignedIntegerFieldClass<LibObjT>,
+        CommonSignedIntegerFieldClass<LibObjT>,
+        CommonSpecificEnumerationFieldClass<LibObjT, ConstUnsignedEnumerationFieldClassMapping>,
+        CommonSpecificEnumerationFieldClass<LibObjT, ConstSignedEnumerationFieldClassMapping>,
+        CommonSinglePrecisionRealFieldClass<LibObjT>,
+        CommonDoublePrecisionRealFieldClass<LibObjT>,
+        CommonStringFieldClass<LibObjT>,
+        CommonStaticBlobFieldClass<LibObjT>,
+        CommonDynamicBlobFieldClass<LibObjT>,
+        CommonDynamicBlobWithLengthFieldClass<LibObjT>,
+        CommonStructureFieldClass<LibObjT>,
+        CommonStaticArrayFieldClass<LibObjT>,
+        CommonDynamicArrayFieldClass<LibObjT>,
+        CommonDynamicArrayWithLengthFieldClass<LibObjT>,
+        CommonOptionFieldClass<LibObjT>,
+        CommonOptionWithBoolSelectorFieldClass<LibObjT>,
+        CommonOptionWithSpecificIntegerSelectorFieldClass<LibObjT, ConstUnsignedIntegerRangeSet>,
+        CommonOptionWithSpecificIntegerSelectorFieldClass<LibObjT, ConstSignedIntegerRangeSet>,
+        CommonVariantWithoutSelectorFieldClass<LibObjT>,
+        CommonVariantWithSpecificIntegerSelectorFieldClass<
+            LibObjT, ConstVariantWithUnsignedIntegerSelectorFieldClassOption>,
+        CommonVariantWithSpecificIntegerSelectorFieldClass<
+            LibObjT, ConstVariantWithSignedIntegerSelectorFieldClassOption>>;
+    /* clang-format on */
+
+    template <typename LibObjT, typename FuncT>
+    static decltype(auto) dispatch(const CommonFieldClass<LibObjT> fc, const FuncT& func)
+    {
+        switch (fc.type()) {
+        case FieldClassType::Bool:
+            return func(fc.asBool());
+        case FieldClassType::BitArray:
+            return func(fc.asBitArray());
+        case FieldClassType::UnsignedInteger:
+            return func(fc.asUnsignedInteger());
+        case FieldClassType::SignedInteger:
+            return func(fc.asSignedInteger());
+        case FieldClassType::UnsignedEnumeration:
+            return func(fc.asUnsignedEnumeration());
+        case FieldClassType::SignedEnumeration:
+            return func(fc.asSignedEnumeration());
+        case FieldClassType::SinglePrecisionReal:
+            return func(fc.asSinglePrecisionReal());
+        case FieldClassType::DoublePrecisionReal:
+            return func(fc.asDoublePrecisionReal());
+        case FieldClassType::String:
+            return func(fc.asString());
+        case FieldClassType::StaticBlob:
+            return func(fc.asStaticBlob());
+        case FieldClassType::DynamicBlobWithoutLengthField:
+            return func(fc.asDynamicBlob());
+        case FieldClassType::DynamicBlobWithLengthField:
+            return func(fc.asDynamicBlobWithLength());
+        case FieldClassType::Structure:
+            return func(fc.asStructure());
+        case FieldClassType::StaticArray:
+            return func(fc.asStaticArray());
+        case FieldClassType::DynamicArrayWithoutLengthField:
+            return func(fc.asDynamicArray());
+        case FieldClassType::DynamicArrayWithLengthField:
+            return func(fc.asDynamicArrayWithLength());
+        case FieldClassType::OptionWithoutSelectorField:
+            return func(fc.asOption());
+        case FieldClassType::OptionWithBoolSelectorField:
+            return func(fc.asOptionWithBoolSelector());
+        case FieldClassType::OptionWithUnsignedIntegerSelectorField:
+            return func(fc.asOptionWithUnsignedIntegerSelector());
+        case FieldClassType::OptionWithSignedIntegerSelectorField:
+            return func(fc.asOptionWithSignedIntegerSelector());
+        case FieldClassType::VariantWithoutSelectorField:
+            return func(fc.asVariantWithoutSelector());
+        case FieldClassType::VariantWithUnsignedIntegerSelectorField:
+            return func(fc.asVariantWithUnsignedIntegerSelector());
+        case FieldClassType::VariantWithSignedIntegerSelectorField:
+            return func(fc.asVariantWithSignedIntegerSelector());
+
+        /* Not the type of a field class instance */
+        case FieldClassType::Integer:
+        case FieldClassType::Enumeration:
+        case FieldClassType::Real:
+        case FieldClassType::Blob:
+        case FieldClassType::DynamicBlob:
+        case FieldClassType::Array:
+        case FieldClassType::DynamicArray:
+        case FieldClassType::Option:
+        case FieldClassType::OptionWithSelectorField:
+        case FieldClassType::OptionWithIntegerSelectorField:
+        case FieldClassType::Variant:
+        case FieldClassType::VariantWithSelectorField:
+        case FieldClassType::VariantWithIntegerSelectorField:
+            break;
+        }
+
+        bt_common_abort();
+    }
+};
+
+} /* namespace internal */
 } /* namespace bt2 */
 
 #endif /* BABELTRACE_CPP_COMMON_BT2_FIELD_CLASS_HPP */
