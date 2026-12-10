@@ -327,8 +327,7 @@ public:
 
     CommonNullValue<LibObjT> asNull() const noexcept
     {
-        BT_ASSERT_DBG(this->isNull());
-        return CommonNullValue<LibObjT> {};
+        return CommonNullValue<LibObjT> {this->libObjPtr()};
     }
 
     CommonBoolValue<LibObjT> asBool() const noexcept
@@ -447,6 +446,12 @@ public:
     CommonNullValue() noexcept
         : CommonValue<LibObjT> {bt_value_null}
     {
+    }
+
+    explicit CommonNullValue(LibObjT * const libObjPtr) noexcept
+        : CommonValue<LibObjT> {libObjPtr}
+    {
+        BT_ASSERT_DBG(this->isNull());
     }
 
     /*
