@@ -413,35 +413,37 @@ nljson jsonOptFcFromFs(const fs_sink_ctf_trace& fsTrace, const bt2c::CStringView
          })},
     };
 
-    if (irFc.isOptionWithSignedIntegerSelector()) {
-        jsonExtra[jsonstr::selFieldRanges] =
-            jsonIntRangeSetFromIr(irFc.asOptionWithSignedIntegerSelector().ranges());
-    } else if (irFc.isOptionWithUnsignedIntegerSelector()) {
-        jsonExtra[jsonstr::selFieldRanges] =
-            jsonIntRangeSetFromIr(irFc.asOptionWithUnsignedIntegerSelector().ranges());
-    } else {
-        /*
-         * No `selector-field-ranges` property: its absence is what
-         * indicates a boolean selector.
-         *
-         * This is either the boolean selector field class of the
-         * trace IR option field class or a generated one (see
-         * jsonStructFcMemberClassesFromFs()).
-         */
-        if (fsOptFc.tag_is_before) {
+    bt2::visit(
+        irFc,
+        [&jsonExtra](const bt2::ConstOptionWithSignedIntegerSelectorFieldClass irOptFc) {
+            jsonExtra[jsonstr::selFieldRanges] = jsonIntRangeSetFromIr(irOptFc.ranges());
+        },
+        [&jsonExtra](const bt2::ConstOptionWithUnsignedIntegerSelectorFieldClass irOptFc) {
+            jsonExtra[jsonstr::selFieldRanges] = jsonIntRangeSetFromIr(irOptFc.ranges());
+        },
+        [&fsOptFc](const bt2::ConstOptionFieldClass irOptFc) {
             /*
-             * Generated selector: the trace IR option field class has
-             * no selector or a reversed boolean one.
+             * No `selector-field-ranges` property: its absence is what
+             * indicates a boolean selector.
+             *
+             * This is either the boolean selector field class of the
+             * trace IR option field class or a generated one (see
+             * jsonStructFcMemberClassesFromFs()).
              */
-            BT_ASSERT(irFc.isOptionWithoutSelector() ||
-                      (irFc.isOptionWithBoolSelector() &&
-                       irFc.asOptionWithBoolSelector().selectorIsReversed()));
-        } else {
-            /* Trace IR selector used as is: non-reversed boolean one */
-            BT_ASSERT(irFc.isOptionWithBoolSelector() &&
-                      !irFc.asOptionWithBoolSelector().selectorIsReversed());
-        }
-    }
+            if (fsOptFc.tag_is_before) {
+                /*
+                 * Generated selector: the trace IR option field class
+                 * has no selector or a reversed boolean one.
+                 */
+                BT_ASSERT(irOptFc.isOptionWithoutSelector() ||
+                          (irOptFc.isOptionWithBoolSelector() &&
+                           irOptFc.asOptionWithBoolSelector().selectorIsReversed()));
+            } else {
+                /* Trace IR selector used as is: non-reversed boolean one */
+                BT_ASSERT(irOptFc.isOptionWithBoolSelector() &&
+                          !irOptFc.asOptionWithBoolSelector().selectorIsReversed());
+            }
+        });
 
     return jsonFc(jsonstr::optional, fsFc, std::move(jsonExtra));
 }
@@ -489,24 +491,24 @@ nljson jsonVarFcFromFs(const fs_sink_ctf_trace& fsTrace, const bt2c::CStringView
             auto& fsVarFcOpt =
                 g_array_index(fsVarFc.options, const fs_sink_ctf_named_field_class, i);
 
-            if (irVarFc.isVariantWithSignedIntegerSelector()) {
-                const auto irVarFcOpt = irVarFc.asVariantWithSignedIntegerSelector()[i];
+            jsonExtra[jsonstr::opts].emplace_back(bt2::visit(
+                irVarFc,
+                [&](const bt2::ConstVariantWithSignedIntegerSelectorFieldClass irVarWithSelFc) {
+                    const auto irVarFcOpt = irVarWithSelFc[i];
 
-                jsonExtra[jsonstr::opts].emplace_back(
-                    jsonVarFcOptFromFs(fsTrace, fsVarFcOpt, irVarFcOpt.asBaseOption(),
-                                       jsonIntRangeSetFromIr(irVarFcOpt.ranges())));
-            } else if (irVarFc.isVariantWithUnsignedIntegerSelector()) {
-                const auto irVarFcOpt = irVarFc.asVariantWithUnsignedIntegerSelector()[i];
+                    return jsonVarFcOptFromFs(fsTrace, fsVarFcOpt, irVarFcOpt.asBaseOption(),
+                                              jsonIntRangeSetFromIr(irVarFcOpt.ranges()));
+                },
+                [&](const bt2::ConstVariantWithUnsignedIntegerSelectorFieldClass irVarWithSelFc) {
+                    const auto irVarFcOpt = irVarWithSelFc[i];
 
-                jsonExtra[jsonstr::opts].emplace_back(
-                    jsonVarFcOptFromFs(fsTrace, fsVarFcOpt, irVarFcOpt.asBaseOption(),
-                                       jsonIntRangeSetFromIr(irVarFcOpt.ranges())));
-            } else {
-                /* Generated */
-                BT_ASSERT(irVarFc.isVariantWithoutSelector());
-                jsonExtra[jsonstr::opts].emplace_back(
-                    jsonVarFcOptFromFs(fsTrace, fsVarFcOpt, irVarFc[i], {{i, i}}));
-            }
+                    return jsonVarFcOptFromFs(fsTrace, fsVarFcOpt, irVarFcOpt.asBaseOption(),
+                                              jsonIntRangeSetFromIr(irVarFcOpt.ranges()));
+                },
+                [&](const bt2::ConstVariantWithoutSelectorFieldClass irVarWithoutSelFc) {
+                    /* Generated */
+                    return jsonVarFcOptFromFs(fsTrace, fsVarFcOpt, irVarWithoutSelFc[i], {{i, i}});
+                }));
         }
     }
 
