@@ -1463,9 +1463,6 @@ class TestStruct:
         assert expected_str_found
 
 
-@pytest.mark.filterwarnings(
-    r"ignore:.*create_option_without_selector_field_class.*:DeprecationWarning"
-)
 class TestOpt:
     _RAW_VAL = "hiboux"
 
@@ -1474,7 +1471,7 @@ class TestOpt:
     # at one location within a trace class).
     @staticmethod
     def _create_fc(tc):
-        return tc.create_option_without_selector_field_class(
+        return tc.create_option_field_class_without_selector_field(
             tc.create_string_field_class()
         )
 

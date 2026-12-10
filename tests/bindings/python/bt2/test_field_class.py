@@ -931,14 +931,18 @@ class TestDynArrayWithLenField(_TestDynArray):
             )
 
 
-# Subclass must satisfy the requirements of `_TestBase`.
+# Subclass must satisfy the requirements of `_TestBase` and define:
+#
+# deprecated_create_fc_func() fixture:
+#     Returns a function which creates the field class under test
+#     with the deprecated creation method.
 #
 # Provides:
 #
 # • `content_fc()` fixture (signed integer field class with
 #   23-bit range).
 #
-# • `test_attr_fc()` and `test_const_attr_fc()` tests.
+# • Deprecation warning location and content field class tests.
 class _TestOpt(_TestBase):
     @pytest.fixture
     def content_fc(self, def_tc):
@@ -946,9 +950,9 @@ class _TestOpt(_TestBase):
 
     # The deprecation warning of the creation method must point to its
     # caller, not to the bindings.
-    def test_create_deprecation_warning_location(self, create_fc_func):
+    def test_create_deprecation_warning_location(self, deprecated_create_fc_func):
         with pytest.warns(DeprecationWarning) as record:
-            create_fc_func()
+            deprecated_create_fc_func()
 
         assert [w.filename for w in record] == [__file__]
 
@@ -986,12 +990,15 @@ class _TestOptWithSel(_TestOpt):
         )["opt"].field_class
 
 
-@pytest.mark.filterwarnings(
-    r"ignore:.*create_option_without_selector_field_class.*:DeprecationWarning"
-)
 class TestOptWithoutSel(_TestOpt):
     @pytest.fixture
     def create_fc_func(self, def_tc, content_fc):
+        return functools.partial(
+            def_tc.create_option_field_class_without_selector_field, content_fc
+        )
+
+    @pytest.fixture
+    def deprecated_create_fc_func(self, def_tc, content_fc):
         return functools.partial(
             def_tc.create_option_without_selector_field_class, content_fc
         )
@@ -1010,13 +1017,9 @@ class TestOptWithoutSel(_TestOpt):
 
     def test_create_invalid_fc(self, def_tc):
         with pytest.raises(TypeError):
-            def_tc.create_option_without_selector_field_class(object())
+            def_tc.create_option_field_class_without_selector_field(object())
 
 
-@pytest.mark.filterwarnings(
-    r"ignore:.*create_option_with_bool_selector_field_class.*:DeprecationWarning",
-    r"ignore:.*create_option_without_selector_field_class.*:DeprecationWarning",
-)
 class TestOptWithBoolSel(_TestOptWithSel):
     @pytest.fixture
     def sel_fc(self, def_tc):
@@ -1024,6 +1027,14 @@ class TestOptWithBoolSel(_TestOptWithSel):
 
     @pytest.fixture
     def create_fc_func(self, def_tc, content_fc, sel_fc):
+        return functools.partial(
+            def_tc.create_option_field_class_with_bool_selector_field,
+            content_fc,
+            sel_fc,
+        )
+
+    @pytest.fixture
+    def deprecated_create_fc_func(self, def_tc, content_fc, sel_fc):
         return functools.partial(
             def_tc.create_option_with_bool_selector_field_class, content_fc, sel_fc
         )
@@ -1035,16 +1046,16 @@ class TestOptWithBoolSel(_TestOptWithSel):
 
     def test_create_selector_is_reversed_wrong_type(self, def_tc, content_fc, sel_fc):
         with pytest.raises(TypeError):
-            def_tc.create_option_with_bool_selector_field_class(
+            def_tc.create_option_field_class_with_bool_selector_field(
                 content_fc, sel_fc, selector_is_reversed=23
             )
 
     def test_create_invalid_selector_type(self, def_tc, content_fc):
         with pytest.raises(TypeError):
-            def_tc.create_option_with_bool_selector_field_class(content_fc, 17)
+            def_tc.create_option_field_class_with_bool_selector_field(content_fc, 17)
 
     def test_attr_selector_is_reversed(self, def_tc, content_fc, sel_fc):
-        assert def_tc.create_option_with_bool_selector_field_class(
+        assert def_tc.create_option_field_class_with_bool_selector_field(
             content_fc, sel_fc, selector_is_reversed=True
         ).selector_is_reversed
 
@@ -1059,7 +1070,7 @@ class TestOptWithBoolSel(_TestOptWithSel):
                     ("selecteux", sel_fc),
                     (
                         "opt",
-                        def_tc.create_option_with_bool_selector_field_class(
+                        def_tc.create_option_field_class_with_bool_selector_field(
                             content_fc, sel_fc, selector_is_reversed=True
                         ),
                     ),
@@ -1070,7 +1081,9 @@ class TestOptWithBoolSel(_TestOptWithSel):
 
     @pytest.fixture
     def fc_for_field_path_test(self, def_tc, content_fc, sel_fc):
-        fc = def_tc.create_option_with_bool_selector_field_class(content_fc, sel_fc)
+        fc = def_tc.create_option_field_class_with_bool_selector_field(
+            content_fc, sel_fc
+        )
 
         def_tc.create_stream_class(
             packet_context_field_class=def_tc.create_structure_field_class(
@@ -1078,7 +1091,7 @@ class TestOptWithBoolSel(_TestOptWithSel):
                     ("foo", def_tc.create_single_precision_real_field_class()),
                     (
                         "inner_opt",
-                        def_tc.create_option_without_selector_field_class(
+                        def_tc.create_option_field_class_without_selector_field(
                             def_tc.create_structure_field_class(
                                 members=(
                                     ("bar", def_tc.create_string_field_class()),
@@ -1123,14 +1136,20 @@ class TestOptWithBoolSel(_TestOptWithSel):
 #
 # Provides:
 #
-# • create_fc_func() fixture.
+# • create_fc_func() and deprecated_create_fc_func() fixtures.
 # • Common tests.
-@pytest.mark.filterwarnings(
-    r"ignore:.*create_option_with_integer_selector_field_class.*:DeprecationWarning"
-)
 class _TestOptWithIntSel(_TestOptWithSel):
     @pytest.fixture
     def create_fc_func(self, def_tc, content_fc, sel_fc, ranges):
+        return functools.partial(
+            def_tc.create_option_field_class_with_integer_selector_field,
+            content_fc,
+            sel_fc,
+            ranges,
+        )
+
+    @pytest.fixture
+    def deprecated_create_fc_func(self, def_tc, content_fc, sel_fc, ranges):
         return functools.partial(
             def_tc.create_option_with_integer_selector_field_class,
             content_fc,
@@ -1145,13 +1164,13 @@ class _TestOptWithIntSel(_TestOptWithSel):
 
     def test_create_ranges_wrong_type(self, def_tc, content_fc, sel_fc):
         with pytest.raises(TypeError):
-            def_tc.create_option_with_integer_selector_field_class(
+            def_tc.create_option_field_class_with_integer_selector_field(
                 content_fc, sel_fc, 23
             )
 
     def test_create_invalid_sel_type(self, def_tc, content_fc, ranges):
         with pytest.raises(TypeError):
-            def_tc.create_option_with_integer_selector_field_class(
+            def_tc.create_option_field_class_with_integer_selector_field(
                 content_fc, 17, ranges
             )
 
@@ -1173,7 +1192,7 @@ class TestOptWithUIntSel(_TestOptWithIntSel):
 
     def test_create_ranges_empty(self, def_tc, content_fc, sel_fc):
         with pytest.raises(ValueError):
-            def_tc.create_option_with_integer_selector_field_class(
+            def_tc.create_option_field_class_with_integer_selector_field(
                 content_fc, sel_fc, bt2.UnsignedIntegerRangeSet()
             )
 
@@ -1189,7 +1208,7 @@ class TestOptWithSIntSel(_TestOptWithIntSel):
 
     def test_create_ranges_empty(self, def_tc, content_fc, sel_fc):
         with pytest.raises(ValueError):
-            def_tc.create_option_with_integer_selector_field_class(
+            def_tc.create_option_field_class_with_integer_selector_field(
                 content_fc, sel_fc, bt2.SignedIntegerRangeSet()
             )
 
