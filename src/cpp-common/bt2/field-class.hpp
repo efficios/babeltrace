@@ -110,7 +110,7 @@ using ConstVariantWithSignedIntegerSelectorFieldClassOption =
     ConstVariantWithIntegerSelectorFieldClassOption<
         const bt_field_class_variant_with_selector_field_integer_signed_option>;
 
-template <typename LibObjT, typename RangeSetT>
+template <typename LibObjT, typename OptionT>
 class CommonVariantWithSpecificIntegerSelectorFieldClass;
 
 template <typename LibObjT>
