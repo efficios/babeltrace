@@ -8,6 +8,7 @@
 #define BABELTRACE_CPP_COMMON_BT2_FIELD_PATH_HPP
 
 #include <cstdint>
+#include <tuple>
 
 #include <babeltrace2/babeltrace.h>
 
@@ -18,6 +19,7 @@
 #include "borrowed-object.hpp"
 #include "fmt-wise-enum.hpp" /* IWYU pragma: keep */
 #include "shared-object.hpp"
+#include "visit.hpp"
 
 namespace bt2 {
 
@@ -174,6 +176,38 @@ public:
     }
 };
 
+namespace internal {
+
+/*
+ * Visiting traits of the field path item hierarchy.
+ */
+template <>
+struct VisitTraits<bt_field_path_item> final
+{
+    /* clang-format off */
+    template <typename>
+    using FinalObjs = std::tuple<ConstIndexFieldPathItem,
+                                 ConstCurrentArrayElementFieldPathItem,
+                                 ConstCurrentOptionContentFieldPathItem>;
+    /* clang-format on */
+
+    template <typename FuncT>
+    static decltype(auto) dispatch(const ConstFieldPathItem item, const FuncT& func)
+    {
+        switch (item.type()) {
+        case FieldPathItemType::Index:
+            return func(item.asIndex());
+        case FieldPathItemType::CurrentArrayElement:
+            return func(item.asCurrentArrayElement());
+        case FieldPathItemType::CurrentOptionContent:
+            return func(item.asCurrentOptionContent());
+        }
+
+        bt_common_abort();
+    }
+};
+
+} /* namespace internal */
 } /* namespace bt2 */
 
 #endif /* BABELTRACE_CPP_COMMON_BT2_FIELD_PATH_HPP */
