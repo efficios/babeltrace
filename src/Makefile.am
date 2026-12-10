@@ -204,6 +204,7 @@ cpp_common_libcpp_common_la_SOURCES = \
 	cpp-common/bt2/trace-ir.hpp \
 	cpp-common/bt2/value.hpp \
 	cpp-common/bt2/version.hpp \
+	cpp-common/bt2/visit.hpp \
 	cpp-common/bt2/wrap.hpp \
 	cpp-common/bt2c/aliases.hpp \
 	cpp-common/bt2c/align.hpp \
