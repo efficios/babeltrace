@@ -8,6 +8,7 @@
 #define BABELTRACE_CPP_COMMON_BT2_FIELD_HPP
 
 #include <cstdint>
+#include <tuple>
 #include <type_traits>
 
 #include <babeltrace2/babeltrace.h>
@@ -21,6 +22,7 @@
 #include "internal/utils.hpp"
 #include "optional-borrowed-object.hpp"
 #include "raw-value-proxy.hpp"
+#include "visit.hpp"
 
 namespace bt2 {
 
@@ -1279,6 +1281,112 @@ public:
 
 using VariantField = CommonVariantField<bt_field>;
 using ConstVariantField = CommonVariantField<const bt_field>;
+
+namespace internal {
+
+/*
+ * Visiting traits of the field hierarchy.
+ *
+ * Some final classes are also base classes:
+ *
+ * `CommonUnsignedIntegerField`, `CommonSignedIntegerField`:
+ *     Final classes of integer fields which aren't enumeration fields.
+ *
+ * `CommonBlobField`:
+ *     Final class of static BLOB fields.
+ *
+ * `CommonArrayField`:
+ *     Final class of static array fields.
+ */
+template <>
+struct VisitTraits<bt_field> final
+{
+    /* clang-format off */
+    template <typename LibObjT>
+    using FinalObjs = std::tuple<CommonBoolField<LibObjT>,
+                                 CommonBitArrayField<LibObjT>,
+                                 CommonUnsignedIntegerField<LibObjT>,
+                                 CommonSignedIntegerField<LibObjT>,
+                                 CommonUnsignedEnumerationField<LibObjT>,
+                                 CommonSignedEnumerationField<LibObjT>,
+                                 CommonSinglePrecisionRealField<LibObjT>,
+                                 CommonDoublePrecisionRealField<LibObjT>,
+                                 CommonStringField<LibObjT>,
+                                 CommonBlobField<LibObjT>,
+                                 CommonDynamicBlobField<LibObjT>,
+                                 CommonStructureField<LibObjT>,
+                                 CommonArrayField<LibObjT>,
+                                 CommonDynamicArrayField<LibObjT>,
+                                 CommonOptionField<LibObjT>,
+                                 CommonVariantField<LibObjT>>;
+    /* clang-format on */
+
+    template <typename LibObjT, typename FuncT>
+    static decltype(auto) dispatch(const CommonField<LibObjT> field, const FuncT& func)
+    {
+        switch (field.classType()) {
+        case FieldClassType::Bool:
+            return func(field.asBool());
+        case FieldClassType::BitArray:
+            return func(field.asBitArray());
+        case FieldClassType::UnsignedInteger:
+            return func(field.asUnsignedInteger());
+        case FieldClassType::SignedInteger:
+            return func(field.asSignedInteger());
+        case FieldClassType::UnsignedEnumeration:
+            return func(field.asUnsignedEnumeration());
+        case FieldClassType::SignedEnumeration:
+            return func(field.asSignedEnumeration());
+        case FieldClassType::SinglePrecisionReal:
+            return func(field.asSinglePrecisionReal());
+        case FieldClassType::DoublePrecisionReal:
+            return func(field.asDoublePrecisionReal());
+        case FieldClassType::String:
+            return func(field.asString());
+        case FieldClassType::StaticBlob:
+            return func(field.asBlob());
+        case FieldClassType::DynamicBlobWithoutLengthField:
+        case FieldClassType::DynamicBlobWithLengthField:
+            return func(field.asDynamicBlob());
+        case FieldClassType::Structure:
+            return func(field.asStructure());
+        case FieldClassType::StaticArray:
+            return func(field.asArray());
+        case FieldClassType::DynamicArrayWithoutLengthField:
+        case FieldClassType::DynamicArrayWithLengthField:
+            return func(field.asDynamicArray());
+        case FieldClassType::OptionWithoutSelectorField:
+        case FieldClassType::OptionWithBoolSelectorField:
+        case FieldClassType::OptionWithUnsignedIntegerSelectorField:
+        case FieldClassType::OptionWithSignedIntegerSelectorField:
+            return func(field.asOption());
+        case FieldClassType::VariantWithoutSelectorField:
+        case FieldClassType::VariantWithUnsignedIntegerSelectorField:
+        case FieldClassType::VariantWithSignedIntegerSelectorField:
+            return func(field.asVariant());
+
+        /* Not the type of a field class instance */
+        case FieldClassType::Integer:
+        case FieldClassType::Enumeration:
+        case FieldClassType::Real:
+        case FieldClassType::Blob:
+        case FieldClassType::DynamicBlob:
+        case FieldClassType::Array:
+        case FieldClassType::DynamicArray:
+        case FieldClassType::Option:
+        case FieldClassType::OptionWithSelectorField:
+        case FieldClassType::OptionWithIntegerSelectorField:
+        case FieldClassType::Variant:
+        case FieldClassType::VariantWithSelectorField:
+        case FieldClassType::VariantWithIntegerSelectorField:
+            break;
+        }
+
+        bt_common_abort();
+    }
+};
+
+} /* namespace internal */
 
 } /* namespace bt2 */
 
