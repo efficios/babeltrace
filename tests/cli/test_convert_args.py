@@ -375,6 +375,22 @@ def test_convert_run_args_success(
             "Unknown option `--salut`",
             id="unknown-option",
         ),
+        # General options are not `convert` command options
+        pytest.param(
+            "{path_to_trace} --plugin-path=/some/path",
+            "Unknown option `--plugin-path`",
+            id="general-option-plugin-path",
+        ),
+        pytest.param(
+            "{path_to_trace} --omit-home-plugin-path",
+            "Unknown option `--omit-home-plugin-path`",
+            id="general-option-omit-home-plugin-path",
+        ),
+        pytest.param(
+            "{path_to_trace} --omit-system-plugin-path",
+            "Unknown option `--omit-system-plugin-path`",
+            id="general-option-omit-system-plugin-path",
+        ),
         pytest.param(
             "--params lol=23",
             "No current component (--component option) or non-option argument of which to",
@@ -619,6 +635,6 @@ def test_convert_run_args_failure(
     assert result.stdout == ""
 
     # Verify expected error message on standard error
-    assert expected_error_str in result.stderr, (
+    assert expected_error_str in " ".join(result.stderr.split()), (
         f"Expected error string `{expected_error_str}` not found in standard error:\n{result.stderr}"
     )

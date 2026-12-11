@@ -2473,8 +2473,6 @@ static const struct argpar_opt_descr convert_options[] = {
     {OPT_NAMES, 'n', "names", true},
     {OPT_DEBUG_INFO, '\0', "debug-info", false},
     {OPT_NO_DELTA, '\0', "no-delta", false},
-    {OPT_OMIT_HOME_PLUGIN_PATH, '\0', "omit-home-plugin-path", false},
-    {OPT_OMIT_SYSTEM_PLUGIN_PATH, '\0', "omit-system-plugin-path", false},
     {OPT_OUTPUT, 'w', "output", true},
     {OPT_OUTPUT_FORMAT, 'o', "output-format", true},
     {OPT_PARAMS, 'p', "params", true},
@@ -4228,10 +4226,7 @@ bt_config_convert_from_args(int argc, const char *argv[], struct bt_config **cfg
         case OPT_COMPONENT:
         case OPT_HELP:
         case OPT_LOG_LEVEL:
-        case OPT_OMIT_HOME_PLUGIN_PATH:
-        case OPT_OMIT_SYSTEM_PLUGIN_PATH:
         case OPT_PARAMS:
-        case OPT_PLUGIN_PATH:
         case OPT_RETRY_DURATION:
             /* Ignore in this pass */
             break;
