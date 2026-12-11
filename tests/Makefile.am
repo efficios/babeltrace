@@ -797,7 +797,6 @@ EXTRA_DIST = \
 	plugins/src.ctf.fs/test_query_metadata_info.py \
 	plugins/src.ctf.fs/test_query_support_info.py \
 	plugins/src.ctf.fs/test_query_trace_info.py \
-	plugins/src.ctf.lttng-live/base.json \
 	plugins/src.ctf.lttng-live/cli-base-2.15.expect \
 	plugins/src.ctf.lttng-live/cli-base.expect \
 	plugins/src.ctf.lttng-live/cli-multi-domains-2.15.expect \
