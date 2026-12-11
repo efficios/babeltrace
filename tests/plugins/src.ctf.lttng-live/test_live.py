@@ -1,8 +1,10 @@
 # SPDX-FileCopyrightText: 2019-2025 Philippe Proulx <pproulx@efficios.com>
 # SPDX-License-Identifier: GPL-2.0-only
 
+import re
 import pathlib
 import tempfile
+from typing import Tuple
 
 import bt2
 import mctf
@@ -254,27 +256,6 @@ def test_list_sessions(
             None,
             id="inactivity-discarded-packet",
         ),
-        # Consume a metadata stream sent in two parts.
-        #
-        # This tests the behaviour of Babeltrace when the tracing
-        # session was cleared (`lttng clear`) but the metadata is not
-        # yet available to the relay.
-        #
-        # In such cases, when asked for metadata, the relay will return
-        # the `LTTNG_VIEWER_METADATA_OK` status and a data length of 0.
-        # The viewer needs to consider such case as a request to retry
-        # fetching metadata.
-        #
-        # This emulates such behaviour by adding empty metadata packets.
-        pytest.param(
-            "split-metadata.json",
-            "split-metadata.expect",
-            "split-metadata",
-            0,
-            4,
-            None,
-            id="split-metadata",
-        ),
     ],
 )
 def test_attach(
@@ -298,6 +279,68 @@ def test_attach(
         server.session_url(session_name),
         _TEST_DATA_DIR / expected_file,
         mip_version,
+    )
+
+
+# Returns the metadata text `metadata` cut in two parts, the second one
+# starting with the `event` block having the name `name`.
+def _split_metadata_before_event_cls(metadata: bytes, name: str) -> Tuple[bytes, bytes]:
+    match = re.search(
+        rb'^event \{\s*name = "' + re.escape(name.encode()) + rb'";',
+        metadata,
+        re.MULTILINE,
+    )
+
+    assert match is not None, f"No `{name}` event block in the metadata"
+    return metadata[: match.start()], metadata[match.start() :]
+
+
+# Attach to a session having a single trace of which the metadata comes
+# in two parts, the second one with the "new metadata" flag of the index
+# reply of the second packet, and assert the output matches `expect`.
+#
+# The relay daemon first replies to a "get metadata" command with the
+# OK status and an empty chunk, like it does when the tracing session
+# was cleared (`lttng clear`) but the metadata isn't available yet. The
+# client must then ask for metadata again.
+def _attach_split_metadata(relayd, client, trace_dir, event_name, expect):
+    relayd.max_minor_version = 4
+
+    first_part, second_part = _split_metadata_before_event_cls(
+        (trace_dir / "metadata").read_bytes(), event_name
+    )
+
+    session = relayd.add_session(trace_dir.name)
+    trace = session.add_trace(trace_dir, hold=True, init_metadata_chunk=first_part)
+    stream = trace.data_stream("channel0_0")
+    stream.add_pkts(1)
+    client.start_graph(session.url, mip_version=0)
+
+    with relayd.accept() as conn:
+        # The client has the first metadata part and the first packet
+        conn.serve_until_caught_up()
+
+        # The relay daemon doesn't have the new metadata yet
+        trace.metadata_stream.push(b"")
+        trace.metadata_stream.push(second_part)
+
+        # The second packet, of which the index reply carries the "new
+        # metadata" flag, then a hang up.
+        stream.add_pkts()
+        stream.end()
+        conn.serve()
+
+    btu.assert_output_matches(client.output, expect)
+
+
+# Consume a metadata stream sent in two parts.
+def test_split_metadata(relayd, client):
+    _attach_split_metadata(
+        relayd,
+        client,
+        btu.CTF_TRACES_DIR / "1/live/split-metadata",
+        "my_app:signe_de_pia$$e_2",
+        _TEST_DATA_DIR / "split-metadata.expect",
     )
 
 
