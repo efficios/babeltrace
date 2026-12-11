@@ -514,21 +514,26 @@ def test_attach_bad_session_list_reply(
 
 # Attach to a session on a relay that over-delivers data packet bytes:
 # it announces (and sends) more bytes than the client requested.
-def test_data_packet_len_too_large(
-    live_comp_cls,
-    dummy_comp_cls,
-    start_lttng_live_server,
-):
-    server = start_lttng_live_server(
-        _TEST_DATA_DIR / "base.json",
-        trace_path_prefix=btu.CTF_TRACES_DIR,
-        extra_data_response_len=64,
-        max_minor_version=4,
+def test_data_packet_len_too_large(relayd, client):
+    relayd.max_minor_version = 4
+
+    session = relayd.add_session(
+        "trace-with-index", [btu.CTF_TRACES_DIR / "1/succeed/trace-with-index"]
     )
-    _convert_attach_expect_error(
-        live_comp_cls,
-        dummy_comp_cls,
-        server,
-        {"inputs": [server.session_url("trace-with-index")]},
-        "Invalid data packet length from relay daemon",
-    )
+
+    client.start_graph(session.url)
+
+    with relayd.accept() as conn:
+        cmd = conn.serve_until(faux_relayd.GetPktCmd)
+
+        conn.send_reply(
+            faux_relayd.GetPktReply(
+                faux_relayd.GetPktCmd.Status.OK,
+                relayd.data_stream(cmd.stream_id).read(cmd.offset, cmd.size)
+                + b"A" * 64,
+            )
+        )
+
+        conn.serve()
+
+    assert client.has_error_cause("Invalid data packet length from relay daemon")
