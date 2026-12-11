@@ -2,8 +2,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
 
 import re
-import pathlib
-import tempfile
 from typing import Tuple
 
 import bt2
@@ -369,47 +367,49 @@ def test_split_metadata(relayd, client):
 # Do the same with the session swapped on the relay daemon side. This
 # validates that ordering is consistent between live and `src.ctf.fs`.
 @pytest.mark.parametrize(
-    "session_config",
+    "domains",
     [
-        pytest.param("multi-domains.json", id="normal-order"),
-        pytest.param("multi-domains-inverse.json", id="inverse-order"),
+        pytest.param(["kernel", "ust"], id="normal-order"),
+        pytest.param(["ust", "kernel"], id="inverse-order"),
     ],
 )
 def test_compare_to_ctf_fs(
-    live_comp_cls,
+    relayd,
+    client,
     details_comp_cls,
-    start_lttng_live_server,
-    session_config,
+    domains,
+    tmp_path,
 ):
     details_params = {"with-trace-name": False, "with-stream-name": False}
+    trace_dir = btu.CTF_TRACES_DIR / "1/succeed/multi-domains"
 
-    # Get expected output from `src.ctf.fs` by writing to a temp file
-    with tempfile.TemporaryDirectory() as temp_dir:
-        output_path = pathlib.Path(temp_dir) / "output.txt"
+    # Get expected output from `src.ctf.fs` by writing to a temp. file
+    output_path = tmp_path / "output.txt"
 
-        btu.convert(
-            btu.CTF_TRACES_DIR / "1/succeed/multi-domains",
-            btu.SinkComponentSpec(
-                details_comp_cls,
-                {"path": str(output_path), "color": "never", **details_params},
-            ),
-            mip_version=0,
-        )
-
-        expected = output_path.read_text(encoding="utf-8")
-
-    server = start_lttng_live_server(
-        _TEST_DATA_DIR / session_config,
-        trace_path_prefix=btu.CTF_TRACES_DIR,
-        max_minor_version=4,
+    btu.convert(
+        trace_dir,
+        btu.SinkComponentSpec(
+            details_comp_cls,
+            {"path": str(output_path), "color": "never", **details_params},
+        ),
+        mip_version=0,
     )
-    _convert_attach(
-        live_comp_cls,
-        server.session_url("multi-domains"),
-        expected,
-        0,
-        details_params,
-    )
+
+    relayd.max_minor_version = 4
+
+    # One session per domain, which is how a multi-domain session looks
+    # from the relay daemon
+    sessions = [
+        relayd.add_session("multi-domains", [trace_dir / domain]) for domain in domains
+    ]
+
+    # Same-named sessions share a URL
+    client.start_graph(sessions[0].url, 0, details_params)
+
+    with relayd.accept() as conn:
+        conn.serve()
+
+    btu.assert_output_matches(client.output, output_path)
 
 
 # Split metadata, where the new metadata requires additional stored
