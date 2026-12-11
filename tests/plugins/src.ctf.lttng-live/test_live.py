@@ -221,41 +221,6 @@ def test_list_sessions(
             1024,
             id="rate-limited",
         ),
-        # Attach and consume data from a multi-packet trace with
-        # discarded packets and emit an inactivity beacon during the
-        # discarded packets period.
-        #
-        #     | pkt seq:0 |<-------discarded packets------>| pkt seq:8 |
-        #     0          20                                121       140
-        #
-        # This test was introduced to cover the following bug:
-        #
-        # When reading this type of trace locally, the CTF source is
-        # expected to introduce a "discarded packets" message between
-        # packets 0 and 8. The timestamps of this message are
-        # [pkt0.end_ts, pkt8.begin_ts].
-        #
-        # In the context of an LTTng live source, the tracer could
-        # report an inactivity period during the interval of the
-        # "discarded packets" message. Those messages eventually
-        # translate into a "message iterator inactivity" message with a
-        # timestamp set at the end of the inactivity period.
-        #
-        # If the tracer reports an inactivity period that ends at a
-        # point between pkt0 and pkt7 (resulting in a "message iterator
-        # inactivity" message), the LTTng live source could send a
-        # "discarded packets" message that starts before the preceding
-        # "message iterator inactivity" message. This would break the
-        # monotonicity constraint of the graph.
-        pytest.param(
-            "inactivity-discarded-packet.json",
-            "inactivity-discarded-packet.expect",
-            "7-lost-between-2-with-index",
-            0,
-            4,
-            None,
-            id="inactivity-discarded-packet",
-        ),
     ],
 )
 def test_attach(
@@ -279,6 +244,53 @@ def test_attach(
         server.session_url(session_name),
         _TEST_DATA_DIR / expected_file,
         mip_version,
+    )
+
+
+# Attach and consume data from a multi-packet trace with discarded
+# packets and emit an inactivity beacon during the discarded packets
+# period.
+#
+#     | pkt seq:0 |<-------discarded packets------>| pkt seq:8 |
+#     0          20                                121       140
+#
+# This test was introduced to cover the following bug:
+#
+# When reading this type of trace locally, the CTF source is expected to
+# introduce a "discarded packets" message between packets 0 and 8. The
+# timestamps of this message are [pkt0.end_ts, pkt8.begin_ts].
+#
+# In the context of an LTTng live source, the tracer could report an
+# inactivity period during the interval of the "discarded packets"
+# message. Those messages eventually translate into a "message iterator
+# inactivity" message with a timestamp set at the end of the inactivity
+# period.
+#
+# If the tracer reports an inactivity period that ends at a point
+# between pkt0 and pkt7 (resulting in a "message iterator inactivity"
+# message), the LTTng live source could send a "discarded packets"
+# message that starts before the preceding "message iterator inactivity"
+# message. This would break the monotonicity constraint of the graph.
+def test_inactivity_discarded_packet(relayd, client):
+    relayd.max_minor_version = 4
+    session = relayd.add_session("7-lost-between-2-with-index")
+
+    stream = session.add_trace(
+        btu.CTF_TRACES_DIR / "1/packet-seq-num/7-lost-between-2-with-index",
+        hold=True,
+    ).data_stream("stream_0")
+
+    stream.add_pkts(1)
+    stream.add_beacon(80)
+    stream.add_pkts()
+    stream.end()
+    client.start_graph(session.url, mip_version=0)
+
+    with relayd.accept() as conn:
+        conn.serve()
+
+    btu.assert_output_matches(
+        client.output, _TEST_DATA_DIR / "inactivity-discarded-packet.expect"
     )
 
 
