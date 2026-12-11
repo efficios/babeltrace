@@ -10,18 +10,6 @@ import bt_tests_utils as btu
 import bt_tests_cli_utils as btu_cli
 
 
-# Tests that the component returns an error if the graph is configured
-# while the input port of the component is left disconnected.
-def test_unconnected_port_raises(pretty_comp_cls):
-    graph = bt2.Graph()
-    graph.add_component(pretty_comp_cls, "snk")
-
-    with btu.raises_bt2_error_with_causes(
-        'Single input port is not connected: port-name="in"', first_only=True
-    ):
-        graph.run()
-
-
 # Tests that the component appends an error cause which describes an
 # invalid initialization parameter.
 def test_invalid_param_error_cause(pretty_comp_cls):

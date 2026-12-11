@@ -28,8 +28,7 @@ namespace bt2trimmer {
 MsgIter::MsgIter(const bt2::SelfMessageIterator selfMsgIter,
                  const bt2::SelfMessageIteratorConfiguration config, bt2::SelfComponentOutputPort)
     : UserMessageIterator {selfMsgIter, "MSG-ITER"},
-      _mUpstreamMsgIter {
-          this->_createMessageIterator(this->_component()._inputPorts()[Comp::_inPortName])},
+      _mUpstreamMsgIter {this->_createUpstreamMsgIter()},
       _mBegin {this->_component()._mBegin},
       _mEnd {this->_component()._mEnd}
 {
@@ -45,6 +44,18 @@ MsgIter::MsgIter(const bt2::SelfMessageIterator selfMsgIter,
      * always seek forward.
      */
     config.canSeekForward(true);
+}
+
+bt2::MessageIterator::Shared MsgIter::_createUpstreamMsgIter()
+{
+    const auto inPort = this->_component()._inputPorts()[Comp::_inPortName];
+
+    if (!inPort.isConnected()) {
+        BT_CPPLOGE_APPEND_CAUSE_AND_THROW(
+            bt2c::Error, "Single input port is not connected: port-name=\"{}\"", Comp::_inPortName);
+    }
+
+    return this->_createMessageIterator(inPort);
 }
 
 void MsgIter::_next(bt2::ConstMessageArray& msgs)

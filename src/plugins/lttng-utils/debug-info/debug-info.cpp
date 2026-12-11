@@ -1829,6 +1829,14 @@ debug_info_msg_iter_init(bt_self_message_iterator *self_msg_iter,
         goto error;
     }
 
+    if (!bt_port_is_connected(
+            bt_port_input_as_port_const(bt_self_component_port_input_as_port_input(input_port)))) {
+        BT_COMP_LOGE_APPEND_CAUSE(self_comp,
+                                  "Single input port is not connected: port-name=\"in\"");
+        status = BT_MESSAGE_ITERATOR_CLASS_INITIALIZE_METHOD_STATUS_ERROR;
+        goto error;
+    }
+
     /* Create an iterator on the upstream component. */
     msg_iter_status = bt_message_iterator_create_from_message_iterator(self_msg_iter, input_port,
                                                                        &upstream_iterator);

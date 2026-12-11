@@ -68,7 +68,14 @@ Counter::~Counter()
 
 void Counter::_graphIsConfigured()
 {
-    _mMsgIter = this->_createMessageIterator(this->_inputPorts()["in"]);
+    const auto inPort = this->_inputPorts()["in"];
+
+    if (!inPort.isConnected()) {
+        BT_CPPLOGE_APPEND_CAUSE_AND_THROW(bt2c::Error,
+                                          "Single input port is not connected: port-name=\"in\"");
+    }
+
+    _mMsgIter = this->_createMessageIterator(inPort);
 }
 
 bool Counter::_consume()

@@ -87,6 +87,12 @@ public:
                      bt2::SelfComponentOutputPort selfPort);
 
 private:
+    /*
+     * Creates and returns a message iterator on the single input port
+     * of the component.
+     */
+    bt2::MessageIterator::Shared _createUpstreamMsgIter();
+
     void _next(bt2::ConstMessageArray& msgs);
 
     /*

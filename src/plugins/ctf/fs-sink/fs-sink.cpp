@@ -1107,10 +1107,20 @@ ctf_fs_sink_graph_is_configured(bt_self_component_sink *self_comp)
         bt_message_iterator_create_from_sink_component_status msg_iter_status;
         fs_sink_comp *fs_sink = (fs_sink_comp *) bt_self_component_get_data(
             bt_self_component_sink_as_self_component(self_comp));
+        bt_self_component_port_input *in_port =
+            bt_self_component_sink_borrow_input_port_by_name(self_comp, in_port_name);
 
-        msg_iter_status = bt_message_iterator_create_from_sink_component(
-            self_comp, bt_self_component_sink_borrow_input_port_by_name(self_comp, in_port_name),
-            &fs_sink->upstream_iter);
+        if (!bt_port_is_connected(
+                bt_port_input_as_port_const(bt_self_component_port_input_as_port_input(in_port)))) {
+            BT_CPPLOGE_APPEND_CAUSE_SPEC(fs_sink->logger,
+                                         "Single input port is not connected: port-name=\"{}\"",
+                                         in_port_name);
+            status = BT_COMPONENT_CLASS_SINK_GRAPH_IS_CONFIGURED_METHOD_STATUS_ERROR;
+            goto end;
+        }
+
+        msg_iter_status = bt_message_iterator_create_from_sink_component(self_comp, in_port,
+                                                                         &fs_sink->upstream_iter);
         if (msg_iter_status != BT_MESSAGE_ITERATOR_CREATE_FROM_SINK_COMPONENT_STATUS_OK) {
             status = (bt_component_class_sink_graph_is_configured_method_status) msg_iter_status;
             BT_CPPLOGE_APPEND_CAUSE_SPEC(fs_sink->logger, "Failed to create upstream iterator.");
