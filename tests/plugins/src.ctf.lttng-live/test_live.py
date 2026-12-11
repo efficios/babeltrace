@@ -69,10 +69,10 @@ def _convert_attach_expect_error(
 #
 # Ensure that a multi-domain trace is seen as a single session.
 @pytest.mark.parametrize(
-    ["session_config", "max_minor_version", "expected_sessions"],
+    ["multi_domains_dir", "max_minor_version", "expected_sessions"],
     [
         pytest.param(
-            "list-sessions.json",
+            btu.CTF_TRACES_DIR / "1/succeed/multi-domains",
             4,
             [
                 {
@@ -95,7 +95,7 @@ def _convert_attach_expect_error(
             id="v2.4-protocol",
         ),
         pytest.param(
-            "list-sessions-2.15.json",
+            btu.CTF_TRACES_DIR / "2/succeed/multi-domains",
             15,
             [
                 {
@@ -120,26 +120,31 @@ def _convert_attach_expect_error(
     ],
 )
 def test_list_sessions(
-    live_comp_cls,
-    start_lttng_live_server,
-    session_config,
+    relayd,
+    client,
+    multi_domains_dir,
     max_minor_version,
     expected_sessions,
 ):
-    server = start_lttng_live_server(
-        _TEST_DATA_DIR / session_config,
-        trace_path_prefix=btu.CTF_TRACES_DIR,
-        max_minor_version=max_minor_version,
-    )
-    results = bt2.QueryExecutor(
-        live_comp_cls, "sessions", {"url": server.base_url}
-    ).query()
-    expected = [
-        {**session, "url": server.session_url(session["session-name"])}
+    relayd.max_minor_version = max_minor_version
+    urls = {}
+
+    for name, trace_dir in (
+        ("multi-domains", multi_domains_dir / "ust"),
+        ("multi-domains", multi_domains_dir / "kernel"),
+        ("trace-with-index", btu.CTF_TRACES_DIR / "1/succeed/trace-with-index"),
+    ):
+        urls[name] = relayd.add_session(name, [trace_dir]).url
+
+    client.start_sessions_query(relayd.base_url)
+
+    with relayd.accept() as conn:
+        conn.serve()
+
+    assert client.res == [
+        {**session, "url": urls[session["session-name"]]}
         for session in expected_sessions
     ]
-
-    assert results == expected
 
 
 # Attach and consume data from various sessions.
