@@ -805,7 +805,6 @@ EXTRA_DIST = \
 	plugins/src.ctf.lttng-live/faux_relayd.py \
 	plugins/src.ctf.lttng-live/inactivity-discarded-packet.expect \
 	plugins/src.ctf.lttng-live/lttng_live_client.py \
-	plugins/src.ctf.lttng-live/lttng_live_server.py \
 	plugins/src.ctf.lttng-live/new-streams.expect \
 	plugins/src.ctf.lttng-live/split-metadata.expect \
 	plugins/src.ctf.lttng-live/stored-values.expect \

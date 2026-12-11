@@ -4,65 +4,11 @@
 import re
 from typing import Tuple
 
-import bt2
 import pytest
 import faux_relayd
 import bt_tests_utils as btu
 
 _TEST_DATA_DIR = btu.this_src_dir(__file__)
-
-
-# Attach to a live session, output with `sink.text.details`, and assert
-# the output matches `expect`.
-#
-# `expect` is a `pathlib.Path` (expectation file) or a string.
-#
-# Used by most tests below to consume trace data from the faux server.
-def _convert_attach(
-    live_comp_cls,
-    session_url,
-    expect,
-    mip_version=None,
-    details_params=None,
-):
-    btu.convert_sink_text_details_test(
-        bt2.ComponentSpec(
-            live_comp_cls,
-            {
-                "inputs": [session_url],
-                # End when the session is done instead of trying to
-                # reconnect indefinitely (the default).
-                "session-not-found-action": "end",
-            },
-        ),
-        expect,
-        details_params=details_params,
-        mip_version=mip_version,
-    )
-
-
-# Attach to a live session with the `src_params` source parameters,
-# expecting the graph to fail with an error containing each string of
-# `expected_msgs`.
-#
-# Closes `server` before asserting anything.
-def _convert_attach_expect_error(
-    live_comp_cls,
-    dummy_comp_cls,
-    server,
-    src_params,
-    *expected_msgs,
-):
-    with btu.raises_bt2_error_with_causes(*expected_msgs):
-        try:
-            btu.convert(
-                bt2.ComponentSpec(live_comp_cls, src_params),
-                btu.SinkComponentSpec(dummy_comp_cls),
-            )
-        finally:
-            # Close server now to avoid waiting for the timeout since
-            # the client didn't disconnect cleanly.
-            server.close()
 
 
 # Test the basic listing of sessions.
