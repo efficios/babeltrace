@@ -809,7 +809,6 @@ EXTRA_DIST = \
 	plugins/src.ctf.lttng-live/lttng_live_client.py \
 	plugins/src.ctf.lttng-live/lttng_live_server.py \
 	plugins/src.ctf.lttng-live/new-streams.expect \
-	plugins/src.ctf.lttng-live/new-streams.json \
 	plugins/src.ctf.lttng-live/split-metadata.expect \
 	plugins/src.ctf.lttng-live/stored-values.expect \
 	plugins/src.ctf.lttng-live/test_live.py \

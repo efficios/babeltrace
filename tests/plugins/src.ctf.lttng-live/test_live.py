@@ -5,8 +5,8 @@ import re
 from typing import Tuple
 
 import bt2
-import mctf
 import pytest
+import faux_relayd
 import bt_tests_utils as btu
 
 _TEST_DATA_DIR = btu.this_src_dir(__file__)
@@ -428,33 +428,44 @@ def test_stored_values(relayd, client):
 #
 # This requires the LTTng live consumer to check for new announced
 # streams when it receives inactivity beacons.
-def test_new_stream_during_inactivity(live_comp_cls, start_lttng_live_server, tmp_path):
-    # Generate test traces from `.mctf` files.
-    #
-    # Session name must appear in trace paths, hence the `new-streams`
-    # subdirectory.
-    mctf.generate(
-        btu.CTF_TRACES_DIR / "1/live/new-streams/first-trace.mctf",
-        tmp_path / "new-streams/first-trace",
-        False,
-    )
-    mctf.generate(
-        btu.CTF_TRACES_DIR / "1/live/new-streams/second-trace.mctf",
-        tmp_path / "new-streams/second-trace",
-        False,
+def test_new_stream_during_inactivity(relayd, client):
+    mctf_dir = btu.CTF_TRACES_DIR / "1/live/new-streams"
+
+    first_trace_dir, second_trace_dir = (
+        btu.materialize_mctf(mctf_dir / f"{name}.mctf").path
+        for name in ("first-trace", "second-trace")
     )
 
-    server = start_lttng_live_server(
-        _TEST_DATA_DIR / "new-streams.json",
-        trace_path_prefix=tmp_path / "new-streams",
-        max_minor_version=4,
+    relayd.max_minor_version = 4
+    session = relayd.add_session("new-streams")
+
+    first_stream = session.add_trace(first_trace_dir, hold=True).data_stream(
+        "first_trace_stream_0"
     )
-    _convert_attach(
-        live_comp_cls,
-        server.session_url("new-streams"),
-        _TEST_DATA_DIR / "new-streams.expect",
-        0,
-    )
+
+    first_stream.add_pkts()
+    first_stream.add_beacon(40)
+    first_stream.add_beacon(50)
+    client.start_graph(session.url, mip_version=0)
+
+    with relayd.accept() as conn:
+        # The client has both packets and both beacons
+        conn.serve_until_caught_up()
+
+        # The second trace shows up while the first stream is inactive
+        session.add_trace(second_trace_dir)
+        first_stream.add_beacon(85)
+
+        # Fails if the client doesn't ask for the new streams
+        conn.serve_until(faux_relayd.GetNewStreamsCmd)
+
+        for ts in (100, 120, 200):
+            first_stream.add_beacon(ts)
+
+        first_stream.end()
+        conn.serve()
+
+    btu.assert_output_matches(client.output, _TEST_DATA_DIR / "new-streams.expect")
 
 
 # Test that the component correctly handles invalid metadata sent by
