@@ -810,6 +810,7 @@ EXTRA_DIST = \
 	plugins/src.ctf.lttng-live/invalid-metadata.json \
 	plugins/src.ctf.lttng-live/list-sessions-2.15.json \
 	plugins/src.ctf.lttng-live/list-sessions.json \
+	plugins/src.ctf.lttng-live/lttng_live_client.py \
 	plugins/src.ctf.lttng-live/lttng_live_server.py \
 	plugins/src.ctf.lttng-live/multi-domains-2.15.json \
 	plugins/src.ctf.lttng-live/multi-domains-inverse.json \
