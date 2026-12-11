@@ -7,6 +7,8 @@
  */
 
 #define BT_LOG_TAG "CLI/CFG-CLI-ARGS"
+#include <string>
+
 #include <glib.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -1229,66 +1231,48 @@ static void print_expected_params_format(FILE *fp)
 }
 
 /*
- * Given argpar error status `status` and error `error`, return a formatted
- * error message describing the error.
+ * Returns the name of the option of the argpar error `error`, including
+ * its leading dash(es) (for example, `-p` or `--params`).
+ */
+static std::string argpar_error_opt_name(const struct argpar_error *error)
+{
+    bool is_short;
+    const struct argpar_opt_descr *descr = argpar_error_opt_descr(error, &is_short);
+
+    if (is_short) {
+        return std::string {"-"} + descr->short_name;
+    } else {
+        return std::string {"--"} + descr->long_name;
+    }
+}
+
+/*
+ * Logs and appends an error cause describing the argpar error `error`.
  *
  * `argv` is the argument vector that was being parsed.
- *
- * `prefix_fmt` (formatted using the following arguments) is prepended to
- * the error message.
- *
- * The returned string must be freed by the caller.
  */
-static GString *__BT_ATTR_FORMAT_PRINTF(4, 5)
-    format_arg_error(const struct argpar_error *error, const char **argv,
-                     unsigned int arg_index_offset, const char *prefix_fmt, ...)
+static void log_and_append_argpar_error(const struct argpar_error *error, const char **argv,
+                                        unsigned int arg_index_offset)
 {
-    GString *str = g_string_new(NULL);
-    va_list args;
-
-    va_start(args, prefix_fmt);
-    g_string_append_vprintf(str, prefix_fmt, args);
-    va_end(args);
-
-    g_string_append(str, ": ");
-
     switch (argpar_error_type(error)) {
     case ARGPAR_ERROR_TYPE_MISSING_OPT_ARG:
     {
-        bool is_short;
-        const struct argpar_opt_descr *descr = argpar_error_opt_descr(error, &is_short);
         int orig_index = argpar_error_orig_index(error);
         const char *arg = argv[orig_index];
 
-        if (is_short) {
-            g_string_append_printf(
-                str, WHILE_PARSING_ARG_N_FMT "Missing required argument for option `-%c`",
-                arg_index_offset + orig_index + 1, arg, descr->short_name);
-        } else {
-            g_string_append_printf(
-                str, WHILE_PARSING_ARG_N_FMT "Missing required argument for option `--%s`",
-                arg_index_offset + orig_index + 1, arg, descr->long_name);
-        }
-
+        BT_CLI_LOGE_APPEND_CAUSE(
+            WHILE_PARSING_ARG_N_FMT "Missing required argument for option `%s`",
+            arg_index_offset + orig_index + 1, arg, argpar_error_opt_name(error).c_str());
         break;
     }
     case ARGPAR_ERROR_TYPE_UNEXPECTED_OPT_ARG:
     {
-        bool is_short;
-        const struct argpar_opt_descr *descr = argpar_error_opt_descr(error, &is_short);
         int orig_index = argpar_error_orig_index(error);
         const char *arg = argv[orig_index];
 
-        if (is_short) {
-            g_string_append_printf(str,
-                                   WHILE_PARSING_ARG_N_FMT "Unexpected argument for option `-%c`",
-                                   arg_index_offset + orig_index + 1, arg, descr->short_name);
-        } else {
-            g_string_append_printf(str,
-                                   WHILE_PARSING_ARG_N_FMT "Unexpected argument for option `--%s`",
-                                   arg_index_offset + orig_index + 1, arg, descr->long_name);
-        }
-
+        BT_CLI_LOGE_APPEND_CAUSE(WHILE_PARSING_ARG_N_FMT "Unexpected argument for option `%s`",
+                                 arg_index_offset + orig_index + 1, arg,
+                                 argpar_error_opt_name(error).c_str());
         break;
     }
     case ARGPAR_ERROR_TYPE_UNKNOWN_OPT:
@@ -1297,8 +1281,8 @@ static GString *__BT_ATTR_FORMAT_PRINTF(4, 5)
         const char *unknown_opt = argpar_error_unknown_opt_name(error);
         const char *arg = argv[orig_index];
 
-        g_string_append_printf(str, WHILE_PARSING_ARG_N_FMT "Unknown option `%s`",
-                               arg_index_offset + orig_index + 1, arg, unknown_opt);
+        BT_CLI_LOGE_APPEND_CAUSE(WHILE_PARSING_ARG_N_FMT "Unknown option `%s`",
+                                 arg_index_offset + orig_index + 1, arg, unknown_opt);
 
         break;
     }
@@ -1306,8 +1290,6 @@ static GString *__BT_ATTR_FORMAT_PRINTF(4, 5)
     default:
         BT_ASSERT(0);
     }
-
-    return str;
 }
 
 enum parse_next_item_status
@@ -1342,11 +1324,8 @@ static enum parse_next_item_status parse_next_item(struct argpar_iter *iter,
         break;
     case ARGPAR_ITER_NEXT_STATUS_ERROR:
     {
-        GString *err_str =
-            format_arg_error(error, argv, consumed_args,
-                             "While parsing `%s` command's command-line arguments", command);
-        BT_CLI_LOGE_APPEND_CAUSE("%s", err_str->str);
-        g_string_free(err_str, TRUE);
+        log_and_append_argpar_error(error, argv, consumed_args);
+        BT_CLI_LOGE_APPEND_CAUSE("Failed to parse `%s` command's command-line arguments", command);
         ret = PARSE_NEXT_ITEM_STATUS_ERROR;
         break;
     }
@@ -4998,10 +4977,8 @@ bt_config_cli_args_create(int argc, const char *argv[], struct bt_config **cfg,
         case ARGPAR_ITER_NEXT_STATUS_ERROR:
         {
             if (argpar_error_type(argpar_error) != ARGPAR_ERROR_TYPE_UNKNOWN_OPT) {
-                GString *err_str = format_arg_error(argpar_error, top_level_argv, 0,
-                                                    "While parsing command-line arguments");
-                BT_CLI_LOGE_APPEND_CAUSE("%s", err_str->str);
-                g_string_free(err_str, TRUE);
+                log_and_append_argpar_error(argpar_error, top_level_argv, 0);
+                BT_CLI_LOGE_APPEND_CAUSE("Failed to parse top-level command-line arguments");
                 goto error;
             }
 
