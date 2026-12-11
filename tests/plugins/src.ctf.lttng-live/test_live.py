@@ -470,27 +470,20 @@ def test_new_stream_during_inactivity(relayd, client):
 
 # Test that the component correctly handles invalid metadata sent by
 # the relay.
-def test_invalid_metadata(
-    live_comp_cls,
-    dummy_comp_cls,
-    start_lttng_live_server,
-):
-    server = start_lttng_live_server(
-        _TEST_DATA_DIR / "invalid-metadata.json",
-        trace_path_prefix=btu.CTF_TRACES_DIR,
-        max_minor_version=4,
+def test_invalid_metadata(relayd, client):
+    relayd.max_minor_version = 4
+
+    session = relayd.add_session(
+        "invalid-metadata", [btu.CTF_TRACES_DIR / "1/live/invalid-metadata"]
     )
-    _convert_attach_expect_error(
-        live_comp_cls,
-        dummy_comp_cls,
-        server,
-        {
-            "inputs": [server.session_url("invalid-metadata")],
-            "session-not-found-action": "end",
-        },
-        "At line 12 in metadata stream: syntax error",
-        'token="perchaude"',
-    )
+
+    client.start_graph(session.url)
+
+    with relayd.accept() as conn:
+        conn.serve()
+
+    assert client.has_error_cause("At line 12 in metadata stream: syntax error")
+    assert client.has_error_cause('token="perchaude"')
 
 
 # Connect to a relay that returns a bad session list.
