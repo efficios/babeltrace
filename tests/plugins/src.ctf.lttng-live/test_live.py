@@ -414,25 +414,13 @@ def test_compare_to_ctf_fs(
 
 # Split metadata, where the new metadata requires additional stored
 # value slots in CTF message iterators.
-def test_stored_values(
-    live_comp_cls,
-    start_lttng_live_server,
-):
-    # btu.materialize_mctf() materializes into
-    # `<cache>/<N>/stored-values/`, therefore the parent directory is a
-    # valid prefix containing just one session.
-    server = start_lttng_live_server(
-        _TEST_DATA_DIR / "stored-values.json",
-        trace_path_prefix=btu.materialize_mctf(
-            btu.CTF_TRACES_DIR / "1/live/stored-values.mctf"
-        ).path.parent,
-        max_minor_version=4,
-    )
-    _convert_attach(
-        live_comp_cls,
-        server.session_url("stored-values"),
+def test_stored_values(relayd, client):
+    _attach_split_metadata(
+        relayd,
+        client,
+        btu.materialize_mctf(btu.CTF_TRACES_DIR / "1/live/stored-values.mctf").path,
+        "event2",
         _TEST_DATA_DIR / "stored-values.expect",
-        0,
     )
 
 

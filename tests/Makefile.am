@@ -812,7 +812,6 @@ EXTRA_DIST = \
 	plugins/src.ctf.lttng-live/new-streams.json \
 	plugins/src.ctf.lttng-live/split-metadata.expect \
 	plugins/src.ctf.lttng-live/stored-values.expect \
-	plugins/src.ctf.lttng-live/stored-values.json \
 	plugins/src.ctf.lttng-live/test_live.py \
 	plugins/src.ctf.lttng-live/test_query_live.py \
 	plugins/src.text.dmesg/test_dmesg_date_time.py \
