@@ -2214,7 +2214,7 @@ static enum bt_config_cli_args_status bt_config_run_from_args(int argc, const ch
 
     ret = bt_config_cli_args_create_connections(cfg, connection_args, error_buf, 256);
     if (ret) {
-        BT_CLI_LOGE_APPEND_CAUSE("Cannot creation connections:\n%s", error_buf);
+        BT_CLI_LOGE_APPEND_CAUSE("Cannot create connections:\n%s", error_buf);
         goto error;
     }
 
