@@ -23,8 +23,12 @@ def live_comp_cls() -> bt2.SourceComponentClassConst:
 # (zero or oversized hostname/name length, unknown trace format), paired
 # with the error message substring the client is expected to produce
 # when rejecting it.
+#
+# `session_info` is the same bogus session for a faux relay daemon
+# test to send.
 class _BadV215SessionListReplyCase(typing.NamedTuple):
     server_options: typing.Dict[str, int]
+    session_info: faux_relayd.SessionInfo
     expected_msg: str
 
 
@@ -33,6 +37,7 @@ class _BadV215SessionListReplyCase(typing.NamedTuple):
         pytest.param(
             _BadV215SessionListReplyCase(
                 {"override_hostname_len": 0},
+                faux_relayd.SessionInfo(b"", "trace-with-index"),
                 "Session hostname length is zero",
             ),
             id="hostname-zero",
@@ -40,6 +45,7 @@ class _BadV215SessionListReplyCase(typing.NamedTuple):
         pytest.param(
             _BadV215SessionListReplyCase(
                 {"override_hostname_len": 64 * 1024 + 1},
+                faux_relayd.SessionInfo(b"A" * (64 * 1024 + 1), "trace-with-index"),
                 "Session hostname length is greater than arbitrary max",
             ),
             id="hostname-too-long",
@@ -47,6 +53,7 @@ class _BadV215SessionListReplyCase(typing.NamedTuple):
         pytest.param(
             _BadV215SessionListReplyCase(
                 {"override_session_name_len": 0},
+                faux_relayd.SessionInfo("hostname", b""),
                 "Session name length is zero",
             ),
             id="session-name-zero",
@@ -54,6 +61,7 @@ class _BadV215SessionListReplyCase(typing.NamedTuple):
         pytest.param(
             _BadV215SessionListReplyCase(
                 {"override_session_name_len": 64 * 1024 + 1},
+                faux_relayd.SessionInfo("hostname", b"A" * (64 * 1024 + 1)),
                 "Session name length is greater than arbitrary max",
             ),
             id="session-name-too-long",
@@ -61,6 +69,7 @@ class _BadV215SessionListReplyCase(typing.NamedTuple):
         pytest.param(
             _BadV215SessionListReplyCase(
                 {"override_trace_format": 1337},
+                faux_relayd.SessionInfo("hostname", "trace-with-index", trace_fmt=1337),
                 "Unknown trace format in session (v2.15 protocol): trace-format=1337",
             ),
             id="unknown-trace-format",

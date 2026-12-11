@@ -487,26 +487,29 @@ def test_invalid_metadata(relayd, client):
 
 
 # Connect to a relay that returns a bad session list.
-# See `bad_v215_session_list_reply_case()` for the various cases.
+#
+# See bad_v215_session_list_reply_case() for the various cases.
 def test_attach_bad_session_list_reply(
-    live_comp_cls,
-    dummy_comp_cls,
-    start_lttng_live_server,
+    relayd,
+    client,
     bad_v215_session_list_reply_case,
 ):
-    server = start_lttng_live_server(
-        _TEST_DATA_DIR / "base.json",
-        trace_path_prefix=btu.CTF_TRACES_DIR,
-        max_minor_version=15,
-        **bad_v215_session_list_reply_case.server_options,
-    )
-    _convert_attach_expect_error(
-        live_comp_cls,
-        dummy_comp_cls,
-        server,
-        {"inputs": [server.session_url("trace-with-index")]},
-        bad_v215_session_list_reply_case.expected_msg,
-    )
+    relayd.max_minor_version = 15
+    session = relayd.add_session("trace-with-index")
+    client.start_graph(session.url)
+
+    with relayd.accept() as conn:
+        conn.serve_until(faux_relayd.ListSessionsCmd)
+
+        conn.send_reply(
+            faux_relayd.ListSessionsReply(
+                [bad_v215_session_list_reply_case.session_info]
+            )
+        )
+
+        conn.serve()
+
+    assert client.has_error_cause(bad_v215_session_list_reply_case.expected_msg)
 
 
 # Attach to a session on a relay that over-delivers data packet bytes:
