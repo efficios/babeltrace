@@ -804,6 +804,7 @@ EXTRA_DIST = \
 	plugins/src.ctf.lttng-live/cli-multi-domains-2.15.expect \
 	plugins/src.ctf.lttng-live/cli-multi-domains.expect \
 	plugins/src.ctf.lttng-live/conftest.py \
+	plugins/src.ctf.lttng-live/faux_relayd.py \
 	plugins/src.ctf.lttng-live/inactivity-discarded-packet.expect \
 	plugins/src.ctf.lttng-live/inactivity-discarded-packet.json \
 	plugins/src.ctf.lttng-live/invalid-metadata.json \
