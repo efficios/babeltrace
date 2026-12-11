@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2025 Philippe Proulx <pproulx@efficios.com>
+# SPDX-FileCopyrightText: 2025-2026 Philippe Proulx <pproulx@efficios.com>
 # SPDX-License-Identifier: MIT
 
 # pyright: strict, reportMissingTypeStubs=false
@@ -7,7 +7,9 @@ import typing
 
 import bt2
 import pytest
+import faux_relayd
 import bt_tests_utils as btu
+import lttng_live_client
 from lttng_live_server import LttngLiveServerProcess
 
 
@@ -100,3 +102,24 @@ def start_lttng_live_server() -> typing.Iterator[
             # Server might still be alive if the test errored out
             # without cleanly closing the connection: just close it.
             server.close()
+
+
+# Faux relay daemon, already listening, which the test drives.
+@pytest.fixture
+def relayd() -> typing.Iterator[faux_relayd.FauxRelayd]:
+    relayd = faux_relayd.FauxRelayd()
+    yield relayd
+    relayd.close()
+
+
+# Babeltrace side of the test.
+#
+# The test must call start_graph() or start_sessions_query() before
+# FauxRelayd.accept() since it has a single thread.
+#
+# A leftover child process is killed when the test ends.
+@pytest.fixture
+def client() -> typing.Iterator[lttng_live_client.Client]:
+    client = lttng_live_client.Client()
+    yield client
+    client.close()
