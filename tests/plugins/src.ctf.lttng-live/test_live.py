@@ -150,22 +150,24 @@ def test_list_sessions(
 
 
 # Attach and consume data from various sessions.
+#
+# `trace_dirs` are relative to `btu.CTF_TRACES_DIR`.
 @pytest.mark.parametrize(
     [
-        "session_config",
-        "expected_file",
         "session_name",
+        "trace_dirs",
+        "expected_file",
         "mip_version",
         "max_minor_version",
-        "max_query_data_response_size",
+        "max_get_pkt_reply_size",
     ],
     [
         # Attach and consume data from a multi-packet UST session with
         # no discarded event records.
         pytest.param(
-            "base.json",
-            "cli-base.expect",
             "trace-with-index",
+            ["1/succeed/trace-with-index"],
+            "cli-base.expect",
             0,
             4,
             None,
@@ -173,9 +175,9 @@ def test_list_sessions(
         ),
         # Like `base-v2.4`, but with the v2.15 protocol.
         pytest.param(
-            "base-2.15.json",
-            "cli-base-2.15.expect",
             "trace-with-index",
+            ["2/succeed/trace-with-index"],
+            "cli-base-2.15.expect",
             None,
             15,
             None,
@@ -184,9 +186,9 @@ def test_list_sessions(
         # Attach and consume data from a multi-domain session with
         # discarded event records.
         pytest.param(
-            "multi-domains.json",
-            "cli-multi-domains.expect",
             "multi-domains",
+            ["1/succeed/multi-domains/kernel", "1/succeed/multi-domains/ust"],
+            "cli-multi-domains.expect",
             0,
             4,
             None,
@@ -194,9 +196,9 @@ def test_list_sessions(
         ),
         # Like `multi-domains-v2.4`, but with the v2.15 protocol.
         pytest.param(
-            "multi-domains-2.15.json",
-            "cli-multi-domains-2.15.expect",
             "multi-domains",
+            ["2/succeed/multi-domains/kernel", "2/succeed/multi-domains/ust"],
+            "cli-multi-domains-2.15.expect",
             None,
             15,
             None,
@@ -213,9 +215,9 @@ def test_list_sessions(
         # The packet size of the test trace is 4 KiB. Limit requests
         # to 1 kiB.
         pytest.param(
-            "rate-limited.json",
-            "cli-base.expect",
             "trace-with-index",
+            ["1/succeed/trace-with-index"],
+            "cli-base.expect",
             0,
             4,
             1024,
@@ -224,27 +226,32 @@ def test_list_sessions(
     ],
 )
 def test_attach(
-    live_comp_cls,
-    start_lttng_live_server,
-    session_config,
-    expected_file,
+    relayd,
+    client,
     session_name,
+    trace_dirs,
+    expected_file,
     mip_version,
     max_minor_version,
-    max_query_data_response_size,
+    max_get_pkt_reply_size,
 ):
-    server = start_lttng_live_server(
-        _TEST_DATA_DIR / session_config,
-        trace_path_prefix=btu.CTF_TRACES_DIR,
-        max_minor_version=max_minor_version,
-        max_query_data_response_size=max_query_data_response_size,
-    )
-    _convert_attach(
-        live_comp_cls,
-        server.session_url(session_name),
-        _TEST_DATA_DIR / expected_file,
-        mip_version,
-    )
+    relayd.max_minor_version = max_minor_version
+    relayd.max_get_pkt_reply_size = max_get_pkt_reply_size
+
+    # One session per trace, which is how a multi-domain session looks
+    # from the relay daemon.
+    sessions = [
+        relayd.add_session(session_name, [btu.CTF_TRACES_DIR / trace_dir])
+        for trace_dir in trace_dirs
+    ]
+
+    # Same-named sessions share a URL
+    client.start_graph(sessions[0].url, mip_version)
+
+    with relayd.accept() as conn:
+        conn.serve()
+
+    btu.assert_output_matches(client.output, _TEST_DATA_DIR / expected_file)
 
 
 # Attach and consume data from a multi-packet trace with discarded

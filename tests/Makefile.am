@@ -797,7 +797,6 @@ EXTRA_DIST = \
 	plugins/src.ctf.fs/test_query_metadata_info.py \
 	plugins/src.ctf.fs/test_query_support_info.py \
 	plugins/src.ctf.fs/test_query_trace_info.py \
-	plugins/src.ctf.lttng-live/base-2.15.json \
 	plugins/src.ctf.lttng-live/base.json \
 	plugins/src.ctf.lttng-live/cli-base-2.15.expect \
 	plugins/src.ctf.lttng-live/cli-base.expect \
@@ -809,12 +808,10 @@ EXTRA_DIST = \
 	plugins/src.ctf.lttng-live/invalid-metadata.json \
 	plugins/src.ctf.lttng-live/lttng_live_client.py \
 	plugins/src.ctf.lttng-live/lttng_live_server.py \
-	plugins/src.ctf.lttng-live/multi-domains-2.15.json \
 	plugins/src.ctf.lttng-live/multi-domains-inverse.json \
 	plugins/src.ctf.lttng-live/multi-domains.json \
 	plugins/src.ctf.lttng-live/new-streams.expect \
 	plugins/src.ctf.lttng-live/new-streams.json \
-	plugins/src.ctf.lttng-live/rate-limited.json \
 	plugins/src.ctf.lttng-live/split-metadata.expect \
 	plugins/src.ctf.lttng-live/stored-values.expect \
 	plugins/src.ctf.lttng-live/stored-values.json \
