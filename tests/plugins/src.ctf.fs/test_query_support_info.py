@@ -5,21 +5,15 @@ import bt2
 import pytest
 import bt_tests_utils as btu
 
-
-@pytest.fixture(scope="module")
-def ctf_fs_comp_cls():
-    return btu.plugin_by_name("ctf").source_component_classes["fs"]
-
-
 _CTF_VERSIONS = [pytest.param(1, id="ctf-1.8"), pytest.param(2, id="ctf-2")]
 
 
 @pytest.mark.parametrize("ctf_version", _CTF_VERSIONS)
-def test_non_map_params(ctf_fs_comp_cls, ctf_version):
+def test_non_map_params(src_ctf_comp_cls, ctf_version):
     with btu.raises_bt2_error_with_causes(
         "top-level is not a map value", first_only=True
     ):
-        bt2.QueryExecutor(ctf_fs_comp_cls, "babeltrace.support-info").query()
+        bt2.QueryExecutor(src_ctf_comp_cls, "babeltrace.support-info").query()
 
 
 @pytest.mark.parametrize("ctf_version", _CTF_VERSIONS)
@@ -58,10 +52,10 @@ def test_non_map_params(ctf_fs_comp_cls, ctf_version):
         ),
     ],
 )
-def test_with_uuid(ctf_fs_comp_cls, ctf_version, trace_subpath, expected_group):
+def test_with_uuid(src_ctf_comp_cls, ctf_version, trace_subpath, expected_group):
     # Test that the right group is reported for each trace
     result = bt2.QueryExecutor(
-        ctf_fs_comp_cls,
+        src_ctf_comp_cls,
         "babeltrace.support-info",
         {
             "input": str(
@@ -76,9 +70,9 @@ def test_with_uuid(ctf_fs_comp_cls, ctf_version, trace_subpath, expected_group):
     assert result["group"] == expected_group
 
 
-def test_empty_metadata(ctf_fs_comp_cls):
+def test_empty_metadata(src_ctf_comp_cls):
     result = bt2.QueryExecutor(
-        ctf_fs_comp_cls,
+        src_ctf_comp_cls,
         "babeltrace.support-info",
         {
             "input": str(btu.CTF_TRACES_DIR / "1/fail/empty-metadata"),
@@ -96,7 +90,7 @@ def test_empty_metadata(ctf_fs_comp_cls):
         pytest.param(b"\x1e{\n  ,\n}\n", id="ctf-2"),
     ],
 )
-def test_invalid_metadata_path_in_error(ctf_fs_comp_cls, tmp_path, metadata):
+def test_invalid_metadata_path_in_error(src_ctf_comp_cls, tmp_path, metadata):
     metadata_path = tmp_path / "metadata"
     metadata_path.write_bytes(metadata)
 
@@ -104,7 +98,7 @@ def test_invalid_metadata_path_in_error(ctf_fs_comp_cls, tmp_path, metadata):
         f'Failed to parse metadata stream file: path="{metadata_path}"'
     ):
         bt2.QueryExecutor(
-            ctf_fs_comp_cls,
+            src_ctf_comp_cls,
             "babeltrace.support-info",
             {"input": str(tmp_path), "type": "directory"},
         ).query()

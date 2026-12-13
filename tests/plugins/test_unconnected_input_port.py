@@ -82,6 +82,7 @@ def test_unconnected_input_port(
     comp_cls_name: str,
     params_func: _ParamsFunc,
     tmp_path: pathlib.Path,
+    details_comp_cls: bt2.SinkComponentClassConst,
 ):
     plugin = btu.plugin_by_name(plugin_name)
     graph = bt2.Graph()
@@ -99,9 +100,7 @@ def test_unconnected_input_port(
             "comp",
             params=params_func(tmp_path),
         )
-        sink = graph.add_component(
-            btu.plugin_by_name("text").sink_component_classes["details"], "sink"
-        )
+        sink = graph.add_component(details_comp_cls, "sink")
         graph.connect_ports(comp.output_ports["out"], sink.input_ports["in"])
 
     with btu.raises_bt2_error_with_causes(
