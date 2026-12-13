@@ -7,19 +7,6 @@
 #ifndef BABELTRACE_CPP_COMMON_BT2C_EXC_HPP
 #define BABELTRACE_CPP_COMMON_BT2C_EXC_HPP
 
-/*!
-@file
-
-@brief
-    Common exception classes.
-
-@ingroup common-cpp-bt2c
-
-@code{.cpp}
-#include "cpp-common/bt2c/exc.hpp"
-@endcode
-*/
-
 #include <exception>
 #include <new>
 #include <stdexcept>
@@ -27,7 +14,9 @@
 
 namespace bt2c {
 
-/*! @brief %End of iteration. */
+/*
+ * End of iteration.
+ */
 class End : public std::exception
 {
 public:
@@ -37,7 +26,9 @@ public:
     }
 };
 
-/*! @brief General error. */
+/*
+ * General error.
+ */
 class Error : public std::runtime_error
 {
 public:
@@ -47,41 +38,43 @@ public:
     }
 };
 
-/*! @brief Overflow error. */
+/*
+ * Overflow error.
+ */
 class OverflowError : public Error
 {
 public:
-    /*!
-    @brief
-        Builds an overflow error.
-
-    @param[in] reason
-        Reason of the overflow (what() returns it).
-    */
+    /*
+     * Builds an overflow error.
+     *
+     * `reason` is the reason of the overflow, which what() returns.
+     */
     explicit OverflowError(std::string reason = "Overflow error")
         : Error {std::move(reason)}
     {
     }
 };
 
-/*! @brief Value error. */
+/*
+ * Value error.
+ */
 class ValueError : public Error
 {
 public:
-    /*!
-    @brief
-        Builds a value error.
-
-    @param[in] reason
-        Reason of the error (what() returns it).
-    */
+    /*
+     * Builds a value error.
+     *
+     * `reason` is the reason of the error, which what() returns.
+     */
     explicit ValueError(std::string reason = "Value error")
         : Error {std::move(reason)}
     {
     }
 };
 
-/*! @brief Memory error. */
+/*
+ * Memory error.
+ */
 class MemoryError : public std::bad_alloc
 {
 public:
@@ -91,7 +84,9 @@ public:
     }
 };
 
-/*! @brief Not available right now: try again later. */
+/*
+ * Not available right now: try again later.
+ */
 class TryAgain : public std::exception
 {
 public:
@@ -101,7 +96,9 @@ public:
     }
 };
 
-/*! @brief No such file or directory. */
+/*
+ * No such file or directory.
+ */
 class NoSuchFileOrDirectoryError : public Error
 {
 public:

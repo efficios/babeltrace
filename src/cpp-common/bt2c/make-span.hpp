@@ -11,80 +11,54 @@
 
 namespace bt2c {
 
-/*!
-@brief
-    Builds a span from \bt_p{ptr} and \bt_p{count} (utility to help
-    with type deduction in C++11).
-
-@ingroup common-cpp-bt2c
-
-This helper exists because C++11 doesn't have
-<a href="https://en.cppreference.com/w/cpp/language/class_template_argument_deduction">class
-template argument deduction</a>, therefore building a bt2s::span from
-constructor needs an explicit template argument:
-
-@code{.cpp}
-// Without makeSpan()
-const bt2s::span<int> mySpan {ptr, 32};
-
-// With makeSpan()
-const auto mySpace = bt2c::makeSpan(ptr, 32);
-@endcode
-
-@code{.cpp}
-#include "cpp-common/bt2c/make-span.hpp"
-@endcode
-
-@param[in] ptr
-    See corresponding bt2s::span constructor.
-@param[in] count
-    See corresponding bt2s::span constructor.
-
-@returns
-    Span built from \bt_p{ptr} and \bt_p{count}.
-
-@sa makeSpan(T *, T *)
-*/
+/*
+ * Builds a span from `ptr` and `count` (utility to help with type
+ * deduction in C++11).
+ *
+ * This helper exists because C++11 doesn't have class template argument
+ * deduction [1], therefore building a `bt2s::span` from constructor
+ * needs an explicit template argument:
+ *
+ *     // Without makeSpan()
+ *     const bt2s::span<int> mySpan {ptr, 32};
+ *
+ *     // With makeSpan()
+ *     const auto mySpace = bt2c::makeSpan(ptr, 32);
+ *
+ * See the corresponding `bt2s::span` constructor for the meaning of
+ * `ptr` and `count`.
+ *
+ * See also makeSpan(T *, T *).
+ *
+ * [1]: https://en.cppreference.com/w/cpp/language/class_template_argument_deduction
+ */
 template <class T>
 inline constexpr bt2s::span<T> makeSpan(T * const ptr, const size_t count) noexcept
 {
     return nonstd::make_span(ptr, count);
 }
 
-/*!
-@brief
-    Builds a span from \bt_p{first} and \bt_p{last} (utility to help
-    with type deduction in C++11).
-
-@ingroup common-cpp-bt2c
-
-This helper exists because C++11 doesn't have
-<a href="https://en.cppreference.com/w/cpp/language/class_template_argument_deduction">class
-template argument deduction</a>, therefore building a bt2s::span from
-constructor needs an explicit template argument:
-
-@code{.cpp}
-// Without makeSpan()
-const bt2s::span<int> mySpan {begin, end};
-
-// With makeSpan()
-const auto mySpace = bt2c::makeSpan(begin, end);
-@endcode
-
-@code{.cpp}
-#include "cpp-common/bt2c/make-span.hpp"
-@endcode
-
-@param[in] first
-    See corresponding bt2s::span constructor.
-@param[in] last
-    See corresponding bt2s::span constructor.
-
-@returns
-    Span built from \bt_p{first} and \bt_p{last}.
-
-@sa makeSpan(T * const, size_t)
-*/
+/*
+ * Builds a span from `first` and `last` (utility to help with type
+ * deduction in C++11).
+ *
+ * This helper exists because C++11 doesn't have class template argument
+ * deduction [1], therefore building a `bt2s::span` from constructor
+ * needs an explicit template argument:
+ *
+ *     // Without makeSpan()
+ *     const bt2s::span<int> mySpan {begin, end};
+ *
+ *     // With makeSpan()
+ *     const auto mySpace = bt2c::makeSpan(begin, end);
+ *
+ * See the corresponding `bt2s::span` constructor for the meaning of
+ * `first` and `last`.
+ *
+ * See also makeSpan(T *, size_t).
+ *
+ * [1]: https://en.cppreference.com/w/cpp/language/class_template_argument_deduction
+ */
 template <class T>
 inline constexpr bt2s::span<T> makeSpan(T *first, T *last) noexcept
 {

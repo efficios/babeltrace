@@ -23,21 +23,12 @@
 #include "component-class.hpp"
 #include "fmt-wise-enum.hpp" /* IWYU pragma: keep */
 
-/*!
-@file
-
-@brief
-    Error management.
-
-@ingroup common-cpp-bt2
-
-@code{.cpp}
-#include "cpp-common/bt2/error.hpp"
-@endcode
-
-This file offers a C++ version of the error management system of
-libbabeltrace2.
-*/
+/*
+ * ERROR MANAGEMENT
+ * ━━━━━━━━━━━━━━━━
+ * This file offers a C++ version of the error management system
+ * of libbabeltrace2.
+ */
 
 namespace bt2 {
 
@@ -51,43 +42,36 @@ BT_DIAG_IGNORE_SHADOW
 
 /* clang-format off */
 
-/*!
-@brief
-    Error cause actor type.
-*/
+/*
+ * Error cause actor type.
+ */
 WISE_ENUM_CLASS(ErrorCauseActorType,
-    /// Unknown.
+    /* Unknown */
     (Unknown,           BT_ERROR_CAUSE_ACTOR_TYPE_UNKNOWN),
 
-    /// Component.
+    /* Component */
     (Component,         BT_ERROR_CAUSE_ACTOR_TYPE_COMPONENT),
 
-    /// Component class.
+    /* Component class */
     (ComponentClass,    BT_ERROR_CAUSE_ACTOR_TYPE_COMPONENT_CLASS),
 
-    /// Message iterator.
+    /* Message iterator */
     (MessageIterator,   BT_ERROR_CAUSE_ACTOR_TYPE_MESSAGE_ITERATOR))
 
 /* clang-format on */
 
 BT_DIAG_POP
 
-/*!
-@brief
-    Error cause wrapper.
-
-Wraps a <code>const bt_error_cause *</code> pointer and offers
-the corresponding general <code>bt_error_cause_*</code> API.
-
-@note
-    @parblock
-    The individual methods of this class aren't documented yet, but
-    they're straightforward to understand if you already know
-    the libbabeltrace2 C&nbsp;API.
-
-    Please see <code>%src/cpp-common/bt2/error.hpp</code>.
-    @endparblock
-*/
+/*
+ * Error cause wrapper.
+ *
+ * Wraps a `const bt_error_cause *` pointer and offers the corresponding
+ * general `bt_error_cause_*` API.
+ *
+ * NOTE: The individual methods of this class aren't documented yet,
+ * but they're straightforward to understand if you already know the
+ * libbabeltrace2 C API.
+ */
 class ConstErrorCause : public BorrowedObject<const bt_error_cause>
 {
 public:
@@ -141,23 +125,16 @@ public:
     }
 };
 
-/*!
-@brief
-    Error cause with component class actor wrapper.
-
-Wraps a <code>const bt_error_cause *</code> pointer and offers
-the corresponding specific
-<code>bt_error_cause_component_class_actor_*</code> API.
-
-@note
-    @parblock
-    The individual methods of this class aren't documented yet, but
-    they're straightforward to understand if you already know
-    the libbabeltrace2 C&nbsp;API.
-
-    Please see <code>%src/cpp-common/bt2/error.hpp</code>.
-    @endparblock
-*/
+/*
+ * Error cause with component class actor wrapper.
+ *
+ * Wraps a `const bt_error_cause *` pointer and offers the corresponding
+ * specific `bt_error_cause_component_class_actor_*` API.
+ *
+ * NOTE: The individual methods of this class aren't documented yet,
+ * but they're straightforward to understand if you already know the
+ * libbabeltrace2 C API.
+ */
 class ConstComponentClassErrorCause final : public ConstErrorCause
 {
 public:
@@ -189,23 +166,16 @@ inline ConstComponentClassErrorCause ConstErrorCause::asComponentClass() const n
     return ConstComponentClassErrorCause {this->libObjPtr()};
 }
 
-/*!
-@brief
-    Error cause with component actor wrapper.
-
-Wraps a <code>const bt_error_cause *</code> pointer and offers
-the corresponding specific
-<code>bt_error_cause_component_actor_*</code> API.
-
-@note
-    @parblock
-    The individual methods of this class aren't documented yet, but
-    they're straightforward to understand if you already know
-    the libbabeltrace2 C&nbsp;API.
-
-    Please see <code>%src/cpp-common/bt2/error.hpp</code>.
-    @endparblock
-*/
+/*
+ * Error cause with component actor wrapper.
+ *
+ * Wraps a `const bt_error_cause *` pointer and offers the corresponding
+ * specific `bt_error_cause_component_actor_*` API.
+ *
+ * NOTE: The individual methods of this class aren't documented yet,
+ * but they're straightforward to understand if you already know the
+ * libbabeltrace2 C API.
+ */
 class ConstComponentErrorCause final : public ConstErrorCause
 {
 public:
@@ -242,23 +212,16 @@ inline ConstComponentErrorCause ConstErrorCause::asComponent() const noexcept
     return ConstComponentErrorCause {this->libObjPtr()};
 }
 
-/*!
-@brief
-    Error cause with message iterator actor wrapper.
-
-Wraps a <code>const bt_error_cause *</code> pointer and offers
-the corresponding specific
-<code>bt_error_cause_message_iterator_actor_*</code> API.
-
-@note
-    @parblock
-    The individual methods of this class aren't documented yet, but
-    they're straightforward to understand if you already know
-    the libbabeltrace2 C&nbsp;API.
-
-    Please see <code>%src/cpp-common/bt2/error.hpp</code>.
-    @endparblock
-*/
+/*
+ * Error cause with message iterator actor wrapper.
+ *
+ * Wraps a `const bt_error_cause *` pointer and offers the corresponding
+ * specific `bt_error_cause_message_iterator_actor_*` API.
+ *
+ * NOTE: The individual methods of this class aren't documented yet,
+ * but they're straightforward to understand if you already know the
+ * libbabeltrace2 C API.
+ */
 class ConstMessageIteratorErrorCause final : public ConstErrorCause
 {
 public:
@@ -312,31 +275,19 @@ template <typename ErrorType>
 class ErrorMixin
 {
 public:
-    /*!
-    @brief
-        Number of causes of this error.
-
-    @returns
-        Number of causes of this error.
-    */
+    /*
+     * Returns the number of causes of this error.
+     */
     std::uint64_t length() const noexcept
     {
         return bt_error_get_cause_count(_libObjPtr());
     }
 
-    /*!
-    @brief
-        Cause of this error at the index \bt_p{index}.
-
-    @param[in] index
-        Index of the cause to borrow.
-
-    @returns
-        Borrowed cause at the index \bt_p{index} of this error.
-
-    @pre
-        \bt_p{index} is less than what length() returns.
-    */
+    /*
+     * Returns the borrowed cause of this error at the index `index`.
+     *
+     * `index` must be less than what length() returns.
+     */
     ConstErrorCause operator[](const std::uint64_t index) const noexcept
     {
         return ConstErrorCause {bt_error_borrow_cause_by_index(_libObjPtr(), index)};
@@ -351,113 +302,82 @@ private:
 
 }; /* namespace internal */
 
-/*!
-@brief
-    Unique error wrapper.
-
-This class wraps a <code>const bt_error *</code> pointer, as returned
-by <code>bt_current_thread_take_error()</code>.
-
-You may not copy an instance of #UniqueConstError.
-
-Get the error of the current thread with takeCurrentThreadError().
-
-A #UniqueConstError instance may be empty: use its
-operator bool() to check its existence.
-
-Destroying a #UniqueConstError instance releases (frees) the wrapped
-thread error with <code>bt_error_release()</code>.
-
-Move back the wrapped thread error to the current thread
-with moveErrorToCurrentThread().
-*/
+/*
+ * Unique error wrapper.
+ *
+ * This class wraps a `const bt_error *` pointer, as returned
+ * by bt_current_thread_take_error().
+ *
+ * You may not copy an instance of `UniqueConstError`.
+ *
+ * Get the error of the current thread with takeCurrentThreadError().
+ *
+ * A `UniqueConstError` instance may be empty: use its operator bool()
+ * to check its existence.
+ *
+ * Destroying a `UniqueConstError` instance releases (frees) the wrapped
+ * thread error with bt_error_release().
+ *
+ * Move back the wrapped thread error to the current thread
+ * with moveErrorToCurrentThread().
+ */
 class UniqueConstError final : public internal::ErrorMixin<UniqueConstError>
 {
 public:
-    /// libbabeltrace2 raw object pointer type.
+    /* libbabeltrace2 raw object pointer type */
     using LibObjPtr = const bt_error *;
 
-    /*!
-    @brief
-        Builds a unique error to wrap the libbabeltrace2 thread error
-        pointer \bt_p{libError}.
-
-    @param[in] libError
-        libbabeltrace2 thread error pointer to wrap.
-
-    @bt_pre_not_null{libObjPtr}
-    */
+    /*
+     * Builds a unique error to wrap the libbabeltrace2 thread error
+     * pointer `libError`.
+     */
     explicit UniqueConstError(const LibObjPtr libError) noexcept
         : _mLibError {libError}
     {
     }
 
-    /*!
-    @brief
-        Whether or not this error exists.
-
-    @returns
-        \c true if this error exists.
-    */
+    /*
+     * Returns whether or not this error exists.
+     */
     explicit operator bool() const noexcept
     {
         return this->libObjPtr();
     }
 
-    /*!
-    @brief
-        Wrapped libbabeltrace2 thread error pointer.
-
-    @attention
-        Do \em not call <code>bt_current_thread_move_error()</code>
-        or <code>bt_error_release()</code> with this pointer as this
-        wrapper won't know.
-
-    @returns
-        Wrapped libbabeltrace2 thread error pointer.
-    */
+    /*
+     * Returns the wrapped libbabeltrace2 thread error pointer.
+     *
+     * IMPORTANT: Do not call bt_current_thread_move_error() or
+     * bt_error_release() with this pointer as this wrapper won't know.
+     */
     LibObjPtr libObjPtr() const noexcept
     {
         return _mLibError.get();
     }
 
-    /*!
-    @brief
-        Makes this wrapper stop managing the thread error pointer,
-        returning it.
-
-    After this call, operator bool() returns <code>false</code>.
-
-    @returns
-        Raw thread error pointer.
-    */
+    /*
+     * Makes this wrapper stop managing the thread error pointer,
+     * returning the raw pointer.
+     *
+     * After this call, operator bool() returns false.
+     */
     LibObjPtr release() noexcept
     {
         return _mLibError.release();
     }
 
-    /*!
-    @brief
-        Iterator at the first cause of this error.
-
-    @returns
-        Iterator at the first cause of this error.
-
-    @pre
-        This error exists.
-    */
+    /*
+     * Returns an iterator at the first cause of this error.
+     *
+     * This error must exist.
+     */
     BorrowedObjectIterator<ConstError> begin() const noexcept;
 
-    /*!
-    @brief
-        Iterator \em after the last cause of this error.
-
-    @returns
-        Iterator \em after the last cause of this error.
-
-    @pre
-        This error exists.
-    */
+    /*
+     * Returns an iterator _after_ the last cause of this error.
+     *
+     * This error must exist.
+     */
     BorrowedObjectIterator<ConstError> end() const noexcept;
 
 private:
@@ -472,85 +392,66 @@ private:
     std::unique_ptr<std::remove_pointer_t<LibObjPtr>, _LibErrorDeleter> _mLibError;
 };
 
-/*!
-@brief
-    Error wrapper.
-
-This class wraps a <code>const bt_error *</code> pointer without
-managing it: unlike #UniqueConstError, destroying a #ConstError instance
-does \em not release the wrapped error.
-
-Use this class to wrap a <code>const bt_error *</code> pointer which you
-don't own.
-
-Unlike #UniqueConstError, a #ConstError instance may never be empty: it
-always wraps a valid error.
-
-You may build a #ConstError from a #UniqueConstError, borrowing its
-wrapped pointer.
-*/
+/*
+ * Error wrapper.
+ *
+ * This class wraps a `const bt_error *` pointer without managing it:
+ * unlike `UniqueConstError`, destroying a `ConstError` instance does
+ * not release the wrapped error.
+ *
+ * Use this class to wrap a `const bt_error *` pointer which you
+ * don't own.
+ *
+ * Unlike `UniqueConstError`, a `ConstError` instance may never be
+ * empty: it always wraps a valid error.
+ *
+ * You may build a `ConstError` from a `UniqueConstError`, borrowing its
+ * wrapped pointer.
+ */
 class ConstError final :
     public BorrowedObject<const bt_error>,
     public internal::ErrorMixin<ConstError>
 {
 public:
-    /// Cause iterator type.
+    /* Cause iterator type */
     using Iterator = BorrowedObjectIterator<ConstError>;
 
-    /*!
-    @brief
-        Builds an error to wrap the libbabeltrace2 error pointer
-        \bt_p{libError}.
-
-    @param[in] libError
-        libbabeltrace2 error pointer to wrap.
-
-    @bt_pre_not_null{libError}
-    */
+    /*
+     * Builds an error to wrap the libbabeltrace2 error
+     * pointer `libError`.
+     *
+     * `libError` must not be `nullptr`.
+     */
     explicit ConstError(const LibObjPtr libError) noexcept
         : BorrowedObject {libError}
     {
         BT_ASSERT(libError);
     }
 
-    /*!
-    @brief
-        Builds an error to wrap the libbabeltrace2 error pointer of the
-        unique error \bt_p{unique}.
-
-    @param[in] unique
-        Unique error of which to borrow the wrapped pointer.
-
-    @pre
-        \bt_p{unique} isn't empty.
-
-    @note
-        Intentionally not explicit.
-    */
+    /*
+     * Builds an error to wrap the libbabeltrace2 error pointer of the
+     * unique error `unique` (borrows its wrapped pointer).
+     *
+     * `unique` must not be empty.
+     *
+     * NOTE: Intentionally not explicit.
+     */
     ConstError(const UniqueConstError& unique) noexcept
         : ConstError {unique.libObjPtr()}
     {
     }
 
-    /*!
-    @brief
-        Iterator at the first cause of this error.
-
-    @returns
-        Iterator at the first cause of this error.
-    */
+    /*
+     * Returns an iterator at the first cause of this error.
+     */
     Iterator begin() const noexcept
     {
         return Iterator {*this, 0};
     }
 
-    /*!
-    @brief
-        Iterator \em after the last cause of this error.
-
-    @returns
-        Iterator \em after the last cause of this error.
-    */
+    /*
+     * Returns an iterator _after_ the last cause of this error.
+     */
     Iterator end() const noexcept
     {
         return Iterator {*this, this->length()};
@@ -567,29 +468,21 @@ inline BorrowedObjectIterator<ConstError> UniqueConstError::end() const noexcept
     return ConstError {*this}.end();
 }
 
-/*!
-@brief
-    Returns a unique error using
-    <code>bt_current_thread_take_error()</code>.
-
-@returns
-    Current thread error which can be empty.
-*/
+/*
+ * Returns the current thread error, which can be empty, as a unique
+ * error using bt_current_thread_take_error().
+ */
 inline UniqueConstError takeCurrentThreadError() noexcept
 {
     return UniqueConstError {bt_current_thread_take_error()};
 }
 
-/*!
-@brief
-    Moves the error \bt_p{error} back to the current thread using
-    <code>bt_current_thread_move_error()</code>.
-
-After calling this function, \bt_p{error} is empty.
-
-@param[in] error
-    Error to move back to the current thread.
-*/
+/*
+ * Moves the error `error` back to the current thread
+ * using bt_current_thread_move_error().
+ *
+ * After calling this function, `error` is empty.
+ */
 inline void moveErrorToCurrentThread(UniqueConstError error) noexcept
 {
     bt_current_thread_move_error(error.release());

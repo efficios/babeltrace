@@ -7,21 +7,14 @@
 #ifndef BABELTRACE_COMPAT_LIMITS_H
 #define BABELTRACE_COMPAT_LIMITS_H
 
-/*!
-@file
-
-@brief
-    Common limits (compatibility layer).
-
-@ingroup compat
-
-@code{.c}
-#include "compat/limits.h"
-@endcode
-
-This file also defines \c PATH_MAX to a sane default on systems missing
-this definition.
-*/
+/*
+ * COMMON LIMITS (COMPATIBILITY LAYER)
+ * ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ * Use `BABELTRACE_HOST_NAME_MAX` instead of `HOST_NAME_MAX`.
+ *
+ * This file also defines `PATH_MAX` to a sane default on systems
+ * missing this definition.
+ */
 
 #include <limits.h>
 
@@ -41,10 +34,9 @@ this definition.
 
 #else
 
-/*!
-@brief
-    Maximum length of a host name.
-*/
+/*
+ * Maximum length of a host name.
+ */
 #define BABELTRACE_HOST_NAME_MAX 256
 
 #endif /* __linux__, __FreeBSD__, _POSIX_HOST_NAME_MAX */

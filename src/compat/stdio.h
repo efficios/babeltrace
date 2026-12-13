@@ -7,18 +7,11 @@
 #ifndef BABELTRACE_COMPAT_STDIO_H
 #define BABELTRACE_COMPAT_STDIO_H
 
-/*!
-@file
-
-@brief
-    Some standard I/O functions (compatibility layer).
-
-@ingroup compat
-
-@code{.c}
-#include "compat/stdio.h"
-@endcode
-*/
+/*
+ * SOME STANDARD I/O FUNCTIONS (COMPATIBILITY LAYER)
+ * ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ * Use bt_getline() instead of getline().
+ */
 
 #include <stdio.h>
 #include <errno.h>
@@ -59,26 +52,12 @@ char * _bt_getline_bufalloc(char **lineptr, size_t *n, size_t linelen)
 	return buf;
 }
 
-/*!
-@brief
-    Wrapper of <code>getline()</code>.
-
-See \bt_ext_man{getline,3,3}.
-
-@note
-    This implementation doesn't necessarily set the error indicator
-    of \bt_p{stream} because it's internal to the standard library.
-
-@param[in] lineptr
-    See \bt_ext_man{getline,3,3}.
-@param[in,out] n
-    See \bt_ext_man{getline,3,3}.
-@param[in] stream
-    See \bt_ext_man{getline,3,3}.
-
-@returns
-    See \bt_ext_man{getline,3,3}.
-*/
+/*
+ * Wrapper of getline(); see getline(3).
+ *
+ * NOTE: This implementation doesn't necessarily set the error indicator
+ * of `stream` because it's internal to the standard library.
+ */
 static inline
 ssize_t bt_getline(char **lineptr, size_t *n, FILE *stream)
 {

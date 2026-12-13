@@ -18,77 +18,60 @@
 
 namespace bt2c {
 
-/*!
-@brief
-    Time zone.
-
-@ingroup common-cpp-bt2c
-
-A time zone is one of:
-
-<dl>
-  <dt>Local time zone (Tz::Kind::Local)</dt>
-  <dd>
-    Local time zone of the system, as localtime() and mktime() see it.
-  </dd>
-
-  <dt>UTC (Tz::Kind::Utc)</dt>
-  <dd>
-    Coordinated Universal Time.
-  </dd>
-
-  <dt>Fixed UTC offset (Tz::Kind::FixedOffset)</dt>
-  <dd>
-    Fixed offset from UTC, without daylight saving time.
-  </dd>
-
-  <dt>Named time zone (Tz::Kind::Named)</dt>
-  <dd>
-    Time zone which a
-    <a href="https://docs.gtk.org/glib/struct.TimeZone.html"><code>GTimeZone</code></a>
-    identifier names, for example <code>America/Toronto</code>,
-    honoring its own daylight saving time rules.
-  </dd>
-</dl>
-
-Create a time zone with createLocal(), createUtc(), createFixedOffset(),
-createNamed(), or createFromStr().
-
-With a time zone, you may:
-
-- Get the UTC offset in effect at some time with utcOffsetSec().
-
-- Convert a time (seconds from the Unix epoch) to a date/time in this
-  time zone with dateTime().
-
-- Convert a date/time in this time zone to a time with
-  secFromDateTime().
-
-A time zone object is movable, but not copyable.
-
-@code{.cpp}
-#include "cpp-common/bt2c/tz.hpp"
-@endcode
-*/
+/*
+ * Time zone.
+ *
+ * A time zone is one of:
+ *
+ * Local time zone (`Tz::Kind::Local`):
+ *     Local time zone of the system, as localtime() and mktime()
+ *     see it.
+ *
+ * UTC (`Tz::Kind::Utc`):
+ *     Coordinated Universal Time.
+ *
+ * Fixed UTC offset (`Tz::Kind::FixedOffset`):
+ *     Fixed offset from UTC, without daylight saving time.
+ *
+ * Named time zone (`Tz::Kind::Named`):
+ *     Time zone which a `GTimeZone` [1] identifier names, for example
+ *     `America/Toronto`, honoring its own daylight saving time rules.
+ *
+ * Create a time zone with createLocal(), createUtc(),
+ * createFixedOffset(), createNamed(), or createFromStr().
+ *
+ * With a time zone, you may:
+ *
+ * • Get the UTC offset in effect at some time with utcOffsetSec().
+ *
+ * • Convert a time (seconds from the Unix epoch) to a date/time in this
+ *   time zone with dateTime().
+ *
+ * • Convert a date/time in this time zone to a time
+ *   with secFromDateTime().
+ *
+ * A time zone object is movable, but not copyable.
+ *
+ * [1]: https://docs.gtk.org/glib/struct.TimeZone.html
+ */
 class Tz final
 {
 public:
-    /*!
-    @brief
-        Time zone kind.
-    */
+    /*
+     * Time zone kind.
+     */
     enum class Kind
     {
-        /*! Local time zone of the system. */
+        /* Local time zone of the system */
         Local,
 
-        /*! UTC. */
+        /* UTC */
         Utc,
 
-        /*! Fixed UTC offset. */
+        /* Fixed UTC offset */
         FixedOffset,
 
-        /*! Named time zone. */
+        /* Named time zone */
         Named,
     };
 
@@ -96,202 +79,130 @@ private:
     explicit Tz(Kind kind, int offsetSec = 0, GTimeZoneUP gTz = {}) noexcept;
 
 public:
-    /*!
-    @brief
-        Returns the local time zone of the system.
-
-    @returns
-        Local time zone.
-    */
+    /*
+     * Returns the local time zone of the system.
+     */
     static Tz createLocal() noexcept
     {
         return Tz {Kind::Local};
     }
 
-    /*!
-    @brief
-        Returns UTC.
-
-    @returns
-        UTC time zone.
-    */
+    /*
+     * Returns UTC.
+     */
     static Tz createUtc() noexcept
     {
         return Tz {Kind::Utc};
     }
 
-    /*!
-    @brief
-        Returns the time zone having the fixed UTC offset
-        \bt_p{offsetSec}.
-
-    @param[in] offsetSec
-        UTC offset (seconds), positive east of UTC.
-
-    @pre
-        The absolute value of \bt_p{offsetSec} is less than 86,400
-        (one day).
-
-    @returns
-        Time zone having the fixed UTC offset \bt_p{offsetSec}.
-    */
+    /*
+     * Returns the time zone having the fixed UTC offset `offsetSec`
+     * (seconds), positive east of UTC.
+     *
+     * The absolute value of `offsetSec` must be less than 86,400
+     * (one day).
+     */
     static Tz createFixedOffset(const int offsetSec) noexcept
     {
         BT_ASSERT_DBG(offsetSec > -86400 && offsetSec < 86400);
         return Tz {Kind::FixedOffset, offsetSec};
     }
 
-    /*!
-    @brief
-        Returns the named time zone \bt_p{id}, if GLib knows it.
-
-    \bt_p{id} is a
-    <a href="https://docs.gtk.org/glib/ctor.TimeZone.new_identifier.html"><code>GTimeZone</code> identifier</a>,
-    for example <code>America/Toronto</code> or
-    <code>EST5EDT,M3.2.0,M11.1.0</code>.
-
-    @param[in] id
-        Identifier of the time zone to get.
-
-    @returns
-        Named time zone \bt_p{id}, or \c std::nullopt if GLib can't
-        find or parse it.
-    */
+    /*
+     * Returns the named time zone `id`, or `std::nullopt` if GLib can't
+     * find or parse it.
+     *
+     * `id` is a `GTimeZone` identifier [1], for example
+     * `America/Toronto` or `EST5EDT,M3.2.0,M11.1.0`.
+     *
+     * [1]: https://docs.gtk.org/glib/ctor.TimeZone.new_identifier.html
+     */
     static std::optional<Tz> createNamed(CStringView id);
 
-    /*!
-    @brief
-        Returns the time zone of which \bt_p{str} is the
-        string representation.
-
-    \bt_p{str} is one of:
-
-    <dl>
-      <dt><code>local</code></dt>
-      <dd>Local time zone (see createLocal()).</dd>
-
-      <dt><code>utc</code></dt>
-      <dd>UTC (see createUtc()).</dd>
-
-      <dt><code>+HH:MM</code></dt>
-      <dt><code>-HH:MM</code></dt>
-      <dd>
-        Fixed UTC offset (see createFixedOffset()), where
-        <code>HH</code> is within [<code>00</code>, <code>23</code>] and
-        <code>MM</code> is within [<code>00</code>, <code>59</code>].
-
-        <code>-00:00</code> is invalid: RFC&nbsp;3339 gives it the
-        meaning of an unknown local offset.
-      </dd>
-
-      <dt>Anything else</dt>
-      <dd>Time zone identifier (see createNamed()).</dd>
-    </dl>
-
-    @param[in] str
-        String representation of the time zone to get.
-    @param[in] logger
-        Logger to use to append an error cause before throwing.
-
-    @returns
-        Time zone of which \bt_p{str} is the string representation.
-
-    @throws Error
-        @parblock
-        \bt_p{str} is invalid.
-
-        @note
-            The appended error cause doesn't mention where \bt_p{str}
-            comes from: catch the exception to append a cause with
-            this context.
-        @endparblock
-    */
+    /*
+     * Returns the time zone which the string `str` represents.
+     *
+     * `str` is one of:
+     *
+     * `local`:
+     *     Local time zone (see createLocal()).
+     *
+     * `utc`:
+     *     UTC (see createUtc()).
+     *
+     * `+HH:MM`:
+     * `-HH:MM`:
+     *     Fixed UTC offset (see createFixedOffset()), where `HH` is
+     *     within [`00`, `23`] and `MM` is within [`00`, `59`].
+     *
+     *     `-00:00` is invalid: RFC 3339 gives it the meaning of an
+     *     unknown local offset.
+     *
+     * Anything else:
+     *     Time zone identifier (see createNamed()).
+     *
+     * Appends an error cause using `logger` and throws `Error` if `str`
+     * is invalid.
+     *
+     * NOTE: The appended error cause doesn't mention where `str` comes
+     * from: catch the exception to append a cause with this context.
+     */
     static Tz createFromStr(CStringView str, const Logger& logger);
 
-    /*!
-    @brief
-        Kind of this time zone.
-
-    @returns
-        Kind of this time zone.
-    */
+    /*
+     * Kind of this time zone.
+     */
     Kind kind() const noexcept
     {
         return _mKind;
     }
 
-    /*!
-    @brief
-        Returns the UTC offset of this time zone in effect at
-        \bt_p{sec} (seconds from the Unix epoch).
-
-    @param[in] sec
-        Time at which to get the UTC offset (seconds from the
-        Unix epoch).
-
-    @returns
-        @parblock
-        UTC offset (seconds), positive east of UTC, in effect at
-        \bt_p{sec}, or \c std::nullopt if an underlying timing call
-        fails (only possible with the local time zone).
-
-        The returned offset isn't necessarily a whole number of
-        minutes, for example with some historical time zones.
-        @endparblock
-    */
+    /*
+     * Returns the UTC offset (seconds), positive east of UTC, of this
+     * time zone in effect at `sec` (seconds from the Unix epoch), or
+     * `std::nullopt` if an underlying timing call fails (only possible
+     * with the local time zone).
+     *
+     * The returned offset isn't necessarily a whole number of minutes,
+     * for example with some historical time zones.
+     */
     std::optional<int> utcOffsetSec(std::time_t sec) const noexcept;
 
-    /*!
-    @brief
-        Returns the date/time of \bt_p{sec} (seconds from the Unix
-        epoch) in this time zone.
-
-    @param[in] sec
-        Time to convert (seconds from the Unix epoch).
-
-    @returns
-        Date/time of \bt_p{sec} in this time zone, or \c std::nullopt
-        if an underlying timing call fails, if \bt_p{sec} shifted by
-        the UTC offset doesn't fit in \c std::time_t, or if the year
-        doesn't fit in an \c int.
-
-    @sa secFromDateTime()
-    */
+    /*
+     * Returns the date/time of `sec` (seconds from the Unix epoch)
+     * in this time zone, or `std::nullopt` if an underlying timing
+     * call fails, if `sec` shifted by the UTC offset doesn't fit in
+     * `std::time_t`, or if the year doesn't fit in an `int`.
+     *
+     * See also secFromDateTime().
+     */
     std::optional<DateTime> dateTime(std::time_t sec) const noexcept;
 
-    /*!
-    @brief
-        Returns the time (seconds from the Unix epoch) of the date/time
-        \bt_p{dateTime} in this time zone.
-
-    When \bt_p{dateTime} is ambiguous or doesn't exist because of a
-    UTC offset transition, with a named time zone:
-
-    - If \bt_p{dateTime} occurs twice (UTC offset decrease, for example
-      at the end of daylight saving time), this method uses its
-      first occurrence.
-
-    - If \bt_p{dateTime} doesn't exist (UTC offset increase, for example
-      at the start of daylight saving time), this method uses the time
-      of this transition.
-
-    With the local time zone, this behavior depends on mktime().
-
-    This method treats a leap second (second 60) as the first second of
-    the next minute, unless the local time zone of the system knows
-    about leap seconds.
-
-    @param[in] dateTime
-        Date/time to convert.
-
-    @returns
-        Time (seconds from the Unix epoch) of \bt_p{dateTime} in this
-        time zone, or \c std::nullopt if an underlying timing call
-        fails, if the year is out of range for those calls, or if the
-        resulting time doesn't fit in \c std::time_t.
-
-    @sa dateTime()
-    */
+    /*
+     * Returns the time (seconds from the Unix epoch) of the date/time
+     * `dateTime` in this time zone, or `std::nullopt` if an underlying
+     * timing call fails, if the year is out of range for those calls,
+     * or if the resulting time doesn't fit in `std::time_t`.
+     *
+     * When `dateTime` is ambiguous or doesn't exist because of a UTC
+     * offset transition, with a named time zone:
+     *
+     * • If `dateTime` occurs twice (UTC offset decrease, for example
+     *   at the end of daylight saving time), this method uses its
+     *   first occurrence.
+     *
+     * • If `dateTime` doesn't exist (UTC offset increase, for example
+     *   at the start of daylight saving time), this method uses the
+     *   time of this transition.
+     *
+     * With the local time zone, this behavior depends on mktime().
+     *
+     * This method treats a leap second (second 60) as the first second
+     * of the next minute, unless the local time zone of the system
+     * knows about leap seconds.
+     *
+     * See also dateTime().
+     */
     std::optional<std::time_t> secFromDateTime(const DateTime& dateTime) const noexcept;
 
 private:

@@ -7,18 +7,13 @@
 #ifndef BABELTRACE_CPP_COMMON_BT2C_LIBC_UP_HPP
 #define BABELTRACE_CPP_COMMON_BT2C_LIBC_UP_HPP
 
-/*!
-@file
-
-@brief
-    C standard library unique pointer types.
-
-@ingroup common-cpp-bt2c-up
-
-@code{.cpp}
-#include "cpp-common/bt2c/libc-up.hpp"
-@endcode
-*/
+/*
+ * C STANDARD LIBRARY UNIQUE POINTER TYPES
+ * ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ * The various `bt2c::*UP` types of this file are specific
+ * `std::unique_ptr` types with custom deleters to manage the lifetime
+ * of C standard library objects more easily.
+ */
 
 #include <cstdio>
 #include <memory>
@@ -36,12 +31,11 @@ struct FileCloserDeleter final
 
 } /* namespace internal */
 
-/*!
-@brief
-    Unique pointer to \c FILE (see \bt_ext_man{FILE,3,3type}).
-
-The custom deleter closes the file with \bt_ext_man{fclose,3,3}.
-*/
+/*
+ * Unique pointer to `FILE` (see FILE(3type)).
+ *
+ * The custom deleter closes the file with fclose(3).
+ */
 using FileUP = std::unique_ptr<std::FILE, internal::FileCloserDeleter>;
 
 } /* namespace bt2c */

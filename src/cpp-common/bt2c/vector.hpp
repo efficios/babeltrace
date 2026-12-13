@@ -13,29 +13,17 @@
 
 namespace bt2c {
 
-/*!
-@brief
-    Moves the last element of \bt_p{vec} to the index \bt_p{idx}, and
-    then removes the last element.
-
-@ingroup common-cpp-bt2c
-
-This is like
-<a href="https://docs.gtk.org/glib/type_func.PtrArray.remove_index_fast.html"><code>GLib.PtrArray.remove_index_fast</code></a>,
-but for \c std::vector.
-
-@code{.cpp}
-#include "cpp-common/bt2c/vector.hpp"
-@endcode
-
-@param[in] vec
-    Vector of which to remove the last element.
-@param[in] idx
-    Index of the element to remove.
-
-@pre
-    \bt_p{idx}&nbsp;&lt;&nbsp;<code>vec.size()</code>.
-*/
+/*
+ * Moves the last element of `vec` to the index `idx`, and then removes
+ * the last element.
+ *
+ * This is like `GLib.PtrArray.remove_index_fast` [1], but
+ * for `std::vector`.
+ *
+ * `idx` must be less than `vec.size()`.
+ *
+ * [1]: https://docs.gtk.org/glib/type_func.PtrArray.remove_index_fast.html
+ */
 template <typename T, typename AllocatorT>
 void vectorFastRemove(std::vector<T, AllocatorT>& vec,
                       const typename std::vector<T, AllocatorT>::size_type idx)

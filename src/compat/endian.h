@@ -9,42 +9,33 @@
 #ifndef BABELTRACE_COMPAT_ENDIAN_H
 #define BABELTRACE_COMPAT_ENDIAN_H
 
-/*!
-@file
-
-@brief
-    Wrappers of <code>&lt;%endian.h&gt;</code> (on Linux).
-
-@ingroup compat
-
-@code{.c}
-#include "compat/endian.h"
-@endcode
-
-@deprecated
-    For new C++ code, use cpp-common/bt2c/endian.hpp.
-
-Defined are:
-
-- <code>BIG_ENDIAN</code>
-- <code>BYTE_ORDER</code>
-- <code>FLOAT_WORD_ORDER</code>
-- <code>LITTLE_ENDIAN</code>
-- <code>be16toh(x)</code>
-- <code>be32toh(x)</code>
-- <code>be64toh(x)</code>
-- <code>betoh16(x)</code>
-- <code>betoh32(x)</code>
-- <code>betoh64(x)</code>
-- <code>htobe16(x)</code>
-- <code>htobe32(x)</code>
-- <code>htobe64(x)</code>
-- <code>letoh16(x)</code>
-- <code>letoh32(x)</code>
-- <code>letoh64(x)</code>
-
-See \bt_ext_man{endian,3,3}.
-*/
+/*
+ * WRAPPERS OF `<endian.h>` (LINUX)
+ * ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ * See endian(3).
+ *
+ * Include this header instead of `<endian.h>` to get the following
+ * definitions on all the supported systems:
+ *
+ * • `BIG_ENDIAN`
+ * • `BYTE_ORDER`
+ * • `FLOAT_WORD_ORDER`
+ * • `LITTLE_ENDIAN`
+ * • be16toh()
+ * • be32toh()
+ * • be64toh()
+ * • betoh16()
+ * • betoh32()
+ * • betoh64()
+ * • htobe16()
+ * • htobe32()
+ * • htobe64()
+ * • letoh16()
+ * • letoh32()
+ * • letoh64()
+ *
+ * If you're writing C++ code, use `cpp-common/bt2c/endian.hpp` instead.
+ */
 
 #ifdef __FreeBSD__
 #include <sys/endian.h>

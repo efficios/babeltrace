@@ -7,51 +7,32 @@
 #ifndef BABELTRACE_COMMON_ALIGN_H
 #define BABELTRACE_COMMON_ALIGN_H
 
-/*!
-@file
+/*
+ * ALIGNMENT MACROS
+ * ━━━━━━━━━━━━━━━━
+ * If you're writing C++ code, use bt2c::align() instead.
+ */
 
-@brief
-    Alignment macros.
-
-@ingroup common-c
-
-@code{.c}
-#include "common/align.h"
-@endcode
-
-@deprecated
-    For new C++ code, use bt2c::align().
-*/
-
-/*!
-@brief
-    Returns the \em next multiple of \bt_p{a} from \bt_p{x},
-    (an integer variable), or \bt_p{x} if it's already a multiple
-    of \bt_p{a}.
-
-@pre
-    - \bt_p{a} is greater than 0.
-    - \bt_p{a} is a power of two.
-
-@sa bt2c::align()
-@sa BT_ALIGN_FLOOR()
-*/
+/*
+ * Returns the _next_ multiple of `a` from `x` (an integer variable), or
+ * `x` if it's already a multiple of `a`.
+ *
+ * `a` must be greater than 0 and a power of two.
+ *
+ * See also bt2c::align() and BT_ALIGN_FLOOR().
+ */
 #define BT_ALIGN(x, a)		__BT_ALIGN_MASK(x, (__typeof__(x))(a) - 1)
 
 #define __BT_ALIGN_MASK(x, mask)	(((x) + (mask)) & ~(mask))
 
-/*!
-@brief
-    Returns the \em previous multiple of \bt_p{a} from \bt_p{x},
-    (an integer variable), or \bt_p{x} if it's already a multiple
-    of \bt_p{a}.
-
-@pre
-    - \bt_p{a} is greater than 0.
-    - \bt_p{a} is a power of two.
-
-@sa BT_ALIGN()
-*/
+/*
+ * Returns the _previous_ multiple of `a` from `x` (an integer
+ * variable), or `x` if it's already a multiple of `a`.
+ *
+ * `a` must be greater than 0 and a power of two.
+ *
+ * See also BT_ALIGN().
+ */
 #define BT_ALIGN_FLOOR(x, a)	__BT_ALIGN_FLOOR_MASK(x, (__typeof__(x)) (a) - 1)
 
 #define __BT_ALIGN_FLOOR_MASK(x, mask)	((x) & ~(mask))

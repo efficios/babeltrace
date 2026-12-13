@@ -9,69 +9,50 @@
 
 #include "cpp-common/bt2c/exc.hpp"
 
-/*!
-@file
-
-@brief
-    Exception classes.
-
-@ingroup common-cpp-bt2
-
-@code{.cpp}
-#include "cpp-common/bt2/exc.hpp"
-@endcode
-*/
-
 namespace bt2 {
 
-/*!
-@brief
-    General error.
-
-Corresponds to any libbabeltrace2 status enumerator ending with
-<code>_ERROR</code> (except <code>_MEMORY_ERROR</code> and
-<code>_OVERFLOW_ERROR</code>).
-*/
+/*
+ * General error.
+ *
+ * Corresponds to any libbabeltrace2 status enumerator ending with
+ * `_ERROR` (except `_MEMORY_ERROR` and `_OVERFLOW_ERROR`).
+ */
 using Error = bt2c::Error;
 
-/*!
-@brief
-    Overflow error.
-
-Corresponds to any libbabeltrace2 status enumerator ending with
-<code>_OVERFLOW_ERROR</code>.
-*/
+/*
+ * Overflow error.
+ *
+ * Corresponds to any libbabeltrace2 status enumerator ending
+ * with `_OVERFLOW_ERROR`.
+ */
 using OverflowError = bt2c::OverflowError;
 
-/*!
-@brief
-    Memory error.
-
-Corresponds to any libbabeltrace2 status enumerator ending with
-<code>_MEMORY_ERROR</code>.
-*/
+/*
+ * Memory error.
+ *
+ * Corresponds to any libbabeltrace2 status enumerator ending
+ * with `_MEMORY_ERROR`.
+ */
 using MemoryError = bt2c::MemoryError;
 
-/*!
-@brief
-    Not available right now: try again later.
-
-Corresponds to any libbabeltrace2 status enumerator ending with
-<code>_AGAIN</code>.
-*/
+/*
+ * Not available right now: try again later.
+ *
+ * Corresponds to any libbabeltrace2 status enumerator ending
+ * with `_AGAIN`.
+ */
 using TryAgain = bt2c::TryAgain;
 
 /*
  * .
  */
 
-/*!
-@brief
-    Unknown query object.
-
-Corresponds to any libbabeltrace2 status enumerator ending with
-<code>_UNKNOWN_OBJECT</code>.
-*/
+/*
+ * Unknown query object.
+ *
+ * Corresponds to any libbabeltrace2 status enumerator ending
+ * with `_UNKNOWN_OBJECT`.
+ */
 class UnknownObject : public std::exception
 {
 public:

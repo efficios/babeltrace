@@ -18,38 +18,24 @@
 
 namespace bt2 {
 
-/*!
-@brief
-    Wrapper container iterator.
-
-@ingroup common-cpp-bt2
-
-@code{.cpp}
-#include "cpp-common/bt2/borrowed-object-iterator.hpp"
-@endcode
-
-An iterator class to iterate an instance of a wrapper
-container of type \bt_p{ContainerT}.
-
-@tparam ContainerT
-    @parblock
-    Type of the container of wrappers.
-
-    Must implement <code>operator[]()</code> to return
-    the borrowed object at the index \bt_p{i}:
-
-    @code{.cpp}
-    SomeObject operator[](std::uint64_t i) const noexcept;
-    @endcode
-    @endparblock
-*/
+/*
+ * Wrapper container iterator.
+ *
+ * An iterator class to iterate an instance of a wrapper container of
+ * type `ContainerT`.
+ *
+ * `ContainerT` must implement operator[]() to return the borrowed
+ * object at the index `i`:
+ *
+ *     SomeObject operator[](std::uint64_t i) const noexcept;
+ */
 template <typename ContainerT>
 class BorrowedObjectIterator final
 {
     friend ContainerT;
 
 public:
-    /// Type of contained wrappers.
+    /* Type of contained wrappers */
     using Object = std::remove_reference_t<
         decltype(std::declval<ContainerT>()[std::declval<std::uint64_t>()])>;
 
@@ -61,26 +47,19 @@ private:
     }
 
 public:
-    /*!
-    @brief
-        Advances this iterator.
-
-    @returns
-        This iterator.
-    */
+    /*
+     * Advances this iterator and returns it.
+     */
     BorrowedObjectIterator& operator++() noexcept
     {
         ++_mIdx;
         return *this;
     }
 
-    /*!
-    @brief
-        Advances this iterator.
-
-    @returns
-        This iterator.
-    */
+    /*
+     * Advances this iterator and returns a copy of it before
+     * the increment.
+     */
     BorrowedObjectIterator operator++(int) noexcept
     {
         const auto tmp = *this;
@@ -89,56 +68,34 @@ public:
         return tmp;
     }
 
-    /*!
-    @brief
-        Equality operator.
-
-    @param[in] other
-        Other iterator to compare to.
-
-    @returns
-        \c true if this iterator is equal to \bt_p{other}.
-    */
+    /*
+     * Returns true if this iterator is equal to `other`.
+     */
     bool operator==(const BorrowedObjectIterator& other) const noexcept
     {
         BT_ASSERT_DBG(_mContainer.isSame(other._mContainer));
         return _mIdx == other._mIdx;
     }
 
-    /*!
-    @brief
-        Inequality operator.
-
-    @param[in] other
-        Other iterator to compare to.
-
-    @returns
-        \c true if this iterator is \em not equal to \bt_p{other}.
-    */
+    /*
+     * Returns true if this iterator is not equal to `other`.
+     */
     bool operator!=(const BorrowedObjectIterator& other) const noexcept
     {
         return !(*this == other);
     }
 
-    /*!
-    @brief
-        Current wrapper access.
-
-    @returns
-        Current wrapper.
-    */
+    /*
+     * Returns the current wrapper.
+     */
     Object operator*() const noexcept
     {
         return _mContainer[_mIdx];
     }
 
-    /*!
-    @brief
-        Current wrapper proxy access.
-
-    @returns
-        Proxy of current wrapper.
-    */
+    /*
+     * Returns a proxy of the current wrapper.
+     */
     BorrowedObjectProxy<Object> operator->() const noexcept
     {
         return BorrowedObjectProxy<Object> {(**this).libObjPtr()};

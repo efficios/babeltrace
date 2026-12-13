@@ -8,20 +8,14 @@
 #ifndef BABELTRACE_COMPAT_TIME_H
 #define BABELTRACE_COMPAT_TIME_H
 
-/*!
-@file
-
-@brief
-    Wrappers of <code>&lt;%time.h&gt;</code> (POSIX).
-
-@ingroup compat
-
-@code{.c}
-#include "compat/time.h"
-@endcode
-
-See \bt_ext_man{time.h,0,0p}.
-*/
+/*
+ * WRAPPERS OF `<time.h>` (POSIX)
+ * ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ * See time.h(0p).
+ *
+ * Use the Babeltrace 2 wrappers instead of the system functions, for
+ * example bt_gmtime_r() instead of gmtime_r().
+ */
 
 #include <time.h>
 #include <stdlib.h>
@@ -80,40 +74,18 @@ error:
 
 #else /* __MINGW32__ */
 
-/*!
-@brief
-    Wrapper of <code>gmtime_r()</code>.
-
-See \bt_ext_man{ctime,3,3}.
-
-@param[in] timep
-    See \bt_ext_man{ctime,3,3}.
-@param[out] result
-    See \bt_ext_man{ctime,3,3}.
-
-@returns
-    See \bt_ext_man{ctime,3,3}.
-*/
+/*
+ * Wrapper of gmtime_r(); see ctime(3).
+ */
 static inline
 struct tm *bt_gmtime_r(const time_t *timep, struct tm *result)
 {
 	return gmtime_r(timep, result);
 }
 
-/*!
-@brief
-    Wrapper of <code>localtime_r()</code>.
-
-See \bt_ext_man{ctime,3,3}.
-
-@param[in] timep
-    See \bt_ext_man{ctime,3,3}.
-@param[out] result
-    See \bt_ext_man{ctime,3,3}.
-
-@returns
-    See \bt_ext_man{ctime,3,3}.
-*/
+/*
+ * Wrapper of localtime_r(); see ctime(3).
+ */
 static inline
 struct tm *bt_localtime_r(const time_t *timep, struct tm *result)
 {

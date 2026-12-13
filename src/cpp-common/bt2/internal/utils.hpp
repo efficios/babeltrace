@@ -29,32 +29,17 @@ class CommonStream;
 
 namespace internal {
 
-/*!
-@brief
-    Returns a shared object which wraps the libbabeltrace2 object
-    \bt_p{libObjPtr}, which some libbabeltrace2 function just created,
-    without getting a reference.
-
-@ingroup common-cpp-bt2
-
-@code{.cpp}
-#include "cpp-common/bt2/internal/utils.hpp"
-@endcode
-
-To be used by internal \c bt2 code.
-
-@tparam ObjT
-    Wrapper type, which must have a \c Shared type alias.
-
-@param[in] libObjPtr
-    Pointer to the libbabeltrace2 object to wrap.
-
-@returns
-    Shared object wrapping \bt_p{libObjPtr}.
-
-@throws MemoryError
-    \bt_p{libObjPtr} is <code>nullptr</code>.
-*/
+/*
+ * Returns a shared object which wraps the libbabeltrace2 object
+ * `libObjPtr`, which some libbabeltrace2 function just created, without
+ * getting a reference.
+ *
+ * `ObjT` is the wrapper type, which must have a `Shared` type alias.
+ *
+ * Throws `MemoryError` if `libObjPtr` is `nullptr`.
+ *
+ * To be used by internal `bt2` code.
+ */
 template <typename ObjT>
 typename ObjT::Shared sharedFromCreatedObjPtr(const typename ObjT::LibObjPtr libObjPtr)
 {

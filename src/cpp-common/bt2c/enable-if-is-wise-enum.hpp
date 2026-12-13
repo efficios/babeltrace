@@ -13,18 +13,13 @@
 
 namespace bt2c {
 
-/*!
-@brief
-    Alias of <code>wise_enum::string_type</code> if \bt_p{T} is a
-    wise_enum enumeration type, or substitution failure otherwise.
-
-Use this to constrain, through SFINAE, a function template to wise_enum
-enumeration types, for example a <code>format_as()</code> overload.
-
-@tparam T
-    Type of which to check whether or not it's a wise_enum
-    enumeration type.
-*/
+/*
+ * Alias of `wise_enum::string_type` if `T` is a wise_enum enumeration
+ * type, or substitution failure otherwise.
+ *
+ * Use this to constrain, through SFINAE, a function template to
+ * wise_enum enumeration types, for example a format_as() overload.
+ */
 template <typename T>
 using EnableIfIsWiseEnum = std::enable_if_t<wise_enum::is_wise_enum_v<T>, wise_enum::string_type>;
 

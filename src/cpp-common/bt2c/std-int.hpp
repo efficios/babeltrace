@@ -7,33 +7,26 @@
 #ifndef BABELTRACE_CPP_COMMON_BT2C_STD_INT_HPP
 #define BABELTRACE_CPP_COMMON_BT2C_STD_INT_HPP
 
-/*!
-@file
-
-@brief
-    Standard integer types.
-
-@ingroup common-cpp-bt2c
-
-@code{.cpp}
-#include "cpp-common/bt2c/std-int.hpp"
-@endcode
-
-This file offers both the bt2c::Signedness enumerators and
-the bt2c::StdIntT alias template.
-*/
+/*
+ * STANDARD INTEGER TYPES
+ * ━━━━━━━━━━━━━━━━━━━━━━
+ * This file offers both the `bt2c::Signedness` enumerators and the
+ * `bt2c::StdIntT` alias template.
+ */
 
 #include <cstdint>
 
 namespace bt2c {
 
-/*! @brief Integer signedness. */
+/*
+ * Integer signedness.
+ */
 enum class Signedness
 {
-    /*! @brief Unsigned. */
+    /* Unsigned */
     Unsigned,
 
-    /*! @brief Signed. */
+    /* Signed */
     Signed,
 };
 
@@ -92,44 +85,26 @@ struct StdIntTBase<64, Signedness::Unsigned>
 
 } /* namespace internal */
 
-/*!
-@brief
-    Standard fixed-length integer type of length \bt_p{LenBitsV} and
-    signedness \bt_p{SignednessV} (Signedness::Unsigned or
-    Signedness::Signed).
-
-Equivalence table:
-
-<table>
-  <tr>
-    <th>With bt2c::StdIntT
-    <th>Standard type
-  <tr>
-    <td><code>bt2c::StdIntT&lt;8, bt2c::Signedness::Unsigned&gt;</code>
-    <td>\c std::uint8_t
-  <tr>
-    <td><code>bt2c::StdIntT&lt;16, bt2c::Signedness::Unsigned&gt;</code>
-    <td>\c std::uint16_t
-  <tr>
-    <td><code>bt2c::StdIntT&lt;32, bt2c::Signedness::Unsigned&gt;</code>
-    <td>\c std::uint32_t
-  <tr>
-    <td><code>bt2c::StdIntT&lt;64, bt2c::Signedness::Unsigned&gt;</code>
-    <td>\c std::uint64_t
-  <tr>
-    <td><code>bt2c::StdIntT&lt;8, bt2c::Signedness::Signed&gt;</code>
-    <td>\c std::int8_t
-  <tr>
-    <td><code>bt2c::StdIntT&lt;16, bt2c::Signedness::Signed&gt;</code>
-    <td>\c std::int16_t
-  <tr>
-    <td><code>bt2c::StdIntT&lt;32, bt2c::Signedness::Signed&gt;</code>
-    <td>\c std::int32_t
-  <tr>
-    <td><code>bt2c::StdIntT&lt;64, bt2c::Signedness::Signed&gt;</code>
-    <td>\c std::int64_t
-</table>
-*/
+/*
+ * Standard fixed-length integer type of length `LenBitsV`
+ * and signedness `SignednessV` (`Signedness::Unsigned`
+ * or `Signedness::Signed`).
+ *
+ * Equivalence table:
+ *
+ * ╔═══════════════════════════════════════════════╤═══════════════╗
+ * ║ With bt2c::StdIntT                            │ Standard type ║
+ * ╠═══════════════════════════════════════════════╪═══════════════╣
+ * ║ bt2c::StdIntT<8, bt2c::Signedness::Unsigned>  │ std::uint8_t  ║
+ * ║ bt2c::StdIntT<16, bt2c::Signedness::Unsigned> │ std::uint16_t ║
+ * ║ bt2c::StdIntT<32, bt2c::Signedness::Unsigned> │ std::uint32_t ║
+ * ║ bt2c::StdIntT<64, bt2c::Signedness::Unsigned> │ std::uint64_t ║
+ * ║ bt2c::StdIntT<8, bt2c::Signedness::Signed>    │ std::int8_t   ║
+ * ║ bt2c::StdIntT<16, bt2c::Signedness::Signed>   │ std::int16_t  ║
+ * ║ bt2c::StdIntT<32, bt2c::Signedness::Signed>   │ std::int32_t  ║
+ * ║ bt2c::StdIntT<64, bt2c::Signedness::Signed>   │ std::int64_t  ║
+ * ╚═══════════════════════════════════════════════╧═══════════════╝
+ */
 template <std::size_t LenBitsV, Signedness SignednessV>
 using StdIntT = typename internal::StdIntTBase<LenBitsV, SignednessV>::Type;
 

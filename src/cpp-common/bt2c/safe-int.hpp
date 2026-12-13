@@ -7,140 +7,115 @@
 #ifndef BABELTRACE_CPP_COMMON_BT2C_SAFE_INT_HPP
 #define BABELTRACE_CPP_COMMON_BT2C_SAFE_INT_HPP
 
-/*!
-@file
-
-@brief
-    Checked integer wrapper.
-
-@ingroup common-cpp-bt2c
-
-@code{.cpp}
-#include "cpp-common/bt2c/safe-int.hpp"
-@endcode
-
-bt2c::SafeInt wraps a value of some integer type \bt_p{ValT} (not
-\c bool or a character type). Its arithmetic operators compute the
-mathematically exact result and fail if this result doesn't fit
-\bt_p{ValT}, for example:
-
-@code{.cpp}
-bt2c::SafeInt<std::uint32_t> {3} - 5U;                         // Fails
-bt2c::SafeInt<std::uint64_t> {UINT64_MAX} * std::uint64_t {2}; // Fails
-bt2c::SafeInt<std::int64_t> {-3} + std::int64_t {5};           // 2
-@endcode
-
-How an operation fails depends on the policy (second template
-parameter; see bt2c::SafeIntPolicy):
-
-<dl>
-  <dt>bt2c::SafeIntPolicy::Throw (default)
-  <dd>
-    Throws bt2c::OverflowError, its reason (bt2c::OverflowError::what())
-    describing the failed operation, for example:
-
-    @verbatim
-    `18446744073709551615 * 2` doesn't fit a 64-bit unsigned integer
-    @endverbatim
-
-    Use this in code which handles untrusted data.
-
-  <dt>bt2c::SafeIntPolicy::AssertDbg (alias: bt2c::SafeIntDbg)
-  <dd>
-    Asserts that the operation doesn't fail, like BT_ASSERT_DBG() does,
-    showing the same reason.
-
-    Unless you configured the project with
-    <code>BABELTRACE_DEBUG_MODE=1</code>, the operations don't check
-    anything: use this in fast or frequent code paths where a failure is
-    a programming error.
-</dl>
-
-<h2>Operands and result type</h2>
-
-The operands of an arithmetic operator (<code>+</code>, <code>-</code>,
-<code>*</code>, <code>/</code>, and their compound assignment versions)
-are two bt2c::SafeInt instances, or one bt2c::SafeInt instance and a
-plain integer. Both bt2c::SafeInt operands must have the same policy.
-
-Both operand types must also have the same signedness and width: the
-result type is the type of the (left) bt2c::SafeInt operand, without any
-promotion to \c int (for example,
-<code>std::uint8_t</code>&nbsp;+&nbsp;<code>std::uint8_t</code> gives
-<code>std::uint8_t</code>).
-
-To mix operand types, convert one operand first:
-
-- A plain integer: with brace initialization when any value of its
-  type fits (the compiler diagnoses a narrowing conversion: an error
-  with Clang, a warning with GCC), or else with the explicit
-  bt2c::SafeInt constructor, which checks the value.
-
-- A bt2c::SafeInt: with bt2c::SafeInt::as() or one of its aliases
-  (bt2c::SafeInt::asU8(), bt2c::SafeInt::asS32(), and the rest), which
-  checks the value.
-
-For example, with \c u32, \c u64, and \c safeU32 having the types
-<code>std::uint32_t</code>, <code>std::uint64_t</code>, and
-bt2c::SafeU32:
-
-@code{.cpp}
-bt2c::SafeU64 {x} - std::uint64_t {1};   // Okay
-bt2c::SafeU64 {x} - 1U;                  // Doesn't build
-bt2c::SafeS64 {x} + u32;                 // Doesn't build
-bt2c::SafeS64 {x} + std::int64_t {u32};  // Okay
-bt2c::SafeS64 {x} + std::int64_t {u64};  // Narrowing
-bt2c::SafeS64 {x} + bt2c::SafeS64 {u64}; // Okay (checks `u64`)
-bt2c::SafeS64 {x} + safeU32.asS64();     // Okay
-@endcode
-
-A compound assignment operator follows the same rules.
-
-Those rules don't apply to:
-
-- The comparison operators: they work with any operand types and
-  are mathematically correct (<code>bt2c::SafeInt<int> {-1} < 1U</code>
-  is true).
-
-- The left shift operator (<code>&lt;&lt;</code>): the result type is
-  the left operand type, the shift count may be of any integer type, and
-  the shift count must be less than the width of the left operand type.
-
-<h2>Conversions</h2>
-
-A bt2c::SafeInt is implicitly constructible from an integer or from
-another bt2c::SafeInt only when their types have the same signedness
-and width (same rule as the arithmetic operators).
-
-Otherwise, the constructor is explicit, and checks the value when some
-value of the source type doesn't fit \bt_p{ValT}:
-
-@code{.cpp}
-bt2c::SafeInt<std::int32_t> a = std::int32_t {x}; // Okay
-bt2c::SafeInt<std::int32_t> b = std::int16_t {y}; // Doesn't build
-bt2c::SafeInt<std::int32_t> c {std::int16_t {y}}; // Okay
-bt2c::SafeInt<std::int32_t> d {std::int64_t {z}}; // Okay, but checks `z`
-@endcode
-
-Get the raw value with bt2c::SafeInt::val() or convert it to a
-bt2c::SafeInt of another type, checking the value, with
-bt2c::SafeInt::as() or one of its aliases (bt2c::SafeInt::asU8(),
-bt2c::SafeInt::asS32(), and the rest).
-
-<h2>Fixed-width aliases</h2>
-
-bt2c::SafeU8, bt2c::SafeU16, bt2c::SafeU32, bt2c::SafeU64,
-bt2c::SafeS8, bt2c::SafeS16, bt2c::SafeS32, and bt2c::SafeS64 are
-aliases of bt2c::SafeInt with the corresponding fixed-width integer
-types, while bt2c::SafeU8Dbg, bt2c::SafeS32Dbg, and the rest are the
-bt2c::SafeIntDbg equivalents:
-
-@code{.cpp}
-bt2c::SafeS32 {35}; // Same as `bt2c::SafeInt<std::int32_t> {35}`
-@endcode
-
-Include \ref fmt.hpp to format a bt2c::SafeInt with {fmt}.
-*/
+/*
+ * CHECKED INTEGER WRAPPER
+ * ━━━━━━━━━━━━━━━━━━━━━━━
+ * `bt2c::SafeInt` wraps a value of some integer type `ValT` (not
+ * `bool` or a character type). Its arithmetic operators compute the
+ * mathematically exact result and fail if this result doesn't fit
+ * `ValT`, for example:
+ *
+ *     bt2c::SafeInt<std::uint32_t> {3} - 5U;                         // Fails
+ *     bt2c::SafeInt<std::uint64_t> {UINT64_MAX} * std::uint64_t {2}; // Fails
+ *     bt2c::SafeInt<std::int64_t> {-3} + std::int64_t {5};           // 2
+ *
+ * How an operation fails depends on the policy (second template
+ * parameter; see `bt2c::SafeIntPolicy`):
+ *
+ * `bt2c::SafeIntPolicy::Throw` (default):
+ *     Throws `bt2c::OverflowError`, its reason
+ *     (bt2c::OverflowError::what()) describing the failed operation,
+ *     for example:
+ *
+ *         `18446744073709551615 * 2` doesn't fit a 64-bit unsigned integer
+ *
+ *     Use this in code which handles untrusted data.
+ *
+ * `bt2c::SafeIntPolicy::AssertDbg` (alias `bt2c::SafeIntDbg`):
+ *     Asserts that the operation doesn't fail, like BT_ASSERT_DBG()
+ *     does, showing the same reason.
+ *
+ *     Unless you configured the project with `BABELTRACE_DEBUG_MODE=1`,
+ *     the operations don't check anything: use this in fast or frequent
+ *     code paths where a failure is a programming error.
+ *
+ * Operands and result type
+ * ────────────────────────
+ * The operands of an arithmetic operator (`+`, `-`, `*`, `/`, and
+ * their compound assignment versions) are two `bt2c::SafeInt`
+ * instances, or one `bt2c::SafeInt` instance and a plain integer. Both
+ * `bt2c::SafeInt` operands must have the same policy.
+ *
+ * Both operand types must also have the same signedness and width:
+ * the result type is the type of the (left) `bt2c::SafeInt`
+ * operand, without any promotion to `int` (for example, adding two
+ * `std::uint8_t` values gives a `std::uint8_t` value).
+ *
+ * To mix operand types, convert one operand first:
+ *
+ * • A plain integer: with brace initialization when any value of its
+ *   type fits (the compiler diagnoses a narrowing conversion, as an
+ *   error with Clang and as a warning with GCC), or else with the
+ *   explicit `bt2c::SafeInt` constructor, which checks the value.
+ *
+ * • A `bt2c::SafeInt`: with bt2c::SafeInt::as() or one of its aliases
+ *   (bt2c::SafeInt::asU8(), bt2c::SafeInt::asS32(), and the rest),
+ *   which checks the value.
+ *
+ * For example, with `u32`, `u64`, and `safeU32` having the types
+ * `std::uint32_t`, `std::uint64_t`, and `bt2c::SafeU32`:
+ *
+ *     bt2c::SafeU64 {x} - std::uint64_t {1};   // Okay
+ *     bt2c::SafeU64 {x} - 1U;                  // Doesn't build
+ *     bt2c::SafeS64 {x} + u32;                 // Doesn't build
+ *     bt2c::SafeS64 {x} + std::int64_t {u32};  // Okay
+ *     bt2c::SafeS64 {x} + std::int64_t {u64};  // Narrowing
+ *     bt2c::SafeS64 {x} + bt2c::SafeS64 {u64}; // Okay (checks `u64`)
+ *     bt2c::SafeS64 {x} + safeU32.asS64();     // Okay
+ *
+ * A compound assignment operator follows the same rules.
+ *
+ * Those rules don't apply to:
+ *
+ * • The comparison operators, which work with any operand types and are
+ *   mathematically correct (`bt2c::SafeInt<int> {-1} < 1U` is true).
+ *
+ * • The left shift operator (`<<`), of which the result type is the
+ *   left operand type. The shift count may be of any integer type and
+ *   must be less than the width of the left operand type.
+ *
+ * Conversions
+ * ───────────
+ * A `bt2c::SafeInt` is implicitly constructible from an integer or
+ * from another `bt2c::SafeInt` only when their types have the same
+ * signedness and width (same rule as the arithmetic operators).
+ *
+ * Otherwise, the constructor is explicit, and checks the value when
+ * some value of the source type doesn't fit `ValT`:
+ *
+ *     bt2c::SafeInt<std::int32_t> a = std::int32_t {x}; // Okay
+ *     bt2c::SafeInt<std::int32_t> b = std::int16_t {y}; // Doesn't build
+ *     bt2c::SafeInt<std::int32_t> c {std::int16_t {y}}; // Okay
+ *     bt2c::SafeInt<std::int32_t> d {std::int64_t {z}}; // Okay, but checks `z`
+ *
+ * Get the raw value with bt2c::SafeInt::val() or convert it to
+ * a `bt2c::SafeInt` of another type, checking the value, with
+ * bt2c::SafeInt::as() or one of its aliases (bt2c::SafeInt::asU8(),
+ * bt2c::SafeInt::asS32(), and the rest).
+ *
+ * Fixed-width aliases
+ * ───────────────────
+ * `bt2c::SafeU8`, `bt2c::SafeU16`, `bt2c::SafeU32`, `bt2c::SafeU64`,
+ * `bt2c::SafeS8`, `bt2c::SafeS16`, `bt2c::SafeS32`, and `bt2c::SafeS64`
+ * are aliases of `bt2c::SafeInt` with the corresponding fixed-width
+ * integer types, while `bt2c::SafeU8Dbg`, `bt2c::SafeS32Dbg`, and the
+ * rest are the `bt2c::SafeIntDbg` equivalents:
+ *
+ *     bt2c::SafeS32 {35}; // Same as `bt2c::SafeInt<std::int32_t> {35}`
+ *
+ * Include `cpp-common/bt2c/fmt.hpp` to format a `bt2c::SafeInt`
+ * with {fmt}.
+ */
 
 #include <cstdint>
 #include <limits>
@@ -154,26 +129,22 @@ Include \ref fmt.hpp to format a bt2c::SafeInt with {fmt}.
 
 namespace bt2c {
 
-/*!
-@brief
-    What a bt2c::SafeInt operation does when it fails.
-*/
+/*
+ * What a `bt2c::SafeInt` operation does when it fails.
+ */
 enum class SafeIntPolicy
 {
-    /*! Throw bt2c::OverflowError. */
+    /* Throw `bt2c::OverflowError` */
     Throw,
 
-    /*! Assert (only in debug mode, like BT_ASSERT_DBG()). */
+    /* Assert (only in debug mode, like BT_ASSERT_DBG()) */
     AssertDbg,
 };
 
 template <typename ValT, SafeIntPolicy PolicyV = SafeIntPolicy::Throw>
 class SafeInt;
 
-/*!
-@brief
-    bt2c::SafeInt which asserts in debug mode instead of throwing.
-*/
+/* `bt2c::SafeInt` which asserts in debug mode instead of throwing */
 template <typename ValT>
 using SafeIntDbg = SafeInt<ValT, SafeIntPolicy::AssertDbg>;
 
@@ -289,8 +260,8 @@ template <typename SrcValT, typename DstValT>
 inline constexpr auto isLosslessConv = isLosslessConvFunc<SrcValT, DstValT>();
 
 /*
- * Description of the integer type `ValT` for a failure reason, like "a
- * 64-bit unsigned integer".
+ * Description of the integer type `ValT` for a failure reason, like “a
+ * 64-bit unsigned integer”.
  */
 template <typename ValT>
 std::string typeDescr()
@@ -514,16 +485,14 @@ constexpr bool isOperandPair() noexcept
 
 } /* namespace internal */
 
-/*!
-@brief
-    Checked integer of type \bt_p{ValT} having the
-    policy \bt_p{PolicyV}.
-
-See the file documentation.
-
-A SafeInt instance only contains a \bt_p{ValT} value: pass and return
-by copy.
-*/
+/*
+ * Checked integer of type `ValT` having the policy `PolicyV`.
+ *
+ * See the comment at the beginning of this file.
+ *
+ * A `SafeInt` instance only contains a `ValT` value: pass and return
+ * by copy.
+ */
 template <typename ValT, SafeIntPolicy PolicyV>
 class SafeInt final
 {
@@ -537,45 +506,36 @@ private:
     static constexpr bool _isOtherOperand = internal::isOperandPair<SafeInt, UT>();
 
 public:
-    /*! @brief Raw value type. */
+    /* Raw value type */
     using Val = ValT;
 
-    /*! @brief Policy. */
+    /* Policy */
     static constexpr SafeIntPolicy policy = PolicyV;
 
-    /*!
-    @brief
-        Builds a safe integer having the value zero.
-    */
+    /*
+     * Builds a safe integer having the value zero.
+     */
     constexpr SafeInt() noexcept = default;
 
-    /*!
-    @brief
-        Builds a safe integer having the value \bt_p{val}.
-
-    Only participates in overload resolution when \bt_p{SrcValT} and
-    \bt_p{ValT} have the same signedness and width.
-
-    @param[in] val
-        Value of this safe integer.
-    */
+    /*
+     * Builds a safe integer having the value `val`.
+     *
+     * Only participates in overload resolution when `SrcValT` and
+     * `ValT` have the same signedness and width.
+     */
     template <typename SrcValT, std::enable_if_t<internal::isImplicitConv<SrcValT, ValT>, int> = 0>
     constexpr SafeInt(const SrcValT val) noexcept
         : _mVal {static_cast<ValT>(val)}
     {
     }
 
-    /*!
-    @brief
-        Builds a safe integer having the value \bt_p{val}.
-
-    Only participates in overload resolution when any value of
-    \bt_p{SrcValT} fits \bt_p{ValT}, but \bt_p{SrcValT} and
-    \bt_p{ValT} don't have the same signedness and width.
-
-    @param[in] val
-        Value of this safe integer.
-    */
+    /*
+     * Builds a safe integer having the value `val`.
+     *
+     * Only participates in overload resolution when any value of
+     * `SrcValT` fits `ValT`, but `SrcValT` and `ValT` don't have the
+     * same signedness and width.
+     */
     template <typename SrcValT, std::enable_if_t<internal::isLosslessConv<SrcValT, ValT> &&
                                                      !internal::isImplicitConv<SrcValT, ValT>,
                                                  int> = 0>
@@ -584,19 +544,15 @@ public:
     {
     }
 
-    /*!
-    @brief
-        Builds a safe integer having the value \bt_p{val}, failing if
-        \bt_p{val} doesn't fit \bt_p{ValT}.
-
-    Only participates in overload resolution when some value of
-    \bt_p{SrcValT} doesn't fit \bt_p{ValT}.
-
-    Fails according to \bt_p{PolicyV} (see SafeIntPolicy).
-
-    @param[in] val
-        Value of this safe integer.
-    */
+    /*
+     * Builds a safe integer having the value `val`, failing if `val`
+     * doesn't fit `ValT`.
+     *
+     * Only participates in overload resolution when some value of
+     * `SrcValT` doesn't fit `ValT`.
+     *
+     * Fails according to `PolicyV` (see `SafeIntPolicy`).
+     */
     template <typename SrcValT, std::enable_if_t<internal::isLegalSafeIntValType<SrcValT> &&
                                                      !internal::isLosslessConv<SrcValT, ValT>,
                                                  int> = 0>
@@ -605,36 +561,28 @@ public:
     {
     }
 
-    /*!
-    @brief
-        Builds a safe integer having the value of \bt_p{safeVal}.
-
-    Only participates in overload resolution when \bt_p{SrcValT} and
-    \bt_p{ValT} have the same signedness and width.
-
-    @param[in] safeVal
-        Safe integer of which to copy the value.
-    */
+    /*
+     * Builds a safe integer having the value of `safeVal`.
+     *
+     * Only participates in overload resolution when `SrcValT` and
+     * `ValT` have the same signedness and width.
+     */
     template <typename SrcValT, std::enable_if_t<internal::isImplicitConv<SrcValT, ValT>, int> = 0>
     constexpr SafeInt(const SafeInt<SrcValT, PolicyV> safeVal) noexcept
         : _mVal {static_cast<ValT>(safeVal.val())}
     {
     }
 
-    /*!
-    @brief
-        Builds a safe integer having the value of \bt_p{safeVal}.
-
-    Only participates in overload resolution when any value of
-    \bt_p{SrcValT} fits \bt_p{ValT}, but \bt_p{SrcValT} and
-    \bt_p{ValT} don't have the same signedness and width.
-
-    Use as() to convert a safe integer of which some value doesn't
-    fit \bt_p{ValT}.
-
-    @param[in] safeVal
-        Safe integer of which to copy the value.
-    */
+    /*
+     * Builds a safe integer having the value of `safeVal`.
+     *
+     * Only participates in overload resolution when any value of
+     * `SrcValT` fits `ValT`, but `SrcValT` and `ValT` don't have the
+     * same signedness and width.
+     *
+     * Use as() to convert a safe integer of which some value doesn't
+     * fit `ValT`.
+     */
     template <typename SrcValT, std::enable_if_t<internal::isLosslessConv<SrcValT, ValT> &&
                                                      !internal::isImplicitConv<SrcValT, ValT>,
                                                  int> = 0>
@@ -643,29 +591,21 @@ public:
     {
     }
 
-    /*!
-    @brief
-        Raw value.
-
-    @returns
-        Raw value.
-    */
+    /*
+     * Raw value.
+     */
     constexpr ValT val() const noexcept
     {
         return _mVal;
     }
 
-    /*!
-    @brief
-        This safe integer as a safe integer of type \bt_p{UT} having
-        the policy \bt_p{PolicyV}.
-
-    Fails, according to \bt_p{PolicyV} (see SafeIntPolicy), if the
-    raw value doesn't fit \bt_p{UT}.
-
-    @returns
-        This safe integer as a safe integer of type \bt_p{UT}.
-    */
+    /*
+     * This safe integer as a safe integer of type `UT` having the
+     * policy `PolicyV`.
+     *
+     * Fails, according to `PolicyV` (see `SafeIntPolicy`), if the raw
+     * value doesn't fit `UT`.
+     */
     template <typename UT>
     constexpr SafeInt<UT, PolicyV> as() const noexcept(_isNoExcept)
     {
@@ -674,120 +614,81 @@ public:
         return SafeInt<UT, PolicyV> {internal::conv<UT, PolicyV>(_mVal)};
     }
 
-    /*!
-    @brief
-        Alias of as() with <code>std::uint8_t</code>.
-
-    @returns
-        See as().
-    */
+    /*
+     * Alias of as() with `std::uint8_t`.
+     */
     constexpr SafeInt<std::uint8_t, PolicyV> asU8() const noexcept(_isNoExcept)
     {
         return this->as<std::uint8_t>();
     }
 
-    /*!
-    @brief
-        Alias of as() with <code>std::uint16_t</code>.
-
-    @returns
-        See as().
-    */
+    /*
+     * Alias of as() with `std::uint16_t`.
+     */
     constexpr SafeInt<std::uint16_t, PolicyV> asU16() const noexcept(_isNoExcept)
     {
         return this->as<std::uint16_t>();
     }
 
-    /*!
-    @brief
-        Alias of as() with <code>std::uint32_t</code>.
-
-    @returns
-        See as().
-    */
+    /*
+     * Alias of as() with `std::uint32_t`.
+     */
     constexpr SafeInt<std::uint32_t, PolicyV> asU32() const noexcept(_isNoExcept)
     {
         return this->as<std::uint32_t>();
     }
 
-    /*!
-    @brief
-        Alias of as() with <code>std::uint64_t</code>.
-
-    @returns
-        See as().
-    */
+    /*
+     * Alias of as() with `std::uint64_t`.
+     */
     constexpr SafeInt<std::uint64_t, PolicyV> asU64() const noexcept(_isNoExcept)
     {
         return this->as<std::uint64_t>();
     }
 
-    /*!
-    @brief
-        Alias of as() with <code>std::int8_t</code>.
-
-    @returns
-        See as().
-    */
+    /*
+     * Alias of as() with `std::int8_t`.
+     */
     constexpr SafeInt<std::int8_t, PolicyV> asS8() const noexcept(_isNoExcept)
     {
         return this->as<std::int8_t>();
     }
 
-    /*!
-    @brief
-        Alias of as() with <code>std::int16_t</code>.
-
-    @returns
-        See as().
-    */
+    /*
+     * Alias of as() with `std::int16_t`.
+     */
     constexpr SafeInt<std::int16_t, PolicyV> asS16() const noexcept(_isNoExcept)
     {
         return this->as<std::int16_t>();
     }
 
-    /*!
-    @brief
-        Alias of as() with <code>std::int32_t</code>.
-
-    @returns
-        See as().
-    */
+    /*
+     * Alias of as() with `std::int32_t`.
+     */
     constexpr SafeInt<std::int32_t, PolicyV> asS32() const noexcept(_isNoExcept)
     {
         return this->as<std::int32_t>();
     }
 
-    /*!
-    @brief
-        Alias of as() with <code>std::int64_t</code>.
-
-    @returns
-        See as().
-    */
+    /*
+     * Alias of as() with `std::int64_t`.
+     */
     constexpr SafeInt<std::int64_t, PolicyV> asS64() const noexcept(_isNoExcept)
     {
         return this->as<std::int64_t>();
     }
 
-    /*!
-    @brief
-        Adds \bt_p{other} to this value.
-
-    \bt_p{other} is either an integer or a SafeInt having the
-    policy \bt_p{PolicyV}: see the file documentation for the valid
-    operand types.
-
-    Fails, according to \bt_p{PolicyV} (see SafeIntPolicy), if the
-    exact result doesn't fit \bt_p{ValT}. On failure with the
-    SafeIntPolicy::Throw policy, this value doesn't change.
-
-    @param[in] other
-        Value to add.
-
-    @returns
-        This safe integer.
-    */
+    /*
+     * Adds `other` to this value and returns this safe integer.
+     *
+     * `other` is either an integer or a `SafeInt` having the policy
+     * `PolicyV`: see the comment at the beginning of this file for the
+     * valid operand types.
+     *
+     * Fails, according to `PolicyV` (see `SafeIntPolicy`), if
+     * the exact result doesn't fit `ValT`. On failure with the
+     * `SafeIntPolicy::Throw` policy, this value doesn't change.
+     */
     template <typename UT, std::enable_if_t<_isOtherOperand<UT>, int> = 0>
     constexpr SafeInt& operator+=(const UT other) noexcept(_isNoExcept)
     {
@@ -795,24 +696,17 @@ public:
         return *this;
     }
 
-    /*!
-    @brief
-        Subtracts \bt_p{other} from this value.
-
-    \bt_p{other} is either an integer or a SafeInt having the
-    policy \bt_p{PolicyV}: see the file documentation for the valid
-    operand types.
-
-    Fails, according to \bt_p{PolicyV} (see SafeIntPolicy), if the
-    exact result doesn't fit \bt_p{ValT}. On failure with the
-    SafeIntPolicy::Throw policy, this value doesn't change.
-
-    @param[in] other
-        Value to subtract.
-
-    @returns
-        This safe integer.
-    */
+    /*
+     * Subtracts `other` from this value and returns this safe integer.
+     *
+     * `other` is either an integer or a `SafeInt` having the policy
+     * `PolicyV`: see the comment at the beginning of this file for the
+     * valid operand types.
+     *
+     * Fails, according to `PolicyV` (see `SafeIntPolicy`), if
+     * the exact result doesn't fit `ValT`. On failure with the
+     * `SafeIntPolicy::Throw` policy, this value doesn't change.
+     */
     template <typename UT, std::enable_if_t<_isOtherOperand<UT>, int> = 0>
     constexpr SafeInt& operator-=(const UT other) noexcept(_isNoExcept)
     {
@@ -820,24 +714,17 @@ public:
         return *this;
     }
 
-    /*!
-    @brief
-        Multiplies this value by \bt_p{other}.
-
-    \bt_p{other} is either an integer or a SafeInt having the
-    policy \bt_p{PolicyV}: see the file documentation for the valid
-    operand types.
-
-    Fails, according to \bt_p{PolicyV} (see SafeIntPolicy), if the
-    exact result doesn't fit \bt_p{ValT}. On failure with the
-    SafeIntPolicy::Throw policy, this value doesn't change.
-
-    @param[in] other
-        Value by which to multiply.
-
-    @returns
-        This safe integer.
-    */
+    /*
+     * Multiplies this value by `other` and returns this safe integer.
+     *
+     * `other` is either an integer or a `SafeInt` having the policy
+     * `PolicyV`: see the comment at the beginning of this file for the
+     * valid operand types.
+     *
+     * Fails, according to `PolicyV` (see `SafeIntPolicy`), if
+     * the exact result doesn't fit `ValT`. On failure with the
+     * `SafeIntPolicy::Throw` policy, this value doesn't change.
+     */
     template <typename UT, std::enable_if_t<_isOtherOperand<UT>, int> = 0>
     constexpr SafeInt& operator*=(const UT other) noexcept(_isNoExcept)
     {
@@ -845,25 +732,19 @@ public:
         return *this;
     }
 
-    /*!
-    @brief
-        Divides this value by \bt_p{other}, truncating towards zero.
-
-    \bt_p{other} is either an integer or a SafeInt having the
-    policy \bt_p{PolicyV}: see the file documentation for the valid
-    operand types.
-
-    Fails, according to \bt_p{PolicyV} (see SafeIntPolicy), if
-    \bt_p{other} is zero or if the exact result doesn't fit
-    \bt_p{ValT}. On failure with the SafeIntPolicy::Throw policy,
-    this value doesn't change.
-
-    @param[in] other
-        Divisor.
-
-    @returns
-        This safe integer.
-    */
+    /*
+     * Divides this value by `other`, truncating towards zero, and
+     * returns this safe integer.
+     *
+     * `other` is either an integer or a `SafeInt` having the policy
+     * `PolicyV`: see the comment at the beginning of this file for the
+     * valid operand types.
+     *
+     * Fails, according to `PolicyV` (see `SafeIntPolicy`), if
+     * `other` is zero or if the exact result doesn't fit `ValT`. On
+     * failure with the `SafeIntPolicy::Throw` policy, this value
+     * doesn't change.
+     */
     template <typename UT, std::enable_if_t<_isOtherOperand<UT>, int> = 0>
     constexpr SafeInt& operator/=(const UT other) noexcept(_isNoExcept)
     {
@@ -878,120 +759,64 @@ private:
 template <typename ValT>
 SafeInt(ValT) -> SafeInt<ValT>;
 
-/*!
-@brief
-    bt2c::SafeInt of <code>std::uint8_t</code>.
-*/
+/* `bt2c::SafeInt` of `std::uint8_t` */
 using SafeU8 = SafeInt<std::uint8_t>;
 
-/*!
-@brief
-    bt2c::SafeInt of <code>std::uint16_t</code>.
-*/
+/* `bt2c::SafeInt` of `std::uint16_t` */
 using SafeU16 = SafeInt<std::uint16_t>;
 
-/*!
-@brief
-    bt2c::SafeInt of <code>std::uint32_t</code>.
-*/
+/* `bt2c::SafeInt` of `std::uint32_t` */
 using SafeU32 = SafeInt<std::uint32_t>;
 
-/*!
-@brief
-    bt2c::SafeInt of <code>std::uint64_t</code>.
-*/
+/* `bt2c::SafeInt` of `std::uint64_t` */
 using SafeU64 = SafeInt<std::uint64_t>;
 
-/*!
-@brief
-    bt2c::SafeInt of <code>std::int8_t</code>.
-*/
+/* `bt2c::SafeInt` of `std::int8_t` */
 using SafeS8 = SafeInt<std::int8_t>;
 
-/*!
-@brief
-    bt2c::SafeInt of <code>std::int16_t</code>.
-*/
+/* `bt2c::SafeInt` of `std::int16_t` */
 using SafeS16 = SafeInt<std::int16_t>;
 
-/*!
-@brief
-    bt2c::SafeInt of <code>std::int32_t</code>.
-*/
+/* `bt2c::SafeInt` of `std::int32_t` */
 using SafeS32 = SafeInt<std::int32_t>;
 
-/*!
-@brief
-    bt2c::SafeInt of <code>std::int64_t</code>.
-*/
+/* `bt2c::SafeInt` of `std::int64_t` */
 using SafeS64 = SafeInt<std::int64_t>;
 
-/*!
-@brief
-    bt2c::SafeIntDbg of <code>std::uint8_t</code>.
-*/
+/* `bt2c::SafeIntDbg` of `std::uint8_t` */
 using SafeU8Dbg = SafeIntDbg<std::uint8_t>;
 
-/*!
-@brief
-    bt2c::SafeIntDbg of <code>std::uint16_t</code>.
-*/
+/* `bt2c::SafeIntDbg` of `std::uint16_t` */
 using SafeU16Dbg = SafeIntDbg<std::uint16_t>;
 
-/*!
-@brief
-    bt2c::SafeIntDbg of <code>std::uint32_t</code>.
-*/
+/* `bt2c::SafeIntDbg` of `std::uint32_t` */
 using SafeU32Dbg = SafeIntDbg<std::uint32_t>;
 
-/*!
-@brief
-    bt2c::SafeIntDbg of <code>std::uint64_t</code>.
-*/
+/* `bt2c::SafeIntDbg` of `std::uint64_t` */
 using SafeU64Dbg = SafeIntDbg<std::uint64_t>;
 
-/*!
-@brief
-    bt2c::SafeIntDbg of <code>std::int8_t</code>.
-*/
+/* `bt2c::SafeIntDbg` of `std::int8_t` */
 using SafeS8Dbg = SafeIntDbg<std::int8_t>;
 
-/*!
-@brief
-    bt2c::SafeIntDbg of <code>std::int16_t</code>.
-*/
+/* `bt2c::SafeIntDbg` of `std::int16_t` */
 using SafeS16Dbg = SafeIntDbg<std::int16_t>;
 
-/*!
-@brief
-    bt2c::SafeIntDbg of <code>std::int32_t</code>.
-*/
+/* `bt2c::SafeIntDbg` of `std::int32_t` */
 using SafeS32Dbg = SafeIntDbg<std::int32_t>;
 
-/*!
-@brief
-    bt2c::SafeIntDbg of <code>std::int64_t</code>.
-*/
+/* `bt2c::SafeIntDbg` of `std::int64_t` */
 using SafeS64Dbg = SafeIntDbg<std::int64_t>;
 
-/*!
-@brief
-    Returns \bt_p{l}&nbsp;+&nbsp;\bt_p{r}.
-
-At least one of \bt_p{l} and \bt_p{r} is a SafeInt: see the file
-documentation for the valid operand types and the result type.
-
-Fails, according to the policy (see SafeIntPolicy), if the exact
-result doesn't fit the result type.
-
-@param[in] l
-    First term.
-@param[in] r
-    Second term.
-
-@returns
-    \bt_p{l}&nbsp;+&nbsp;\bt_p{r}.
-*/
+/*
+ * Returns `l` + `r`.
+ *
+ * At least one of `l` and `r` is a `SafeInt`: see the comment at
+ * the beginning of this file for the valid operand types and the
+ * result type.
+ *
+ * Fails, according to the policy (see `SafeIntPolicy`), if the exact
+ * result doesn't fit the result type.
+ */
 template <typename LT, typename RT, std::enable_if_t<internal::isOperandPair<LT, RT>(), int> = 0>
 constexpr internal::BinOpRes<LT, RT>
 operator+(const LT l, const RT r) noexcept(internal::isNoExcept<internal::BinOpRes<LT, RT>::policy>)
@@ -1001,24 +826,16 @@ operator+(const LT l, const RT r) noexcept(internal::isNoExcept<internal::BinOpR
     return Res {internal::add<Res::policy>(internal::rawVal(l), internal::rawVal(r))};
 }
 
-/*!
-@brief
-    Returns \bt_p{l}&nbsp;−&nbsp;\bt_p{r}.
-
-At least one of \bt_p{l} and \bt_p{r} is a SafeInt: see the file
-documentation for the valid operand types and the result type.
-
-Fails, according to the policy (see SafeIntPolicy), if the exact
-result doesn't fit the result type.
-
-@param[in] l
-    Minuend.
-@param[in] r
-    Subtrahend.
-
-@returns
-    \bt_p{l}&nbsp;−&nbsp;\bt_p{r}.
-*/
+/*
+ * Returns `l` − `r`.
+ *
+ * At least one of `l` and `r` is a `SafeInt`: see the comment at
+ * the beginning of this file for the valid operand types and the
+ * result type.
+ *
+ * Fails, according to the policy (see `SafeIntPolicy`), if the exact
+ * result doesn't fit the result type.
+ */
 template <typename LT, typename RT, std::enable_if_t<internal::isOperandPair<LT, RT>(), int> = 0>
 constexpr internal::BinOpRes<LT, RT>
 operator-(const LT l, const RT r) noexcept(internal::isNoExcept<internal::BinOpRes<LT, RT>::policy>)
@@ -1028,24 +845,16 @@ operator-(const LT l, const RT r) noexcept(internal::isNoExcept<internal::BinOpR
     return Res {internal::sub<Res::policy>(internal::rawVal(l), internal::rawVal(r))};
 }
 
-/*!
-@brief
-    Returns \bt_p{l}&nbsp;×&nbsp;\bt_p{r}.
-
-At least one of \bt_p{l} and \bt_p{r} is a SafeInt: see the file
-documentation for the valid operand types and the result type.
-
-Fails, according to the policy (see SafeIntPolicy), if the exact
-result doesn't fit the result type.
-
-@param[in] l
-    First factor.
-@param[in] r
-    Second factor.
-
-@returns
-    \bt_p{l}&nbsp;×&nbsp;\bt_p{r}.
-*/
+/*
+ * Returns `l` × `r`.
+ *
+ * At least one of `l` and `r` is a `SafeInt`: see the comment at
+ * the beginning of this file for the valid operand types and the
+ * result type.
+ *
+ * Fails, according to the policy (see `SafeIntPolicy`), if the exact
+ * result doesn't fit the result type.
+ */
 template <typename LT, typename RT, std::enable_if_t<internal::isOperandPair<LT, RT>(), int> = 0>
 constexpr internal::BinOpRes<LT, RT>
 operator*(const LT l, const RT r) noexcept(internal::isNoExcept<internal::BinOpRes<LT, RT>::policy>)
@@ -1055,24 +864,16 @@ operator*(const LT l, const RT r) noexcept(internal::isNoExcept<internal::BinOpR
     return Res {internal::mul<Res::policy>(internal::rawVal(l), internal::rawVal(r))};
 }
 
-/*!
-@brief
-    Returns \bt_p{l}&nbsp;÷&nbsp;\bt_p{r}, truncated towards zero.
-
-At least one of \bt_p{l} and \bt_p{r} is a SafeInt: see the file
-documentation for the valid operand types and the result type.
-
-Fails, according to the policy (see SafeIntPolicy), if \bt_p{r}
-is zero or if the exact result doesn't fit the result type.
-
-@param[in] l
-    Dividend.
-@param[in] r
-    Divisor.
-
-@returns
-    \bt_p{l}&nbsp;÷&nbsp;\bt_p{r}, truncated towards zero.
-*/
+/*
+ * Returns `l` ÷ `r`, truncated towards zero.
+ *
+ * At least one of `l` and `r` is a `SafeInt`: see the comment at
+ * the beginning of this file for the valid operand types and the
+ * result type.
+ *
+ * Fails, according to the policy (see `SafeIntPolicy`), if `r` is zero
+ * or if the exact result doesn't fit the result type.
+ */
 template <typename LT, typename RT, std::enable_if_t<internal::isOperandPair<LT, RT>(), int> = 0>
 constexpr internal::BinOpRes<LT, RT>
 operator/(const LT l, const RT r) noexcept(internal::isNoExcept<internal::BinOpRes<LT, RT>::policy>)
@@ -1082,26 +883,18 @@ operator/(const LT l, const RT r) noexcept(internal::isNoExcept<internal::BinOpR
     return Res {internal::div<Res::policy>(internal::rawVal(l), internal::rawVal(r))};
 }
 
-/*!
-@brief
-    Returns \bt_p{safeVal} shifted left by \bt_p{count} bits.
-
-\bt_p{count} is either an integer of any type or a SafeInt having
-the policy \bt_p{PolicyV}.
-
-Fails, according to \bt_p{PolicyV} (see SafeIntPolicy), if
-\bt_p{count} is negative, if \bt_p{count} isn't less than the width of
-\bt_p{ValT}, or if the exact result doesn't fit \bt_p{ValT}.
-
-@param[in] safeVal
-    Safe integer to shift.
-@param[in] count
-    Number of bits by which to shift \bt_p{safeVal}.
-
-@returns
-    \bt_p{safeVal}&nbsp;×&nbsp;2<sup>\bt_p{count}</sup>, as a
-    SafeInt of type \bt_p{ValT}.
-*/
+/*
+ * Returns `safeVal` shifted left by `count` bits, that is, the value of
+ * `safeVal` multiplied by 2 to the power of `count`, as a `SafeInt` of
+ * type `ValT`.
+ *
+ * `count` is either an integer of any type or a `SafeInt` having the
+ * policy `PolicyV`.
+ *
+ * Fails, according to `PolicyV` (see `SafeIntPolicy`), if `count` is
+ * negative, if `count` isn't less than the width of `ValT`, or if the
+ * exact result doesn't fit `ValT`.
+ */
 template <typename ValT, SafeIntPolicy PolicyV, typename CountT,
           std::enable_if_t<internal::isOperandPair<SafeInt<ValT, PolicyV>, CountT>(), int> = 0>
 constexpr SafeInt<ValT, PolicyV>
@@ -1112,148 +905,90 @@ operator<<(const SafeInt<ValT, PolicyV> safeVal,
         internal::shiftLeft<ValT, PolicyV>(safeVal.val(), internal::rawVal(count))};
 }
 
-/*!
-@brief
-    Returns whether or not \bt_p{l} is equal to \bt_p{r}.
-
-At least one of \bt_p{l} and \bt_p{r} is a SafeInt; the other one
-may be of any integer type.
-
-The comparison is mathematically correct, whatever the signedness of
-the operand types: <code>SafeInt {-1} == UINT_MAX</code>
-is false.
-
-@param[in] l
-    Left operand.
-@param[in] r
-    Right operand.
-
-@returns
-    \c true if \bt_p{l} is equal to \bt_p{r}.
-*/
+/*
+ * Returns whether or not `l` is equal to `r`.
+ *
+ * At least one of `l` and `r` is a `SafeInt`; the other one may be of
+ * any integer type.
+ *
+ * The comparison is mathematically correct, whatever the signedness of
+ * the operand types: `SafeInt {-1} == UINT_MAX` is false.
+ */
 template <typename LT, typename RT, std::enable_if_t<internal::isOperandPair<LT, RT>(), int> = 0>
 constexpr bool operator==(const LT l, const RT r) noexcept
 {
     return internal::cmpEqual(internal::rawVal(l), internal::rawVal(r));
 }
 
-/*!
-@brief
-    Returns whether or not \bt_p{l} isn't equal to \bt_p{r}.
-
-At least one of \bt_p{l} and \bt_p{r} is a SafeInt; the other one
-may be of any integer type.
-
-The comparison is mathematically correct, whatever the signedness of
-the operand types: <code>SafeInt {-1} != UINT_MAX</code> is
-true.
-
-@param[in] l
-    Left operand.
-@param[in] r
-    Right operand.
-
-@returns
-    \c true if \bt_p{l} isn't equal to \bt_p{r}.
-*/
+/*
+ * Returns whether or not `l` isn't equal to `r`.
+ *
+ * At least one of `l` and `r` is a `SafeInt`; the other one may be of
+ * any integer type.
+ *
+ * The comparison is mathematically correct, whatever the signedness of
+ * the operand types: `SafeInt {-1} != UINT_MAX` is true.
+ */
 template <typename LT, typename RT, std::enable_if_t<internal::isOperandPair<LT, RT>(), int> = 0>
 constexpr bool operator!=(const LT l, const RT r) noexcept
 {
     return !(l == r);
 }
 
-/*!
-@brief
-    Returns whether or not \bt_p{l} is less than \bt_p{r}.
-
-At least one of \bt_p{l} and \bt_p{r} is a SafeInt; the other one
-may be of any integer type.
-
-The comparison is mathematically correct, whatever the signedness of
-the operand types: <code>SafeInt {-1} < 1U</code> is true.
-
-@param[in] l
-    Left operand.
-@param[in] r
-    Right operand.
-
-@returns
-    \c true if \bt_p{l} is less than \bt_p{r}.
-*/
+/*
+ * Returns whether or not `l` is less than `r`.
+ *
+ * At least one of `l` and `r` is a `SafeInt`; the other one may be of
+ * any integer type.
+ *
+ * The comparison is mathematically correct, whatever the signedness of
+ * the operand types: `SafeInt {-1} < 1U` is true.
+ */
 template <typename LT, typename RT, std::enable_if_t<internal::isOperandPair<LT, RT>(), int> = 0>
 constexpr bool operator<(const LT l, const RT r) noexcept
 {
     return internal::cmpLess(internal::rawVal(l), internal::rawVal(r));
 }
 
-/*!
-@brief
-    Returns whether or not \bt_p{l} is greater than \bt_p{r}.
-
-At least one of \bt_p{l} and \bt_p{r} is a SafeInt; the other one
-may be of any integer type.
-
-The comparison is mathematically correct, whatever the signedness of
-the operand types: <code>1U > SafeInt {-1}</code> is true.
-
-@param[in] l
-    Left operand.
-@param[in] r
-    Right operand.
-
-@returns
-    \c true if \bt_p{l} is greater than \bt_p{r}.
-*/
+/*
+ * Returns whether or not `l` is greater than `r`.
+ *
+ * At least one of `l` and `r` is a `SafeInt`; the other one may be of
+ * any integer type.
+ *
+ * The comparison is mathematically correct, whatever the signedness of
+ * the operand types: `1U > SafeInt {-1}` is true.
+ */
 template <typename LT, typename RT, std::enable_if_t<internal::isOperandPair<LT, RT>(), int> = 0>
 constexpr bool operator>(const LT l, const RT r) noexcept
 {
     return r < l;
 }
 
-/*!
-@brief
-    Returns whether or not \bt_p{l} is less than or equal
-    to \bt_p{r}.
-
-At least one of \bt_p{l} and \bt_p{r} is a SafeInt; the other one
-may be of any integer type.
-
-The comparison is mathematically correct, whatever the signedness of
-the operand types: <code>SafeInt<int> {-1} <= 0U</code> is true.
-
-@param[in] l
-    Left operand.
-@param[in] r
-    Right operand.
-
-@returns
-    \c true if \bt_p{l} is less than or equal to \bt_p{r}.
-*/
+/*
+ * Returns whether or not `l` is less than or equal to `r`.
+ *
+ * At least one of `l` and `r` is a `SafeInt`; the other one may be of
+ * any integer type.
+ *
+ * The comparison is mathematically correct, whatever the signedness of
+ * the operand types: `SafeInt<int> {-1} <= 0U` is true.
+ */
 template <typename LT, typename RT, std::enable_if_t<internal::isOperandPair<LT, RT>(), int> = 0>
 constexpr bool operator<=(const LT l, const RT r) noexcept
 {
     return !(r < l);
 }
 
-/*!
-@brief
-    Returns whether or not \bt_p{l} is greater than or equal
-    to \bt_p{r}.
-
-At least one of \bt_p{l} and \bt_p{r} is a SafeInt; the other one
-may be of any integer type.
-
-The comparison is mathematically correct, whatever the signedness of
-the operand types: <code>0U >= SafeInt<int> {-1}</code> is true.
-
-@param[in] l
-    Left operand.
-@param[in] r
-    Right operand.
-
-@returns
-    \c true if \bt_p{l} is greater than or equal to \bt_p{r}.
-*/
+/*
+ * Returns whether or not `l` is greater than or equal to `r`.
+ *
+ * At least one of `l` and `r` is a `SafeInt`; the other one may be of
+ * any integer type.
+ *
+ * The comparison is mathematically correct, whatever the signedness of
+ * the operand types: `0U >= SafeInt<int> {-1}` is true.
+ */
 template <typename LT, typename RT, std::enable_if_t<internal::isOperandPair<LT, RT>(), int> = 0>
 constexpr bool operator>=(const LT l, const RT r) noexcept
 {

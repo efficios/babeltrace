@@ -7,37 +7,21 @@
 #ifndef BABELTRACE_COMPAT_UTC_H
 #define BABELTRACE_COMPAT_UTC_H
 
-/*!
-@file
-
-@brief
-    Wrappers of <code>&lt;%time.h&gt;</code> (POSIX).
-
-@ingroup compat
-
-@code{.c}
-#include "compat/utc.h"
-@endcode
-
-See \bt_ext_man{time.h,0,0p}.
-*/
+/*
+ * WRAPPERS OF `<time.h>` (POSIX)
+ * ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ * See time.h(0p).
+ *
+ * Use bt_timegm() instead of timegm().
+ */
 
 #include <time.h>
 
-/*!
-@brief
-    Wrapper of <code>timegm()</code>.
-
-On MinGW, calls <code>_mkgmtime()</code>.
-
-See \bt_ext_man{timegm,3,3}.
-
-@param[in] tm
-    See \bt_ext_man{timegm,3,3}.
-
-@returns
-    See \bt_ext_man{timegm,3,3}.
-*/
+/*
+ * Wrapper of timegm(); see timegm(3).
+ *
+ * On MinGW, calls _mkgmtime().
+ */
 static inline
 time_t bt_timegm(struct tm *tm)
 {

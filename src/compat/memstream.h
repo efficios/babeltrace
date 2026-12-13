@@ -9,18 +9,11 @@
 #ifndef BABELTRACE_COMPAT_MEMSTREAM_H
 #define BABELTRACE_COMPAT_MEMSTREAM_H
 
-/*!
-@file
-
-@brief
-    Memory stream functions (compatibility layer).
-
-@ingroup compat
-
-@code{.c}
-#include "compat/memstream.h"
-@endcode
-*/
+/*
+ * MEMORY STREAM FUNCTIONS (COMPATIBILITY LAYER)
+ * ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ * Use bt_fmemopen() instead of fmemopen().
+ */
 
 #ifdef BABELTRACE_HAVE_FMEMOPEN
 #include <stdio.h>
@@ -107,22 +100,9 @@ error_free:
 
 #else /* __MINGW32__ */
 
-/*!
-@brief
-    Wrapper of <code>fmemopen()</code>.
-
-See \bt_ext_man{fmemopen,3,3}.
-
-@param[in] buf
-    See \bt_ext_man{fmemopen,3,3}.
-@param[in] size
-    See \bt_ext_man{fmemopen,3,3}.
-@param[in] mode
-    See \bt_ext_man{fmemopen,3,3}.
-
-@returns
-    See \bt_ext_man{fmemopen,3,3}.
-*/
+/*
+ * Wrapper of fmemopen(); see fmemopen(3).
+ */
 static inline
 FILE *bt_fmemopen(void *buf, size_t size, const char *mode)
 {

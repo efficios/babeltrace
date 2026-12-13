@@ -7,33 +7,26 @@
 #ifndef BABELTRACE_CPP_COMMON_BT2C_FMT_HPP
 #define BABELTRACE_CPP_COMMON_BT2C_FMT_HPP
 
-/*!
-@file
-
-@brief
-    Custom {fmt} formatting.
-
-@ingroup common-cpp-bt2c
-
-@code{.cpp}
-#include "cpp-common/bt2c/fmt.hpp"
-@endcode
-
-When you include this file, you get custom {fmt} formatting of:
-
-- A bt2::ConstValue instance.
-- A bt2c::BitDataLen or bt2c::ByteDataLen instance.
-- A bt2c::Date, bt2c::TimeOfDay, or bt2c::DateTime instance, using the
-  ISO&nbsp;8601 extended format (for example, <code>2026-10-23</code>,
-  <code>14:10:33</code>, and <code>2026-10-23T14:10:33</code>).
-
-  The year of a date has at least four digits. A year outside
-  [0,&nbsp;9999] also has an explicit sign (for example,
-  <code>-0044-03-15</code> and <code>+10000-01-01</code>).
-
-- A bt2c::SafeInt instance, like its raw value (format specifications
-  apply, for example <code>{:\#x}</code>).
-*/
+/*
+ * CUSTOM {fmt} FORMATTING
+ * ━━━━━━━━━━━━━━━━━━━━━━━
+ * When you include this file, you get custom {fmt} formatting of:
+ *
+ * • A `bt2::ConstValue` instance.
+ *
+ * • A `bt2c::BitDataLen` or `bt2c::ByteDataLen` instance.
+ *
+ * • A `bt2c::Date`, `bt2c::TimeOfDay`, or `bt2c::DateTime` instance,
+ *   using the ISO 8601 extended format (for example, `2026-10-23`,
+ *   `14:10:33`, and `2026-10-23T14:10:33`).
+ *
+ *   The year of a date has at least four digits. A year outside
+ *   [0, 9999] also has an explicit sign (for example, `-0044-03-15`
+ *   and `+10000-01-01`).
+ *
+ * • A `bt2c::SafeInt` instance, like its raw value (format
+ *   specifications apply, for example `{:#x}`).
+ */
 
 #include <array>
 #include <cstddef>

@@ -40,6 +40,120 @@ ifdef::env-github[]
 toc::[]
 endif::env-github[]
 
+== Source tree structure
+
+All the source files of {bt2} are within the `src` directory:
+
+`argpar`::
+    A copy of https://github.com/efficios/argpar[argpar], a
+    command-line argument parser for {c-cpp}.
+
+`autodisc`::
+    Automatic source component discovery.
++
+Both the `babeltrace2` CLI and the Python bindings (the
+`bt2.TraceCollectionMessageIterator` class) use this code to leverage
+the `babeltrace.support-info` query (see
+`babeltrace2-query-babeltrace.support-info(7)`) to find component
+classes from input.
+
+`bindings`::
+    Python bindings (`bt2` package).
+
+`cli`::
+    `babeltrace2` command-line interface.
+
+`clock-correlation-validator`::
+    Clock correlation validator.
+
+`common`::
+    Common utilities for{nbsp}C.
+
+`compat`::
+    Compatibility layer.
++
+Most of the APIs of this directory exist to provide a common interface
+for features which don't exist on all the supported systems. If a known
+function or macro has its equivalent here, use the {bt2} version. For
+example, use `bt_posix_fallocate()` instead of `posix_fallocate()`.
+
+`cpp-common/bt2`::
+    libbabeltrace2 {cpp} bindings (see <<bt2-libbabeltrace2-c-bindings>>).
+
+`cpp-common/bt2c`::
+    Common utilities for {cpp} (see <<bt2c-general-common-c-code>>).
+
+`cpp-common/bt2s`::
+    Drop-in replacements of {cpp}20 STL features (see
+    <<bt2s-drop-in-replacements-of-c20-stl-features>>).
+
+`cpp-common/vendor`::
+    Copies of useful external projects (see
+    <<vendor-copies-of-c-dependencies>>).
+
+`ctfser`::
+    Raw CTF serialization functions.
+
+`ctf-writer`::
+    CTF writer implementation.
+
+`fd-cache`::
+    File descriptor cache.
+
+`lib`::
+    libbabeltrace2 implementation.
+
+`logging`::
+    Core logging.
+
+`param-parse`::
+    Common command-line component parameter parsing.
+
+`plugins`::
+    Implementation of official plugins.
+
+`plugins/common/muxing`::
+    Common muxing code.
++
+Both the `source.ctf.lttng-live` and `filter.utils.muxer` component
+classes use this code to sort messages by time.
+
+`plugins/common/param-validation`::
+    Common component parameter validation system.
+
+`py-common`::
+    Common CPython utilities.
+
+`python-plugin-provider`::
+    Provider of Python plugins for libbabeltrace2.
+
+`string-format`::
+    Common string formatting.
+
+The documentation of internal APIs is in the comments of their
+headers.
+
+=== Include guards
+
+For some header file `src/some-path/to/my-file.hpp`, the include guard
+format must be `BABELTRACE_SOME_PATH_TO_MY_FILE_HPP`.
+
+The top of a header should look like this:
+
+[source,cpp]
+----
+/*
+ * SPDX-FileCopyrightText: 2023 Philippe Proulx <pproulx@efficios.com>
+ * SPDX-License-Identifier: MIT
+ */
+
+#ifndef BABELTRACE_CPP_COMMON_BT2C_CALL_HPP
+#define BABELTRACE_CPP_COMMON_BT2C_CALL_HPP
+----
+
+Check all the include guards of the project with
+`tools/check-include-guards.sh`. This tool can also fix them.
+
 == Logging
 
 Logging is a great instrument for a developer to be able to collect
@@ -1716,6 +1830,29 @@ Keep a single argument name as a plain string:
 Refer to existing tests in the `tests` directory for examples and
 patterns specific to the {bt2} project.
 
+[[c-lang-usage]]
+== C usage
+
+{bt2} started exclusively in{nbsp}C in 2010, but it's been moving
+towards {cpp} since 2020: write new code in {cpp} (see <<cpp-usage>>).
+
+[[c-lang-coding-style]]
+=== Coding style
+
+{bt2} follows the
+https://www.kernel.org/doc/html/v4.14/process/coding-style.html[Linux
+kernel coding style] for the C{nbsp}language, except that you should use
+curly brackets (`{` and `}`) even for single-line `if`/`else`
+statements, for example:
+
+[source,c]
+----
+if (something) {
+    /* ... */
+}
+----
+
+[[cpp-usage]]
 == {cpp} usage
 
 A significant part and, in general, all the new code of {bt2} is written
@@ -1783,11 +1920,24 @@ In general, the following holds:
 |`const bt_xyz * const`
 |===
 
+See link:src/cpp-common/bt2/README.adoc[`src/cpp-common/bt2/README.adoc`]
+to learn how to use those bindings, how they work, and how to develop
+component classes and plugins with them.
+
 ==== `bt2c`: general common {cpp} code
 
 Similar to the role of `src/common` for C code.
 
 In general, everything in here is under the `bt2c` namespace.
+
+What goes here is anything which _could_ be generic enough to be used at
+multiple locations of the project. Therefore, it's possible that a
+`bt2c` class/function has a single reference.
+
+You must use some classes and functions in libbabeltrace2 context
+because they may append causes to the error of the current thread with
+the public error reporting API of libbabeltrace2. Their comments always
+indicate this.
 
 Notable files are:
 
@@ -1953,7 +2103,7 @@ https://clang.llvm.org/docs/ClangFormatStyleOptions.html[style] of the
 You _must_ format modified and new {cpp} files with clang-format before
 you create a contribution patch.
 
-You need clang-format{nbsp}15 to use the project's `.clang-format` file.
+You need clang-format{nbsp}19 to use the project's `.clang-format` file.
 
 To automatically format all the project's {cpp} files, run:
 
@@ -1971,7 +2121,7 @@ Use the `FORMATTER` environment variable to override the default
 formatter (`clang-format{nbsp}-i`):
 
 ----
-$ FORMATTER='my-clang-format-15 -i' ./tools/format-cpp.sh
+$ FORMATTER='my-clang-format-19 -i' ./tools/format-cpp.sh
 ----
 
 ==== Naming
@@ -2220,8 +2370,12 @@ If the value is optional:::
 
 * Use type aliases (`using`), not type definitions (`typedef`).
 
-* In a `.cpp` file, use anonymous namespaces for local symbols instead
-  of `static` or `inline`.
+* When some entity is file-private, use:
++
+`.cpp` file:::
+    An anonymous namespace instead of `static` or `inline`.
+`.hpp` file:::
+    The `internal` namespace (with `inline` if it's not a template).
 
 * Prefer a function in an anonymous namespace in a `.cpp` file over a
   private static method if it doesn't need private access to an object.

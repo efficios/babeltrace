@@ -7,18 +7,13 @@
 #ifndef BABELTRACE_CPP_COMMON_BT2C_GLIB_UP_HPP
 #define BABELTRACE_CPP_COMMON_BT2C_GLIB_UP_HPP
 
-/*!
-@file
-
-@brief
-    GLib unique pointer types.
-
-@ingroup common-cpp-bt2c-up
-
-@code{.cpp}
-#include "cpp-common/bt2c/glib-up.hpp"
-@endcode
-*/
+/*
+ * GLib UNIQUE POINTER TYPES
+ * ━━━━━━━━━━━━━━━━━━━━━━━━━
+ * The various `bt2c::*UP` types of this file are specific
+ * `std::unique_ptr` types with custom deleters to manage the lifetime
+ * of GLib objects more easily.
+ */
 
 #include <memory>
 
@@ -37,14 +32,14 @@ struct GCharDeleter final
 
 } /* namespace internal */
 
-/*!
-@brief
-    Unique pointer to
-    <a href="https://docs.gtk.org/glib/types.html"><code>gchar</code></a>.
-
-The custom deleter calls
-<a href="https://docs.gtk.org/glib/func.free.html"><code>GLib.free</code></a>.
-*/
+/*
+ * Unique pointer to `gchar` [1].
+ *
+ * The custom deleter calls `GLib.free` [2].
+ *
+ * [1]: https://docs.gtk.org/glib/types.html
+ * [2]: https://docs.gtk.org/glib/func.free.html
+ */
 using GCharUP = std::unique_ptr<gchar, internal::GCharDeleter>;
 
 namespace internal {
@@ -59,14 +54,14 @@ struct GStringDeleter final
 
 } /* namespace internal */
 
-/*!
-@brief
-    Unique pointer to
-    <a href="https://docs.gtk.org/glib/struct.String.html"><code>GString</code></a>.
-
-The custom deleter calls
-<a href="https://docs.gtk.org/glib/method.String.free.html"><code>GLib.String.free</code></a>.
-*/
+/*
+ * Unique pointer to `GString` [1].
+ *
+ * The custom deleter calls `GLib.String.free` [2].
+ *
+ * [1]: https://docs.gtk.org/glib/struct.String.html
+ * [2]: https://docs.gtk.org/glib/method.String.free.html
+ */
 using GStringUP = std::unique_ptr<GString, internal::GStringDeleter>;
 
 namespace internal {
@@ -81,14 +76,14 @@ struct GDirDeleter final
 
 } /* namespace internal */
 
-/*!
-@brief
-    Unique pointer to
-    <a href="https://docs.gtk.org/glib/struct.Dir.html"><code>GDir</code></a>.
-
-The custom deleter calls
-<a href="https://docs.gtk.org/glib/method.Dir.close.html"><code>GLib.Dir.close</code></a>.
-*/
+/*
+ * Unique pointer to `GDir` [1].
+ *
+ * The custom deleter calls `GLib.Dir.close` [2].
+ *
+ * [1]: https://docs.gtk.org/glib/struct.Dir.html
+ * [2]: https://docs.gtk.org/glib/method.Dir.close.html
+ */
 using GDirUP = std::unique_ptr<GDir, internal::GDirDeleter>;
 
 namespace internal {
@@ -103,14 +98,14 @@ struct GMappedFileDeleter final
 
 } /* namespace internal */
 
-/*!
-@brief
-    Unique pointer to
-    <a href="https://docs.gtk.org/glib/struct.MappedFile.html"><code>GMappedFile</code></a>.
-
-The custom deleter calls
-<a href="https://docs.gtk.org/glib/method.MappedFile.unref.html"><code>GLib.MappedFile.unref</code></a>.
-*/
+/*
+ * Unique pointer to `GMappedFile` [1].
+ *
+ * The custom deleter calls `GLib.MappedFile.unref` [2].
+ *
+ * [1]: https://docs.gtk.org/glib/struct.MappedFile.html
+ * [2]: https://docs.gtk.org/glib/method.MappedFile.unref.html
+ */
 using GMappedFileUP = std::unique_ptr<GMappedFile, internal::GMappedFileDeleter>;
 
 namespace internal {
@@ -125,14 +120,14 @@ struct GTimeZoneDeleter final
 
 } /* namespace internal */
 
-/*!
-@brief
-    Unique pointer to
-    <a href="https://docs.gtk.org/glib/struct.TimeZone.html"><code>GTimeZone</code></a>.
-
-The custom deleter calls
-<a href="https://docs.gtk.org/glib/method.TimeZone.unref.html"><code>GLib.TimeZone.unref</code></a>.
-*/
+/*
+ * Unique pointer to `GTimeZone` [1].
+ *
+ * The custom deleter calls `GLib.TimeZone.unref` [2].
+ *
+ * [1]: https://docs.gtk.org/glib/struct.TimeZone.html
+ * [2]: https://docs.gtk.org/glib/method.TimeZone.unref.html
+ */
 using GTimeZoneUP = std::unique_ptr<GTimeZone, internal::GTimeZoneDeleter>;
 
 namespace internal {
@@ -147,14 +142,14 @@ struct GMatchInfoDeleter final
 
 } /* namespace internal */
 
-/*!
-@brief
-    Unique pointer to
-    <a href="https://docs.gtk.org/glib/struct.MatchInfo.html"><code>GMatchInfo</code></a>.
-
-The custom deleter calls
-<a href="https://docs.gtk.org/glib/method.MatchInfo.free.html"><code>GLib.MatchInfo.free</code></a>.
-*/
+/*
+ * Unique pointer to `GMatchInfo` [1].
+ *
+ * The custom deleter calls `GLib.MatchInfo.free` [2].
+ *
+ * [1]: https://docs.gtk.org/glib/struct.MatchInfo.html
+ * [2]: https://docs.gtk.org/glib/method.MatchInfo.free.html
+ */
 using GMatchInfoUP = std::unique_ptr<GMatchInfo, internal::GMatchInfoDeleter>;
 
 } /* namespace bt2c */

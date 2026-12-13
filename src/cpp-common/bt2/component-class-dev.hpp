@@ -21,59 +21,51 @@
 #include "private-query-executor.hpp"
 #include "self-component-port.hpp"
 
-/*!
-@file
-
-@brief
-    C++ component class development.
-
-@ingroup common-cpp-bt2
-
-@code{.cpp}
-#include "cpp-common/bt2/component-class-dev.hpp"
-@endcode
-
-See \ref common-cpp-bt2-comp-cls-dev.
-*/
+/*
+ * C++ COMPONENT CLASS DEVELOPMENT
+ * ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ * See `src/cpp-common/bt2/README.adoc`.
+ */
 
 namespace bt2 {
 
 template <typename UserMessageIteratorT, typename UserComponentT>
 class UserMessageIterator;
 
-/*!
-@brief
-    Base class of any user component class
-    \bt_p{UserComponentT} (CRTP).
-
-Don't inherit this class template directly: inherit
-#UserSourceComponent, #UserFilterComponent, or #UserSinkComponent.
-
-See the
-\ref common-cpp-bt2-comp-cls-dev-usage "C++ component class development usage"
-to learn about the requirements of this base class.
-
-@tparam UserComponentT
-    Your component class (CRTP).
-@tparam SelfCompT
-    Self component wrapper type, which selects the type of
-    your component class.
-@tparam UserMessageIteratorT
-    @parblock
-    <strong>Source or filter component class</strong>:
-    your message iterator class, which must
-    inherit #UserMessageIterator.
-
-    <strong>Sink component class</strong>: \c void.
-    @endparblock
-@tparam InitDataT
-    Type of the initialization data of which your constructor
-    parameter points to, or \c void if your constructor has
-    no such parameter.
-@tparam QueryDataT
-    Type of the query data of which your query method
-    parameter points to.
-*/
+/*
+ * Base class of any user component class `UserComponentT` (CRTP).
+ *
+ * Don't inherit this class template directly; instead, inherit
+ * `UserSourceComponent`, `UserFilterComponent`, or `UserSinkComponent`.
+ *
+ * See the C++ component class development usage section of
+ * `src/cpp-common/bt2/README.adoc` to learn about the requirements of
+ * this base class.
+ *
+ * Template parameters:
+ *
+ * `UserComponentT`:
+ *     Your component class (CRTP).
+ *
+ * `SelfCompT`:
+ *     Self component wrapper type, which selects the type of your
+ *     component class.
+ *
+ * `UserMessageIteratorT`:
+ *     For a source or filter component class, your message iterator
+ *     class, which must inherit `UserMessageIterator`.
+ *
+ *     For a sink component class, `void`.
+ *
+ * `InitDataT`:
+ *     Type of the initialization data of which your constructor
+ *     parameter points to, or `void` if your constructor has no
+ *     such parameter.
+ *
+ * `QueryDataT`:
+ *     Type of the query data of which your query method parameter
+ *     points to.
+ */
 template <typename UserComponentT, typename SelfCompT, typename UserMessageIteratorT,
           typename InitDataT, typename QueryDataT>
 class UserComponent
@@ -99,42 +91,36 @@ private:
                   "`UserMessageIteratorT` inherits `UserMessageIterator`");
 
 public:
-    /*!
-    Type of the initialization data of which your constructor
-    parameter points to.
-    */
+    /*
+     * Type of the initialization data of which your constructor
+     * parameter points to.
+     */
     using InitData = InitDataT;
 
-    /*!
-    Type of the query data of which your query method
-    parameter points to.
-    */
+    /*
+     * Type of the query data of which your query method parameter
+     * points to.
+     */
     using QueryData = QueryDataT;
 
-    /*!
-    Your message iterator class (\c void for a sink component class).
-    */
+    /* Your message iterator class (`void` for a sink component class) */
     using MessageIterator = UserMessageIteratorT;
 
-    /// Default description (overridable).
+    /* Default description (overridable) */
     static constexpr auto description = nullptr;
 
-    /// Default help text (overridable).
+    /* Default help text (overridable) */
     static constexpr auto help = nullptr;
 
-    /// Default lowest supported MIP version (overridable).
+    /* Default lowest supported MIP version (overridable) */
     static constexpr std::uint64_t minSupportedMipVersion = 0;
 
-    /// Default greatest supported MIP version (overridable).
+    /* Default greatest supported MIP version (overridable) */
     static constexpr std::uint64_t maxSupportedMipVersion = 0;
 
-    /*!
-    @brief
-        Type enumerator of this component class.
-
-    @returns
-        Type enumerator of this component class.
-    */
+    /*
+     * Returns the type enumerator of this component class.
+     */
     static constexpr ComponentClassType type() noexcept
     {
         return _isSource ? ComponentClassType::Source :
@@ -182,15 +168,11 @@ public:
     }
 
 protected:
-    /*!
-    @brief
-        Protected constructor.
-
-    @param[in] selfComp
-        Self component wrapper.
-    @param[in] logTag
-        Tag prefix of the provided logger.
-    */
+    /*
+     * Builds a user component from the self component wrapper
+     * `selfComp`, using `logTag` as the tag prefix of the
+     * provided logger.
+     */
     explicit UserComponent(const SelfCompT selfComp, const std::string& logTag)
         : _mLogger {selfComp, logTag},
           _mSelfComp {selfComp}
@@ -198,33 +180,23 @@ protected:
         _mLogger.setCtxField("comp-name", selfComp.name());
     }
 
-    /*!
-    @brief
-        Override to implement the query method of this component class.
-
-    This default version throws #UnknownObject.
-
-    Yours may throw:
-
-    - #Error
-    - #MemoryError
-    - #TryAgain
-    - #UnknownObject
-
-    @param[in] selfCompCls
-        Self component class wrapper.
-    @param[in] privQueryExec
-        Private query executor.
-    @param[in] object
-        Query object.
-    @param[in] params
-        Query parameters.
-    @param[in] queryData
-        Custom query data.
-
-    @returns
-        Query results.
-    */
+    /*
+     * Override to implement the query method of this component class.
+     *
+     * The query method receives the self component class wrapper
+     * `selfCompCls`, the private query executor `privQueryExec`, the
+     * query object `object`, the query parameters `params`, and the
+     * custom query data `queryData`, and returns the query results.
+     *
+     * This default version throws `UnknownObject`.
+     *
+     * Yours may throw:
+     *
+     * • `Error`
+     * • `MemoryError`
+     * • `TryAgain`
+     * • `UnknownObject`
+     */
     [[noreturn]] static Value::Shared _query(SelfComponentClass selfCompCls __attribute__((unused)),
                                              PrivateQueryExecutor privQueryExec
                                              __attribute__((unused)),
@@ -235,32 +207,25 @@ protected:
         throw UnknownObject {};
     }
 
-    /*!
-    @brief
-        Override to implement the
-        “get supported Message Interchange Protocol versions”
-        method of this component class.
-
-    This default version adds the range from the
-    \c minSupportedMipVersion to the \c maxSupportedMipVersion static
-    members of your component class to \bt_p{ranges}.
-
-    Yours may throw:
-
-    - #Error
-    - #MemoryError
-
-    @param[in] selfCompCls
-        Self component class wrapper.
-    @param[in] params
-        Initialization parameters.
-    @param[in] initData
-        Custom initialization data.
-    @param[in] loggingLevel
-        Logging level.
-    @param[in] ranges
-        Supported version ranges.
-    */
+    /*
+     * Override to implement the “get supported Message Interchange
+     * Protocol versions” method of this component class.
+     *
+     * The method receives the self component class wrapper
+     * `selfCompCls`, the initialization parameters `params`, the
+     * custom initialization data `initData`, and the logging level
+     * `loggingLevel`, and must add the supported version ranges
+     * to `ranges`.
+     *
+     * This default version adds the range from the
+     * `minSupportedMipVersion` to the `maxSupportedMipVersion` static
+     * members of your component class to `ranges`.
+     *
+     * Yours may throw:
+     *
+     * • `Error`
+     * • `MemoryError`
+     */
     static void _getSupportedMipVersions(SelfComponentClass selfCompCls __attribute__((unused)),
                                          ConstMapValue params __attribute__((unused)),
                                          InitDataT *initData __attribute__((unused)),
@@ -271,276 +236,191 @@ protected:
                         UserComponentT::maxSupportedMipVersion);
     }
 
-    /*!
-    @brief
-        Override to implement the “input port connected”
-        method of this component class
-        (filter or sink component class only).
-
-    Yours may throw:
-
-    - #Error
-    - #MemoryError
-
-    @param[in] inputPort
-        Input port.
-    @param[in] outputPort
-        Output port.
-    */
+    /*
+     * Override to implement the “input port connected” method of this
+     * component class (filter or sink component class only), where
+     * `inputPort` is the input port of this component and `outputPort`
+     * is the connected output port.
+     *
+     * Yours may throw:
+     *
+     * • `Error`
+     * • `MemoryError`
+     */
     void _inputPortConnected(SelfComponentInputPort inputPort __attribute__((unused)),
                              ConstOutputPort outputPort __attribute__((unused)))
     {
     }
 
-    /*!
-    @brief
-        Override to implement the “output port connected”
-        method of this component class
-        (source or filter component class only).
-
-    Yours may throw:
-
-    - #Error
-    - #MemoryError
-
-    @param[in] outputPort
-        Output port.
-    @param[in] inputPort
-        Input port.
-    */
+    /*
+     * Override to implement the “output port connected” method of this
+     * component class (source or filter component class only), where
+     * `outputPort` is the output port of this component and `inputPort`
+     * is the connected input port.
+     *
+     * Yours may throw:
+     *
+     * • `Error`
+     * • `MemoryError`
+     */
     void _outputPortConnected(SelfComponentOutputPort outputPort __attribute__((unused)),
                               ConstInputPort inputPort __attribute__((unused)))
     {
     }
 
-    /*!
-    @brief
-        Override to implement the “graph is configured”
-        method of this component class
-        (sink component class only).
-
-    You may now throw anything.
-    */
+    /*
+     * Override to implement the “graph is configured” method of this
+     * component class (sink component class only).
+     *
+     * You may now throw anything.
+     */
     void _graphIsConfigured()
     {
     }
 
-    /*!
-    @brief
-        Name of this component.
-
-    @returns
-        Name of this component.
-    */
+    /*
+     * Returns the name of this component.
+     */
     bt2c::CStringView _name() const noexcept
     {
         return _mSelfComp.name();
     }
 
-    /*!
-    @brief
-        Logging level of this component.
-
-    @returns
-        Logging level of this component.
-    */
+    /*
+     * Returns the logging level of this component.
+     */
     LoggingLevel _loggingLevel() const noexcept
     {
         return _mSelfComp.loggingLevel();
     }
 
-    /*!
-    @brief
-        Effective MIP version of the trace processing
-        graph which contains this component.
-
-    @returns
-        Effective MIP version of the trace processing
-        graph which contains this component.
-    */
+    /*
+     * Returns the effective MIP version of the trace processing graph
+     * which contains this component.
+     */
     std::uint64_t _graphMipVersion() const noexcept
     {
         return _mSelfComp.graphMipVersion();
     }
 
-    /*!
-    @brief
-        Creates a trace class from this component.
-
-    May throw #MemoryError.
-
-    @returns
-        New, default trace class.
-    */
+    /*
+     * Creates and returns a new, default trace class from
+     * this component.
+     *
+     * May throw `MemoryError`.
+     */
     TraceClass::Shared _createTraceClass() const
     {
         return _mSelfComp.createTraceClass();
     }
 
-    /*!
-    @brief
-        Creates a clock class from this component.
-
-    May throw #MemoryError.
-
-    @returns
-        New, default clock class.
-    */
+    /*
+     * Creates and returns a new, default clock class from
+     * this component.
+     *
+     * May throw `MemoryError`.
+     */
     ClockClass::Shared _createClockClass() const
     {
         return _mSelfComp.createClockClass();
     }
 
-    /*!
-    @brief
-        Corresponding self component wrapper.
-
-    @returns
-        Corresponding self component wrapper.
-    */
+    /*
+     * Returns the corresponding self component wrapper.
+     */
     SelfCompT _selfComponent() noexcept
     {
         return _mSelfComp;
     }
 
-    /*!
-    @brief
-        Forwards to
-        <code>bt_self_component_filter_add_input_port()</code> or
-        <code>bt_self_component_sink_add_input_port()</code>
-        for this component
-        (filter or sink component class only).
-
-    @param[in] name
-        Input port name.
-    @param[in] data
-        Custom port data.
-
-    @returns
-        Created port.
-    */
+    /*
+     * Forwards to bt_self_component_filter_add_input_port() or
+     * bt_self_component_sink_add_input_port() for this component
+     * (filter or sink component class only) to add an input port named
+     * `name` having the custom data `data`.
+     *
+     * Returns the created port.
+     */
     template <typename DataT>
     SelfComponentInputPort _addInputPort(const bt2c::CStringView name, DataT& data)
     {
         return _mSelfComp.addInputPort(name, data);
     }
 
-    /*!
-    @brief
-        Forwards to
-        <code>bt_self_component_filter_add_input_port()</code> or
-        <code>bt_self_component_sink_add_input_port()</code>
-        for this component
-        (filter or sink component class only).
-
-    @param[in] name
-        Input port name.
-
-    @returns
-        Created port.
-    */
+    /*
+     * Forwards to bt_self_component_filter_add_input_port() or
+     * bt_self_component_sink_add_input_port() for this component
+     * (filter or sink component class only) to add an input port
+     * named `name`.
+     *
+     * Returns the created port.
+     */
     SelfComponentInputPort _addInputPort(const bt2c::CStringView name)
     {
         return _mSelfComp.addInputPort(name);
     }
 
-    /*!
-    @brief
-        Input ports
-        (filter or sink component class only).
-
-    @returns
-        Input ports.
-    */
+    /*
+     * Returns the input ports (filter or sink component class only).
+     */
     auto _inputPorts() noexcept
     {
         return _mSelfComp.inputPorts();
     }
 
-    /*!
-    @brief
-        Forwards to
-        <code>bt_self_component_source_add_output_port()</code> or
-        <code>bt_self_component_filter_add_output_port()</code>
-        for this component
-        (source or filter component class only).
-
-    @param[in] name
-        Output port name.
-    @param[in] data
-        Custom port data.
-
-    @returns
-        Created port.
-    */
+    /*
+     * Forwards to bt_self_component_source_add_output_port() or
+     * bt_self_component_filter_add_output_port() for this component
+     * (source or filter component class only) to add an output port
+     * named `name` having the custom data `data`.
+     *
+     * Returns the created port.
+     */
     template <typename DataT>
     SelfComponentOutputPort _addOutputPort(const bt2c::CStringView name, DataT& data)
     {
         return _mSelfComp.addOutputPort(name, data);
     }
 
-    /*!
-    @brief
-        Forwards to
-        <code>bt_self_component_source_add_output_port()</code> or
-        <code>bt_self_component_filter_add_output_port()</code>
-        for this component
-        (source or filter component class only).
-
-    @param[in] name
-        Output port name.
-
-    @returns
-        Created port.
-    */
+    /*
+     * Forwards to bt_self_component_source_add_output_port() or
+     * bt_self_component_filter_add_output_port() for this component
+     * (source or filter component class only) to add an output port
+     * named `name`.
+     *
+     * Returns the created port.
+     */
     SelfComponentOutputPort _addOutputPort(const bt2c::CStringView name)
     {
         return _mSelfComp.addOutputPort(name);
     }
 
-    /*!
-    @brief
-        Output ports
-        (source or filter component class only).
-
-    @returns
-        Output ports.
-    */
+    /*
+     * Returns the output ports (source or filter component class only).
+     */
     auto _outputPorts() noexcept
     {
         return _mSelfComp.outputPorts();
     }
 
-    /*!
-    @brief
-        Creates a message iterator on the input port \bt_p{port}
-        from this component
-        (sink component class only).
-
-    @param[in] port
-        Input port on which to create the message iterator.
-
-    @returns
-        Created message iterator.
-    */
+    /*
+     * Creates and returns a message iterator on the input port `port`
+     * from this component (sink component class only).
+     */
     bt2::MessageIterator::Shared _createMessageIterator(const SelfComponentInputPort port)
     {
         return _mSelfComp.createMessageIterator(port);
     }
 
-    /*!
-    @brief
-        Dedicated logger.
-
-    Because it's named <code>%_mLogger</code>,
-    you can use the <code>BT_CPPLOG*()</code> macros within your
-    methods, for example:
-
-    @code{.cpp}
-    BT_CPPLOGI("Initializing `{}` component with {} threads.",
-               this->_name(), threadCount);
-    @endcode
-    */
+    /*
+     * Dedicated logger.
+     *
+     * Because it's named `_mLogger`, you can use the BT_CPPLOG*()
+     * macros within your methods, for example:
+     *
+     *     BT_CPPLOGI("Initializing `{}` component with {} threads.",
+     *                this->_name(), threadCount);
+     */
     bt2c::Logger _mLogger;
 
 private:
@@ -552,106 +432,103 @@ private:
     SelfCompT _mSelfComp;
 };
 
-/*!
-@brief
-    Base class of a user source component class
-    \bt_p{UserComponentT} (CRTP).
-
-See the
-\ref common-cpp-bt2-comp-cls-dev-usage "C++ component class development usage"
-to learn about the requirements of this base class.
-
-@tparam UserComponentT
-    Your component class (CRTP).
-@tparam UserMessageIteratorT
-    Your message iterator class.
-    which must inherit bt2::UserMessageIterator.
-@tparam InitDataT
-    Type of the initialization data of which your constructor
-    parameter points to, or \c void if your constructor has
-    no such parameter.
-@tparam QueryDataT
-    Type of the query data of which your query method
-    parameter points to.
-*/
+/*
+ * Base class of a user source component class `UserComponentT` (CRTP).
+ *
+ * See the C++ component class development usage section of
+ * `src/cpp-common/bt2/README.adoc` to learn about the requirements of
+ * this base class.
+ *
+ * Template parameters:
+ *
+ * `UserComponentT`:
+ *     Your component class (CRTP).
+ *
+ * `UserMessageIteratorT`:
+ *     Your message iterator class, which must
+ *     inherit `bt2::UserMessageIterator`.
+ *
+ * `InitDataT`:
+ *     Type of the initialization data of which your constructor
+ *     parameter points to, or `void` if your constructor has no
+ *     such parameter.
+ *
+ * `QueryDataT`:
+ *     Type of the query data of which your query method parameter
+ *     points to.
+ */
 template <typename UserComponentT, typename UserMessageIteratorT, typename InitDataT = void,
           typename QueryDataT = void>
 using UserSourceComponent =
     UserComponent<UserComponentT, SelfSourceComponent, UserMessageIteratorT, InitDataT, QueryDataT>;
 
-/*!
-@brief
-    Base class of a user filter component class
-    \bt_p{UserComponentT} (CRTP).
-
-See the
-\ref common-cpp-bt2-comp-cls-dev-usage "C++ component class development usage"
-to learn about the requirements of this base class.
-
-@tparam UserComponentT
-    Your component class (CRTP).
-@tparam UserMessageIteratorT
-    Your message iterator class.
-    which must inherit bt2::UserMessageIterator.
-@tparam InitDataT
-    Type of the initialization data of which your constructor
-    parameter points to, or \c void if your constructor has
-    no such parameter.
-@tparam QueryDataT
-    Type of the query data of which your query method
-    parameter points to.
-*/
+/*
+ * Base class of a user filter component class `UserComponentT` (CRTP).
+ *
+ * See the C++ component class development usage section of
+ * `src/cpp-common/bt2/README.adoc` to learn about the requirements of
+ * this base class.
+ *
+ * Template parameters:
+ *
+ * `UserComponentT`:
+ *     Your component class (CRTP).
+ *
+ * `UserMessageIteratorT`:
+ *     Your message iterator class, which must
+ *     inherit `bt2::UserMessageIterator`.
+ *
+ * `InitDataT`:
+ *     Type of the initialization data of which your constructor
+ *     parameter points to, or `void` if your constructor has no
+ *     such parameter.
+ *
+ * `QueryDataT`:
+ *     Type of the query data of which your query method parameter
+ *     points to.
+ */
 template <typename UserComponentT, typename UserMessageIteratorT, typename InitDataT = void,
           typename QueryDataT = void>
 using UserFilterComponent =
     UserComponent<UserComponentT, SelfFilterComponent, UserMessageIteratorT, InitDataT, QueryDataT>;
 
-/*!
-@brief
-    Base class of a user sink component class
-    \bt_p{UserComponentT} (CRTP).
-
-See the
-\ref common-cpp-bt2-comp-cls-dev-usage "C++ component class development usage"
-to learn about the requirements of this base class.
-
-@tparam UserComponentT
-    Your component class (CRTP).
-@tparam InitDataT
-    Type of the initialization data of which your constructor
-    parameter points to, or \c void if your constructor has
-    no such parameter.
-@tparam QueryDataT
-    Type of the query data of which your query method
-    parameter points to.
-*/
+/*
+ * Base class of a user sink component class `UserComponentT` (CRTP).
+ *
+ * See the C++ component class development usage section of
+ * `src/cpp-common/bt2/README.adoc` to learn about the requirements of
+ * this base class.
+ *
+ * Template parameters:
+ *
+ * `UserComponentT`:
+ *     Your component class (CRTP).
+ *
+ * `InitDataT`:
+ *     Type of the initialization data of which your constructor
+ *     parameter points to, or `void` if your constructor has no
+ *     such parameter.
+ *
+ * `QueryDataT`:
+ *     Type of the query data of which your query method parameter
+ *     points to.
+ */
 template <typename UserComponentT, typename InitDataT = void, typename QueryDataT = void>
 using UserSinkComponent =
     UserComponent<UserComponentT, SelfSinkComponent, void, InitDataT, QueryDataT>;
 
-/*!
-@brief
-    Base class of a user message iterator class
-    \bt_p{UserMessageIteratorT} (CRTP).
-
-See the
-\ref common-cpp-bt2-comp-cls-dev-usage "C++ component class development usage"
-to learn about the requirements of this base class.
-
-@tparam UserMessageIteratorT
-    Your message iterator class (CRTP).
-@tparam UserComponentT
-    Your component class.
-
-@note
-    @parblock
-    The individual <code>_create_*()</code> methods of this class aren't
-    documented yet, but they're straightforward to understand if you
-    already know the libbabeltrace2 C&nbsp;API.
-
-    Please see <code>%src/cpp-common/bt2/component-class-dev.hpp</code>.
-    @endparblock
-*/
+/*
+ * Base class of a user message iterator class `UserMessageIteratorT`
+ * (CRTP), where `UserComponentT` is your component class.
+ *
+ * See the C++ component class development usage section of
+ * `src/cpp-common/bt2/README.adoc` to learn about the requirements of
+ * this base class.
+ *
+ * NOTE: The individual _create*() methods of this class aren't
+ * documented yet, but they're straightforward to understand if you
+ * already know the libbabeltrace2 C API.
+ */
 template <typename UserMessageIteratorT, typename UserComponentT>
 class UserMessageIterator
 {
@@ -671,15 +548,11 @@ private:
     BT_DIAG_POP
 
 protected:
-    /*!
-    @brief
-        Protected constructor.
-
-    @param[in] selfMsgIter
-        Self message iterator wrapper.
-    @param[in] logTagSuffix
-        Tag suffix of the provided logger.
-    */
+    /*
+     * Builds a user message iterator from the self message iterator
+     * wrapper `selfMsgIter`, using `logTagSuffix` as the tag suffix of
+     * the provided logger.
+     */
     explicit UserMessageIterator(const SelfMessageIterator selfMsgIter,
                                  const std::string& logTagSuffix)
         : _mSelfMsgIter {selfMsgIter},
@@ -776,82 +649,67 @@ public:
     }
 
 protected:
-    /*!
-    @brief
-        Override to implement the
-        “can seek beginning?” method of this message iterator class.
-
-    This default version returns <code>false</code>.
-
-    Yours may throw:
-
-    - #Error
-    - #MemoryError
-    - #TryAgain
-
-    @returns
-        \c true if this message iterator can seek its beginning.
-    */
+    /*
+     * Override to implement the “can seek beginning?” method of this
+     * message iterator class, returning true if this message iterator
+     * can seek its beginning.
+     *
+     * This default version returns false.
+     *
+     * Yours may throw:
+     *
+     * • `Error`
+     * • `MemoryError`
+     * • `TryAgain`
+     */
     bool _canSeekBeginning() noexcept
     {
         return false;
     }
 
-    /*!
-    @brief
-        Override to implement the
-        “seek beginning” method of this message iterator class.
-
-    You may throw:
-
-    - #Error
-    - #MemoryError
-    - #TryAgain
-    */
+    /*
+     * Override to implement the “seek beginning” method of this message
+     * iterator class.
+     *
+     * You may throw:
+     *
+     * • `Error`
+     * • `MemoryError`
+     * • `TryAgain`
+     */
     void _seekBeginning() noexcept
     {
     }
 
-    /*!
-    @brief
-        Override to implement the
-        “can seek ns from origin?” method of
-        this message iterator class.
-
-    This default version returns <code>false</code>.
-
-    Yours may throw:
-
-    - #Error
-    - #MemoryError
-    - #TryAgain
-
-    @param[in] nsFromOrigin
-        Nanoseconds from clock origin.
-
-    @returns
-        \c true if this message iterator can seek
-        \bt_p{nsFromOrigin}&nbsp;ns from its clock origin.
-    */
+    /*
+     * Override to implement the “can seek ns from origin?” method of
+     * this message iterator class, returning true if this message
+     * iterator can seek `nsFromOrigin` ns from its clock origin.
+     *
+     * This default version returns false.
+     *
+     * Yours may throw:
+     *
+     * • `Error`
+     * • `MemoryError`
+     * • `TryAgain`
+     */
     bool _canSeekNsFromOrigin(std::int64_t nsFromOrigin __attribute__((unused))) noexcept
     {
         return false;
     }
 
-    /*!
-    @brief
-        Override to implement the
-        “seek ns from origin” method of this message iterator class.
-
-    You may throw:
-
-    - #Error
-    - #MemoryError
-    - #TryAgain
-
-    @param[in] nsFromOrigin
-        Nanoseconds from clock origin.
-    */
+    /*
+     * Override to implement the “seek ns from origin” method of this
+     * message iterator class, seeking `nsFromOrigin` nanoseconds from
+     * the clock origin.
+     *
+     * You may throw:
+     *
+     * • `Error`
+     * • `MemoryError`
+     * • `TryAgain`
+     */
     void _seekNsFromOrigin(std::int64_t nsFromOrigin __attribute__((unused))) noexcept
     {
     }
@@ -955,64 +813,43 @@ protected:
         return _mSelfMsgIter.createMessageIteratorInactivityMessage(clockClass, clockSnapshotValue);
     }
 
-    /*!
-    @brief
-        Component (an instance of your own C++ component class) of
-        this message iterator.
-
-    @returns
-        Component of this message iterator.
-    */
+    /*
+     * Returns the component (an instance of your own C++ component
+     * class) of this message iterator.
+     */
     UserComponentT& _component() noexcept
     {
         return _mSelfMsgIter.component().template data<UserComponentT>();
     }
 
-    /*!
-    @brief
-        Corresponding self message iterator wrapper.
-
-    @returns
-        Corresponding self message iterator wrapper.
-    */
+    /*
+     * Returns the corresponding self message iterator wrapper.
+     */
     SelfMessageIterator _selfMessageIterator() noexcept
     {
         return _mSelfMsgIter;
     }
 
-    /*!
-    @brief
-        Output port.
-
-    @returns
-        Output port.
-    */
+    /*
+     * Returns the output port.
+     */
     SelfComponentOutputPort _port() noexcept
     {
         return _mSelfMsgIter.port();
     }
 
-    /*!
-    @brief
-        Whether or not this message iterator is interrupted.
-
-    @returns
-        \c true if this message iterator is interrupted.
-    */
+    /*
+     * Returns whether or not this message iterator is interrupted.
+     */
     bool _isInterrupted() const noexcept
     {
         return _mSelfMsgIter.isInterrupted();
     }
 
-    /*!
-    @brief
-        Effective MIP version of the trace processing
-        graph which contains the component of this message iterator.
-
-    @returns
-        Effective MIP version of the trace processing
-        graph which contains the component of this message iterator.
-    */
+    /*
+     * Returns the effective MIP version of the trace processing graph
+     * which contains the component of this message iterator.
+     */
     std::uint64_t _graphMipVersion() const noexcept
     {
         return _mSelfMsgIter.graphMipVersion();
@@ -1053,20 +890,16 @@ private:
     std::unique_ptr<const bt_error, LibErrorDeleter> _mSavedLibError;
 
 protected:
-    /*!
-    @brief
-        Dedicated logger.
-
-    Because it's named <code>%_mLogger</code>,
-    you can use the <code>BT_CPPLOG*()</code> macros within your
-    methods, for example:
-
-    @code{.cpp}
-    BT_CPPLOGE_APPEND_CAUSE_AND_THROW(bt2::Error,
-                                      "Failed to connect to the database @ `{}`.",
-                                      dbUri);
-    @endcode
-    */
+    /*
+     * Dedicated logger.
+     *
+     * Because it's named `_mLogger`, you can use the BT_CPPLOG*()
+     * macros within your methods, for example:
+     *
+     *     BT_CPPLOGE_APPEND_CAUSE_AND_THROW(bt2::Error,
+     *                                       "Failed to connect to the database @ `{}`.",
+     *                                       dbUri);
+     */
     bt2c::Logger _mLogger;
 };
 
@@ -1300,30 +1133,20 @@ bt_component_class_sink *createSinkCompCls(const bt2c::CStringView name,
 
 } /* namespace internal */
 
-/*!
-@brief
-    Creates a libbabeltrace2 component class named \bt_p{name}
-    from the C++ component class \bt_p{UserComponentT}.
-
-This version ignores the static \c name, \c description, and \c help
-members of \bt_p{UserComponentT}, if any.
-
-@tparam UserComponentT
-    Component class which inherits bt2::UserSourceComponent,
-    bt2::UserFilterComponent, or bt2::UserSinkComponent.
-
-@param[in] name
-    Name of the component class to create.
-@param[in] description
-    Description of the component class to create, or \c nullptr
-    to not set any description.
-@param[in] help
-    Help text of the component class to create, or \c nullptr
-    to not set any help text.
-
-@returns
-    Component class wrapper.
-*/
+/*
+ * Creates a libbabeltrace2 component class named `name` from the C++
+ * component class `UserComponentT`, and returns a wrapper of it.
+ *
+ * `UserComponentT` must inherit `bt2::UserSourceComponent`,
+ * `bt2::UserFilterComponent`, or `bt2::UserSinkComponent`.
+ *
+ * `description` and `help` are the description and help text of the
+ * component class to create, or `nullptr` to not set any description or
+ * help text.
+ *
+ * This version ignores the static `name`, `description`, and `help`
+ * members of `UserComponentT`, if any.
+ */
 template <typename UserComponentT>
 auto createComponentClass(const bt2c::CStringView name, const bt2c::CStringView description = {},
                           const bt2c::CStringView help = {})
@@ -1341,22 +1164,17 @@ auto createComponentClass(const bt2c::CStringView name, const bt2c::CStringView 
     }
 }
 
-/*!
-@brief
-    Creates a libbabeltrace2 component class
-    from the C++ component class \bt_p{UserComponentT}.
-
-The name, description, and help text of the created component class
-are the static \c name, \c description, and \c help members of
-\bt_p{UserComponentT}.
-
-@tparam UserComponentT
-    Component class which inherits bt2::UserSourceComponent,
-    bt2::UserFilterComponent, or bt2::UserSinkComponent.
-
-@returns
-    Component class wrapper.
-*/
+/*
+ * Creates a libbabeltrace2 component class from the C++ component class
+ * `UserComponentT`, and returns a wrapper of it.
+ *
+ * `UserComponentT` must inherit `bt2::UserSourceComponent`,
+ * `bt2::UserFilterComponent`, or `bt2::UserSinkComponent`.
+ *
+ * The name, description, and help text of the created component
+ * class are the static `name`, `description`, and `help` members
+ * of `UserComponentT`.
+ */
 template <typename UserComponentT>
 auto createComponentClass()
 {

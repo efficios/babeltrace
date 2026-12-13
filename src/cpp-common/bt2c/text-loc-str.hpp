@@ -13,49 +13,27 @@
 
 namespace bt2c {
 
-/*!
-@brief
-    Text location string format.
-
-@ingroup common-cpp-bt2c
-
-@code{.cpp}
-#include "cpp-common/bt2c/text-loc-str.hpp"
-@endcode
-
-To be used with textLocStr().
-*/
+/*
+ * Text location string format.
+ *
+ * To be used with textLocStr().
+ */
 enum class TextLocStrFmt
 {
-    /*! Show offset only. */
+    /* Show offset only */
     Offset,
 
-    /*! Show line/column numbers and offset. */
+    /* Show line/column numbers and offset */
     LineColNosAndOffset,
 
-    /*! Show line/column numbers only. */
+    /* Show line/column numbers only */
     LineColNos,
 };
 
-/*!
-@brief
-    Returns the string of the text location \bt_p{loc}, honouring the
-    format \bt_p{fmt}.
-
-@ingroup common-cpp-bt2c
-
-@code{.c}
-#include "cpp-common/bt2c/text-loc-str.hpp"
-@endcode
-
-@param[in] loc
-    Text location to format.
-@param[in] fmt
-    Format to use.
-
-@returns
-    String of \bt_p{loc}.
-*/
+/*
+ * Returns the string of the text location `loc`, honouring the
+ * format `fmt`.
+ */
 std::string textLocStr(const TextLoc& loc, TextLocStrFmt fmt);
 
 } /* namespace bt2c */

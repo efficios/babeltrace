@@ -7,6 +7,26 @@
 #ifndef BABELTRACE_CPP_COMMON_BT2C_PARSE_JSON_HPP
 #define BABELTRACE_CPP_COMMON_BT2C_PARSE_JSON_HPP
 
+/*
+ * EVENT MODE JSON PARSING
+ * ━━━━━━━━━━━━━━━━━━━━━━━
+ * This file offers the event mode parseJson() function which parses
+ * an encoded JSON value, calling methods of a listener object as
+ * it decodes.
+ *
+ * This is the footing of any Babeltrace 2 JSON parsing (see also the
+ * value mode parseJson() of `parse-json-as-val.hpp`, which is built on
+ * top of it).
+ *
+ * We use our own parser instead of an external library because:
+ *
+ * • It supports `unsigned long long` and `long long` raw values instead
+ *   of the user having to make their own conversion from text.
+ *
+ * • It provides the original text location for all JSON events to help
+ *   with error reporting accuracy.
+ */
+
 #include <cstring>
 #include <string>
 #include <string_view>
@@ -466,68 +486,54 @@ bool JsonParser<ListenerT>::_tryParseObj()
 
 } /* namespace internal */
 
-/*!
-@brief
-    Parses the JSON text \bt_p{str} encoding a single JSON value,
-    calling methods of \bt_p{listener} for each JSON "event".
-
-@ingroup common-cpp-bt2c-json
-
-This function is similar to the
-<a href="https://lloyd.github.io/yajl/">yajl</a> approach, but:
-
-- It supports <code>unsigned long long</code> and <code>long long</code>
-  integers instead of the user having to make their own conversion
-  from text.
-
-- It provides the original text location for all JSON events.
-
-  This can help make error reporting much more accurate for the
-  end user.
-
-The requirements of \bt_p{ListenerT} are the following public methods:
-
-@code{.cpp}
-void onNull(const bt2c::TextLoc&);
-void onScalarVal(bool, const bt2c::TextLoc&);
-void onScalarVal(unsigned long long, const bt2c::TextLoc&);
-void onScalarVal(long long, const bt2c::TextLoc&);
-void onScalarVal(double, const bt2c::TextLoc&);
-void onScalarVal(std::string_view, const bt2c::TextLoc&);
-void onArrayBegin(const bt2c::TextLoc&);
-void onArrayEnd(const bt2c::TextLoc&);
-void onObjBegin(const bt2c::TextLoc&);
-void onObjKey(std::string_view, const bt2c::TextLoc&);
-void onObjEnd(const bt2c::TextLoc&);
-@endcode
-
-The received text location always indicate the location of the
-\em beginning of the text representing the corresponding JSON value.
-This function adds \bt_p{baseOffset} to the offset of each
-text location it creates.
-
-This function honours the grammar of
-<a href="https://www.json.org/"><code>json.org</code></a>, \em not
-parsing special floating-point number tokens (\c nan, \c inf, and the
-rest) or C-style comments.
-
-@note
-    You must use this function in libbabeltrace2 context because it
-    appends causes to the error of the current thread and throws
-    bt2c::Error on error.
-
-@param[in] str
-    JSON text to parse, encoding a single JSON value.
-@param[in] listener
-    JSON event listener.
-@param[in] baseOffset
-    Value to add to the offset of any created text location during
-    parsing.
-@param[in] parentLogger
-    Parent logger to use on error.
-
-@sa parseJson(std::string_view, std::size_t, const Logger&)
-*/
+/*
+ * Parses the JSON text `str` encoding a single JSON value, calling
+ * methods of `listener` for each JSON “event”.
+ *
+ * This function is similar to the yajl [1] approach, but:
+ *
+ * • It supports `unsigned long long` and `long long` integers instead
+ *   of the user having to make their own conversion from text.
+ *
+ * • It provides the original text location for all JSON events.
+ *
+ *   This can help make error reporting much more accurate for the
+ *   end user.
+ *
+ * The requirements of `ListenerT` are the following public methods:
+ *
+ *     void onNull(const bt2c::TextLoc&);
+ *     void onScalarVal(bool, const bt2c::TextLoc&);
+ *     void onScalarVal(unsigned long long, const bt2c::TextLoc&);
+ *     void onScalarVal(long long, const bt2c::TextLoc&);
+ *     void onScalarVal(double, const bt2c::TextLoc&);
+ *     void onScalarVal(std::string_view, const bt2c::TextLoc&);
+ *     void onArrayBegin(const bt2c::TextLoc&);
+ *     void onArrayEnd(const bt2c::TextLoc&);
+ *     void onObjBegin(const bt2c::TextLoc&);
+ *     void onObjKey(std::string_view, const bt2c::TextLoc&);
+ *     void onObjEnd(const bt2c::TextLoc&);
+ *
+ * The received text location always indicates the location of the
+ * _beginning_ of the text representing the corresponding JSON value.
+ * This function adds `baseOffset` to the offset of each text location
+ * it creates.
+ *
+ * This function honours the grammar of `json.org` [2], not parsing
+ * special floating-point number tokens (`nan`, `inf`, and the rest) or
+ * C-style comments.
+ *
+ * Uses `parentLogger` as the parent logger on error.
+ *
+ * See also the value mode parseJson() of `parse-json-as-val.hpp`.
+ *
+ * NOTE: You must use this function in libbabeltrace2 context because
+ * it appends causes to the error of the current thread and throws
+ * `bt2c::Error` on error.
+ *
+ * [1]: https://lloyd.github.io/yajl/
+ * [2]: https://www.json.org/
+ */
 template <typename ListenerT>
 void parseJson(const std::string_view str, ListenerT& listener, const std::size_t baseOffset,
                const Logger& parentLogger)
@@ -535,21 +541,9 @@ void parseJson(const std::string_view str, ListenerT& listener, const std::size_
     internal::JsonParser {str, listener, baseOffset, parentLogger};
 }
 
-/*!
-@brief
-    Overload of
-    parseJson(std::string_view, ListenerT&, std::size_t, const Logger&)
-    with \bt_p{baseOffset} set to&nbsp;0.
-
-@ingroup common-cpp-bt2c-json
-
-@param[in] str
-    See parseJson(std::string_view, ListenerT&, std::size_t, const Logger&).
-@param[in] listener
-    See parseJson(std::string_view, ListenerT&, std::size_t, const Logger&).
-@param[in] parentLogger
-    See parseJson(std::string_view, ListenerT&, std::size_t, const Logger&).
-*/
+/*
+ * Overload of the parseJson() above with `baseOffset` set to 0.
+ */
 template <typename ListenerT>
 void parseJson(const std::string_view str, ListenerT& listener, const Logger& parentLogger)
 {

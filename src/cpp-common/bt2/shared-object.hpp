@@ -13,50 +13,47 @@
 
 namespace bt2 {
 
-/*!
-@brief
-    Shared version of wrapper of libbabeltrace2 borrowed object pointer.
-
-@ingroup common-cpp-bt2
-
-@code{.cpp}
-#include "cpp-common/bt2/shared-object.hpp"
-@endcode
-
-An instance of this class wraps an optional instance of \bt_p{ObjT} and
-manages the reference counting of the underlying libbabeltrace2 object.
-
-When you move a shared object, it becomes empty, in that operator*() and
-operator->() will either fail to assert in debug mode or trigger a
-segmentation fault. You may call the reset() method to make a shared
-object empty. Check whether or not a shared object is empty with
-operator bool().
-
-The public ways to build a shared object are:
-
-<dl>
-  <dt>SharedObject()
-  <dd>Builds an empty shared object.
-
-  <dt>createWithoutRef()
-  <dd>Builds a shared object without getting an initial reference.
-
-  <dt>createWithRef()
-  <dd>Builds a shared object, getting an initial reference.
-</dl>
-
-@tparam ObjT
-    Wrapper type.
-@tparam LibObjT
-    libbabeltrace2 object type, for example
-    \c bt_stream_class or <code>const bt_value</code>.
-@tparam GetRefFuncV
-    libbabeltrace2 function which increments the reference count of
-    a \bt_p{LibObjT} object, for example bt_stream_class_get_ref().
-@tparam PutRefFuncV
-    libbabeltrace2 function which decrements the reference count of
-    a \bt_p{LibObjT} object, for example bt_stream_class_put_ref().
-*/
+/*
+ * Shared version of wrapper of libbabeltrace2 borrowed object pointer.
+ *
+ * An instance of this class wraps an optional instance of
+ * `ObjT` and manages the reference counting of the underlying
+ * libbabeltrace2 object.
+ *
+ * When you move a shared object, it becomes empty, in that operator*()
+ * and operator->() will either fail to assert in debug mode or trigger
+ * a segmentation fault. You may call the reset() method to make a
+ * shared object empty. Check whether or not a shared object is empty
+ * with operator bool().
+ *
+ * The public ways to build a shared object are:
+ *
+ * SharedObject():
+ *     Builds an empty shared object.
+ *
+ * createWithoutRef():
+ *     Builds a shared object without getting an initial reference.
+ *
+ * createWithRef():
+ *     Builds a shared object, getting an initial reference.
+ *
+ * Template parameters:
+ *
+ * `ObjT`:
+ *     Wrapper type.
+ *
+ * `LibObjT`:
+ *     libbabeltrace2 object type, for example `bt_stream_class`
+ *     or `const bt_value`.
+ *
+ * `GetRefFuncV`:
+ *     libbabeltrace2 function which increments the reference count of a
+ *     `LibObjT` object, for example bt_stream_class_get_ref().
+ *
+ * `PutRefFuncV`:
+ *     libbabeltrace2 function which decrements the reference count of a
+ *     `LibObjT` object, for example bt_stream_class_put_ref().
+ */
 template <typename ObjT, typename LibObjT, auto GetRefFuncV, auto PutRefFuncV>
 class SharedObject final
 {
@@ -72,10 +69,9 @@ class SharedObject final
     friend class SharedObject;
 
 public:
-    /*!
-    @brief
-        Builds an empty shared object.
-    */
+    /*
+     * Builds an empty shared object.
+     */
     explicit SharedObject() noexcept
     {
     }
@@ -90,10 +86,10 @@ private:
     }
 
     /*
-     * Common generic "copy" constructor.
+     * Common generic “copy” constructor.
      *
      * This constructor is meant to be delegated to by the copy
-     * constructor and the generic "copy" constructor.
+     * constructor and the generic “copy” constructor.
      *
      * The second parameter, of type `int`, makes it possible to
      * delegate by deduction as you can't explicit the template
@@ -108,9 +104,9 @@ private:
     }
 
     /*
-     * Common generic "move" constructor.
+     * Common generic “move” constructor.
      *
-     * See the comment of the common generic "copy" constructor above.
+     * See the comment of the common generic “copy” constructor above.
      */
     template <typename OtherObjT, typename OtherLibObjT>
     SharedObject(SharedObject<OtherObjT, OtherLibObjT, GetRefFuncV, PutRefFuncV>&& other,
@@ -122,49 +118,29 @@ private:
     }
 
 public:
-    /*!
-    @brief
-        Builds a shared object from \bt_p{obj} \em without
-        getting a reference.
-
-    @param[in] obj
-        Borrowed object to wrap.
-
-    @returns
-        Shared object wrapping \bt_p{obj}.
-    */
+    /*
+     * Builds and returns a shared object wrapping the borrowed object
+     * `obj` _without_ getting a reference.
+     */
     static SharedObject createWithoutRef(const ObjT& obj) noexcept
     {
         return SharedObject {obj};
     }
 
-    /*!
-    @brief
-        Builds a wrapper with \bt_p{libObjPtr} and calls
-        createWithoutRef(const ObjT&).
-
-    @param[in] libObjPtr
-        libbabeltrace2 raw pointer to wrap.
-
-    @returns
-        Shared object wrapping \bt_p{libObjPtr}.
-    */
+    /*
+     * Builds a wrapper with the libbabeltrace2 raw pointer `libObjPtr`
+     * and calls createWithoutRef(const ObjT&), returning a shared
+     * object wrapping `libObjPtr`.
+     */
     static SharedObject createWithoutRef(LibObjT * const libObjPtr) noexcept
     {
         return SharedObject::createWithoutRef(ObjT {libObjPtr});
     }
 
-    /*!
-    @brief
-        Builds a shared object from \bt_p{obj}, immediately getting
-        a new reference.
-
-    @param[in] obj
-        Borrowed object to wrap.
-
-    @returns
-        Shared object wrapping \bt_p{obj}.
-    */
+    /*
+     * Builds and returns a shared object wrapping the borrowed object
+     * `obj`, immediately getting a new reference.
+     */
     static SharedObject createWithRef(const ObjT& obj) noexcept
     {
         SharedObject sharedObj {obj};
@@ -173,58 +149,38 @@ public:
         return sharedObj;
     }
 
-    /*!
-    @brief
-        Copy constructor.
-
-    @param[in] other
-        Other shared object to copy (keeps its current reference
-        count).
-    */
+    /*
+     * Copy constructor.
+     *
+     * `other` keeps its current reference count.
+     */
     SharedObject(const SharedObject& other) noexcept
         : SharedObject {other, 0}
     {
     }
 
-    /*!
-    @brief
-        Move constructor.
-
-    @param[in] other
-        Other shared object to move.
-    */
+    /*
+     * Move constructor.
+     */
     SharedObject(SharedObject&& other) noexcept
         : SharedObject {std::move(other), 0}
     {
     }
 
-    /*!
-    @brief
-        Copy assignment operator.
-
-    @param[in] other
-        Other shared object to copy (keeps its current reference
-        count).
-
-    @returns
-        This shared object.
-    */
+    /*
+     * Copy assignment operator, returning this shared object.
+     *
+     * `other` keeps its current reference count.
+     */
     SharedObject& operator=(const SharedObject& other) noexcept
     {
         /* Use generic "copy" assignment operator */
         return this->operator= <ObjT, LibObjT>(other);
     }
 
-    /*!
-    @brief
-        Move assignment operator.
-
-    @param[in] other
-        Other shared object to move.
-
-    @returns
-        This shared object.
-    */
+    /*
+     * Move assignment operator, returning this shared object.
+     */
     SharedObject& operator=(SharedObject&& other) noexcept
     {
         /* Use generic "move" assignment operator */
@@ -232,7 +188,7 @@ public:
     }
 
     /*
-     * Generic "copy" constructor.
+     * Generic “copy” constructor.
      *
      * See the `friend class SharedObject` comment above.
      */
@@ -244,7 +200,7 @@ public:
     }
 
     /*
-     * Generic "move" constructor.
+     * Generic “move” constructor.
      *
      * See the `friend class SharedObject` comment above.
      */
@@ -255,7 +211,7 @@ public:
     }
 
     /*
-     * Generic "copy" assignment operator.
+     * Generic “copy” assignment operator.
      *
      * See the `friend class SharedObject` comment above.
      */
@@ -274,7 +230,7 @@ public:
     }
 
     /*
-     * Generic "move" assignment operator.
+     * Generic “move” assignment operator.
      *
      * See the `friend class SharedObject` comment above.
      */
@@ -299,63 +255,46 @@ public:
         this->_putRef();
     }
 
-    /*!
-    @brief
-        Wrapped borrowed object access.
-
-    @returns
-        Wrapped borrowed object.
-    */
+    /*
+     * Returns the wrapped borrowed object.
+     */
     ObjT operator*() const noexcept
     {
         return *_mObj;
     }
 
-    /*!
-    @brief
-        Wrapped borrowed object access.
-
-    @returns
-        Proxy of wrapped borrowed object.
-    */
+    /*
+     * Returns a proxy of the wrapped borrowed object.
+     */
     BorrowedObjectProxy<ObjT> operator->() const noexcept
     {
         return _mObj.operator->();
     }
 
-    /*!
-    @brief
-        Whether or not this shared object is empty.
-
-    @returns
-        \c true if this shared object is \em not empty.
-    */
+    /*
+     * Returns true if this shared object is not empty.
+     */
     explicit operator bool() const noexcept
     {
         return _mObj.hasObject();
     }
 
-    /*!
-    @brief
-        Makes this shared object empty.
-    */
+    /*
+     * Makes this shared object empty.
+     */
     void reset() noexcept
     {
         this->_putRef();
         this->_reset();
     }
 
-    /*!
-    @brief
-        Transfers the reference of the object which this shared object
-        wrapper manages and returns it, making the caller become an
-        active owner.
-
-    This method makes this object empty.
-
-    @returns
-        Managed borrowed object.
-    */
+    /*
+     * Transfers the reference of the object which this shared object
+     * wrapper manages and returns it (managed borrowed object), making
+     * the caller become an active owner.
+     *
+     * This method makes this object empty.
+     */
     ObjT release() noexcept
     {
         const auto obj = *_mObj;
@@ -409,23 +348,14 @@ private:
     OptionalBorrowedObject<ObjT> _mObj;
 };
 
-/*!
-@brief
-    Returns a shared object which wraps \bt_p{obj}, getting a new
-    reference.
-
-For example, when \bt_p{obj} is a bt2::ClockClass, this function
-returns a bt2::ClockClass::Shared.
-
-@tparam ObjT
-    Wrapper type, which must have a \c Shared type alias.
-
-@param[in] obj
-    Wrapper of which to get a shared object.
-
-@returns
-    Shared object wrapping \bt_p{obj}.
-*/
+/*
+ * Returns a shared object which wraps `obj`, getting a new reference.
+ *
+ * `ObjT` is the wrapper type, which must have a `Shared` type alias.
+ *
+ * For example, when `obj` is a `bt2::ClockClass`, this function returns
+ * a `bt2::ClockClass::Shared`.
+ */
 template <typename ObjT>
 typename ObjT::Shared toShared(const ObjT obj) noexcept
 {

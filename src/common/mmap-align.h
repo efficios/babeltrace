@@ -7,30 +7,21 @@
 #ifndef BABELTRACE_COMMON_MMAP_ALIGN_H
 #define BABELTRACE_COMMON_MMAP_ALIGN_H
 
-/*!
-@file
-
-@brief
-    Aligned memory map API.
-
-@ingroup common-c
-
-@code{.c}
-#include "common/mmap-align.h"
-@endcode
-
-This file offers wrappers of compat/mman.h to create memory maps of file
-regions of which the offsets aren't necessarily multiples of the system
-page size.
-
-Call mmap_align(), instead of bt_mmap(), to create an aligned memory
-map. This function returns the address of an allocated structure,
-instead of the typical mapped address, which contains the actual mapped,
-page-aligned address and a pointer to the requested offset within said
-page.
-
-Remove an aligned memory map with munmap_align().
-*/
+/*
+ * ALIGNED MEMORY MAP API
+ * ━━━━━━━━━━━━━━━━━━━━━━
+ * This file offers wrappers of `compat/mman.h` to create memory maps of
+ * file regions of which the offsets aren't necessarily multiples of the
+ * system page size.
+ *
+ * Call mmap_align(), instead of bt_mmap(), to create an aligned memory
+ * map. This function returns the address of an allocated structure,
+ * instead of the typical mapped address, which contains the actual
+ * mapped, page-aligned address and a pointer to the requested offset
+ * within said page.
+ *
+ * Remove an aligned memory map with munmap_align().
+ */
 
 #include "common/align.h"
 #include <stdlib.h>
@@ -38,33 +29,29 @@ Remove an aligned memory map with munmap_align().
 #include "compat/mman.h"
 #include "common/common.h"
 
-/*!
-@brief
-    Return type of mmap_align().
-
-As a user, you're interested in mmap_align_data::addr and
-mmap_align_data::length.
-*/
+/*
+ * Return type of mmap_align().
+ *
+ * As a user, you're interested in the `addr` and `length` members.
+ */
 struct mmap_align_data {
 	void *page_aligned_addr;	/* mmap address, aligned to floor */
 	size_t page_aligned_length;	/* mmap length, containing range */
 
-	/*!
-	@brief
-	    Virtual memory map address.
-
-	<code>*addr</code> is the byte at the offset \bt_p{offset}
-	when you called mmap_align() which returned this structure.
-	*/
+	/*
+	 * Virtual memory map address.
+	 *
+	 * `*addr` is the byte at the offset `offset` when you called
+	 * mmap_align() which returned this structure.
+	 */
 	void *addr;
 
-	/*!
-	@brief
-	    Virtual memory map length (bytes).
-
-	\bt_p{length} parameter when you called mmap_align() which
-	returned this structure.
-	*/
+	/*
+	 * Virtual memory map length (bytes).
+	 *
+	 * `length` parameter when you called mmap_align() which
+	 * returned this structure.
+	 */
 	size_t length;
 };
 
@@ -74,34 +61,20 @@ off_t get_page_aligned_offset(off_t offset, int log_level)
        return BT_ALIGN_FLOOR(offset, bt_mmap_get_offset_align_size(log_level));
 }
 
-/*!
-@brief
-    Like bt_mmap(), but \bt_p{offset} doesn't need to be aligned to
-    the system page size.
-
-@param[in] length
-    See bt_mmap().
-@param[in] prot
-    See bt_mmap().
-@param[in] flags
-    See bt_mmap().
-@param[in] fd
-    See bt_mmap().
-@param[in] offset
-    Offset within \bt_p{fd} which doesn't need to be aligned to
-    the system page size.
-@param[in] log_level
-    Log level to use.
-
-@returns
-    @parblock
-    An allocated #mmap_align_data structure containing the virtual
-    address and length (a copy of \bt_p{length}) you're interested in
-    on success, or the value \c MAP_FAILED on failure.
-
-    Remove an aligned memory map with munmap_align().
-    @endparblock
-*/
+/*
+ * Like bt_mmap(), but the offset `offset` within `fd` doesn't need to
+ * be aligned to the system page size.
+ *
+ * See bt_mmap() for `length`, `prot`, `flags`, and `fd`.
+ *
+ * `log_level` is the log level to use.
+ *
+ * Returns an allocated `struct mmap_align_data` structure containing
+ * the virtual address and length (a copy of `length`) you're interested
+ * in on success, or `MAP_FAILED` on failure.
+ *
+ * Remove an aligned memory map with munmap_align().
+ */
 static inline
 struct mmap_align_data *mmap_align(size_t length, int prot,
 		int flags, int fd, off_t offset, int log_level)
@@ -134,19 +107,14 @@ struct mmap_align_data *mmap_align(size_t length, int prot,
 	return mma;
 }
 
-/*!
-@brief
-    Removes the aligned memory map \bt_p{mma}, as returned by
-    mmap_align(), and deallocates it.
-
-@param[in] mma
-    Aligned memory map to remove and deallocate.
-
-@returns
-    See bt_munmap().
-
-@bt_pre_not_null{mma}
-*/
+/*
+ * Removes the aligned memory map `mma`, as returned by mmap_align(),
+ * and deallocates it.
+ *
+ * `mma` must not be `NULL`.
+ *
+ * Returns what bt_munmap() returns.
+ */
 static inline
 int munmap_align(struct mmap_align_data *mma)
 {

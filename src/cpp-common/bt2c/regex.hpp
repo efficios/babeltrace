@@ -21,27 +21,19 @@
 
 namespace bt2c {
 
-/*!
-@brief
-    Successful match of a regex, with the substrings which its
-    capturing groups match.
-
-@ingroup common-cpp-bt2c
-
-Get an instance with Regex::matchGroups().
-
-Group&nbsp;0 is the whole match, while group&nbsp;<em>N</em>
-(<em>N</em>&nbsp;≥&nbsp;1) is the <em>N</em>th capturing group
-of the pattern.
-
-The substrings are views on the string which you pass to
-Regex::matchGroups(): an instance remains valid as long as said
-string isn't modified.
-
-@code{.cpp}
-#include "cpp-common/bt2c/regex.hpp"
-@endcode
-*/
+/*
+ * Successful match of a regex, with the substrings which its capturing
+ * groups match.
+ *
+ * Get an instance with Regex::matchGroups().
+ *
+ * Group 0 is the whole match, while group N (N ≥ 1) is the Nth
+ * capturing group of the pattern.
+ *
+ * The substrings are views on the string which you pass to
+ * Regex::matchGroups(): an instance remains valid as long as said
+ * string isn't modified.
+ */
 class RegexMatch final
 {
     friend class Regex;
@@ -53,38 +45,25 @@ private:
     }
 
 public:
-    /*!
-    @brief
-        Number of groups, including group&nbsp;0 (whole match).
-
-    This is the number of capturing groups of the pattern
-    plus one, whether or not they participate in the match.
-
-    @returns
-        Number of groups.
-    */
+    /*
+     * Number of groups, including group 0 (whole match).
+     *
+     * This is the number of capturing groups of the pattern plus one,
+     * whether or not they participate in the match.
+     */
     std::size_t count() const noexcept
     {
         return _mGroups.size();
     }
 
-    /*!
-    @brief
-        Substring which the group at the index
-        \bt_p{index} matches.
-
-    @param[in] index
-        Index of the group to get (0 for the whole match).
-
-    @pre
-        \bt_p{index} is less than count().
-
-    @returns
-        Substring which the group at the index \bt_p{index}
-        matches (possibly empty), or \c std::nullopt if this group
-        doesn't participate in the match, for example an optional
-        group or a non-taken alternative.
-    */
+    /*
+     * Returns the substring which the group at the index `index` (0
+     * for the whole match) matches (possibly empty), or `std::nullopt`
+     * if this group doesn't participate in the match, for example an
+     * optional group or a non-taken alternative.
+     *
+     * `index` must be less than count().
+     */
     std::optional<std::string_view> operator[](const std::size_t index) const noexcept
     {
         BT_ASSERT_DBG(index < _mGroups.size());
@@ -95,42 +74,31 @@ private:
     std::vector<std::optional<std::string_view>> _mGroups;
 };
 
-/*!
-@brief
-    Regular expression.
-
-@ingroup common-cpp-bt2c
-
-This is a simple regex class of which an instance compiles a
-single pattern.
-
-The regex language is currently the one of
-<a href="https://docs.gtk.org/glib/struct.Regex.html"><code>GLib.Regex</code></a>
-which is similar to
-<a href="https://www.pcre.org/">PCRE</a>.
-
-Match a string with match(), or with matchGroups() to also get the
-substrings which the capturing groups of the pattern match.
-
-@code{.cpp}
-#include "cpp-common/bt2c/regex.hpp"
-@endcode
-*/
+/*
+ * Regular expression.
+ *
+ * This is a simple regex class of which an instance compiles a
+ * single pattern.
+ *
+ * The regex language is currently the one of `GLib.Regex` [1] which is
+ * similar to PCRE [2].
+ *
+ * Match a string with match(), or with matchGroups() to also get the
+ * substrings which the capturing groups of the pattern match.
+ *
+ * [1]: https://docs.gtk.org/glib/struct.Regex.html
+ * [2]: https://www.pcre.org/
+ */
 class Regex final
 {
 public:
-    /*!
-    @brief
-        Builds a regex object, compiling the pattern \bt_p{pattern}.
-
-    @param[in] pattern
-        %Regex pattern to compile.
-
-    @pre
-        \bt_p{pattern} is a valid
-        <a href="https://docs.gtk.org/glib/struct.Regex.html"><code>GLib.Regex</code></a>
-        regex.
-    */
+    /*
+     * Builds a regex object, compiling the pattern `pattern`.
+     *
+     * `pattern` must be a valid `GLib.Regex` [1] regex.
+     *
+     * [1]: https://docs.gtk.org/glib/struct.Regex.html
+     */
     explicit Regex(const char * const pattern) noexcept
     {
         GError *error = nullptr;
@@ -152,51 +120,36 @@ public:
         g_regex_unref(_mRegex);
     }
 
-    /*!
-    @brief
-        Returns whether or not this regex
-        matches \bt_p{str}.
-
-    See
-    <a href="https://docs.gtk.org/glib/method.Regex.match_full.html"><code>GLib.Regex.match_full</code></a>.
-
-    @param[in] str
-        String to match.
-
-    @retval false
-        This regex doesn't match \bt_p{str}.
-    @retval true
-        This regex matches \bt_p{str}.
-
-    @sa matchGroups()
-    */
+    /*
+     * Returns whether or not this regex matches `str`.
+     *
+     * See `GLib.Regex.match_full` [1].
+     *
+     * See also matchGroups().
+     *
+     * [1]: https://docs.gtk.org/glib/method.Regex.match_full.html
+     */
     bool match(const std::string_view str) const noexcept
     {
         return g_regex_match_full(_mRegex, _strData(str), str.size(), 0,
                                   static_cast<GRegexMatchFlags>(0), nullptr, nullptr);
     }
 
-    /*!
-    @brief
-        Returns the match of this regex on \bt_p{str}, if any,
-        with the substrings which its capturing groups match.
-
-    See
-    <a href="https://docs.gtk.org/glib/method.Regex.match_full.html"><code>GLib.Regex.match_full</code></a>
-    and
-    <a href="https://docs.gtk.org/glib/method.MatchInfo.fetch_pos.html"><code>GLib.MatchInfo.fetch_pos</code></a>.
-
-    @param[in] str
-        String to match.
-
-    @returns
-        Match of this regex on \bt_p{str}, or \c std::nullopt if this
-        regex doesn't match \bt_p{str}.
-
-        The returned match contains views on \bt_p{str}.
-
-    @sa match()
-    */
+    /*
+     * Returns the match of this regex on `str`, with the substrings
+     * which its capturing groups match, or `std::nullopt` if this regex
+     * doesn't match `str`.
+     *
+     * The returned match contains views on `str`.
+     *
+     * See `GLib.Regex.match_full` [1] and
+     * `GLib.MatchInfo.fetch_pos` [2].
+     *
+     * See also match().
+     *
+     * [1]: https://docs.gtk.org/glib/method.Regex.match_full.html
+     * [2]: https://docs.gtk.org/glib/method.MatchInfo.fetch_pos.html
+     */
     std::optional<RegexMatch> matchGroups(const std::string_view str) const
     {
         GMatchInfo *rawMatchInfo = nullptr;

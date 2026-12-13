@@ -7,26 +7,12 @@
 #ifndef BABELTRACE_COMPAT_COMPILER_H
 #define BABELTRACE_COMPAT_COMPILER_H
 
-/*!
-@file
-
-@brief
-    Compiler specifics (compatibility layer).
-
-@ingroup compat
-
-@code{.c}
-#include "compat/compiler.h"
-@endcode
-*/
-
 #include <stddef.h>	/* for offsetof */
 
-/*!
-@brief
-    Returns the pointer to the parent structure of type \bt_p{type}
-    from the pointer \bt_p{ptr} to its member named \bt_p{member}.
-*/
+/*
+ * Returns the pointer to the parent structure of type `type` from the
+ * pointer `ptr` to its member named `member`.
+ */
 #ifndef container_of
 #define container_of(ptr, type, member)					\
 	({								\

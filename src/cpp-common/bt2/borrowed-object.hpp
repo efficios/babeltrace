@@ -14,33 +14,24 @@
 
 namespace bt2 {
 
-/*!
-@brief
-    Wrapper of libbabeltrace2 borrowed object pointer.
-
-@ingroup common-cpp-bt2
-
-@code{.cpp}
-#include "cpp-common/bt2/borrowed-object.hpp"
-@endcode
-
-An instance of this class wraps a pointer to a libbabeltrace2 object
-of type \bt_p{LibObjT} \em without managing any reference counting.
-
-This is an abstract base class for any libbabeltrace2 object wrapper.
-
-The user of a wrapper, including methods of a derived class,
-can call libObjPtr() to access the raw libbabeltrace2 object pointer.
-
-You may only build a wrapper with a pointer which isn't
-<code>nullptr</code>.
-
-See OptionalBorrowedObject for an optional version.
-
-@tparam LibObjT
-    The direct libbabeltrace2 object type, for example
-    \c bt_stream_class or <code>const bt_value</code>.
-*/
+/*
+ * Wrapper of libbabeltrace2 borrowed object pointer.
+ *
+ * An instance of this class wraps a pointer to a libbabeltrace2 object
+ * of type `LibObjT` _without_ managing any reference counting.
+ *
+ * `LibObjT` is the direct libbabeltrace2 object type, for example
+ * `bt_stream_class` or `const bt_value`.
+ *
+ * This is an abstract base class for any libbabeltrace2 object wrapper.
+ *
+ * The user of a wrapper, including methods of a derived class, can call
+ * libObjPtr() to access the raw libbabeltrace2 object pointer.
+ *
+ * You may only build a wrapper with a pointer which isn't `nullptr`.
+ *
+ * See `OptionalBorrowedObject` for an optional version.
+ */
 template <typename LibObjT>
 class BorrowedObject
 {
@@ -49,8 +40,8 @@ class BorrowedObject
     /*
      * This makes it possible for a `BorrowedObject<const bt_something>`
      * instance to get assigned an instance of
-     * `BorrowedObject<bt_something>` ("copy" constructor and
-     * "assignment" operator).
+     * `BorrowedObject<bt_something>` (“copy” constructor and
+     * “assignment” operator).
      *
      * C++ forbids the other way around.
      */
@@ -81,51 +72,38 @@ private:
         std::is_const_v<LibObjT> || !std::is_const_v<OtherLibObjT>;
 
 public:
-    /// libbabeltrace2 object type.
+    /* libbabeltrace2 object type */
     using LibObj = LibObjT;
 
-    /// libbabeltrace2 raw object pointer type.
+    /* libbabeltrace2 raw object pointer type */
     using LibObjPtr = LibObjT *;
 
 protected:
-    /*!
-    @brief
-        Builds a borrowed object to wrap the libbabeltrace2 object
-        pointer \bt_p{libObjPtr}.
-
-    @param[in] libObjPtr
-        libbabeltrace2 object pointer to wrap.
-
-    @bt_pre_not_null{libObjPtr}
-    */
+    /*
+     * Builds a borrowed object to wrap the libbabeltrace2 object
+     * pointer `libObjPtr`.
+     *
+     * `libObjPtr` must not be `nullptr`.
+     */
     explicit BorrowedObject(const LibObjPtr libObjPtr) noexcept
         : _mLibObjPtr {libObjPtr}
     {
         BT_ASSERT_DBG(libObjPtr);
     }
 
-    /*!
-    @brief
-        Generic "copy" constructor.
-
-    This converting constructor accepts both an instance of
-    this class and an instance (\bt_p{other}) of
-    <code>BorrowedObject&lt;ConstLibObjT&gt;</code>, where
-    \c ConstLibObjT is the \c const version of
-    \bt_p{LibObjT}, if applicable.
-
-    This makes it possible for a
-    <code>BorrowedObject&lt;const bt_something&gt;</code>
-    instance to be built from an instance of
-    <code>BorrowedObject&lt;bt_something&gt;</code>.
-    C++ forbids the other way around.
-
-    @tparam OtherLibObjT
-        Type of the other libbabeltrace2 object.
-
-    @param[in] other
-        Other wrapper to copy.
-    */
+    /*
+     * Generic “copy” constructor.
+     *
+     * This converting constructor accepts both an
+     * instance of this class and an instance (`other`) of
+     * `BorrowedObject<ConstLibObjT>`, where `ConstLibObjT` is the
+     * `const` version of `LibObjT`, if applicable. `OtherLibObjT` is
+     * the type of the other libbabeltrace2 object.
+     *
+     * This makes it possible for a `BorrowedObject<const bt_something>`
+     * instance to be built from an instance of
+     * `BorrowedObject<bt_something>`. C++ forbids the other way around.
+     */
     template <typename OtherLibObjT>
     BorrowedObject(const BorrowedObject<OtherLibObjT>& other) noexcept
         : BorrowedObject {other._mLibObjPtr}
@@ -134,33 +112,23 @@ protected:
                       "Don't assign a non-const wrapper from a const wrapper.");
     }
 
-    /*!
-    @brief
-        Generic "assignment" operator.
-
-    This operator accepts both an instance of
-    this class and an instance (\bt_p{other}) of
-    <code>BorrowedObject&lt;ConstLibObjT&gt;</code>,
-    where \c ConstLibObjT is the \c const version of
-    \bt_p{LibObjT}, if applicable.
-
-    This makes it possible for a
-    <code>BorrowedObject&lt;const bt_something&gt;</code>
-    instance to get assigned an instance of
-    <code>BorrowedObject&lt;bt_something&gt;</code>.
-    C++ forbids the other way around,
-    therefore we use a static assertion to show a more relevant
-    context in the compiler error message.
-
-    @tparam OtherLibObjT
-        Type of the other libbabeltrace2 object.
-
-    @param[in] other
-        Other wrapper to copy.
-
-    @returns
-        This wrapper.
-    */
+    /*
+     * Generic “assignment” operator.
+     *
+     * This operator accepts both an instance of this class and
+     * an instance (`other`) of `BorrowedObject<ConstLibObjT>`,
+     * where `ConstLibObjT` is the `const` version of `LibObjT`,
+     * if applicable. `OtherLibObjT` is the type of the other
+     * libbabeltrace2 object.
+     *
+     * This makes it possible for a `BorrowedObject<const bt_something>`
+     * instance to get assigned an instance of
+     * `BorrowedObject<bt_something>`. C++ forbids the other way around,
+     * therefore we use a static assertion to show a more relevant
+     * context in the compiler error message.
+     *
+     * Returns this wrapper.
+     */
     template <typename OtherLibObjT>
     BorrowedObject operator=(const BorrowedObject<OtherLibObjT>& other) noexcept
     {
@@ -172,43 +140,27 @@ protected:
     }
 
 public:
-    /*!
-    @brief
-        Hash of this object, solely based on its raw
-        libbabeltrace2 pointer.
-
-    @returns
-        Hash of this object.
-    */
+    /*
+     * Returns the hash of this object, solely based on its raw
+     * libbabeltrace2 pointer.
+     */
     std::size_t hash() const noexcept
     {
         return std::hash<LibObjPtr> {}(_mLibObjPtr);
     }
 
-    /*!
-    @brief
-        Returns whether or not this object is the exact same as
-        \bt_p{other}, solely based on the
-        raw libbabeltrace2 pointers.
-
-    @param[in] other
-        Other wrapper to compare to.
-
-    @returns
-        \c true if this object is the exact same as \bt_p{other}.
-    */
+    /*
+     * Returns whether or not this object is the exact same as `other`,
+     * solely based on the raw libbabeltrace2 pointers.
+     */
     bool isSame(const BorrowedObject& other) const noexcept
     {
         return _mLibObjPtr == other._mLibObjPtr;
     }
 
-    /*!
-    @brief
-        Wrapped libbabeltrace2 object pointer.
-
-    @returns
-        Wrapped libbabeltrace2 object pointer.
-    */
+    /*
+     * Returns the wrapped libbabeltrace2 object pointer.
+     */
     LibObjPtr libObjPtr() const noexcept
     {
         return _mLibObjPtr;
@@ -218,26 +170,23 @@ private:
     LibObjPtr _mLibObjPtr;
 };
 
-/*!
-@brief
-    Returns the constant version of the wrapper \bt_p{obj}.
-
-For example, when \bt_p{obj} is a bt2::ClockClass, this function returns
-a bt2::ConstClockClass which wraps the same libbabeltrace2 object.
-
-@tparam ObjTmplT
-    Wrapper class template.
-@tparam LibObjT
-    libbabeltrace2 object type of \bt_p{obj}.
-@tparam RestT
-    Other template parameters of \bt_p{ObjTmplT}, if any.
-
-@param[in] obj
-    Wrapper of which to get the constant version.
-
-@returns
-    Constant version of \bt_p{obj}.
-*/
+/*
+ * Returns the constant version of the wrapper `obj`.
+ *
+ * For example, when `obj` is a `bt2::ClockClass`, this function returns
+ * a `bt2::ConstClockClass` which wraps the same libbabeltrace2 object.
+ *
+ * Template parameters:
+ *
+ * `ObjTmplT`:
+ *     Wrapper class template.
+ *
+ * `LibObjT`:
+ *     libbabeltrace2 object type of `obj`.
+ *
+ * `RestT`:
+ *     Other template parameters of `ObjTmplT`, if any.
+ */
 template <template <typename, typename...> class ObjTmplT, typename LibObjT, typename... RestT>
 ObjTmplT<const LibObjT, RestT...> asConst(const ObjTmplT<LibObjT, RestT...> obj) noexcept
 {

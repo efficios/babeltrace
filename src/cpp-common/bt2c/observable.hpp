@@ -18,45 +18,35 @@
 
 namespace bt2c {
 
-/*!
-@brief
-    <a href="https://en.wikipedia.org/wiki/Observer_pattern">Observer pattern</a>.
-
-@ingroup common-cpp-bt2c
-
-Instantiate an observable with, for example:
-
-@code{.cpp}
-bt2c::Observable<int, const std::string&> myObservable;
-@endcode
-
-The template arguments are the parameter type(s) of the data passed from
-the actor which notifies the observers to the observer callbacks.
-
-Attach an observer with attach():
-
-@code{.cpp}
-auto token = myObservable.attach([](const auto i, const auto& s) {
-    // Do something
-});
-@endcode
-
-attach() returns a token (Observable::Token instance) which identifies
-this specific observer within the observable. The destructor of the
-token detaches the observer from the observable.
-
-Notify all the observers with notify(), for example:
-
-@code{.cpp}
-myObservable.notify(23, "salut");
-@endcode
-
-You can move an observable, but not copy it.
-
-@code{.cpp}
-#include "cpp-common/bt2c/observable.hpp"
-@endcode
-*/
+/*
+ * Observer pattern [1].
+ *
+ * Instantiate an observable with, for example:
+ *
+ *     bt2c::Observable<int, const std::string&> myObservable;
+ *
+ * The template arguments are the parameter type(s) of the data
+ * passed from the actor which notifies the observers to the
+ * observer callbacks.
+ *
+ * Attach an observer with attach():
+ *
+ *     auto token = myObservable.attach([](const auto i, const auto& s) {
+ *         // Do something
+ *     });
+ *
+ * attach() returns a token (`Observable::Token` instance) which
+ * identifies this specific observer within the observable. The
+ * destructor of the token detaches the observer from the observable.
+ *
+ * Notify all the observers with notify(), for example:
+ *
+ *     myObservable.notify(23, "salut");
+ *
+ * You can move an observable, but not copy it.
+ *
+ * [1]: https://en.wikipedia.org/wiki/Observer_pattern
+ */
 template <typename... Args>
 class Observable
 {
@@ -68,17 +58,17 @@ private:
     using _ObserverFunc = std::function<void(Args...)>;
 
 public:
-    /*!
-    @brief
-        Observer token.
-
-    A token instance is a unique observer handle within a
-    given observable.
-
-    On destruction, the token detaches the observer from the observable.
-
-    You can move a token, but not copy it.
-    */
+    /*
+     * Observer token.
+     *
+     * A token instance is a unique observer handle within a
+     * given observable.
+     *
+     * On destruction, the token detaches the observer from
+     * the observable.
+     *
+     * You can move a token, but not copy it.
+     */
     class Token
     {
         friend class Observable;
@@ -123,10 +113,9 @@ public:
     };
 
 public:
-    /*!
-    @brief
-        Builds an observable.
-    */
+    /*
+     * Builds an observable.
+     */
     Observable() = default;
 
     Observable(const Observable&) = delete;
@@ -134,17 +123,10 @@ public:
     Observable& operator=(const Observable&) = delete;
     Observable& operator=(Observable&&) = default;
 
-    /*!
-    @brief
-        Attaches an observer with the callback \bt_p{func}
-        and returns a corresponding token.
-
-    @param[in] func
-        Observer callback.
-
-    @returns
-        Observer token.
-    */
+    /*
+     * Attaches an observer with the callback `func` and returns a
+     * corresponding token.
+     */
     Token attach(_ObserverFunc func)
     {
         const auto tokenId = _mNextTokenId;
@@ -155,18 +137,9 @@ public:
     }
 
     /*
-     * Notifies all the managed observers, passing `args` to their user
-     * callback.
+     * Notifies all the attached observers, passing `args` to their
+     * callback function.
      */
-
-    /*!
-    @brief
-        Notifies all the attached observers, passing \bt_p{args} to
-        their callback function.
-
-    @param[in] args
-        Arguments to pass to the observer callbacks.
-    */
     void notify(Args... args)
     {
         for (auto& observer : _mObservers) {
