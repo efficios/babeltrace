@@ -47,5 +47,5 @@ def get_greatest_operative_mip_version(
         native_bt.component_descriptor_set_put_ref(comp_descr_set_ptr)
 
 
-def get_maximal_mip_version():
+def get_maximal_mip_version() -> int:
     return native_bt.get_maximal_mip_version()
