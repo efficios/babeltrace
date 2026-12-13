@@ -69,6 +69,10 @@ class TestProps:
     def ctf_plugin(cls):
         return btu.plugin_by_name("ctf")
 
+    @btu.class_fixture
+    def utils_plugin(cls):
+        return btu.plugin_by_name("utils")
+
     def test_name(self, ctf_plugin):
         assert ctf_plugin.name == "ctf"
 
@@ -114,9 +118,8 @@ class TestProps:
         assert plugins["fs"].name == "fs"
         assert plugins["lttng-live"].name == "lttng-live"
 
-    def test_filter_comp_classes_len(self):
-        plugin = btu.plugin_by_name("utils")
-        assert len(plugin.filter_component_classes) == 2
+    def test_filter_comp_classes_len(self, utils_plugin):
+        assert len(utils_plugin.filter_component_classes) == 2
 
     def test_sink_comp_classes_len(self, ctf_plugin):
         assert len(ctf_plugin.sink_component_classes) == 1
