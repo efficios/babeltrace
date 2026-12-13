@@ -3,11 +3,14 @@
 # Copyright (C) 2019 EfficiOS Inc.
 #
 
+# pyright: strict, reportMissingTypeStubs=false, reportPrivateUsage=false
+
 import typing
 
 import bt2
 
 _RetT = typing.TypeVar("_RetT")
+_MsgT = typing.TypeVar("_MsgT", bound=bt2.MessageConst)
 
 
 # Run callable `func` in the context of the __init__() method of a component.
@@ -19,32 +22,33 @@ def run_in_component_init(
     mip_version: int, func: typing.Callable[[bt2.UserSinkComponent], _RetT]
 ) -> _RetT:
     class MySink(bt2.UserSinkComponent):
-        def __init__(self, config, params, obj):
-            nonlocal res_bound
-
-            res_bound = func(self)
+        def __init__(
+            self,
+            config: bt2.UserSinkComponentConfiguration,
+            params: bt2.ComponentParams,
+            obj: object,
+        ):
+            results.append(func(self))
 
         def _user_consume(self):
             pass
 
     g = bt2.Graph(mip_version)
-    res_bound = None
+    results: typing.List[_RetT] = []
     g.add_component(MySink, "comp")
 
-    # We deliberately use a different variable for returning the result
-    # than the variable bound to the MySink.__init__() context and then
-    # delete `res_bound .
+    # We deliberately pop the result out of `results` instead of only
+    # reading it.
     #
     # The MySink.__init__() context stays alive until the end of the
-    # program, so if `res_bound` were to still point to our result, it
+    # program, so if `results` were to still contain our result, it
     # would contribute an unexpected reference to the reference count of
     # the result, from the point of view of the user of this function.
     # It would then affect destruction tests, for example, which want to
     # test what happens when the reference count of a Python object
     # reaches zero.
-    res = res_bound
-    del res_bound
-    return res
+    assert len(results) == 1
+    return results.pop()
 
 
 # Creates and returns a fresh, default trace class with the MIP version
@@ -61,27 +65,39 @@ mip_versions = list(range(bt2.get_maximal_mip_version() + 1))
 
 
 # Create an empty trace class with default values.
-def def_tc():
+def def_tc() -> bt2.TraceClass:
     return create_tc(0)
 
 
-# Creates and returns a pair of list, the first containing non-const
-# messages and the other containing const messages.
+# Creates non-const and const messages of all the types, and returns a
+# dictionary which maps each message type to its message.
 def _get_all_msg_types():
     class MyIter(bt2.UserMessageIterator):
-        def __init__(self, config, self_output_port):
-            packet, event_class = self_output_port.user_data
+        def __init__(
+            self,
+            config: bt2.MessageIteratorConfiguration,
+            self_output_port: bt2.UserComponentOutputPort,
+        ):
+            packet, event_class = typing.cast(
+                typing.Tuple[bt2.Packet, bt2.EventClass], self_output_port.user_data
+            )
             self._msgs = self._gen_msgs(packet, event_class)
 
-        def _gen_msgs(self, packet, event_class):
+        def _gen_msgs(self, packet: bt2.Packet, event_class: bt2.EventClass):
             stream = packet.stream
             yield self._create_stream_beginning_message(stream)
             yield self._create_packet_beginning_message(packet)
 
             msg = self._create_event_message(event_class, packet, 789)
-            msg.event.payload_field["giraffe"] = 1
-            msg.event.specific_context_field["ant"] = -1
-            msg.event.common_context_field["cpu_id"] = 1
+            payload_field = msg.event.payload_field
+            specific_context_field = msg.event.specific_context_field
+            common_context_field = msg.event.common_context_field
+            assert payload_field is not None
+            assert specific_context_field is not None
+            assert common_context_field is not None
+            payload_field["giraffe"] = 1
+            specific_context_field["ant"] = -1
+            common_context_field["cpu_id"] = 1
             yield msg
 
             yield self._create_packet_end_message(packet)
@@ -93,7 +109,12 @@ def _get_all_msg_types():
             return msg
 
     class MySrc(bt2.UserSourceComponent, message_iterator_class=MyIter):
-        def __init__(self, config, params, obj):
+        def __init__(
+            self,
+            config: bt2.UserSourceComponentConfiguration,
+            params: bt2.ComponentParams,
+            obj: object,
+        ):
             tc = self._create_trace_class(
                 user_attributes={"a-trace-class-attribute": 1}
             )
@@ -119,7 +140,9 @@ def _get_all_msg_types():
             stream = trace.create_stream(sc, user_attributes={"a-stream-attribute": 1})
 
             pkt = stream.create_packet()
-            pkt.context_field["something"] = 154
+            pkt_context_field = pkt.context_field
+            assert pkt_context_field is not None
+            pkt_context_field["something"] = 154
 
             self._add_output_port(
                 "out",
@@ -140,47 +163,54 @@ def _get_all_msg_types():
                 ),
             )
 
-    non_const_msgs = []
+    non_const_msgs: typing.List[bt2.Message] = []
     graph = bt2.Graph()
     msg_iter = TestOutputPortMessageIterator(
         graph, graph.add_component(MySrc, "my_source").output_ports["out"]
     )
     const_msgs = list(msg_iter)
 
-    # Return dicts keyed by message type for easy lookup
-    return {type(m): m for m in non_const_msgs}, {type(m): m for m in const_msgs}
+    return {type(m): m for m in non_const_msgs + const_msgs}
 
 
-def stream_beginning_msg():
-    return _get_all_msg_types()[0][bt2.StreamBeginningMessage]
+# Returns the message of type `msg_type` which _get_all_msg_types()
+# creates.
+def _msg_of_type(msg_type: typing.Type[_MsgT]) -> _MsgT:
+    msg = _get_all_msg_types()[msg_type]
+    assert isinstance(msg, msg_type)
+    return msg
 
 
-def const_stream_beginning_msg():
-    return _get_all_msg_types()[1][bt2.StreamBeginningMessageConst]
+def stream_beginning_msg() -> bt2.StreamBeginningMessage:
+    return _msg_of_type(bt2.StreamBeginningMessage)
 
 
-def stream_end_msg():
-    return _get_all_msg_types()[0][bt2.StreamEndMessage]
+def const_stream_beginning_msg() -> bt2.StreamBeginningMessageConst:
+    return _msg_of_type(bt2.StreamBeginningMessageConst)
 
 
-def pkt_beginning_msg():
-    return _get_all_msg_types()[0][bt2.PacketBeginningMessage]
+def stream_end_msg() -> bt2.StreamEndMessage:
+    return _msg_of_type(bt2.StreamEndMessage)
 
 
-def const_pkt_beginning_msg():
-    return _get_all_msg_types()[1][bt2.PacketBeginningMessageConst]
+def pkt_beginning_msg() -> bt2.PacketBeginningMessage:
+    return _msg_of_type(bt2.PacketBeginningMessage)
 
 
-def pkt_end_msg():
-    return _get_all_msg_types()[0][bt2.PacketEndMessage]
+def const_pkt_beginning_msg() -> bt2.PacketBeginningMessageConst:
+    return _msg_of_type(bt2.PacketBeginningMessageConst)
 
 
-def ev_msg():
-    return _get_all_msg_types()[0][bt2.EventMessage]
+def pkt_end_msg() -> bt2.PacketEndMessage:
+    return _msg_of_type(bt2.PacketEndMessage)
 
 
-def const_ev_msg():
-    return _get_all_msg_types()[1][bt2.EventMessageConst]
+def ev_msg() -> bt2.EventMessage:
+    return _msg_of_type(bt2.EventMessage)
+
+
+def const_ev_msg() -> bt2.EventMessageConst:
+    return _msg_of_type(bt2.EventMessageConst)
 
 
 # Proxy sink component class.
@@ -192,7 +222,12 @@ def const_ev_msg():
 # port, it puts the returned message in the initialization list as the
 # first item.
 class _TestProxySink(bt2.UserSinkComponent):
-    def __init__(self, config, params, msg_list):
+    def __init__(
+        self,
+        config: bt2.UserSinkComponentConfiguration,
+        params: bt2.ComponentParams,
+        msg_list: typing.List[typing.Optional[bt2.MessageConst]],
+    ):
         assert msg_list is not None
         self._msg_list = msg_list
         self._add_input_port("in")
@@ -216,9 +251,9 @@ class _TestProxySink(bt2.UserSinkComponent):
 #
 # This message iterator cannot seek.
 class TestOutputPortMessageIterator(typing.Iterator[bt2.MessageConst]):
-    def __init__(self, graph, output_port):
+    def __init__(self, graph: bt2.Graph, output_port: bt2.OutputPortConst):
         self._graph = graph
-        self._msg_list = [None]
+        self._msg_list: typing.List[typing.Optional[bt2.MessageConst]] = [None]
 
         graph.connect_ports(
             output_port,
@@ -229,10 +264,10 @@ class TestOutputPortMessageIterator(typing.Iterator[bt2.MessageConst]):
 
     # Needed for compatibility with Python 3.5 in which the typing.Iterator
     # protocol is not implemented in the standard library.
-    def __iter__(self):
+    def __iter__(self) -> "TestOutputPortMessageIterator":
         return self
 
-    def __next__(self):
+    def __next__(self) -> bt2.MessageConst:
         assert self._msg_list[0] is None
         self._graph.run_once()
         msg = self._msg_list[0]
@@ -245,9 +280,298 @@ class TestOutputPortMessageIterator(typing.Iterator[bt2.MessageConst]):
 #
 # The field is part of a dummy stream, itself part of a dummy trace
 # created from the trace class `tc`.
-def create_const_field(tc, fc, field_value_setter_func):
+#
+# The overloads give the specific const field type from the type of
+# `fc`.
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.BoolFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.BoolField], None],
+) -> bt2.BoolFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.BitArrayFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.BitArrayField], None],
+) -> bt2.BitArrayFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.UnsignedEnumerationFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.UnsignedEnumerationField], None],
+) -> bt2.UnsignedEnumerationFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.SignedEnumerationFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.SignedEnumerationField], None],
+) -> bt2.SignedEnumerationFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.EnumerationFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.EnumerationField], None],
+) -> bt2.EnumerationFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.UnsignedIntegerFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.UnsignedIntegerField], None],
+) -> bt2.UnsignedIntegerFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.SignedIntegerFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.SignedIntegerField], None],
+) -> bt2.SignedIntegerFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.IntegerFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.IntegerField], None],
+) -> bt2.IntegerFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.SinglePrecisionRealFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.SinglePrecisionRealField], None],
+) -> bt2.SinglePrecisionRealFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.DoublePrecisionRealFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.DoublePrecisionRealField], None],
+) -> bt2.DoublePrecisionRealFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.RealFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.RealField], None],
+) -> bt2.RealFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.StringFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.StringField], None],
+) -> bt2.StringFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.StructureFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.StructureField], None],
+) -> bt2.StructureFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.OptionFieldClassWithBoolSelectorField,
+    field_value_setter_func: typing.Callable[
+        [bt2.OptionFieldWithBoolSelectorField], None
+    ],
+) -> bt2.OptionFieldWithBoolSelectorFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.OptionFieldClassWithUnsignedIntegerSelectorField,
+    field_value_setter_func: typing.Callable[
+        [bt2.OptionFieldWithUnsignedIntegerSelectorField], None
+    ],
+) -> bt2.OptionFieldWithUnsignedIntegerSelectorFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.OptionFieldClassWithSignedIntegerSelectorField,
+    field_value_setter_func: typing.Callable[
+        [bt2.OptionFieldWithSignedIntegerSelectorField], None
+    ],
+) -> bt2.OptionFieldWithSignedIntegerSelectorFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.OptionFieldClassWithIntegerSelectorField,
+    field_value_setter_func: typing.Callable[[bt2.OptionField], None],
+) -> bt2.OptionFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.OptionFieldClassWithSelectorField,
+    field_value_setter_func: typing.Callable[[bt2.OptionField], None],
+) -> bt2.OptionFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.OptionFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.OptionField], None],
+) -> bt2.OptionFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.VariantFieldClassWithoutSelectorField,
+    field_value_setter_func: typing.Callable[[bt2.VariantField], None],
+) -> bt2.VariantFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.VariantFieldClassWithUnsignedIntegerSelectorField,
+    field_value_setter_func: typing.Callable[
+        [bt2.VariantFieldWithUnsignedIntegerSelectorField], None
+    ],
+) -> bt2.VariantFieldWithUnsignedIntegerSelectorFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.VariantFieldClassWithSignedIntegerSelectorField,
+    field_value_setter_func: typing.Callable[
+        [bt2.VariantFieldWithSignedIntegerSelectorField], None
+    ],
+) -> bt2.VariantFieldWithSignedIntegerSelectorFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.VariantFieldClassWithIntegerSelectorField,
+    field_value_setter_func: typing.Callable[[bt2.VariantField], None],
+) -> bt2.VariantFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.VariantFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.VariantField], None],
+) -> bt2.VariantFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.StaticArrayFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.StaticArrayField], None],
+) -> bt2.StaticArrayFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.DynamicArrayFieldClassWithLengthField,
+    field_value_setter_func: typing.Callable[
+        [bt2.DynamicArrayFieldWithLengthField], None
+    ],
+) -> bt2.DynamicArrayFieldWithLengthFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.DynamicArrayFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.DynamicArrayField], None],
+) -> bt2.DynamicArrayFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.ArrayFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.ArrayField], None],
+) -> bt2.ArrayFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.StaticBlobFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.StaticBlobField], None],
+) -> bt2.StaticBlobFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.DynamicBlobFieldClassWithLengthField,
+    field_value_setter_func: typing.Callable[
+        [bt2.DynamicBlobFieldWithLengthField], None
+    ],
+) -> bt2.DynamicBlobFieldWithLengthFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.DynamicBlobFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.DynamicBlobField], None],
+) -> bt2.DynamicBlobFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.BlobFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.BlobField], None],
+) -> bt2.BlobFieldConst: ...
+
+
+@typing.overload
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.FieldClass,
+    field_value_setter_func: typing.Callable[[bt2.Field], None],
+) -> bt2.FieldConst: ...
+
+
+def create_const_field(
+    tc: bt2.TraceClass,
+    fc: bt2.FieldClass,
+    field_value_setter_func: typing.Callable[[typing.Any], None],
+) -> bt2.FieldConst:
     class MyIter(bt2.UserMessageIterator):
-        def __init__(self, config, self_port_output):
+        def __init__(
+            self,
+            config: bt2.MessageIteratorConfiguration,
+            self_port_output: bt2.UserComponentOutputPort,
+        ):
             stream = tc().create_stream(
                 tc.create_stream_class(
                     packet_context_field_class=tc.create_structure_field_class(
@@ -258,11 +582,13 @@ def create_const_field(tc, fc, field_value_setter_func):
             )
 
             pkt = stream.create_packet()
-            field_value_setter_func(pkt.context_field[field_name])
+            pkt_context_field = pkt.context_field
+            assert pkt_context_field is not None
+            field_value_setter_func(pkt_context_field[field_name])
 
             self._msgs = self._gen_msgs(stream, pkt)
 
-        def _gen_msgs(self, stream, pkt):
+        def _gen_msgs(self, stream: bt2.Stream, pkt: bt2.Packet):
             yield self._create_stream_beginning_message(stream)
             yield self._create_packet_beginning_message(pkt)
 
@@ -270,7 +596,12 @@ def create_const_field(tc, fc, field_value_setter_func):
             return next(self._msgs)
 
     class MySrc(bt2.UserSourceComponent, message_iterator_class=MyIter):
-        def __init__(self, config, params, obj):
+        def __init__(
+            self,
+            config: bt2.UserSourceComponentConfiguration,
+            params: bt2.ComponentParams,
+            obj: object,
+        ):
             self._add_output_port("out", params)
 
     field_name = "const field"
@@ -282,7 +613,10 @@ def create_const_field(tc, fc, field_value_setter_func):
     # Ignore first message (stream beginning)
     _ = next(msg_iter)
     pkt_beginning_msg = next(msg_iter)
-    return pkt_beginning_msg.packet.context_field[field_name]
+    assert isinstance(pkt_beginning_msg, bt2.PacketBeginningMessageConst)
+    pkt_context_field = pkt_beginning_msg.packet.context_field
+    assert pkt_context_field is not None
+    return pkt_context_field[field_name]
 
 
 # Creates and returns a const field class from the field class `fc`.
@@ -298,9 +632,298 @@ def create_const_field(tc, fc, field_value_setter_func):
 # `field_value_setter_func` is a callable that receives the created
 # field and sets its value. This is necessary because the field must
 # have a value before being part of a message.
-def create_const_fc(tc, fc, field_value_setter_func):
+#
+# The overloads give the specific const field class type from the type
+# of `fc`.
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.BoolFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.BoolField], None],
+) -> bt2.BoolFieldClassConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.BitArrayFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.BitArrayField], None],
+) -> bt2.BitArrayFieldClassConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.UnsignedEnumerationFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.UnsignedEnumerationField], None],
+) -> bt2.UnsignedEnumerationFieldClassConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.SignedEnumerationFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.SignedEnumerationField], None],
+) -> bt2.SignedEnumerationFieldClassConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.EnumerationFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.EnumerationField], None],
+) -> bt2.EnumerationFieldClassConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.UnsignedIntegerFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.UnsignedIntegerField], None],
+) -> bt2.UnsignedIntegerFieldClassConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.SignedIntegerFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.SignedIntegerField], None],
+) -> bt2.SignedIntegerFieldClassConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.IntegerFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.IntegerField], None],
+) -> bt2.IntegerFieldClassConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.SinglePrecisionRealFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.SinglePrecisionRealField], None],
+) -> bt2.SinglePrecisionRealFieldClassConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.DoublePrecisionRealFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.DoublePrecisionRealField], None],
+) -> bt2.DoublePrecisionRealFieldClassConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.RealFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.RealField], None],
+) -> bt2.RealFieldClassConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.StringFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.StringField], None],
+) -> bt2.StringFieldClassConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.StructureFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.StructureField], None],
+) -> bt2.StructureFieldClassConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.OptionFieldClassWithBoolSelectorField,
+    field_value_setter_func: typing.Callable[
+        [bt2.OptionFieldWithBoolSelectorField], None
+    ],
+) -> bt2.OptionFieldClassWithBoolSelectorFieldConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.OptionFieldClassWithUnsignedIntegerSelectorField,
+    field_value_setter_func: typing.Callable[
+        [bt2.OptionFieldWithUnsignedIntegerSelectorField], None
+    ],
+) -> bt2.OptionFieldClassWithUnsignedIntegerSelectorFieldConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.OptionFieldClassWithSignedIntegerSelectorField,
+    field_value_setter_func: typing.Callable[
+        [bt2.OptionFieldWithSignedIntegerSelectorField], None
+    ],
+) -> bt2.OptionFieldClassWithSignedIntegerSelectorFieldConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.OptionFieldClassWithIntegerSelectorField,
+    field_value_setter_func: typing.Callable[[bt2.OptionField], None],
+) -> bt2.OptionFieldClassWithIntegerSelectorFieldConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.OptionFieldClassWithSelectorField,
+    field_value_setter_func: typing.Callable[[bt2.OptionField], None],
+) -> bt2.OptionFieldClassWithSelectorFieldConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.OptionFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.OptionField], None],
+) -> bt2.OptionFieldClassConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.VariantFieldClassWithoutSelectorField,
+    field_value_setter_func: typing.Callable[[bt2.VariantField], None],
+) -> bt2.VariantFieldClassWithoutSelectorFieldConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.VariantFieldClassWithUnsignedIntegerSelectorField,
+    field_value_setter_func: typing.Callable[
+        [bt2.VariantFieldWithUnsignedIntegerSelectorField], None
+    ],
+) -> bt2.VariantFieldClassWithUnsignedIntegerSelectorFieldConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.VariantFieldClassWithSignedIntegerSelectorField,
+    field_value_setter_func: typing.Callable[
+        [bt2.VariantFieldWithSignedIntegerSelectorField], None
+    ],
+) -> bt2.VariantFieldClassWithSignedIntegerSelectorFieldConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.VariantFieldClassWithIntegerSelectorField,
+    field_value_setter_func: typing.Callable[[bt2.VariantField], None],
+) -> bt2.VariantFieldClassWithIntegerSelectorFieldConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.VariantFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.VariantField], None],
+) -> bt2.VariantFieldClassConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.StaticArrayFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.StaticArrayField], None],
+) -> bt2.StaticArrayFieldClassConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.DynamicArrayFieldClassWithLengthField,
+    field_value_setter_func: typing.Callable[
+        [bt2.DynamicArrayFieldWithLengthField], None
+    ],
+) -> bt2.DynamicArrayFieldClassWithLengthFieldConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.DynamicArrayFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.DynamicArrayField], None],
+) -> bt2.DynamicArrayFieldClassConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.ArrayFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.ArrayField], None],
+) -> bt2.ArrayFieldClassConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.StaticBlobFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.StaticBlobField], None],
+) -> bt2.StaticBlobFieldClassConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.DynamicBlobFieldClassWithLengthField,
+    field_value_setter_func: typing.Callable[
+        [bt2.DynamicBlobFieldWithLengthField], None
+    ],
+) -> bt2.DynamicBlobFieldClassWithLengthFieldConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.DynamicBlobFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.DynamicBlobField], None],
+) -> bt2.DynamicBlobFieldClassConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.BlobFieldClass,
+    field_value_setter_func: typing.Callable[[bt2.BlobField], None],
+) -> bt2.BlobFieldClassConst: ...
+
+
+@typing.overload
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.FieldClass,
+    field_value_setter_func: typing.Callable[[bt2.Field], None],
+) -> bt2.FieldClassConst: ...
+
+
+def create_const_fc(
+    tc: bt2.TraceClass,
+    fc: bt2.FieldClass,
+    field_value_setter_func: typing.Callable[[typing.Any], None],
+) -> bt2.FieldClassConst:
     class MyIter(bt2.UserMessageIterator):
-        def __init__(self, config, self_port_output):
+        def __init__(
+            self,
+            config: bt2.MessageIteratorConfiguration,
+            self_port_output: bt2.UserComponentOutputPort,
+        ):
             stream = tc().create_stream(
                 tc.create_stream_class(
                     packet_context_field_class=tc.create_structure_field_class(
@@ -311,11 +934,13 @@ def create_const_fc(tc, fc, field_value_setter_func):
             )
 
             pkt = stream.create_packet()
-            field_value_setter_func(pkt.context_field[field_name])
+            pkt_context_field = pkt.context_field
+            assert pkt_context_field is not None
+            field_value_setter_func(pkt_context_field[field_name])
 
             self._msgs = self._gen_msgs(stream, pkt)
 
-        def _gen_msgs(self, stream, pkt):
+        def _gen_msgs(self, stream: bt2.Stream, pkt: bt2.Packet):
             yield self._create_stream_beginning_message(stream)
             yield self._create_packet_beginning_message(pkt)
 
@@ -323,7 +948,12 @@ def create_const_fc(tc, fc, field_value_setter_func):
             return next(self._msgs)
 
     class MySrc(bt2.UserSourceComponent, message_iterator_class=MyIter):
-        def __init__(self, config, params, obj):
+        def __init__(
+            self,
+            config: bt2.UserSourceComponentConfiguration,
+            params: bt2.ComponentParams,
+            obj: object,
+        ):
             self._add_output_port("out", params)
 
     field_name = "const field"
@@ -335,7 +965,10 @@ def create_const_fc(tc, fc, field_value_setter_func):
     # Ignore first message (stream beginning)
     _ = next(msg_iter)
     pkt_beginning_msg = next(msg_iter)
-    return pkt_beginning_msg.packet.context_field[field_name].cls
+    assert isinstance(pkt_beginning_msg, bt2.PacketBeginningMessageConst)
+    pkt_context_field = pkt_beginning_msg.packet.context_field
+    assert pkt_context_field is not None
+    return pkt_context_field[field_name].cls
 
 
 # Runs `msg_iter_next_func` in
@@ -352,27 +985,46 @@ def create_const_fc(tc, fc, field_value_setter_func):
 # iterator and the created stream.
 #
 # This function returns the value returned by `msg_iter_next_func`.
-def run_in_message_iterator_next(create_stream_class_func, msg_iter_next_func):
+def run_in_message_iterator_next(
+    create_stream_class_func: typing.Callable[
+        [bt2.TraceClass, bt2.ClockClass], bt2.StreamClass
+    ],
+    msg_iter_next_func: typing.Callable[[bt2.UserMessageIterator, bt2.Stream], _RetT],
+) -> _RetT:
     class MyIter(bt2.UserMessageIterator):
-        def __init__(self, config, port):
-            tc, sc = port.user_data
+        def __init__(
+            self,
+            config: bt2.MessageIteratorConfiguration,
+            port: bt2.UserComponentOutputPort,
+        ):
+            tc, sc = typing.cast(
+                typing.Tuple[bt2.TraceClass, bt2.StreamClass], port.user_data
+            )
             self._stream = tc().create_stream(sc)
 
         def __next__(self):
-            nonlocal res_bound
-
-            res_bound = msg_iter_next_func(self, self._stream)
+            results.append(msg_iter_next_func(self, self._stream))
             raise bt2.Stop
 
     class MySrc(bt2.UserSourceComponent, message_iterator_class=MyIter):
-        def __init__(self, config, params, obj):
+        def __init__(
+            self,
+            config: bt2.UserSourceComponentConfiguration,
+            params: bt2.ComponentParams,
+            obj: object,
+        ):
             tc = self._create_trace_class()
             self._add_output_port(
                 "out", (tc, create_stream_class_func(tc, self._create_clock_class()))
             )
 
     class MySink(bt2.UserSinkComponent):
-        def __init__(self, config, params, obj):
+        def __init__(
+            self,
+            config: bt2.UserSinkComponentConfiguration,
+            params: bt2.ComponentParams,
+            obj: object,
+        ):
             self._input_port = self._add_input_port("in")
 
         def _user_graph_is_configured(self):
@@ -382,16 +1034,14 @@ def run_in_message_iterator_next(create_stream_class_func, msg_iter_next_func):
             next(self._input_iter)
 
     graph = bt2.Graph()
-    res_bound = None
+    results: typing.List[_RetT] = []
     graph.connect_ports(
         graph.add_component(MySrc, "ze source").output_ports["out"],
         graph.add_component(MySink, "ze sink").input_ports["in"],
     )
     graph.run()
 
-    # We deliberately use a different variable for returning the result
-    # than the variable bound to the MyIter.__next__() context. See the
-    # big comment about that in run_in_component_init().
-    res = res_bound
-    del res_bound
-    return res
+    # We deliberately pop the result out of `results`. See the big
+    # comment about that in run_in_component_init().
+    assert len(results) == 1
+    return results.pop()
