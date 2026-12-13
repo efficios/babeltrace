@@ -40,7 +40,7 @@ class PacketConst(bt2_object._SharedObject):
         )
 
     @property
-    def context_field(self) -> typing.Optional[bt2_field.StructureFieldConst]:
+    def _context_field(self):
         field_ptr = self._borrow_context_field_ptr(self._ptr)
 
         if field_ptr is None:
@@ -49,6 +49,10 @@ class PacketConst(bt2_object._SharedObject):
         return self._create_field_from_ptr(
             field_ptr, self._ptr, self._get_ref, self._put_ref
         )
+
+    @property
+    def context_field(self) -> typing.Optional[bt2_field.StructureFieldConst]:
+        return self._context_field
 
 
 class Packet(PacketConst):
@@ -60,3 +64,7 @@ class Packet(PacketConst):
         return _bt2_stream().Stream._create_from_ptr_and_get_ref(
             native_bt.packet_borrow_stream(self._ptr)
         )
+
+    @property
+    def context_field(self) -> typing.Optional[bt2_field.StructureField]:
+        return self._context_field
