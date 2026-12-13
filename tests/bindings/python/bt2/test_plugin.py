@@ -4,6 +4,7 @@
 import pathlib
 
 import bt2
+import utils
 import pytest
 import bt_tests_utils as btu
 
@@ -106,6 +107,15 @@ class TestProps:
     def test_src_comp_classes_getitem_invalid(self, ctf_plugin):
         with pytest.raises(KeyError):
             ctf_plugin.source_component_classes["lol"]
+
+    def test_src_comp_classes_get(self, ctf_plugin):
+        utils.check_mapping_get(ctf_plugin.source_component_classes, "fs", "lol")
+
+    def test_filter_comp_classes_get(self, utils_plugin):
+        utils.check_mapping_get(utils_plugin.filter_component_classes, "muxer", "lol")
+
+    def test_sink_comp_classes_get(self, ctf_plugin):
+        utils.check_mapping_get(ctf_plugin.sink_component_classes, "fs", "lol")
 
     def test_src_comp_classes_iter(self, ctf_plugin):
         plugins = {}

@@ -316,6 +316,24 @@ def test_const_getitem_no_pkt():
         d.msg.event["yes"]
 
 
+def test_const_get():
+    ev = _const_ev_msg(
+        pkt_fc_cfg=_pkt_fc_cfg,
+        ec_fc_cfg=_ec_fc_cfg,
+        with_common_ctx=True,
+        with_spec_ctx=True,
+        with_payload=True,
+        with_pkt=True,
+    ).msg.event
+    utils.check_mapping_get(ev, "giraffe", "yes")
+    utils.check_mapping_get(ev, "something", "yes")
+
+
+def test_get(ev_msg):
+    utils.check_mapping_get(ev_msg.event, "giraffe", "yes")
+    utils.check_mapping_get(ev_msg.event, "something", "yes")
+
+
 def test_getitem(ev_msg):
     ev = ev_msg.event
     assert ev["giraffe"] == 1

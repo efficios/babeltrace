@@ -182,6 +182,17 @@ def test_env_get_non_existent(def_tc):
         trace.environment["lel"]
 
 
+def test_env_get_method(def_tc):
+    trace = def_tc(environment={"hello": "you", "foo": -5})
+    utils.check_mapping_get(trace.environment, "foo", "lel")
+
+
+def test_const_env_get_method(const_stream_beginning_msg):
+    utils.check_mapping_get(
+        const_stream_beginning_msg.stream.trace.environment, "patate", "lel"
+    )
+
+
 def test_len(def_tc):
     trace = def_tc()
     sc = def_tc.create_stream_class()
@@ -218,6 +229,14 @@ def test_const_getitem(const_stream_beginning_msg):
 def test_getitem_invalid_key(trace_with_some_streams):
     with pytest.raises(KeyError):
         trace_with_some_streams[18]
+
+
+def test_get(trace_with_some_streams):
+    utils.check_mapping_get(trace_with_some_streams, 12, 18)
+
+
+def test_const_get(const_stream_beginning_msg):
+    utils.check_mapping_get(const_stream_beginning_msg.stream.trace, 0, 18)
 
 
 def test_destruction_listener(mip_version):

@@ -154,6 +154,15 @@ def test_getitem_wrong_key(tc_with_some_scs):
         tc[4]
 
 
+def test_get(tc_with_some_scs):
+    tc, _, _, _ = tc_with_some_scs
+    utils.check_mapping_get(tc, 2018, 4)
+
+
+def test_const_get(const_stream_beginning_msg):
+    utils.check_mapping_get(const_stream_beginning_msg.stream.trace.cls, 0, 4)
+
+
 def test_len(def_tc):
     assert len(def_tc) == 0
     def_tc.create_stream_class()

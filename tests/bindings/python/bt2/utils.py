@@ -13,6 +13,7 @@ import pytest
 
 _RetT = typing.TypeVar("_RetT")
 _MsgT = typing.TypeVar("_MsgT", bound=bt2.MessageConst)
+_KeyT = typing.TypeVar("_KeyT")
 
 
 # Run callable `func` in the context of the __init__() method of a component.
@@ -1190,3 +1191,30 @@ def raises_mip_unsupported(
         ValueError,
         match=re.escape(f"{what} is not supported with MIP {obj.graph_mip_version}"),
     )
+
+
+# Checks the get() method of the mapping `mapping`, which must contain
+# the key `key`, but not the key `missing_key`.
+#
+# Checks that get() returns a value of the same type as
+# `mapping[key]` for `key`, and the default value for `missing_key`,
+# whether the default value is omitted, passed positionally, or passed
+# as the `default` keyword argument.
+def check_mapping_get(
+    mapping: typing.Mapping[_KeyT, object],
+    key: _KeyT,
+    missing_key: _KeyT,
+):
+    default = object()
+    expected_type = type(mapping[key])
+
+    # `typing.Mapping.get()` doesn't accept `default` as a keyword
+    # argument, but the mapping objects of the `bt2` package do.
+    get_kw: typing.Callable[..., object] = mapping.get
+
+    assert type(mapping.get(key)) is expected_type
+    assert type(mapping.get(key, default)) is expected_type
+    assert type(get_kw(key, default=default)) is expected_type
+    assert mapping.get(missing_key) is None
+    assert mapping.get(missing_key, default) is default
+    assert get_kw(missing_key, default=default) is default

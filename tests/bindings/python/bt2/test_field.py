@@ -1391,6 +1391,12 @@ class TestStruct:
         assert type(const_field["F"]) is bt2.StructureFieldConst
         assert const_field["F"] == {"F_1": 52}
 
+    def test_get(self, field):
+        utils.check_mapping_get(field, "A", "Z")
+
+    def test_const_get(self, const_field):
+        utils.check_mapping_get(const_field, "A", "Z")
+
     def test_member_at_index_out_of_bounds_after(self, field, raw_val):
         with pytest.raises(IndexError):
             field.member_at_index(len(raw_val))

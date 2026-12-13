@@ -9,6 +9,7 @@ import collections
 from functools import partial
 
 import bt2
+import utils
 import pytest
 import bt_tests_utils as btu
 
@@ -1118,3 +1119,9 @@ class TestMap(_TestCopy):
     def test_getitem_wrong_key(self, val):
         with pytest.raises(KeyError, match="'kilojoule'"):
             val["kilojoule"]
+
+    def test_get(self, val):
+        utils.check_mapping_get(val, "pos-float", "kilojoule")
+
+    def test_const_get(self, const_val):
+        utils.check_mapping_get(const_val, "pos-float", "kilojoule")

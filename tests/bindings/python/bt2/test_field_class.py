@@ -121,6 +121,16 @@ class TestBitArrayFlags:
         with pytest.raises(KeyError, match="'c'"):
             flags_fc["c"]
 
+    def test_flags_get(self, flags_fc):
+        utils.check_mapping_get(flags_fc, "a", "c")
+
+    def test_const_flags_get(self, def_tc, flags_fc):
+        def value_setter(field):
+            field.value_as_integer = 0
+
+        const_fc = utils.create_const_fc(def_tc, flags_fc, value_setter)
+        utils.check_mapping_get(const_fc, "a", "c")
+
     def test_add_flag(self, flags_fc):
         flags_fc.add_flag("c", bt2.UnsignedIntegerRangeSet([(16, 16)]))
         assert list(flags_fc) == ["a", "b", "c"]
@@ -394,6 +404,18 @@ class _TestEnum(_TestInt):
         with pytest.raises(KeyError):
             fc["doesnotexist"]
 
+    def test_get(self, fc, ranges_1):
+        fc.add_mapping("a", ranges_1)
+        utils.check_mapping_get(fc, "a", "doesnotexist")
+
+    def test_const_get(self, def_tc, fc, ranges_1):
+        def value_setter(field):
+            field.value = 0
+
+        fc.add_mapping("a", ranges_1)
+        const_fc = utils.create_const_fc(def_tc, fc, value_setter)
+        utils.check_mapping_get(const_fc, "a", "doesnotexist")
+
     def test_iter(self, fc, ranges_1, ranges_2, ranges_3):
         fc.add_mapping("a", ranges_1)
         fc.add_mapping("b", ranges_2)
@@ -636,6 +658,18 @@ class TestStruct(_TestBase):
     def test_getitem_invalid_key(self, fc):
         with pytest.raises(KeyError):
             fc["no way"]
+
+    def test_get(self, def_tc, fc):
+        fc.append_member("a", def_tc.create_string_field_class())
+        utils.check_mapping_get(fc, "a", "no way")
+
+    def test_const_get(self, def_tc, fc):
+        def value_setter(field):
+            field["a"] = "salut"
+
+        fc.append_member("a", def_tc.create_string_field_class())
+        const_fc = utils.create_const_fc(def_tc, fc, value_setter)
+        utils.check_mapping_get(const_fc, "a", "no way")
 
     def test_contains(self, def_tc, fc):
         assert "a" not in fc
@@ -1487,6 +1521,19 @@ class _TestVar(_TestBase):
         append_opt(fc, "b", def_tc.create_string_field_class(), 1)
         append_opt(fc, "c", def_tc.create_string_field_class(), 2)
         assert len(fc) == 3
+
+    def test_get(self, def_tc, fc, append_opt):
+        append_opt(fc, "a", def_tc.create_string_field_class())
+        utils.check_mapping_get(
+            fc, _var_opt_key(fc, "a", 0), _var_opt_key(fc, "no way", 1)
+        )
+
+    def test_const_get(self, const_fc):
+        utils.check_mapping_get(
+            const_fc,
+            _var_opt_key(const_fc, const_fc.option_at_index(0).name, 0),
+            _var_opt_key(const_fc, "no way", 1),
+        )
 
     def test_getitem(self, def_tc, fc, append_opt):
         b_fc = def_tc.create_string_field_class()

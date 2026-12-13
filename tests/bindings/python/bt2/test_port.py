@@ -2,6 +2,7 @@
 # Copyright (C) 2019-2026 EfficiOS Inc.
 
 import bt2
+import utils
 import pytest
 
 
@@ -214,6 +215,54 @@ class TestUser:
                 assert port1.addr == comp_self._input_ports["clear"].addr
                 assert port2.addr == comp_self._input_ports["print"].addr
                 assert port3.addr == comp_self._input_ports["insert"].addr
+
+            def _user_consume(self):
+                pass
+
+        called = False
+        _create_comp(_MySink)
+        assert called
+
+    def test_src_output_ports_get(self):
+        class _MySrc(
+            bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
+        ):
+            def __init__(comp_self, config, params, obj):
+                nonlocal called
+
+                called = True
+                comp_self._add_output_port("clear")
+                utils.check_mapping_get(comp_self._output_ports, "clear", "print")
+
+        called = False
+        _create_comp(_MySrc)
+        assert called
+
+    def test_flt_ports_get(self):
+        class _MyFlt(
+            bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
+        ):
+            def __init__(comp_self, config, params, obj):
+                nonlocal called
+
+                called = True
+                comp_self._add_input_port("clear")
+                comp_self._add_output_port("print")
+                utils.check_mapping_get(comp_self._input_ports, "clear", "print")
+                utils.check_mapping_get(comp_self._output_ports, "print", "clear")
+
+        called = False
+        _create_comp(_MyFlt)
+        assert called
+
+    def test_sink_input_ports_get(self):
+        class _MySink(bt2.UserSinkComponent):
+            def __init__(comp_self, config, params, obj):
+                nonlocal called
+
+                called = True
+                comp_self._add_input_port("clear")
+                utils.check_mapping_get(comp_self._input_ports, "clear", "print")
 
             def _user_consume(self):
                 pass
@@ -503,6 +552,39 @@ class TestGen:
         assert addrs[0] == comp.input_ports["clear"].addr
         assert addrs[1] == comp.input_ports["print"].addr
         assert addrs[2] == comp.input_ports["insert"].addr
+
+    def test_src_output_ports_get(self):
+        class _MySrc(
+            bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
+        ):
+            def __init__(comp_self, config, params, obj):
+                comp_self._add_output_port("clear")
+
+        comp = _create_comp(_MySrc)
+        utils.check_mapping_get(comp.output_ports, "clear", "print")
+
+    def test_flt_ports_get(self):
+        class _MyFlt(
+            bt2.UserFilterComponent, message_iterator_class=bt2.UserMessageIterator
+        ):
+            def __init__(comp_self, config, params, obj):
+                comp_self._add_input_port("clear")
+                comp_self._add_output_port("print")
+
+        comp = _create_comp(_MyFlt)
+        utils.check_mapping_get(comp.input_ports, "clear", "print")
+        utils.check_mapping_get(comp.output_ports, "print", "clear")
+
+    def test_sink_input_ports_get(self):
+        class _MySink(bt2.UserSinkComponent):
+            def __init__(comp_self, config, params, obj):
+                comp_self._add_input_port("clear")
+
+            def _user_consume(self):
+                pass
+
+        comp = _create_comp(_MySink)
+        utils.check_mapping_get(comp.input_ports, "clear", "print")
 
     def test_src_output_ports_getitem_invalid_key(self):
         class _MySrc(

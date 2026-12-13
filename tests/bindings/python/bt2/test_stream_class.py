@@ -564,6 +564,14 @@ def test_getitem_wrong_key(sc):
         sc[19]
 
 
+def test_get(sc):
+    utils.check_mapping_get(sc, 23, 19)
+
+
+def test_const_get(const_ev_msg):
+    utils.check_mapping_get(const_ev_msg.event.cls.stream_class, 0, 19)
+
+
 def test_len(sc):
     assert len(sc) == 2
 
