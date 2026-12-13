@@ -245,12 +245,19 @@ def test_remove_destruction_listener_twice(def_tc):
         def_tc.remove_destruction_listener(handle)
 
 
-def test_raise_in_destruction_listener(def_tc):
+def test_raise_in_destruction_listener(mip_version):
+    listener_called = False
+
     def on_tc_destruction(tc):
+        nonlocal listener_called
+
+        listener_called = True
         raise ValueError("it hurts")
 
-    def_tc.add_destruction_listener(on_tc_destruction)
-    del def_tc
+    tc = utils.create_tc(mip_version)
+    tc.add_destruction_listener(on_tc_destruction)
+    del tc
+    assert listener_called
 
 
 def test_graph_mip_version(def_tc, mip_version):
