@@ -1,10 +1,14 @@
 # SPDX-FileCopyrightText: 2025 Philippe Proulx <pproulx@efficios.com>
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
+import pathlib
+
 import bt_tests_utils as btu
 
 
-def test_ctf_writer_trace(tmp_path):
+def test_ctf_writer_trace(tmp_path: pathlib.Path):
     trace_dir = tmp_path / "ctf-writer-trace"
     trace_dir.mkdir()
     btu.run(
