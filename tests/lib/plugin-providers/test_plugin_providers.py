@@ -1,6 +1,10 @@
 # SPDX-FileCopyrightText: 2026 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
+import typing
+
 import pytest
 import bt_tests_utils as btu
 
@@ -39,7 +43,10 @@ import bt_tests_utils as btu
     ],
 )
 def test_plugin_provider(
-    provider_subdir, expected_init, expected_provider, expected_exit
+    provider_subdir: str,
+    expected_init: typing.List[str],
+    expected_provider: typing.List[str],
+    expected_exit: typing.List[str],
 ):
     build_dir = btu.this_build_dir(__file__)
     provider_dir = build_dir / provider_subdir / ".libs"
