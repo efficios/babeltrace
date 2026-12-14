@@ -128,7 +128,7 @@ class UserMessageIterator(_MessageIterator):
         return int(self._bt_ptr)
 
     @property
-    def _is_interrupted(self):
+    def _is_interrupted(self) -> bool:
         return native_bt.self_message_iterator_is_interrupted(self._bt_ptr)
 
     def _user_finalize(self):
