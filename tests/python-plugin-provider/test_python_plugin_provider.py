@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: 2019 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
 import sys
 
 import bt2
@@ -10,7 +12,7 @@ import bt_tests_utils as btu
 
 @pytest.mark.parametrize("fail_on_load_error", [False, True])
 class TestPythonPluginLoading:
-    def test_python_plugin_provider(self, fail_on_load_error):
+    def test_python_plugin_provider(self, fail_on_load_error: bool):
         plugin_path = (
             btu.SRC_TESTS_DIR
             / "python-plugin-provider/bt_plugin_test_python_plugin_provider.py"
@@ -40,7 +42,7 @@ class TestPythonPluginLoading:
 
     # Test a Python plugin that calls bt2.register_plugin() but has no component
     # classes.
-    def test_python_plugin_provider_empty(self, fail_on_load_error):
+    def test_python_plugin_provider_empty(self, fail_on_load_error: bool):
         plugin_path = (
             btu.SRC_TESTS_DIR / "python-plugin-provider/bt_plugin_test_empty.py"
         )
@@ -58,7 +60,7 @@ class TestPythonPluginLoading:
 
     # Test a Python file named `bt_plugin_*.py` but without a
     # bt2.register_plugin() call.
-    def test_python_plugin_provider_no_register(self, fail_on_load_error):
+    def test_python_plugin_provider_no_register(self, fail_on_load_error: bool):
         plugin_path = (
             btu.SRC_TESTS_DIR / "python-plugin-provider/bt_plugin_test_no_register.py"
         )
@@ -78,7 +80,7 @@ class TestPythonPluginLoading:
 
     # Test a Python plugin file that raises during module execution.  The
     # module must not be left registered in `sys.modules`.
-    def test_python_plugin_provider_raises(self, fail_on_load_error):
+    def test_python_plugin_provider_raises(self, fail_on_load_error: bool):
         plugin_path = (
             btu.SRC_TESTS_DIR / "python-plugin-provider/bt_plugin_test_raises.py"
         )
