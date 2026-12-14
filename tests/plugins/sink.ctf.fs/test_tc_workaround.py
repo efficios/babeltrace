@@ -1,14 +1,32 @@
 # SPDX-FileCopyrightText: 2026 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
+import typing
+
 import bt2
 import pytest
 import bt_tests_utils as btu
 
 
+# User data of the output port of a `_Src` component.
+class _PortData(typing.NamedTuple):
+    # Class of the event to emit.
+    ec: bt2.EventClass
+
+    # Value of the `tracer_name` trace environment entry, or `None` to
+    # omit it.
+    tracer_name: typing.Optional[str]
+
+
 class _Iter(bt2.UserMessageIterator):
-    def __init__(self, config, port):
-        ec, tracer_name = port.user_data
+    def __init__(
+        self,
+        config: bt2.MessageIteratorConfiguration,
+        port: bt2.UserComponentOutputPort,
+    ):
+        ec, tracer_name = typing.cast(_PortData, port.user_data)
         sc = ec.stream_class
         stream = sc.trace_class(
             environment=(
@@ -16,11 +34,12 @@ class _Iter(bt2.UserMessageIterator):
             )
         ).create_stream(sc, name="the-stream")
         pkt = stream.create_packet()
+        assert pkt.context_field is not None
         pkt.context_field["cpu_id"] = 0
 
         self._msgs = self._gen_msgs(ec, stream, pkt)
 
-    def _gen_msgs(self, ec, stream, pkt):
+    def _gen_msgs(self, ec: bt2.EventClass, stream: bt2.Stream, pkt: bt2.Packet):
         yield self._create_stream_beginning_message(stream)
         yield self._create_packet_beginning_message(pkt)
         yield self._create_event_message(ec, pkt)
@@ -45,7 +64,12 @@ class _Iter(bt2.UserMessageIterator):
 # the `cpu_id` packet context member name in the resulting CTF 1.8
 # metadata stream.
 class _Src(bt2.UserSourceComponent, message_iterator_class=_Iter):
-    def __init__(self, config, params, obj):
+    def __init__(
+        self,
+        config: bt2.UserSourceComponentConfiguration,
+        params: bt2.MapValueConst,
+        obj: object,
+    ):
         tc = self._create_trace_class()
         sc = tc.create_stream_class(
             supports_packets=True,
@@ -54,11 +78,17 @@ class _Src(bt2.UserSourceComponent, message_iterator_class=_Iter):
             ),
         )
         self._add_output_port(
-            "out", user_data=(sc.create_event_class(name="the-event"), obj)
+            "out",
+            user_data=_PortData(
+                sc.create_event_class(name="the-event"),
+                typing.cast(typing.Optional[str], obj),
+            ),
         )
 
     @staticmethod
-    def _user_get_supported_mip_versions(params, obj, log_level):
+    def _user_get_supported_mip_versions(
+        params: bt2.MapValueConst, obj: object, log_level: bt2.LoggingLevel
+    ):
         return [0, 1]
 
 
@@ -121,13 +151,13 @@ class _Src(bt2.UserSourceComponent, message_iterator_class=_Iter):
     ],
 )
 def test_cpu_id_in_metadata(
-    sink_ctf_comp_cls,
-    tmp_path_factory,
-    ctf_version,
-    mode,
-    tracer_name,
-    expected_present,
-    expected_absent,
+    sink_ctf_comp_cls: bt2.SinkComponentClassConst,
+    tmp_path_factory: pytest.TempPathFactory,
+    ctf_version: str,
+    mode: str,
+    tracer_name: typing.Optional[str],
+    expected_present: bytes,
+    expected_absent: bytes,
 ):
     trace_dir = tmp_path_factory.mktemp("tc-workaround") / "the-trace"
 

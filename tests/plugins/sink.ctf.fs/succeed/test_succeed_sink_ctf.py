@@ -2,6 +2,11 @@
 # SPDX-FileCopyrightText: 2025 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
+import pathlib
+
+import bt2
 import pytest
 import bt_tests_utils as btu
 
@@ -40,11 +45,11 @@ import bt_tests_utils as btu
     ],
 )
 def test_sink_ctf_fs_succeed(
-    name,
-    ctf_version,
-    is_generated,
-    tmp_path,
-    sink_ctf_comp_cls,
+    name: str,
+    ctf_version: str,
+    is_generated: bool,
+    tmp_path: pathlib.Path,
+    sink_ctf_comp_cls: bt2.SinkComponentClassConst,
 ):
     # Get input trace directory (generate or use existing trace)
     if is_generated:

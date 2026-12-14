@@ -1,9 +1,11 @@
 # SPDX-FileCopyrightText: 2026 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
-import types
+# pyright: strict
+
 import struct
-import collections
+import typing
+import pathlib
 
 import bt2
 import pytest
@@ -11,29 +13,29 @@ import bt_tests_utils as btu
 
 _LTTNG_IDX_MAGIC = 0xC1F1DCC1
 
-_IdxHeader = collections.namedtuple(
-    "_IdxHeader", ["magic", "major", "minor", "entry_size"]
-)
 
-_IdxEntry = collections.namedtuple(
-    "_IdxEntry",
-    [
-        "offset",
-        "packet_size",
-        "content_size",
-        "timestamp_begin",
-        "timestamp_end",
-        "events_discarded",
-        "stream_id",
-        "stream_instance_id",
-        "packet_seq_num",
-    ],
-)
+class _IdxHeader(typing.NamedTuple):
+    magic: int
+    major: int
+    minor: int
+    entry_size: int
+
+
+class _IdxEntry(typing.NamedTuple):
+    offset: int
+    packet_size: int
+    content_size: int
+    timestamp_begin: int
+    timestamp_end: int
+    events_discarded: int
+    stream_id: int
+    stream_instance_id: int
+    packet_seq_num: int
 
 
 # Parses the LTTng index file at `path` and returns its header
 # (`_IdxHeader`) and the list of its entries (`_IdxEntry`).
-def _parse_index_file(path):
+def _parse_index_file(path: pathlib.Path):
     # File layout (big-endian); see
     # `src/plugins/ctf/common/lttng-index.hpp`.
     header_fmt = ">IIII"
@@ -63,9 +65,46 @@ def _parse_index_file(path):
     ]
 
 
+# Data (`obj` parameter) of a `_Src` component.
+class _SrcData(typing.NamedTuple):
+    # If true, then the stream class supports packets and the iterator
+    # emits `num_packets` (see below) explicit packets.
+    #
+    # Otherwise, the stream class doesn't support packets and the
+    # component ignores `num_packets`.
+    with_packets: bool
+
+    # Number of explicit packets the iterator emits (only when
+    # `with_packets` above is true).
+    num_packets: int
+
+    # Number of events the iterator emits per packet (or, when
+    # `with_packets` above is false, per stream).
+    events_per_pkt: int
+
+    # Value of the `tracer_name` trace environment entry.
+    #
+    # If `None`, then the entry is omitted (the trace is not identified
+    # as LTTng).
+    tracer_name: typing.Optional[str]
+
+
+# User data of the output port of a `_Src` component.
+class _PortData(typing.NamedTuple):
+    # Class of the events to emit.
+    ec: bt2.EventClass
+
+    # Data of the source component.
+    src_data: _SrcData
+
+
 class _Iter(bt2.UserMessageIterator):
-    def __init__(self, config, port):
-        ec, opts = port.user_data
+    def __init__(
+        self,
+        config: bt2.MessageIteratorConfiguration,
+        port: bt2.UserComponentOutputPort,
+    ):
+        ec, opts = typing.cast(_PortData, port.user_data)
         sc = ec.stream_class
         self._msgs = self._gen_msgs(
             sc.trace_class(
@@ -79,7 +118,7 @@ class _Iter(bt2.UserMessageIterator):
             opts,
         )
 
-    def _gen_msgs(self, stream, ec, opts):
+    def _gen_msgs(self, stream: bt2.Stream, ec: bt2.EventClass, opts: _SrcData):
         yield self._create_stream_beginning_message(stream)
 
         if opts.with_packets:
@@ -103,58 +142,51 @@ class _Iter(bt2.UserMessageIterator):
 
 # Test source component class.
 #
-# `obj` (in __init__()) is an object with the following attributes:
-#
-# `with_packets` (bool):
-#     If true, then the stream class supports packets and the iterator
-#     emits `num_packets` (see below) explicit packets.
-#
-#     Otherwise, the stream class doesn't support packets and the
-#     component ignores `num_packets`.
-#
-# `num_packets` (integer):
-#     Number of explicit packets the iterator emits (only when
-#     `with_packets` above is true).
-#
-# `events_per_pkt` (integer):
-#     Number of events the iterator emits per packet (or, when
-#     `with_packets` above is false, per stream).
-#
-# `tracer_name` (string or `None`):
-#     Value of the `tracer_name` trace environment entry.
-#
-#     If `None`, then the entry is omitted (the trace is not identified
-#     as LTTng).
+# `obj` (in __init__()) is a `_SrcData` object.
 class _Src(bt2.UserSourceComponent, message_iterator_class=_Iter):
-    def __init__(self, config, params, obj):
+    def __init__(
+        self,
+        config: bt2.UserSourceComponentConfiguration,
+        params: bt2.MapValueConst,
+        obj: object,
+    ):
+        src_data = typing.cast(_SrcData, obj)
         tc = self._create_trace_class()
 
-        if obj.with_packets:
+        if src_data.with_packets:
             sc = tc.create_stream_class(supports_packets=True)
         else:
             sc = tc.create_stream_class()
 
         self._add_output_port(
-            "out", user_data=(sc.create_event_class(name="the-event"), obj)
+            "out",
+            user_data=_PortData(sc.create_event_class(name="the-event"), src_data),
         )
 
     @staticmethod
-    def _user_get_supported_mip_versions(params, obj, log_level):
+    def _user_get_supported_mip_versions(
+        params: bt2.MapValueConst, obj: object, log_level: bt2.LoggingLevel
+    ):
         return [0, 1]
 
 
 # Runs a `_Src` component → `sink.ctf.fs` component conversion, writing
 # the produced CTF trace to `trace_dir`.
 #
-# `obj` is forwarded as the `_Src` component initialization object (see
-# above for its expected attributes).
+# `obj` is forwarded as the `_Src` component initialization object.
 #
 # `ctf_version` is the value of the `ctf-version` parameter
 # of `sink.ctf.fs`.
 #
 # `mode` is the value of the `create-lttng-index` parameter (`auto`,
 # `always`, or `never`).
-def _convert(sink_ctf_comp_cls, trace_dir, obj, ctf_version, mode):
+def _convert(
+    sink_ctf_comp_cls: bt2.SinkComponentClassConst,
+    trace_dir: pathlib.Path,
+    obj: _SrcData,
+    ctf_version: str,
+    mode: str,
+):
     btu.convert(
         bt2.ComponentSpec(_Src, obj=obj),
         btu.SinkComponentSpec(
@@ -171,16 +203,18 @@ def _convert(sink_ctf_comp_cls, trace_dir, obj, ctf_version, mode):
 
 
 @pytest.fixture(scope="module", params=["1.8", "2"])
-def trace_with_packets(request, sink_ctf_comp_cls, tmp_path_factory):
-    ctf_version = request.param
+def trace_with_packets(
+    request: pytest.FixtureRequest,
+    sink_ctf_comp_cls: bt2.SinkComponentClassConst,
+    tmp_path_factory: pytest.TempPathFactory,
+) -> pathlib.Path:
+    ctf_version: str = request.param
     trace_dir = tmp_path_factory.mktemp(f"with-packets-ctf-{ctf_version}") / "the-trace"
 
     _convert(
         sink_ctf_comp_cls,
         trace_dir,
-        types.SimpleNamespace(
-            with_packets=True, num_packets=3, events_per_pkt=2, tracer_name=None
-        ),
+        _SrcData(with_packets=True, num_packets=3, events_per_pkt=2, tracer_name=None),
         ctf_version,
         "always",
     )
@@ -188,27 +222,27 @@ def trace_with_packets(request, sink_ctf_comp_cls, tmp_path_factory):
     return trace_dir
 
 
-def test_with_packets_layout(trace_with_packets):
+def test_with_packets_layout(trace_with_packets: pathlib.Path):
     assert (trace_with_packets / "metadata").is_file()
     assert (trace_with_packets / "the-stream").is_file()
     assert (trace_with_packets / "index/the-stream.idx").is_file()
 
 
-def test_with_packets_header(trace_with_packets):
+def test_with_packets_header(trace_with_packets: pathlib.Path):
     header, _ = _parse_index_file(trace_with_packets / "index/the-stream.idx")
     assert header.magic == _LTTNG_IDX_MAGIC
     assert header.major == 1
     assert header.minor == 1
 
 
-def test_with_packets_entry_count(trace_with_packets):
+def test_with_packets_entry_count(trace_with_packets: pathlib.Path):
     _, entries = _parse_index_file(trace_with_packets / "index/the-stream.idx")
     assert len(entries) == 3
 
 
 # Verifies that LTTng index entries describe contiguous, well-formed
 # packets whose total covers the entire data stream file.
-def test_with_packets_entries_are_consistent(trace_with_packets):
+def test_with_packets_entries_are_consistent(trace_with_packets: pathlib.Path):
     stream_size = (trace_with_packets / "the-stream").stat().st_size
     _, entries = _parse_index_file(trace_with_packets / "index/the-stream.idx")
     expected_offset = 0
@@ -233,7 +267,7 @@ def test_with_packets_entries_are_consistent(trace_with_packets):
     assert total_packet_bytes == stream_size
 
 
-def test_with_packets_round_trip(trace_with_packets):
+def test_with_packets_round_trip(trace_with_packets: pathlib.Path):
     events = btu.tcmi_events(trace_with_packets)
     assert len(events) == 6
     assert all(ev.name == "the-event" for ev in events)
@@ -243,16 +277,18 @@ def test_with_packets_round_trip(trace_with_packets):
 # (the `sink.ctf.fs` component synthesizes a single packet covering the
 # whole stream).
 @pytest.fixture(scope="module", params=["1.8", "2"])
-def trace_without_packets(request, sink_ctf_comp_cls, tmp_path_factory):
-    ctf_version = request.param
+def trace_without_packets(
+    request: pytest.FixtureRequest,
+    sink_ctf_comp_cls: bt2.SinkComponentClassConst,
+    tmp_path_factory: pytest.TempPathFactory,
+) -> pathlib.Path:
+    ctf_version: str = request.param
     trace_dir = tmp_path_factory.mktemp(f"no-packets-ctf-{ctf_version}") / "the-trace"
 
     _convert(
         sink_ctf_comp_cls,
         trace_dir,
-        types.SimpleNamespace(
-            with_packets=False, num_packets=0, events_per_pkt=3, tracer_name=None
-        ),
+        _SrcData(with_packets=False, num_packets=0, events_per_pkt=3, tracer_name=None),
         ctf_version,
         "always",
     )
@@ -260,13 +296,13 @@ def trace_without_packets(request, sink_ctf_comp_cls, tmp_path_factory):
     return trace_dir
 
 
-def test_without_packets_index_exists(trace_without_packets):
+def test_without_packets_index_exists(trace_without_packets: pathlib.Path):
     assert (trace_without_packets / "index/the-stream.idx").is_file()
 
 
 # A stream without packet support yields exactly one synthetic LTTng
 # index entry that spans the full data stream file.
-def test_without_packets_index_has_one_entry(trace_without_packets):
+def test_without_packets_index_has_one_entry(trace_without_packets: pathlib.Path):
     header, entries = _parse_index_file(trace_without_packets / "index/the-stream.idx")
     assert header.magic == _LTTNG_IDX_MAGIC
     assert len(entries) == 1
@@ -277,7 +313,7 @@ def test_without_packets_index_has_one_entry(trace_without_packets):
     assert entry.packet_size == stream_size * 8
 
 
-def test_without_packets_round_trip(trace_without_packets):
+def test_without_packets_round_trip(trace_without_packets: pathlib.Path):
     events = btu.tcmi_events(trace_without_packets)
     assert len(events) == 3
 
@@ -289,16 +325,16 @@ def test_without_packets_round_trip(trace_without_packets):
 # broken index.
 @pytest.mark.parametrize("ctf_version", ["1.8", "2"])
 def test_corrupt_index_falls_back_to_stream_scan(
-    ctf_version, sink_ctf_comp_cls, tmp_path_factory
+    ctf_version: str,
+    sink_ctf_comp_cls: bt2.SinkComponentClassConst,
+    tmp_path_factory: pytest.TempPathFactory,
 ):
     trace_dir = tmp_path_factory.mktemp(f"corrupt-ctf-{ctf_version}") / "the-trace"
 
     _convert(
         sink_ctf_comp_cls,
         trace_dir,
-        types.SimpleNamespace(
-            with_packets=True, num_packets=2, events_per_pkt=1, tracer_name=None
-        ),
+        _SrcData(with_packets=True, num_packets=2, events_per_pkt=1, tracer_name=None),
         ctf_version,
         "always",
     )
@@ -320,13 +356,16 @@ def test_corrupt_index_falls_back_to_stream_scan(
 
 # With `create-lttng-index=never`, the component doesn't write an LTTng
 # index, even when the trace is identified as LTTng.
-def test_never_no_index(sink_ctf_comp_cls, tmp_path_factory):
+def test_never_no_index(
+    sink_ctf_comp_cls: bt2.SinkComponentClassConst,
+    tmp_path_factory: pytest.TempPathFactory,
+):
     trace_dir = tmp_path_factory.mktemp("never") / "the-trace"
 
     _convert(
         sink_ctf_comp_cls,
         trace_dir,
-        types.SimpleNamespace(
+        _SrcData(
             with_packets=True,
             num_packets=1,
             events_per_pkt=1,
@@ -351,7 +390,12 @@ def test_never_no_index(sink_ctf_comp_cls, tmp_path_factory):
         pytest.param(None, False, id="no-tracer-name"),
     ],
 )
-def test_auto(sink_ctf_comp_cls, tmp_path_factory, tracer_name, expect_index):
+def test_auto(
+    sink_ctf_comp_cls: bt2.SinkComponentClassConst,
+    tmp_path_factory: pytest.TempPathFactory,
+    tracer_name: typing.Optional[str],
+    expect_index: bool,
+):
     trace_dir = (
         tmp_path_factory.mktemp(f"auto-{tracer_name or 'no-name'}") / "the-trace"
     )
@@ -359,7 +403,7 @@ def test_auto(sink_ctf_comp_cls, tmp_path_factory, tracer_name, expect_index):
     _convert(
         sink_ctf_comp_cls,
         trace_dir,
-        types.SimpleNamespace(
+        _SrcData(
             with_packets=True,
             num_packets=1,
             events_per_pkt=1,
