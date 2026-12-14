@@ -54,7 +54,7 @@ class QueryExecutor(bt2_object._SharedObject, _QueryExecutorCommon):
         self,
         component_class: "bt2_component.AnyComponentClass",
         object_name: str,
-        params: bt2_value._ConvertibleToValue = None,
+        params: bt2_value.ConvertibleToValue = None,
         method_obj: object = None,
     ):
         if not isinstance(component_class, _bt2_component().ComponentClassConst):

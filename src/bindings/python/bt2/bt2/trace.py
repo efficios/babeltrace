@@ -259,7 +259,7 @@ class Trace(bt2_user_attrs._WithUserAttrs, TraceConst):
         stream_class: bt2_stream_class.StreamClass,
         id: typing.Optional[int] = None,
         name: typing.Optional[str] = None,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
     ) -> bt2_stream.Stream:
         bt2_utils._check_type(stream_class, bt2_stream_class.StreamClass)
 

@@ -59,7 +59,7 @@ def _create_from_const_ptr_and_get_ref(ptr):
     return _create_from_ptr_and_get_ref_template(ptr, _TYPE_TO_CONST_OBJ)
 
 
-def create_value(value: "_ConvertibleToValue") -> typing.Optional["Value"]:
+def create_value(value: "ConvertibleToValue") -> typing.Optional["Value"]:
     if value is None:
         # null value object
         return
@@ -670,27 +670,27 @@ class MapValue(MapValueConst, _Container, collections.abc.MutableMapping, Value)
         bt2_utils._handle_func_status(status)
 
 
-_ConvertibleToBoolValue = typing.Union[bool, BoolValueConst]
-_ConvertibleToSignedIntegerValue = typing.Union[int, SignedIntegerValueConst]
-_ConvertibleToUnsignedIntegerValue = UnsignedIntegerValueConst
-_ConvertibleToRealValue = typing.Union[float, RealValueConst]
-_ConvertibleToStringValue = typing.Union[str, StringValueConst]
-_ConvertibleToArrayValue = typing.Union[
-    typing.Sequence["_ConvertibleToValue"], ArrayValueConst
+ConvertibleToBoolValue = typing.Union[bool, BoolValueConst]
+ConvertibleToSignedIntegerValue = typing.Union[int, SignedIntegerValueConst]
+ConvertibleToUnsignedIntegerValue = UnsignedIntegerValueConst
+ConvertibleToRealValue = typing.Union[float, RealValueConst]
+ConvertibleToStringValue = typing.Union[str, StringValueConst]
+ConvertibleToArrayValue = typing.Union[
+    typing.Sequence["ConvertibleToValue"], ArrayValueConst
 ]
-_ConvertibleToMapValue = typing.Union[
-    typing.Mapping[str, "_ConvertibleToValue"], MapValueConst
+ConvertibleToMapValue = typing.Union[
+    typing.Mapping[str, "ConvertibleToValue"], MapValueConst
 ]
-_ConvertibleToValue = typing.Union[
+ConvertibleToValue = typing.Union[
     None,
     ValueConst,
-    _ConvertibleToBoolValue,
-    _ConvertibleToSignedIntegerValue,
-    _ConvertibleToUnsignedIntegerValue,
-    _ConvertibleToRealValue,
-    _ConvertibleToStringValue,
-    _ConvertibleToArrayValue,
-    _ConvertibleToMapValue,
+    ConvertibleToBoolValue,
+    ConvertibleToSignedIntegerValue,
+    ConvertibleToUnsignedIntegerValue,
+    ConvertibleToRealValue,
+    ConvertibleToStringValue,
+    ConvertibleToArrayValue,
+    ConvertibleToMapValue,
 ]
 
 _TYPE_TO_OBJ = {

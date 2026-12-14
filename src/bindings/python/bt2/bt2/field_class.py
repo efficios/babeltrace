@@ -576,7 +576,7 @@ class StructureFieldClass(StructureFieldClassConst, FieldClass):
         self,
         name: str,
         field_class: FieldClass,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
     ):
         bt2_utils._check_str(name)
         bt2_utils._check_type(field_class, FieldClass)
@@ -1031,7 +1031,7 @@ class VariantFieldClassWithoutSelectorField(
         self,
         name: typing.Optional[str],
         field_class: FieldClass,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
     ):
         # Name is mandatory in MIP 0
         if self.graph_mip_version == 0 or name is not None:
@@ -1179,7 +1179,7 @@ class VariantFieldClassWithIntegerSelectorField(
         name: typing.Optional[str],
         field_class: FieldClass,
         ranges: bt2_integer_range_set.IntegerRangeSetConst,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
     ):
         # Name is mandatory in MIP 0
         if self.graph_mip_version == 0 or name is not None:
@@ -1333,7 +1333,7 @@ class VariantFieldClassWithUnsignedIntegerSelectorField(
         name: typing.Optional[str],
         field_class: FieldClass,
         ranges: bt2_integer_range_set.UnsignedIntegerRangeSetConst,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
     ):
         return self._append_option(name, field_class, ranges, user_attributes)
 
@@ -1452,7 +1452,7 @@ class VariantFieldClassWithSignedIntegerSelectorField(
         name: typing.Optional[str],
         field_class: FieldClass,
         ranges: bt2_integer_range_set.SignedIntegerRangeSetConst,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
     ):
         return self._append_option(name, field_class, ranges, user_attributes)
 

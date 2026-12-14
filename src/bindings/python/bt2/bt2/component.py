@@ -20,7 +20,7 @@ from bt2 import message_iterator as bt2_message_iterator
 from bt2 import integer_range_set as bt2_integer_range_set
 
 # The types a user can pass as `params` when creating a component.
-ComponentParams = typing.Optional[bt2_value._ConvertibleToMapValue]
+ComponentParams = typing.Optional[bt2_value.ConvertibleToMapValue]
 
 
 # Creates a map value object from the component parameters `params`.
@@ -793,7 +793,7 @@ class UserComponent(metaclass=_UserComponentType):
 
     def _create_trace_class(
         self,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
         assigns_automatic_stream_class_id: bool = True,
     ) -> bt2_trace_class.TraceClass:
         tc_ptr = native_bt.trace_class_create(
@@ -815,7 +815,7 @@ class UserComponent(metaclass=_UserComponentType):
         self,
         frequency: typing.Optional[int] = None,
         name: typing.Optional[str] = None,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
         description: typing.Optional[str] = None,
         precision: typing.Optional[int] = None,
         offset: typing.Optional[bt2_clock_class.ClockOffset] = None,

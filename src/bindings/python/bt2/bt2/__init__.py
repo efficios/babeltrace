@@ -116,10 +116,18 @@ from bt2.value import (
     ArrayValueConst,
     StringValueConst,
     IntegerValueConst,
+    ConvertibleToValue,
     SignedIntegerValue,
     UnsignedIntegerValue,
+    ConvertibleToMapValue,
+    ConvertibleToBoolValue,
+    ConvertibleToRealValue,
+    ConvertibleToArrayValue,
     SignedIntegerValueConst,
+    ConvertibleToStringValue,
     UnsignedIntegerValueConst,
+    ConvertibleToSignedIntegerValue,
+    ConvertibleToUnsignedIntegerValue,
     create_value,
 )
 from bt2.packet import Packet, PacketConst

@@ -156,7 +156,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
     def __call__(
         self,
         name: typing.Optional[str] = None,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
         uuid: typing.Optional[uuidp.UUID] = None,
         environment: typing.Optional[
             typing.Mapping[str, typing.Union[str, int]]
@@ -196,7 +196,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
         self,
         id: typing.Optional[int] = None,
         name: typing.Optional[str] = None,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
         packet_context_field_class: typing.Optional[
             bt2_field_class.StructureFieldClass
         ] = None,
@@ -331,7 +331,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
     def _check_and_wrap_field_class(
         ptr,
         type_name: str,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue],
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue],
         expected_type: typing.Type[_FieldClassT],
     ) -> _FieldClassT:
         if ptr is None:
@@ -348,7 +348,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
         return fc
 
     def create_bool_field_class(
-        self, user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None
+        self, user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None
     ) -> bt2_field_class.BoolFieldClass:
         return self._check_and_wrap_field_class(
             native_bt.field_class_bool_create(self._ptr),
@@ -360,7 +360,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
     def create_bit_array_field_class(
         self,
         length: int,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
         flags: typing.Optional[
             typing.Iterable[
                 typing.Tuple[
@@ -416,7 +416,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
         preferred_display_base: typing.Optional[
             bt2_field_class.IntegerDisplayBase
         ] = None,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
     ) -> bt2_field_class.SignedIntegerFieldClass:
         return self._create_integer_field_class(
             native_bt.field_class_integer_signed_create,
@@ -433,7 +433,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
         preferred_display_base: typing.Optional[
             bt2_field_class.IntegerDisplayBase
         ] = None,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
     ) -> bt2_field_class.UnsignedIntegerFieldClass:
         return self._create_integer_field_class(
             native_bt.field_class_integer_unsigned_create,
@@ -450,7 +450,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
         preferred_display_base: typing.Optional[
             bt2_field_class.IntegerDisplayBase
         ] = None,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
         mappings: typing.Optional[
             typing.Iterable[
                 typing.Tuple[str, bt2_integer_range_set.SignedIntegerRangeSetConst]
@@ -477,7 +477,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
         preferred_display_base: typing.Optional[
             bt2_field_class.IntegerDisplayBase
         ] = None,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
         mappings: typing.Optional[
             typing.Iterable[
                 typing.Tuple[str, bt2_integer_range_set.UnsignedIntegerRangeSetConst]
@@ -499,7 +499,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
         return fc
 
     def create_single_precision_real_field_class(
-        self, user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None
+        self, user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None
     ) -> bt2_field_class.SinglePrecisionRealFieldClass:
         return self._check_and_wrap_field_class(
             native_bt.field_class_real_single_precision_create(self._ptr),
@@ -509,7 +509,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
         )
 
     def create_double_precision_real_field_class(
-        self, user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None
+        self, user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None
     ) -> bt2_field_class.DoublePrecisionRealFieldClass:
         return self._check_and_wrap_field_class(
             native_bt.field_class_real_double_precision_create(self._ptr),
@@ -520,7 +520,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
 
     def create_structure_field_class(
         self,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
         members: typing.Optional[
             typing.Iterable[
                 typing.Union[
@@ -547,7 +547,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
         return fc
 
     def create_string_field_class(
-        self, user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None
+        self, user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None
     ) -> bt2_field_class.StringFieldClass:
         return self._check_and_wrap_field_class(
             native_bt.field_class_string_create(self._ptr),
@@ -560,7 +560,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
         self,
         elem_fc: bt2_field_class.FieldClass,
         length: int,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
     ) -> bt2_field_class.StaticArrayFieldClass:
         bt2_utils._check_type(elem_fc, bt2_field_class.FieldClass)
         bt2_utils._check_uint64(length)
@@ -576,7 +576,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
         self,
         elem_fc: bt2_field_class.FieldClass,
         length_fc: None = None,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
         length_field_location: typing.Optional[
             bt2_field_location.FieldLocationConst
         ] = None,
@@ -587,7 +587,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
         self,
         elem_fc: bt2_field_class.FieldClass,
         length_fc: bt2_field_class.UnsignedIntegerFieldClass,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
     ) -> bt2_field_class.DynamicArrayWithLengthFieldFieldClass: ...
 
     @typing.overload
@@ -612,7 +612,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
         self,
         elem_fc: bt2_field_class.FieldClass,
         length_fc: typing.Optional[bt2_field_class.UnsignedIntegerFieldClass] = None,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
         length_field_location: typing.Optional[
             bt2_field_location.FieldLocationConst
         ] = None,
@@ -673,7 +673,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
     def create_option_field_class_without_selector_field(
         self,
         content_fc: bt2_field_class.FieldClass,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
     ) -> bt2_field_class.OptionFieldClass:
         bt2_utils._check_type(content_fc, bt2_field_class.FieldClass)
         return self._check_and_wrap_field_class(
@@ -701,7 +701,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
         content_fc: bt2_field_class.FieldClass,
         selector_fc: typing.Optional[bt2_field_class.FieldClass] = None,
         selector_is_reversed: bool = False,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
         selector_field_location: typing.Optional[
             bt2_field_location.FieldLocationConst
         ] = None,
@@ -761,7 +761,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
         content_fc: bt2_field_class.FieldClass,
         selector_fc: bt2_field_class.UnsignedIntegerFieldClass,
         ranges: bt2_integer_range_set.UnsignedIntegerRangeSetConst,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
     ) -> bt2_field_class.OptionWithUnsignedIntegerSelectorFieldClass: ...
 
     @typing.overload
@@ -770,7 +770,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
         content_fc: bt2_field_class.FieldClass,
         selector_fc: bt2_field_class.SignedIntegerFieldClass,
         ranges: bt2_integer_range_set.SignedIntegerRangeSetConst,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
     ) -> bt2_field_class.OptionWithSignedIntegerSelectorFieldClass: ...
 
     def create_option_field_class_with_integer_selector_field(
@@ -778,7 +778,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
         content_fc: bt2_field_class.FieldClass,
         selector_fc: bt2_field_class.IntegerFieldClass,
         ranges: bt2_integer_range_set.IntegerRangeSetConst,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
     ) -> bt2_field_class.OptionWithIntegerSelectorFieldClass:
         bt2_utils._check_mip_eq(
             self,
@@ -885,7 +885,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
     def create_variant_field_class(
         self,
         selector_fc: None = None,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
         options: typing.Optional[
             typing.Iterable[
                 typing.Union[
@@ -904,7 +904,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
     def create_variant_field_class(
         self,
         selector_fc: bt2_field_class.UnsignedIntegerFieldClass,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
         options: typing.Optional[
             typing.Iterable[
                 typing.Union[
@@ -928,7 +928,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
     def create_variant_field_class(
         self,
         selector_fc: bt2_field_class.SignedIntegerFieldClass,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
         options: typing.Optional[
             typing.Iterable[
                 typing.Union[
@@ -951,7 +951,7 @@ class TraceClass(bt2_user_attrs._WithUserAttrs, TraceClassConst):
     def create_variant_field_class(
         self,
         selector_fc: typing.Optional[bt2_field_class.IntegerFieldClass] = None,
-        user_attributes: typing.Optional[bt2_value._ConvertibleToMapValue] = None,
+        user_attributes: typing.Optional[bt2_value.ConvertibleToMapValue] = None,
         options: typing.Optional[
             typing.Iterable[
                 typing.Union[

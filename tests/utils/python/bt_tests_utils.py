@@ -277,7 +277,7 @@ def plugin_by_name(name: str) -> bt2.Plugin:
 #
 # The returned object is what a query method returns, as seen by the
 # querier.
-def create_const_value(raw_val: Any) -> Optional[bt2.ValueConst]:
+def create_const_value(raw_val: bt2.ConvertibleToValue) -> Optional[bt2.ValueConst]:
     class MySink(bt2.UserSinkComponent):
         def _user_consume(self):
             pass
@@ -428,13 +428,13 @@ def run(
 #
 # Anything else:
 #     A plain string.
-def params_from_part(params: str) -> Dict[str, Any]:
+def params_from_part(params: str) -> Dict[str, bt2.ConvertibleToValue]:
     params = params.strip()
 
     if params.startswith("{"):
         return json.loads(params)
 
-    result: Dict[str, Any] = {}
+    result: Dict[str, bt2.ConvertibleToValue] = {}
 
     for line in params.splitlines():
         line = line.strip()
@@ -686,7 +686,7 @@ def _materialize_mctf_comp_spec_inputs(
     if not any(is_mctf_input):
         return spec
 
-    new_params: Dict[str, Any] = dict(params)
+    new_params: Dict[str, bt2.ConvertibleToValue] = dict(params)
 
     new_params["inputs"] = [
         str(_mctf_trace_dir(str(elem))) if is_mctf else elem
