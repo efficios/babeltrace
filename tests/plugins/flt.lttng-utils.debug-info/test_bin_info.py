@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: 2025 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
 import pytest
 import bt_tests_utils as btu
 
@@ -32,7 +34,7 @@ _ARCH_PARAMS = {
 }
 
 
-def _run_bin_info_test(arch, test_name):
+def _run_bin_info_test(arch: str, test_name: str):
     binary = btu.exe_path(btu.this_build_dir(__file__) / "bin-info-test.bin")
 
     if not binary.exists():
@@ -60,20 +62,20 @@ _ARCHS = list(_ARCH_PARAMS.keys())
 
 
 @pytest.mark.parametrize("arch", _ARCHS)
-def test_bin_info_elf_only(arch):
+def test_bin_info_elf_only(arch: str):
     _run_bin_info_test(arch, "ELF only")
 
 
 @pytest.mark.parametrize("arch", _ARCHS)
-def test_bin_info_dwarf_bundled(arch):
+def test_bin_info_dwarf_bundled(arch: str):
     _run_bin_info_test(arch, "DWARF bundled in SO file")
 
 
 @pytest.mark.parametrize("arch", _ARCHS)
-def test_bin_info_build_id(arch):
+def test_bin_info_build_id(arch: str):
     _run_bin_info_test(arch, "Separate DWARF via build ID")
 
 
 @pytest.mark.parametrize("arch", _ARCHS)
-def test_bin_info_debug_link(arch):
+def test_bin_info_debug_link(arch: str):
     _run_bin_info_test(arch, "Separate DWARF via debug link")

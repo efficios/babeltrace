@@ -1,11 +1,13 @@
 # SPDX-FileCopyrightText: 2025 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
 import pytest
 import bt_tests_utils as btu
 
 
-def _run_dwarf_test(arch, test_name):
+def _run_dwarf_test(arch: str, test_name: str):
     binary = btu.exe_path(btu.this_build_dir(__file__) / "dwarf-test.bin")
 
     if not binary.exists():
@@ -28,7 +30,7 @@ _ARCHS = [
 
 
 @pytest.mark.parametrize("arch", _ARCHS)
-def test_dwarf_elf_without_dwarf(arch):
+def test_dwarf_elf_without_dwarf(arch: str):
     _run_dwarf_test(
         arch,
         "ELF file without DWARF",
@@ -36,7 +38,7 @@ def test_dwarf_elf_without_dwarf(arch):
 
 
 @pytest.mark.parametrize("arch", _ARCHS)
-def test_dwarf_elf_with_dwarf(arch):
+def test_dwarf_elf_with_dwarf(arch: str):
     _run_dwarf_test(
         arch,
         "ELF file with DWARF",
