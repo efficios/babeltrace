@@ -135,7 +135,11 @@ class _StreamMessageConst(MessageConst, _MessageWithDefaultClockSnapshot):
         )
 
     @property
-    def default_clock_snapshot(self) -> bt2_clock_snapshot.ClockSnapshotConst:
+    def default_clock_snapshot(
+        self,
+    ) -> typing.Union[
+        bt2_clock_snapshot.ClockSnapshotConst, bt2_clock_snapshot.UnknownClockSnapshot
+    ]:
         self._check_has_default_clock_class(self.stream.cls.default_clock_class)
 
         snapshot_ptr = self._borrow_default_clock_snapshot_ptr(self._ptr)
