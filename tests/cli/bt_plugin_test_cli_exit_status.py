@@ -3,18 +3,31 @@
 # Copyright (C) 2019 EfficiOS Inc.
 #
 
+# pyright: strict
+
 import os
 import time
 import signal
+import typing
 
 import bt2
 
 bt2.register_plugin(__name__, "test-exit-status")
 
 
+# User data of the output port of a `StatusSrc` component.
+class _PortData(typing.NamedTuple):
+    # Value of the `case` parameter of the component
+    case: str
+
+
 class StatusIter(bt2.UserMessageIterator):
-    def __init__(self, config, output_port):
-        self.case = output_port.user_data["case"]
+    def __init__(
+        self,
+        config: bt2.MessageIteratorConfiguration,
+        output_port: bt2.UserComponentOutputPort,
+    ):
+        self.case = typing.cast(_PortData, output_port.user_data).case
 
     def __next__(self):
         if self.case == "STOP":
@@ -42,5 +55,10 @@ class StatusIter(bt2.UserMessageIterator):
 
 @bt2.plugin_component_class
 class StatusSrc(bt2.UserSourceComponent, message_iterator_class=StatusIter):
-    def __init__(self, config, params, obj):
-        self._add_output_port("out", {"case": params["case"]})
+    def __init__(
+        self,
+        config: bt2.UserSourceComponentConfiguration,
+        params: bt2.MapValueConst,
+        obj: object,
+    ):
+        self._add_output_port("out", _PortData(str(params["case"])))
