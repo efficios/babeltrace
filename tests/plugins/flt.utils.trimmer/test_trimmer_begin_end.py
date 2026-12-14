@@ -1,10 +1,21 @@
 # SPDX-FileCopyrightText: 2026 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
 import time
 import datetime
 import functools
-from typing import Any, Dict, List, Union, Callable, Iterator, Optional
+from typing import (
+    Dict,
+    List,
+    Union,
+    Callable,
+    Iterator,
+    Optional,
+    NamedTuple,
+    cast,
+)
 
 import bt2
 import pytest
@@ -33,18 +44,41 @@ def _event_name(ns: int) -> str:
     ).strftime("%Y-%m-%dT%H:%M")
 
 
+# User data of the output port of a `_Src` component.
+class _PortData(NamedTuple):
+    # Stream class of the single stream
+    sc: bt2.StreamClass
+
+    # Function which returns the event class having a given name
+    ec: Callable[[str], bt2.EventClass]
+
+    # Times of the events (nanoseconds from the Unix epoch)
+    times: List[int]
+
+
 class _MsgIter(bt2.UserMessageIterator):
-    def __init__(self, config, port):
-        sc, ec, times = port.user_data
-        stream = sc.trace_class().create_stream(sc)
+    def __init__(
+        self,
+        config: bt2.MessageIteratorConfiguration,
+        port: bt2.UserComponentOutputPort,
+    ):
+        port_data = cast(_PortData, port.user_data)
+        stream = port_data.sc.trace_class().create_stream(port_data.sc)
 
         # Returns a new generator of the messages, used again when
         # seeking to the beginning.
-        self._new_msgs = functools.partial(self._gen_msgs, stream, ec, times)
+        self._new_msgs = functools.partial(
+            self._gen_msgs, stream, port_data.ec, port_data.times
+        )
         self._msgs = self._new_msgs()
         config.can_seek_forward = True
 
-    def _gen_msgs(self, stream, ec, times):
+    def _gen_msgs(
+        self,
+        stream: bt2.Stream,
+        ec: Callable[[str], bt2.EventClass],
+        times: List[int],
+    ):
         yield self._create_stream_beginning_message(stream)
 
         for ns in times:
@@ -63,15 +97,22 @@ class _MsgIter(bt2.UserMessageIterator):
 # time of the `times` parameter (UTC date/times, `YYYY-MM-DDTHH:MM`),
 # the name of the event class being the time.
 class _Src(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
-    def __init__(self, config, params, obj):
+    def __init__(
+        self,
+        config: bt2.UserSourceComponentConfiguration,
+        params: bt2.MapValueConst,
+        obj: object,
+    ):
         tc = self._create_trace_class()
         sc = tc.create_stream_class(
             default_clock_class=self._create_clock_class(
                 frequency=1_000_000_000, origin_is_unix_epoch=True
             ),
         )
-        times = [_ns_from_utc(str(t)) for t in params["times"]]
-        ecs = {}
+        times_param = params["times"]
+        assert isinstance(times_param, bt2.ArrayValueConst)
+        times = [_ns_from_utc(str(t)) for t in times_param]
+        ecs: Dict[str, bt2.EventClass] = {}
 
         def ec(name: str):
             if name not in ecs:
@@ -79,17 +120,19 @@ class _Src(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
 
             return ecs[name]
 
-        self._add_output_port("out", (sc, ec, times))
+        self._add_output_port("out", _PortData(sc, ec, times))
 
 
 # Returns the names of the events which a trimmer having the
 # initialization parameters `trimmer_params` lets through, the source
 # having an event for each UTC date/time of `times`.
 def _trimmed_events(
-    trimmer_comp_cls, times: List[str], trimmer_params: Dict[str, Any]
+    trimmer_comp_cls: bt2.FilterComponentClassConst,
+    times: List[str],
+    trimmer_params: bt2.ComponentParams,
 ) -> List[str]:
     return [
-        ev.name
+        str(ev.name)
         for ev in btu.tcmi_events(
             [bt2.ComponentSpec(_Src, params={"times": times})],
             [bt2.ComponentSpec(trimmer_comp_cls, params=trimmer_params)],
@@ -225,7 +268,11 @@ _HOURLY = [f"2024-07-01T{h:02}:00" for h in range(10, 16)]
         ),
     ],
 )
-def test_tz(trimmer_comp_cls, params: Dict[str, Any], expected: List[str]):
+def test_tz(
+    trimmer_comp_cls: bt2.FilterComponentClassConst,
+    params: bt2.ComponentParams,
+    expected: List[str],
+):
     assert _trimmed_events(trimmer_comp_cls, _HOURLY, params) == expected
 
 
@@ -332,7 +379,10 @@ def test_tz(trimmer_comp_cls, params: Dict[str, Any], expected: List[str]):
     ],
 )
 def test_tz_id(
-    trimmer_comp_cls, times: List[str], params: Dict[str, Any], expected: List[str]
+    trimmer_comp_cls: bt2.FilterComponentClassConst,
+    times: List[str],
+    params: bt2.ComponentParams,
+    expected: List[str],
 ):
     assert _trimmed_events(trimmer_comp_cls, times, params) == expected
 
@@ -357,7 +407,12 @@ def test_tz_id(
         ),
     ],
 )
-def test_tz_sec(trimmer_comp_cls, tz: str, begin: Any, end: Any):
+def test_tz_sec(
+    trimmer_comp_cls: bt2.FilterComponentClassConst,
+    tz: str,
+    begin: Union[str, int],
+    end: Union[str, int],
+):
     if tz == "Asia/Kolkata" and not btu.zoneinfo_has(tz):
         pytest.skip(f"time zone database lacks {tz}")
 
@@ -403,7 +458,11 @@ def test_tz_sec(trimmer_comp_cls, tz: str, begin: Any, end: Any):
         ),
     ],
 )
-def test_tz_local(trimmer_comp_cls, set_local_tz, params: Dict[str, Any]):
+def test_tz_local(
+    trimmer_comp_cls: bt2.FilterComponentClassConst,
+    set_local_tz: Callable[[str], None],
+    params: bt2.ComponentParams,
+):
     # UTC+03:00 without DST, as a POSIX `TZ` value which doesn't need
     # the time zone database: `XYZ` is an arbitrary abbreviation and
     # `-3` is the offset, in hours _west_ of UTC (hence the
@@ -504,7 +563,9 @@ _INVALID_TZ_MSG = "Invalid `tz` entry of `ts-format` parameter"
     ],
 )
 def test_tz_invalid(
-    trimmer_comp_cls, params: Dict[str, Any], expected_msgs: Union[str, List[str]]
+    trimmer_comp_cls: bt2.FilterComponentClassConst,
+    params: bt2.ComponentParams,
+    expected_msgs: Union[str, List[str]],
 ):
     graph = bt2.Graph()
 
@@ -554,9 +615,9 @@ _CANNOT_CONVERT_MSG = (
     ],
 )
 def test_tz_after_max(
-    trimmer_comp_cls,
-    set_local_tz,
-    params: Dict[str, Any],
+    trimmer_comp_cls: bt2.FilterComponentClassConst,
+    set_local_tz: Callable[[str], None],
+    params: Dict[str, bt2.ConvertibleToValue],
     expected_msg: Optional[str],
 ):
     # See test_tz_local()
@@ -705,9 +766,12 @@ def test_tz_after_max(
     ],
 )
 def test_rfc_3339(
-    trimmer_comp_cls, begin: Optional[str], end: Optional[str], expected: List[str]
+    trimmer_comp_cls: bt2.FilterComponentClassConst,
+    begin: Optional[str],
+    end: Optional[str],
+    expected: List[str],
 ):
-    params = {"ts-format": {"tz": "utc"}}
+    params: Dict[str, bt2.ConvertibleToValue] = {"ts-format": {"tz": "utc"}}
 
     if begin is not None:
         params["begin"] = begin
@@ -737,7 +801,7 @@ def test_rfc_3339(
         "2262-04-11",
     ],
 )
-def test_rfc_3339_exact(trimmer_comp_cls, date: str):
+def test_rfc_3339_exact(trimmer_comp_cls: bt2.FilterComponentClassConst, date: str):
     midnight = _ns_from_utc(f"{date}T00:00")
     times = [_event_name(midnight + delta * 60_000_000_000) for delta in (-1, 0, 1)]
 
@@ -766,7 +830,11 @@ def test_rfc_3339_exact(trimmer_comp_cls, date: str):
         ],
     ],
 )
-def test_rfc_3339_tz(trimmer_comp_cls, set_local_tz, params: Dict[str, Any]):
+def test_rfc_3339_tz(
+    trimmer_comp_cls: bt2.FilterComponentClassConst,
+    set_local_tz: Callable[[str], None],
+    params: Dict[str, bt2.ConvertibleToValue],
+):
     # See test_tz_local()
     set_local_tz("XYZ-3")
     assert (
@@ -829,7 +897,9 @@ def test_rfc_3339_tz(trimmer_comp_cls, set_local_tz, params: Dict[str, Any]):
         ],
     ],
 )
-def test_rfc_3339_invalid(trimmer_comp_cls, begin: str, expected_msg: str):
+def test_rfc_3339_invalid(
+    trimmer_comp_cls: bt2.FilterComponentClassConst, begin: str, expected_msg: str
+):
     graph = bt2.Graph()
 
     with btu.raises_bt2_error_with_causes(f'{expected_msg}: param="{begin}"'):
@@ -873,9 +943,11 @@ _TYPE_ACCEPTED_FMTS = {
         for fmt in sorted(fmts)
     ],
 )
-def test_ts_fmt_type(trimmer_comp_cls, ts_fmt_type: str, fmt: str):
+def test_ts_fmt_type(
+    trimmer_comp_cls: bt2.FilterComponentClassConst, ts_fmt_type: str, fmt: str
+):
     begin, end = _TYPE_FMT_BOUNDS[fmt]
-    ts_fmt: Dict[str, Any] = {"type": ts_fmt_type}
+    ts_fmt: Dict[str, bt2.ConvertibleToValue] = {"type": ts_fmt_type}
 
     # The `tz` entry only applies to the `auto` and `date-time` types
     if ts_fmt_type in ("auto", "date-time"):
@@ -897,7 +969,9 @@ def test_ts_fmt_type(trimmer_comp_cls, ts_fmt_type: str, fmt: str):
         pytest.param("17:30", "19:00", id="time"),
     ],
 )
-def test_ts_fmt_type_date_time_tz(trimmer_comp_cls, begin: str, end: str):
+def test_ts_fmt_type_date_time_tz(
+    trimmer_comp_cls: bt2.FilterComponentClassConst, begin: str, end: str
+):
     assert (
         _trimmed_events(
             trimmer_comp_cls,
@@ -925,7 +999,10 @@ def test_ts_fmt_type_date_time_tz(trimmer_comp_cls, begin: str, end: str):
     ],
 )
 def test_ts_fmt_type_mismatch(
-    trimmer_comp_cls, param_name: str, ts_fmt_type: str, fmt: str
+    trimmer_comp_cls: bt2.FilterComponentClassConst,
+    param_name: str,
+    ts_fmt_type: str,
+    fmt: str,
 ):
     val = _TYPE_FMT_BOUNDS[fmt][0]
     graph = bt2.Graph()
@@ -976,7 +1053,9 @@ def test_ts_fmt_type_mismatch(
     ],
 )
 def test_ts_fmt_type_invalid(
-    trimmer_comp_cls, ts_fmt: Dict[str, Any], expected_msg: str
+    trimmer_comp_cls: bt2.FilterComponentClassConst,
+    ts_fmt: Dict[str, bt2.ConvertibleToValue],
+    expected_msg: str,
 ):
     graph = bt2.Graph()
 

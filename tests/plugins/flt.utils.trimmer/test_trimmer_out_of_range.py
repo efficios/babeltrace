@@ -1,6 +1,9 @@
 # SPDX-FileCopyrightText: 2026 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
+import typing
 import functools
 
 import bt2
@@ -75,8 +78,12 @@ def test_secs_max(trimmer_comp_cls: bt2.FilterComponentClassConst):
 
 
 class _BeforeEpochMsgIter(bt2.UserMessageIterator):
-    def __init__(self, config, port):
-        ec = port.user_data
+    def __init__(
+        self,
+        config: bt2.MessageIteratorConfiguration,
+        port: bt2.UserComponentOutputPort,
+    ):
+        ec = typing.cast(bt2.EventClass, port.user_data)
         sc = ec.stream_class
 
         # The default clock class has an offset of -3600 seconds from
@@ -84,7 +91,7 @@ class _BeforeEpochMsgIter(bt2.UserMessageIterator):
         # 1969-12-31 23:00:00 UTC.
         self._msgs = self._gen_msgs(sc.trace_class().create_stream(sc), ec)
 
-    def _gen_msgs(self, stream, ec):
+    def _gen_msgs(self, stream: bt2.Stream, ec: bt2.EventClass):
         yield self._create_stream_beginning_message(stream)
         yield self._create_event_message(ec, stream, 0)
         yield self._create_stream_end_message(stream)
@@ -96,7 +103,12 @@ class _BeforeEpochMsgIter(bt2.UserMessageIterator):
 class _BeforeEpochSrc(
     bt2.UserSourceComponent, message_iterator_class=_BeforeEpochMsgIter
 ):
-    def __init__(self, config, params, obj):
+    def __init__(
+        self,
+        config: bt2.UserSourceComponentConfiguration,
+        params: bt2.MapValueConst,
+        obj: object,
+    ):
         self._add_output_port(
             "out",
             self._create_trace_class()
@@ -143,8 +155,12 @@ _SEC_2040 = 2_208_988_800
 
 
 class _After2038MsgIter(bt2.UserMessageIterator):
-    def __init__(self, config, port):
-        ec = port.user_data
+    def __init__(
+        self,
+        config: bt2.MessageIteratorConfiguration,
+        port: bt2.UserComponentOutputPort,
+    ):
+        ec = typing.cast(bt2.EventClass, port.user_data)
         sc = ec.stream_class
         stream = sc.trace_class().create_stream(sc)
 
@@ -160,7 +176,7 @@ class _After2038MsgIter(bt2.UserMessageIterator):
     # The default clock class has an offset of `_SEC_2040` seconds
     # from the Unix epoch, therefore those event messages are at
     # 2040-01-01 00:00:00 and 13:00:00 UTC.
-    def _gen_msgs(self, stream, ec):
+    def _gen_msgs(self, stream: bt2.Stream, ec: bt2.EventClass):
         yield self._create_stream_beginning_message(stream)
         yield self._create_event_message(ec, stream, 0)
         yield self._create_event_message(ec, stream, 13 * 3600)
@@ -174,7 +190,12 @@ class _After2038MsgIter(bt2.UserMessageIterator):
 
 
 class _After2038Src(bt2.UserSourceComponent, message_iterator_class=_After2038MsgIter):
-    def __init__(self, config, params, obj):
+    def __init__(
+        self,
+        config: bt2.UserSourceComponentConfiguration,
+        params: bt2.MapValueConst,
+        obj: object,
+    ):
         self._add_output_port(
             "out",
             self._create_trace_class()

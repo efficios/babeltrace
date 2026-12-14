@@ -1,7 +1,9 @@
 # SPDX-FileCopyrightText: 2026 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
-from typing import Any, Dict, List, Tuple, Callable, Iterator, Optional
+# pyright: strict, reportPrivateUsage=false
+
+from typing import Any, List, Tuple, Callable, Iterator, Optional, cast
 
 import bt2
 import pytest
@@ -37,8 +39,12 @@ class _SrcPortData:
 # iterators which the function returned by `setup_msg_iter` of its port
 # data returns.
 class _SrcMsgIter(bt2.UserMessageIterator):
-    def __init__(self, config, port):
-        self._data = port.user_data
+    def __init__(
+        self,
+        config: bt2.MessageIteratorConfiguration,
+        port: bt2.UserComponentOutputPort,
+    ):
+        self._data = cast(_SrcPortData, port.user_data)
         self._gen_msgs = self._data.setup_msg_iter(self)
         self._msgs = self._gen_msgs()
         config.can_seek_forward = True
@@ -57,15 +63,25 @@ class _SrcMsgIter(bt2.UserMessageIterator):
 # Source component of which the `obj` parameter is the data of its
 # output port (`_SrcPortData`).
 class _Src(bt2.UserSourceComponent, message_iterator_class=_SrcMsgIter):
-    def __init__(self, config, params, obj):
+    def __init__(
+        self,
+        config: bt2.UserSourceComponentConfiguration,
+        params: bt2.MapValueConst,
+        obj: object,
+    ):
         self._add_output_port("out", obj)
 
 
 # Sink component which appends the messages it consumes to the
 # list `obj`.
 class _Sink(bt2.UserSinkComponent):
-    def __init__(self, config, params, obj):
-        self._msgs = obj
+    def __init__(
+        self,
+        config: bt2.UserSinkComponentConfiguration,
+        params: bt2.MapValueConst,
+        obj: object,
+    ):
+        self._msgs = cast(List[bt2.MessageConst], obj)
         self._add_input_port("in")
 
     def _user_graph_is_configured(self):
@@ -84,7 +100,7 @@ class _Sink(bt2.UserSinkComponent):
 def _trim(
     trimmer_comp_cls: bt2.FilterComponentClassConst,
     port_data: _SrcPortData,
-    trimmer_params: Dict[str, Any],
+    trimmer_params: bt2.ComponentParams,
 ) -> List[bt2.MessageConst]:
     msgs: List[bt2.MessageConst] = []
     graph = bt2.Graph()
@@ -121,8 +137,17 @@ def _create_stream(
 # Returns the type name and the default clock snapshot value (or
 # `None`) of `msg`.
 def _msg_summary(msg: bt2.MessageConst) -> Tuple[str, Optional[int]]:
-    if type(msg) is bt2.MessageIteratorInactivityMessageConst:
+    if isinstance(msg, bt2.MessageIteratorInactivityMessageConst):
         return ("inactivity", msg.clock_snapshot.value)
+
+    assert isinstance(
+        msg,
+        (
+            bt2.StreamBeginningMessageConst,
+            bt2.StreamEndMessageConst,
+            bt2.EventMessageConst,
+        ),
+    )
 
     names = {
         bt2.StreamBeginningMessageConst: "stream-beginning",
@@ -134,7 +159,7 @@ def _msg_summary(msg: bt2.MessageConst) -> Tuple[str, Optional[int]]:
 
     return (
         names[type(msg)],
-        None if type(cs) is bt2.UnknownClockSnapshot else cs.value,
+        None if isinstance(cs, bt2.UnknownClockSnapshot) else cs.value,
     )
 
 
@@ -149,11 +174,13 @@ def _msg_summary(msg: bt2.MessageConst) -> Tuple[str, Optional[int]]:
     ],
 )
 def test_inactivity_infinite_end(
-    trimmer_comp_cls: bt2.FilterComponentClassConst, trimmer_params: Dict[str, Any]
+    trimmer_comp_cls: bt2.FilterComponentClassConst,
+    trimmer_params: bt2.ComponentParams,
 ):
     def setup_msg_iter(msg_iter: bt2.UserMessageIterator):
         stream, ec = _create_stream(msg_iter, frequency=1)
         cc = stream.cls.default_clock_class
+        assert cc is not None
 
         def gen_msgs():
             yield msg_iter._create_stream_beginning_message(stream, 1)
@@ -184,7 +211,8 @@ def test_inactivity_infinite_end(
     ],
 )
 def test_no_default_clock_class(
-    trimmer_comp_cls: bt2.FilterComponentClassConst, trimmer_params: Dict[str, Any]
+    trimmer_comp_cls: bt2.FilterComponentClassConst,
+    trimmer_params: bt2.ComponentParams,
 ):
     def setup_msg_iter(msg_iter: bt2.UserMessageIterator):
         stream, ec = _create_stream(msg_iter)

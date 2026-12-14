@@ -2,6 +2,9 @@
 # SPDX-FileCopyrightText: 2025 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
+import typing
 import functools
 
 import bt2
@@ -9,22 +12,52 @@ import pytest
 import bt_tests_utils as btu
 
 
+# User data of the output port of a `_Src` component.
+class _PortData(typing.NamedTuple):
+    # Event classes of the two event messages
+    ec1: bt2.EventClass
+    ec2: bt2.EventClass
+
+    # Whether or not to create packet messages
+    with_pkt_msgs: bool
+
+    # Whether or not the stream beginning/end messages have default
+    # clock snapshots
+    with_stream_msgs_cs: bool
+
+
 class _MsgIter(bt2.UserMessageIterator):
-    def __init__(self, config, port):
-        ec1, ec2, with_pkt_msgs, with_stream_msgs_cs = port.user_data
-        sc = ec1.stream_class
+    def __init__(
+        self,
+        config: bt2.MessageIteratorConfiguration,
+        port: bt2.UserComponentOutputPort,
+    ):
+        port_data = typing.cast(_PortData, port.user_data)
+        sc = port_data.ec1.stream_class
         stream = sc.trace_class().create_stream(sc)
-        pkt = stream.create_packet() if with_pkt_msgs else None
+        pkt = stream.create_packet() if port_data.with_pkt_msgs else None
 
         # Returns a new generator of the messages, used again when
         # seeking to the beginning.
         self._new_msgs = functools.partial(
-            self._gen_msgs, stream, pkt, ec1, ec2, with_stream_msgs_cs
+            self._gen_msgs,
+            stream,
+            pkt,
+            port_data.ec1,
+            port_data.ec2,
+            port_data.with_stream_msgs_cs,
         )
         self._msgs = self._new_msgs()
         config.can_seek_forward = True
 
-    def _gen_msgs(self, stream, pkt, ec1, ec2, with_stream_msgs_cs):
+    def _gen_msgs(
+        self,
+        stream: bt2.Stream,
+        pkt: typing.Optional[bt2.Packet],
+        ec1: bt2.EventClass,
+        ec2: bt2.EventClass,
+        with_stream_msgs_cs: bool,
+    ):
         if with_stream_msgs_cs:
             yield self._create_stream_beginning_message(stream, 100)
         else:
@@ -53,7 +86,12 @@ class _MsgIter(bt2.UserMessageIterator):
 
 
 class _Src(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
-    def __init__(self, config, params, obj):
+    def __init__(
+        self,
+        config: bt2.UserSourceComponentConfiguration,
+        params: bt2.MapValueConst,
+        obj: object,
+    ):
         tc = self._create_trace_class()
         with_pkt_msgs = bool(params["with-pkt-msgs"])
 
@@ -72,7 +110,7 @@ class _Src(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
 
         self._add_output_port(
             "out",
-            (
+            _PortData(
                 sc.create_event_class(name="event 1"),
                 sc.create_event_class(name="event 2"),
                 with_pkt_msgs,
@@ -81,17 +119,30 @@ class _Src(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
         )
 
 
-# Expected `sink.text.details` outputs organized by
-# (`with-stream-msgs-cs`, `with-packet-msgs`) tuple for
-# `_Src` above, and then by (beginning time, end time) tuple for
-# `flt.utils.trimmer`.
+# Configuration of a `_Src` component.
+class _SrcConfig(typing.NamedTuple):
+    # Value of the `with-stream-msgs-cs` parameter
+    with_stream_msgs_cs: bool
+
+    # Value of the `with-pkt-msgs` parameter
+    with_pkt_msgs: bool
+
+
+# Trimming time range of a `flt.utils.trimmer` component.
+class _TimeRange(typing.NamedTuple):
+    # Value of the `begin` parameter (`None` means not set)
+    begin: typing.Optional[str]
+
+    # Value of the `end` parameter (`None` means not set)
+    end: typing.Optional[str]
+
+
+# Expected `sink.text.details` outputs organized by `_Src`
+# configuration, and then by `flt.utils.trimmer` time range.
 _EXPECTED = {
     # With stream message clock snapshots, with packet messages
-    (True, True): {
-        (
-            None,
-            None,
-        ): """
+    _SrcConfig(True, True): {
+        _TimeRange(None, None): """
             [100 10,100,000,000,000] {0 0 0} Stream beginning
             [200 10,200,000,000,000] {0 0 0} Packet beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
@@ -99,10 +150,7 @@ _EXPECTED = {
             [900 10,900,000,000,000] {0 0 0} Packet end
             [1000 11,000,000,000,000] {0 0 0} Stream end
         """,
-        (
-            "50",
-            None,
-        ): """
+        _TimeRange("50", None): """
             [100 10,100,000,000,000] {0 0 0} Stream beginning
             [200 10,200,000,000,000] {0 0 0} Packet beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
@@ -110,10 +158,7 @@ _EXPECTED = {
             [900 10,900,000,000,000] {0 0 0} Packet end
             [1000 11,000,000,000,000] {0 0 0} Stream end
         """,
-        (
-            "10050",
-            None,
-        ): """
+        _TimeRange("10050", None): """
             [100 10,100,000,000,000] {0 0 0} Stream beginning
             [200 10,200,000,000,000] {0 0 0} Packet beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
@@ -121,10 +166,7 @@ _EXPECTED = {
             [900 10,900,000,000,000] {0 0 0} Packet end
             [1000 11,000,000,000,000] {0 0 0} Stream end
         """,
-        (
-            "10150",
-            None,
-        ): """
+        _TimeRange("10150", None): """
             [150 10,150,000,000,000] {0 0 0} Stream beginning
             [200 10,200,000,000,000] {0 0 0} Packet beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
@@ -132,10 +174,7 @@ _EXPECTED = {
             [900 10,900,000,000,000] {0 0 0} Packet end
             [1000 11,000,000,000,000] {0 0 0} Stream end
         """,
-        (
-            "10250",
-            None,
-        ): """
+        _TimeRange("10250", None): """
             [250 10,250,000,000,000] {0 0 0} Stream beginning
             [250 10,250,000,000,000] {0 0 0} Packet beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
@@ -143,30 +182,21 @@ _EXPECTED = {
             [900 10,900,000,000,000] {0 0 0} Packet end
             [1000 11,000,000,000,000] {0 0 0} Stream end
         """,
-        (
-            "10350",
-            None,
-        ): """
+        _TimeRange("10350", None): """
             [350 10,350,000,000,000] {0 0 0} Stream beginning
             [350 10,350,000,000,000] {0 0 0} Packet beginning
             [400 10,400,000,000,000] {0 0 0} Event `event 2` (1)
             [900 10,900,000,000,000] {0 0 0} Packet end
             [1000 11,000,000,000,000] {0 0 0} Stream end
         """,
-        (
-            "10850",
-            None,
-        ): """
+        _TimeRange("10850", None): """
             [850 10,850,000,000,000] {0 0 0} Stream beginning
             [850 10,850,000,000,000] {0 0 0} Packet beginning
             [900 10,900,000,000,000] {0 0 0} Packet end
             [1000 11,000,000,000,000] {0 0 0} Stream end
         """,
-        ("11050", None): "",
-        (
-            None,
-            "11050",
-        ): """
+        _TimeRange("11050", None): "",
+        _TimeRange(None, "11050"): """
             [100 10,100,000,000,000] {0 0 0} Stream beginning
             [200 10,200,000,000,000] {0 0 0} Packet beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
@@ -174,10 +204,7 @@ _EXPECTED = {
             [900 10,900,000,000,000] {0 0 0} Packet end
             [1000 11,000,000,000,000] {0 0 0} Stream end
         """,
-        (
-            None,
-            "10950",
-        ): """
+        _TimeRange(None, "10950"): """
             [100 10,100,000,000,000] {0 0 0} Stream beginning
             [200 10,200,000,000,000] {0 0 0} Packet beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
@@ -185,10 +212,7 @@ _EXPECTED = {
             [900 10,900,000,000,000] {0 0 0} Packet end
             [950 10,950,000,000,000] {0 0 0} Stream end
         """,
-        (
-            None,
-            "10450",
-        ): """
+        _TimeRange(None, "10450"): """
             [100 10,100,000,000,000] {0 0 0} Stream beginning
             [200 10,200,000,000,000] {0 0 0} Packet beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
@@ -196,41 +220,29 @@ _EXPECTED = {
             [450 10,450,000,000,000] {0 0 0} Packet end
             [450 10,450,000,000,000] {0 0 0} Stream end
         """,
-        (
-            None,
-            "10350",
-        ): """
+        _TimeRange(None, "10350"): """
             [100 10,100,000,000,000] {0 0 0} Stream beginning
             [200 10,200,000,000,000] {0 0 0} Packet beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
             [350 10,350,000,000,000] {0 0 0} Packet end
             [350 10,350,000,000,000] {0 0 0} Stream end
         """,
-        (
-            None,
-            "10250",
-        ): """
+        _TimeRange(None, "10250"): """
             [100 10,100,000,000,000] {0 0 0} Stream beginning
             [200 10,200,000,000,000] {0 0 0} Packet beginning
             [250 10,250,000,000,000] {0 0 0} Packet end
             [250 10,250,000,000,000] {0 0 0} Stream end
         """,
-        (
-            None,
-            "10150",
-        ): """
+        _TimeRange(None, "10150"): """
             [100 10,100,000,000,000] {0 0 0} Stream beginning
             [150 10,150,000,000,000] {0 0 0} Stream end
         """,
-        (None, "10050"): "",
-        (None, "50"): "",
+        _TimeRange(None, "10050"): "",
+        _TimeRange(None, "50"): "",
     },
     # Without stream message clock snapshots, with packet messages
-    (False, True): {
-        (
-            None,
-            None,
-        ): """
+    _SrcConfig(False, True): {
+        _TimeRange(None, None): """
             [Unknown] {0 0 0} Stream beginning
             [200 10,200,000,000,000] {0 0 0} Packet beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
@@ -238,10 +250,7 @@ _EXPECTED = {
             [900 10,900,000,000,000] {0 0 0} Packet end
             [Unknown] {0 0 0} Stream end
         """,
-        (
-            "50",
-            None,
-        ): """
+        _TimeRange("50", None): """
             [Unknown] {0 0 0} Stream beginning
             [200 10,200,000,000,000] {0 0 0} Packet beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
@@ -249,10 +258,7 @@ _EXPECTED = {
             [900 10,900,000,000,000] {0 0 0} Packet end
             [Unknown] {0 0 0} Stream end
         """,
-        (
-            "10050",
-            None,
-        ): """
+        _TimeRange("10050", None): """
             [Unknown] {0 0 0} Stream beginning
             [200 10,200,000,000,000] {0 0 0} Packet beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
@@ -260,10 +266,7 @@ _EXPECTED = {
             [900 10,900,000,000,000] {0 0 0} Packet end
             [Unknown] {0 0 0} Stream end
         """,
-        (
-            "10150",
-            None,
-        ): """
+        _TimeRange("10150", None): """
             [Unknown] {0 0 0} Stream beginning
             [200 10,200,000,000,000] {0 0 0} Packet beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
@@ -271,10 +274,7 @@ _EXPECTED = {
             [900 10,900,000,000,000] {0 0 0} Packet end
             [Unknown] {0 0 0} Stream end
         """,
-        (
-            "10250",
-            None,
-        ): """
+        _TimeRange("10250", None): """
             [250 10,250,000,000,000] {0 0 0} Stream beginning
             [250 10,250,000,000,000] {0 0 0} Packet beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
@@ -282,30 +282,21 @@ _EXPECTED = {
             [900 10,900,000,000,000] {0 0 0} Packet end
             [Unknown] {0 0 0} Stream end
         """,
-        (
-            "10350",
-            None,
-        ): """
+        _TimeRange("10350", None): """
             [350 10,350,000,000,000] {0 0 0} Stream beginning
             [350 10,350,000,000,000] {0 0 0} Packet beginning
             [400 10,400,000,000,000] {0 0 0} Event `event 2` (1)
             [900 10,900,000,000,000] {0 0 0} Packet end
             [Unknown] {0 0 0} Stream end
         """,
-        (
-            "10850",
-            None,
-        ): """
+        _TimeRange("10850", None): """
             [850 10,850,000,000,000] {0 0 0} Stream beginning
             [850 10,850,000,000,000] {0 0 0} Packet beginning
             [900 10,900,000,000,000] {0 0 0} Packet end
             [Unknown] {0 0 0} Stream end
         """,
-        ("11050", None): "",
-        (
-            None,
-            "11050",
-        ): """
+        _TimeRange("11050", None): "",
+        _TimeRange(None, "11050"): """
             [Unknown] {0 0 0} Stream beginning
             [200 10,200,000,000,000] {0 0 0} Packet beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
@@ -313,10 +304,7 @@ _EXPECTED = {
             [900 10,900,000,000,000] {0 0 0} Packet end
             [Unknown] {0 0 0} Stream end
         """,
-        (
-            None,
-            "10950",
-        ): """
+        _TimeRange(None, "10950"): """
             [Unknown] {0 0 0} Stream beginning
             [200 10,200,000,000,000] {0 0 0} Packet beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
@@ -324,10 +312,7 @@ _EXPECTED = {
             [900 10,900,000,000,000] {0 0 0} Packet end
             [Unknown] {0 0 0} Stream end
         """,
-        (
-            None,
-            "10450",
-        ): """
+        _TimeRange(None, "10450"): """
             [Unknown] {0 0 0} Stream beginning
             [200 10,200,000,000,000] {0 0 0} Packet beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
@@ -335,219 +320,144 @@ _EXPECTED = {
             [450 10,450,000,000,000] {0 0 0} Packet end
             [450 10,450,000,000,000] {0 0 0} Stream end
         """,
-        (
-            None,
-            "10350",
-        ): """
+        _TimeRange(None, "10350"): """
             [Unknown] {0 0 0} Stream beginning
             [200 10,200,000,000,000] {0 0 0} Packet beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
             [350 10,350,000,000,000] {0 0 0} Packet end
             [350 10,350,000,000,000] {0 0 0} Stream end
         """,
-        (
-            None,
-            "10250",
-        ): """
+        _TimeRange(None, "10250"): """
             [Unknown] {0 0 0} Stream beginning
             [200 10,200,000,000,000] {0 0 0} Packet beginning
             [250 10,250,000,000,000] {0 0 0} Packet end
             [250 10,250,000,000,000] {0 0 0} Stream end
         """,
-        (
-            None,
-            "10150",
-        ): """
+        _TimeRange(None, "10150"): """
             [Unknown] {0 0 0} Stream beginning
             [Unknown] {0 0 0} Stream end
         """,
-        (
-            None,
-            "10050",
-        ): """
+        _TimeRange(None, "10050"): """
             [Unknown] {0 0 0} Stream beginning
             [Unknown] {0 0 0} Stream end
         """,
-        (
-            None,
-            "50",
-        ): """
+        _TimeRange(None, "50"): """
             [Unknown] {0 0 0} Stream beginning
             [Unknown] {0 0 0} Stream end
         """,
     },
     # With stream message clock snapshots, without packet messages
-    (True, False): {
-        (
-            None,
-            None,
-        ): """
+    _SrcConfig(True, False): {
+        _TimeRange(None, None): """
             [100 10,100,000,000,000] {0 0 0} Stream beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
             [400 10,400,000,000,000] {0 0 0} Event `event 2` (1)
             [1000 11,000,000,000,000] {0 0 0} Stream end
         """,
-        (
-            "50",
-            None,
-        ): """
+        _TimeRange("50", None): """
             [100 10,100,000,000,000] {0 0 0} Stream beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
             [400 10,400,000,000,000] {0 0 0} Event `event 2` (1)
             [1000 11,000,000,000,000] {0 0 0} Stream end
         """,
-        (
-            "10050",
-            None,
-        ): """
+        _TimeRange("10050", None): """
             [100 10,100,000,000,000] {0 0 0} Stream beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
             [400 10,400,000,000,000] {0 0 0} Event `event 2` (1)
             [1000 11,000,000,000,000] {0 0 0} Stream end
         """,
-        (
-            "10250",
-            None,
-        ): """
+        _TimeRange("10250", None): """
             [250 10,250,000,000,000] {0 0 0} Stream beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
             [400 10,400,000,000,000] {0 0 0} Event `event 2` (1)
             [1000 11,000,000,000,000] {0 0 0} Stream end
         """,
-        (
-            "10350",
-            None,
-        ): """
+        _TimeRange("10350", None): """
             [350 10,350,000,000,000] {0 0 0} Stream beginning
             [400 10,400,000,000,000] {0 0 0} Event `event 2` (1)
             [1000 11,000,000,000,000] {0 0 0} Stream end
         """,
-        (
-            "10850",
-            None,
-        ): """
+        _TimeRange("10850", None): """
             [850 10,850,000,000,000] {0 0 0} Stream beginning
             [1000 11,000,000,000,000] {0 0 0} Stream end
         """,
-        ("11050", None): "",
-        (
-            None,
-            "11050",
-        ): """
+        _TimeRange("11050", None): "",
+        _TimeRange(None, "11050"): """
             [100 10,100,000,000,000] {0 0 0} Stream beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
             [400 10,400,000,000,000] {0 0 0} Event `event 2` (1)
             [1000 11,000,000,000,000] {0 0 0} Stream end
         """,
-        (
-            None,
-            "10950",
-        ): """
+        _TimeRange(None, "10950"): """
             [100 10,100,000,000,000] {0 0 0} Stream beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
             [400 10,400,000,000,000] {0 0 0} Event `event 2` (1)
             [950 10,950,000,000,000] {0 0 0} Stream end
         """,
-        (
-            None,
-            "10450",
-        ): """
+        _TimeRange(None, "10450"): """
             [100 10,100,000,000,000] {0 0 0} Stream beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
             [400 10,400,000,000,000] {0 0 0} Event `event 2` (1)
             [450 10,450,000,000,000] {0 0 0} Stream end
         """,
-        (
-            None,
-            "10350",
-        ): """
+        _TimeRange(None, "10350"): """
             [100 10,100,000,000,000] {0 0 0} Stream beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
             [350 10,350,000,000,000] {0 0 0} Stream end
         """,
-        (
-            None,
-            "10250",
-        ): """
+        _TimeRange(None, "10250"): """
             [100 10,100,000,000,000] {0 0 0} Stream beginning
             [250 10,250,000,000,000] {0 0 0} Stream end
         """,
-        (
-            None,
-            "10150",
-        ): """
+        _TimeRange(None, "10150"): """
             [100 10,100,000,000,000] {0 0 0} Stream beginning
             [150 10,150,000,000,000] {0 0 0} Stream end
         """,
-        (None, "10050"): "",
-        (None, "50"): "",
+        _TimeRange(None, "10050"): "",
+        _TimeRange(None, "50"): "",
     },
     # Without stream message clock snapshots, without packet messages
-    (False, False): {
-        (
-            None,
-            None,
-        ): """
+    _SrcConfig(False, False): {
+        _TimeRange(None, None): """
             [Unknown] {0 0 0} Stream beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
             [400 10,400,000,000,000] {0 0 0} Event `event 2` (1)
             [Unknown] {0 0 0} Stream end
         """,
-        (
-            "50",
-            None,
-        ): """
+        _TimeRange("50", None): """
             [Unknown] {0 0 0} Stream beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
             [400 10,400,000,000,000] {0 0 0} Event `event 2` (1)
             [Unknown] {0 0 0} Stream end
         """,
-        (
-            "10050",
-            None,
-        ): """
+        _TimeRange("10050", None): """
             [Unknown] {0 0 0} Stream beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
             [400 10,400,000,000,000] {0 0 0} Event `event 2` (1)
             [Unknown] {0 0 0} Stream end
         """,
-        (
-            "10350",
-            None,
-        ): """
+        _TimeRange("10350", None): """
             [350 10,350,000,000,000] {0 0 0} Stream beginning
             [400 10,400,000,000,000] {0 0 0} Event `event 2` (1)
             [Unknown] {0 0 0} Stream end
         """,
-        ("11050", None): "",
-        (
-            None,
-            "11050",
-        ): """
+        _TimeRange("11050", None): "",
+        _TimeRange(None, "11050"): """
             [Unknown] {0 0 0} Stream beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
             [400 10,400,000,000,000] {0 0 0} Event `event 2` (1)
             [Unknown] {0 0 0} Stream end
         """,
-        (
-            None,
-            "10350",
-        ): """
+        _TimeRange(None, "10350"): """
             [Unknown] {0 0 0} Stream beginning
             [300 10,300,000,000,000] {0 0 0} Event `event 1` (0)
             [350 10,350,000,000,000] {0 0 0} Stream end
         """,
-        (
-            None,
-            "10150",
-        ): """
+        _TimeRange(None, "10150"): """
             [Unknown] {0 0 0} Stream beginning
             [Unknown] {0 0 0} Stream end
         """,
-        (
-            None,
-            "50",
-        ): """
+        _TimeRange(None, "50"): """
             [Unknown] {0 0 0} Stream beginning
             [Unknown] {0 0 0} Stream end
         """,
@@ -555,55 +465,50 @@ _EXPECTED = {
 }
 
 
-# IDs for the (`with-stream-msgs-cs`, `with-packet-msgs`) parameter pairs
-_STREAM_PACKET_IDS = {
-    (True, True): "with-stream-cs-with-packets",
-    (True, False): "with-stream-cs-without-packets",
-    (False, True): "without-stream-cs-with-packets",
-    (False, False): "without-stream-cs-without-packets",
+# Test ID parts of the `_Src` configurations
+_SRC_CONFIG_IDS = {
+    _SrcConfig(True, True): "with-stream-cs-with-packets",
+    _SrcConfig(True, False): "with-stream-cs-without-packets",
+    _SrcConfig(False, True): "without-stream-cs-with-packets",
+    _SrcConfig(False, False): "without-stream-cs-without-packets",
 }
 
 
 @pytest.mark.parametrize(
-    ["with_stream_msgs_cs", "with_packet_msgs", "begin_time", "end_time"],
+    ["src_config", "time_range"],
     [
         pytest.param(
-            stream_cs,
-            packets,
-            begin,
-            end,
-            id=f"{_STREAM_PACKET_IDS[stream_cs, packets]}-{begin}-to-{end}",
+            src_config,
+            time_range,
+            id=f"{_SRC_CONFIG_IDS[src_config]}-{time_range.begin}-to-{time_range.end}",
         )
-        for (stream_cs, packets), times in _EXPECTED.items()
-        for (begin, end) in times
+        for src_config, time_ranges in _EXPECTED.items()
+        for time_range in time_ranges
     ],
 )
 def test_trimming(
-    trimmer_comp_cls,
-    with_stream_msgs_cs,
-    with_packet_msgs,
-    begin_time,
-    end_time,
+    trimmer_comp_cls: bt2.FilterComponentClassConst,
+    src_config: _SrcConfig,
+    time_range: _TimeRange,
 ):
     # Filter component spec (trimmer) if begin or end time is set
-    trimmer_params = {}
+    trimmer_params: typing.Dict[str, bt2.ConvertibleToValue] = {}
 
-    if begin_time is not None or end_time is not None:
-        if begin_time is not None:
-            trimmer_params["begin"] = begin_time
+    if time_range.begin is not None:
+        trimmer_params["begin"] = time_range.begin
 
-        if end_time is not None:
-            trimmer_params["end"] = end_time
+    if time_range.end is not None:
+        trimmer_params["end"] = time_range.end
 
     btu.convert_sink_text_details_test(
         bt2.ComponentSpec(
             _Src,
             params={
-                "with-stream-msgs-cs": with_stream_msgs_cs,
-                "with-pkt-msgs": with_packet_msgs,
+                "with-stream-msgs-cs": src_config.with_stream_msgs_cs,
+                "with-pkt-msgs": src_config.with_pkt_msgs,
             },
         ),
-        _EXPECTED[(with_stream_msgs_cs, with_packet_msgs)][(begin_time, end_time)],
+        _EXPECTED[src_config][time_range],
         bt2.ComponentSpec(
             trimmer_comp_cls,
             params=trimmer_params,
