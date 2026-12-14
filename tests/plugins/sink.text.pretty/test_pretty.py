@@ -1,8 +1,10 @@
 # SPDX-FileCopyrightText: 2020 EfficiOS, Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
 import pathlib
-from typing import Any, Dict, List, Union, Optional
+from typing import Any, Dict, List, Tuple, Union, Optional, cast
 
 import bt2
 import pytest
@@ -12,7 +14,7 @@ import bt_tests_cli_utils as btu_cli
 
 # Tests that the component appends an error cause which describes an
 # invalid initialization parameter.
-def test_invalid_param_error_cause(pretty_comp_cls):
+def test_invalid_param_error_cause(pretty_comp_cls: bt2.SinkComponentClassConst):
     with btu.raises_bt2_error_with_causes(
         "Error validating parameter `clock-gmt`: unexpected type: "
         "expected-type=BOOL, actual-type=STRING"
@@ -51,8 +53,12 @@ _SEC_2040 = 2_208_988_800
 
 
 class _After2038MsgIter(bt2.UserMessageIterator):
-    def __init__(self, config, port):
-        ec = port.user_data
+    def __init__(
+        self,
+        config: bt2.MessageIteratorConfiguration,
+        port: bt2.UserComponentOutputPort,
+    ):
+        ec = cast(bt2.EventClass, port.user_data)
         sc = ec.stream_class
 
         # The default clock class has an offset of `_SEC_2040` seconds
@@ -60,7 +66,7 @@ class _After2038MsgIter(bt2.UserMessageIterator):
         # 2040-01-01 00:00:00 UTC.
         self._msgs = self._gen_msgs(sc.trace_class().create_stream(sc), ec)
 
-    def _gen_msgs(self, stream, ec):
+    def _gen_msgs(self, stream: bt2.Stream, ec: bt2.EventClass):
         yield self._create_stream_beginning_message(stream)
         yield self._create_event_message(ec, stream, 0)
         yield self._create_stream_end_message(stream)
@@ -70,7 +76,12 @@ class _After2038MsgIter(bt2.UserMessageIterator):
 
 
 class _After2038Src(bt2.UserSourceComponent, message_iterator_class=_After2038MsgIter):
-    def __init__(self, config, params, obj):
+    def __init__(
+        self,
+        config: bt2.UserSourceComponentConfiguration,
+        params: bt2.MapValueConst,
+        obj: object,
+    ):
         self._add_output_port(
             "out",
             self._create_trace_class()
@@ -85,7 +96,9 @@ class _After2038Src(bt2.UserSourceComponent, message_iterator_class=_After2038Ms
 
 # Tests the timestamp of an event message after 2038 with the UTC
 # date/time format.
-def test_ts_after_2038(pretty_comp_cls, tmp_path: pathlib.Path):
+def test_ts_after_2038(
+    pretty_comp_cls: bt2.SinkComponentClassConst, tmp_path: pathlib.Path
+):
     out_path = tmp_path / "output.txt"
     btu.convert(
         bt2.ComponentSpec(_After2038Src),
@@ -113,7 +126,10 @@ def test_ts_after_2038(pretty_comp_cls, tmp_path: pathlib.Path):
     "mip_version", [pytest.param(0, id="mip-0"), pytest.param(1, id="mip-1")]
 )
 def test_all_fields(
-    pretty_comp_cls, all_fields_comp_cls, mip_version, tmp_path: pathlib.Path
+    pretty_comp_cls: bt2.SinkComponentClassConst,
+    all_fields_comp_cls: bt2.SourceComponentClassConst,
+    mip_version: int,
+    tmp_path: pathlib.Path,
 ):
     out_path = tmp_path / "output.txt"
     btu.convert(
@@ -242,7 +258,7 @@ def _pretty_lines(
         ),
     ],
 )
-def test_ts_format_tz_id(ts_format: Dict[str, str], expected):
+def test_ts_format_tz_id(ts_format: Dict[str, str], expected: List[str]):
     assert (
         _pretty_lines(
             "jan-jul.mctf",
@@ -353,7 +369,7 @@ def test_ts_format_tz_id(ts_format: Dict[str, str], expected):
 def test_ts_format_tz_local(
     tz_env: str,
     ts_format: Dict[str, str],
-    expected,
+    expected: List[str],
 ):
     params = {"ts-format": ts_format} if ts_format else {}
 
@@ -397,7 +413,9 @@ def test_ts_format_tz_local(
         ),
     ],
 )
-def test_ts_format_rfc_3339_non_whole_minute_offset(ts_format, extra_env, expected):
+def test_ts_format_rfc_3339_non_whole_minute_offset(
+    ts_format: Dict[str, str], extra_env: Optional[Dict[str, str]], expected: str
+):
     assert _pretty_lines(
         "monrovia-1971.mctf",
         {"ts-format": ts_format},
@@ -518,7 +536,9 @@ _INVALID_TZ_MSG = "Invalid `tz` entry of `ts-format` parameter"
     ],
 )
 def test_ts_format_invalid(
-    pretty_comp_cls, params, expected_msgs: Union[str, List[str]]
+    pretty_comp_cls: bt2.SinkComponentClassConst,
+    params: bt2.ComponentParams,
+    expected_msgs: Union[str, List[str]],
 ):
     graph = bt2.Graph()
 
@@ -566,7 +586,9 @@ def test_ts_format_invalid(
         ),
     ],
 )
-def test_legacy_ts_format_ignored_warning(params, expected_ignored):
+def test_legacy_ts_format_ignored_warning(
+    params: Dict[str, bool], expected_ignored: List[Tuple[str, str]]
+):
     result = btu_cli.run_cli(
         [
             btu.CTF_TRACES_DIR / "2/succeed/smalltrace",
@@ -672,7 +694,7 @@ def test_legacy_ts_format_ignored_warning(params, expected_ignored):
         ),
     ],
 )
-def test_convert_ts_opts(opts: List[str], expected):
+def test_convert_ts_opts(opts: List[str], expected: List[str]):
     result = btu_cli.run_cli(
         [_DATA_DIR / "jan-jul.mctf", "--no-delta", "--color=never", *opts],
         check=True,
