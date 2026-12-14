@@ -3,6 +3,10 @@
 # Copyright (C) 2019 EfficiOS Inc.
 #
 
+# pyright: strict
+
+import typing
+
 import bt2
 
 # This file defines a source component class to help verify the effective log
@@ -19,12 +23,19 @@ class TestSource(
     bt2.UserSourceComponent, message_iterator_class=bt2.UserMessageIterator
 ):
     @staticmethod
-    def _user_query(priv_query_exec, obj, params, method_obj):
+    def _user_query(
+        priv_query_exec: bt2.PrivateQueryExecutor,
+        obj: str,
+        params: typing.Optional[bt2.ValueConst],
+        method_obj: object,
+    ):
         if obj == "babeltrace.support-info":
-            if params["type"] != "string":
+            assert isinstance(params, bt2.MapValueConst)
+
+            if str(params["type"]) != "string":
                 return 0
 
-            print("{} {}".format(params["input"], priv_query_exec.logging_level))
+            print(f"{params['input']} {priv_query_exec.logging_level}")
             return 1
         else:
             raise bt2.UnknownObject

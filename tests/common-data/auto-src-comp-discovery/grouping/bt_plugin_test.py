@@ -3,7 +3,10 @@
 # Copyright (C) 2019 EfficiOS Inc.
 #
 
+# pyright: strict, reportPrivateUsage=false
+
 import os
+import typing
 
 import bt2
 
@@ -13,21 +16,34 @@ import bt2
 # using the `sink.text.details` sink.
 
 
+# User data of the output port of a source component.
+class _PortData(typing.NamedTuple):
+    # Inputs of the component
+    inputs: typing.List[str]
+
+    # Stream class of the single stream
+    sc: bt2.StreamClass
+
+
 class TestIter(bt2.UserMessageIterator):
-    def __init__(self, config, output_port):
-        inputs = output_port.user_data["inputs"]
-        sc = output_port.user_data["sc"]
+    def __init__(
+        self,
+        config: bt2.MessageIteratorConfiguration,
+        output_port: bt2.UserComponentOutputPort,
+    ):
+        port_data = typing.cast(_PortData, output_port.user_data)
+        sc = port_data.sc
         tc = sc.trace_class
         t = tc()
-        s = t.create_stream(sc, name=self._make_stream_name(inputs))
+        s = t.create_stream(sc, name=self._make_stream_name(port_data.inputs))
 
         self._msgs = self._gen_msgs(s)
 
-    def _make_stream_name(self, inputs):
+    def _make_stream_name(self, inputs: typing.List[str]):
         comp_cls_name = self._component.__class__.__name__
-        return f"{comp_cls_name}: {', '.join(sorted([os.path.basename(str(x)) for x in inputs]))}"
+        return f"{comp_cls_name}: {', '.join(sorted([os.path.basename(x) for x in inputs]))}"
 
-    def _gen_msgs(self, stream):
+    def _gen_msgs(self, stream: bt2.Stream):
         yield self._create_stream_beginning_message(stream)
         yield self._create_stream_end_message(stream)
 
@@ -35,16 +51,22 @@ class TestIter(bt2.UserMessageIterator):
         return next(self._msgs)
 
 
-class Base:
-    def __init__(self, params):
-        tc = self._create_trace_class()
-        sc = tc.create_stream_class()
-
-        self._add_output_port("out", {"inputs": params["inputs"], "sc": sc})
+# Adds the output port of the source component `comp`, initialized with
+# the parameters `params`.
+def _init_comp(comp: bt2.UserSourceComponent, params: bt2.MapValueConst):
+    inputs = params["inputs"]
+    assert isinstance(inputs, bt2.ArrayValueConst)
+    comp._add_output_port(
+        "out",
+        _PortData(
+            [str(x) for x in inputs],
+            comp._create_trace_class().create_stream_class(),
+        ),
+    )
 
 
 @bt2.plugin_component_class
-class TestSourceExt(Base, bt2.UserSourceComponent, message_iterator_class=TestIter):
+class TestSourceExt(bt2.UserSourceComponent, message_iterator_class=TestIter):
     """
     Recognize files whose name start with 'aaa', 'bbb' or 'ccc'.
 
@@ -52,13 +74,25 @@ class TestSourceExt(Base, bt2.UserSourceComponent, message_iterator_class=TestIt
     files are not grouped.
     """
 
-    def __init__(self, config, params, obj):
-        super().__init__(params)
+    def __init__(
+        self,
+        config: bt2.UserSourceComponentConfiguration,
+        params: bt2.MapValueConst,
+        obj: object,
+    ):
+        _init_comp(self, params)
 
     @staticmethod
-    def _user_query(priv_query_exec, obj, params, method_obj):
+    def _user_query(
+        priv_query_exec: bt2.PrivateQueryExecutor,
+        obj: str,
+        params: typing.Optional[bt2.ValueConst],
+        method_obj: object,
+    ):
         if obj == "babeltrace.support-info":
-            if params["type"] == "file":
+            assert isinstance(params, bt2.MapValueConst)
+
+            if str(params["type"]) == "file":
                 name = os.path.basename(str(params["input"]))
 
                 if name.startswith("aaa"):
@@ -78,18 +112,30 @@ class TestSourceExt(Base, bt2.UserSourceComponent, message_iterator_class=TestIt
 
 
 @bt2.plugin_component_class
-class TestSourceSomeDir(Base, bt2.UserSourceComponent, message_iterator_class=TestIter):
+class TestSourceSomeDir(bt2.UserSourceComponent, message_iterator_class=TestIter):
     """Recognizes directories named "some-dir".  The file "aaa10" in the
     directory "some-dir" won't be found by TestSourceExt, because we won't
     recurse in "some-dir"."""
 
-    def __init__(self, config, params, obj):
-        super().__init__(params)
+    def __init__(
+        self,
+        config: bt2.UserSourceComponentConfiguration,
+        params: bt2.MapValueConst,
+        obj: object,
+    ):
+        _init_comp(self, params)
 
     @staticmethod
-    def _user_query(priv_query_exec, obj, params, method_obj):
+    def _user_query(
+        priv_query_exec: bt2.PrivateQueryExecutor,
+        obj: str,
+        params: typing.Optional[bt2.ValueConst],
+        method_obj: object,
+    ):
         if obj == "babeltrace.support-info":
-            if params["type"] == "directory":
+            assert isinstance(params, bt2.MapValueConst)
+
+            if str(params["type"]) == "directory":
                 name = os.path.basename(str(params["input"]))
                 return 1 if name == "some-dir" else 0
             else:
@@ -99,18 +145,30 @@ class TestSourceSomeDir(Base, bt2.UserSourceComponent, message_iterator_class=Te
 
 
 @bt2.plugin_component_class
-class TestSourceABCDE(Base, bt2.UserSourceComponent, message_iterator_class=TestIter):
+class TestSourceABCDE(bt2.UserSourceComponent, message_iterator_class=TestIter):
     """A source that recognizes the arbitrary string input "ABCDE"."""
 
-    def __init__(self, config, params, obj):
-        super().__init__(params)
+    def __init__(
+        self,
+        config: bt2.UserSourceComponentConfiguration,
+        params: bt2.MapValueConst,
+        obj: object,
+    ):
+        _init_comp(self, params)
 
     @staticmethod
-    def _user_query(priv_query_exec, obj, params, method_obj):
+    def _user_query(
+        priv_query_exec: bt2.PrivateQueryExecutor,
+        obj: str,
+        params: typing.Optional[bt2.ValueConst],
+        method_obj: object,
+    ):
         if obj == "babeltrace.support-info":
+            assert isinstance(params, bt2.MapValueConst)
+
             return (
                 1.0
-                if params["type"] == "string" and params["input"] == "ABCDE"
+                if str(params["type"]) == "string" and str(params["input"]) == "ABCDE"
                 else 0.0
             )
         else:
