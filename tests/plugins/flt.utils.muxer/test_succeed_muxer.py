@@ -2,16 +2,28 @@
 # SPDX-FileCopyrightText: 2025 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict, reportPrivateUsage=false
+
+import typing
+
 import bt2
 import pytest
 import bt_tests_utils as btu
+
+# Function which returns a new iterator of the messages of a `_MsgIter`
+# instance, passed as its parameter.
+_GenMsgsFunc = typing.Callable[[bt2.UserMessageIterator], typing.Iterator[bt2.Message]]
 
 
 # Generic message iterator that calls the generator function stored in its
 # user data, passing itself, and returns the messages it yields.
 class _MsgIter(bt2.UserMessageIterator):
-    def __init__(self, config, port):
-        self._msgs = port.user_data(self)
+    def __init__(
+        self,
+        config: bt2.MessageIteratorConfiguration,
+        port: bt2.UserComponentOutputPort,
+    ):
+        self._msgs = typing.cast(_GenMsgsFunc, port.user_data)(self)
 
     def __next__(self):
         return next(self._msgs)
@@ -20,9 +32,14 @@ class _MsgIter(bt2.UserMessageIterator):
 # Tests that messages are ordered by timestamp across
 # multiple iterators.
 class _BasicTsOrderingSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
-    def __init__(self, config, params, obj):
-        def make_msgs(iter_id, ts):
-            def func(msg_iter):
+    def __init__(
+        self,
+        config: bt2.UserSourceComponentConfiguration,
+        params: bt2.MapValueConst,
+        obj: object,
+    ):
+        def make_msgs(iter_id: int, ts: int):
+            def func(msg_iter: bt2.UserMessageIterator):
                 stream = tc().create_stream(
                     tc.create_stream_class(default_clock_class=clk_cls)
                 )
@@ -41,9 +58,19 @@ class _BasicTsOrderingSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIt
 
 # Tests ordering of event messages with different event class IDs.
 class _DiffEcIdSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
-    def __init__(self, config, params, obj):
-        def make_msgs(iter_id, tc, clk_cls, ec_id):
-            def func(msg_iter):
+    def __init__(
+        self,
+        config: bt2.UserSourceComponentConfiguration,
+        params: bt2.MapValueConst,
+        obj: object,
+    ):
+        def make_msgs(
+            iter_id: int,
+            tc: bt2.TraceClass,
+            clk_cls: bt2.ClockClass,
+            ec_id: int,
+        ):
+            def func(msg_iter: bt2.UserMessageIterator):
                 sc = tc.create_stream_class(
                     default_clock_class=clk_cls,
                     id=0,
@@ -73,9 +100,19 @@ class _DiffEcIdSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
 
 # Tests ordering of event messages with different event class names.
 class _DiffEcNameSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
-    def __init__(self, config, params, obj):
-        def make_msgs(iter_id, tc, clk_cls, ec_name):
-            def func(msg_iter):
+    def __init__(
+        self,
+        config: bt2.UserSourceComponentConfiguration,
+        params: bt2.MapValueConst,
+        obj: object,
+    ):
+        def make_msgs(
+            iter_id: int,
+            tc: bt2.TraceClass,
+            clk_cls: bt2.ClockClass,
+            ec_name: str,
+        ):
+            def func(msg_iter: bt2.UserMessageIterator):
                 sc = tc.create_stream_class(
                     default_clock_class=clk_cls,
                     id=0,
@@ -88,7 +125,7 @@ class _DiffEcNameSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
 
                 # Use event class name length as timestamp so that both
                 # stream beginning messages are not at the same time.
-                yield msg_iter._create_stream_beginning_message(stream, len(ec.name))
+                yield msg_iter._create_stream_beginning_message(stream, len(ec_name))
                 yield msg_iter._create_event_message(ec, stream, 50)
                 yield msg_iter._create_stream_end_message(stream, iter_id * 193)
 
@@ -104,9 +141,14 @@ class _DiffEcNameSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
 
 # Tests ordering of inactivity messages with different clock classes.
 class _DiffInactivityMsgCsSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
-    def __init__(self, config, params, obj):
-        def make_msgs(clk_cls):
-            def func(msg_iter):
+    def __init__(
+        self,
+        config: bt2.UserSourceComponentConfiguration,
+        params: bt2.MapValueConst,
+        obj: object,
+    ):
+        def make_msgs(clk_cls: bt2.ClockClass):
+            def func(msg_iter: bt2.UserMessageIterator):
                 yield msg_iter._create_message_iterator_inactivity_message(clk_cls, 0)
 
             return func
@@ -123,9 +165,19 @@ class _DiffInactivityMsgCsSrc(bt2.UserSourceComponent, message_iterator_class=_M
 
 # Tests ordering of messages with different stream class IDs.
 class _DiffScIdSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
-    def __init__(self, config, params, obj):
-        def make_msgs(iter_id, tc, clk_cls, stream_class_id):
-            def func(msg_iter):
+    def __init__(
+        self,
+        config: bt2.UserSourceComponentConfiguration,
+        params: bt2.MapValueConst,
+        obj: object,
+    ):
+        def make_msgs(
+            iter_id: int,
+            tc: bt2.TraceClass,
+            clk_cls: bt2.ClockClass,
+            stream_class_id: int,
+        ):
+            def func(msg_iter: bt2.UserMessageIterator):
                 sc = tc.create_stream_class(
                     default_clock_class=clk_cls,
                     id=stream_class_id,
@@ -149,9 +201,19 @@ class _DiffScIdSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
 
 # Tests ordering of messages with different stream class names.
 class _DiffScNameSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
-    def __init__(self, config, params, obj):
-        def make_msgs(iter_id, tc, clk_cls, stream_class_name):
-            def func(msg_iter):
+    def __init__(
+        self,
+        config: bt2.UserSourceComponentConfiguration,
+        params: bt2.MapValueConst,
+        obj: object,
+    ):
+        def make_msgs(
+            iter_id: int,
+            tc: bt2.TraceClass,
+            clk_cls: bt2.ClockClass,
+            stream_class_name: typing.Optional[str],
+        ):
+            def func(msg_iter: bt2.UserMessageIterator):
                 sc = tc.create_stream_class(
                     default_clock_class=clk_cls,
                     id=0,
@@ -177,9 +239,19 @@ class _DiffScNameSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
 # Tests ordering of messages where one stream class has a name and the
 # other doesn't.
 class _DiffScNoNameSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
-    def __init__(self, config, params, obj):
-        def make_msgs(iter_id, tc, clk_cls, stream_class_name):
-            def func(msg_iter):
+    def __init__(
+        self,
+        config: bt2.UserSourceComponentConfiguration,
+        params: bt2.MapValueConst,
+        obj: object,
+    ):
+        def make_msgs(
+            iter_id: int,
+            tc: bt2.TraceClass,
+            clk_cls: bt2.ClockClass,
+            stream_class_name: typing.Optional[str],
+        ):
+            def func(msg_iter: bt2.UserMessageIterator):
                 sc = tc.create_stream_class(
                     default_clock_class=clk_cls,
                     id=0,
@@ -204,9 +276,19 @@ class _DiffScNoNameSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter)
 
 # Tests ordering of messages with different stream IDs.
 class _DiffStreamIdSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
-    def __init__(self, config, params, obj):
-        def make_msgs(iter_id, tc, clk_cls, stream_id):
-            def func(msg_iter):
+    def __init__(
+        self,
+        config: bt2.UserSourceComponentConfiguration,
+        params: bt2.MapValueConst,
+        obj: object,
+    ):
+        def make_msgs(
+            iter_id: int,
+            tc: bt2.TraceClass,
+            clk_cls: bt2.ClockClass,
+            stream_id: int,
+        ):
+            def func(msg_iter: bt2.UserMessageIterator):
                 sc = tc.create_stream_class(
                     default_clock_class=clk_cls, assigns_automatic_stream_id=False
                 )
@@ -228,9 +310,19 @@ class _DiffStreamIdSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter)
 
 # Tests ordering of messages with different stream names.
 class _DiffStreamNameSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
-    def __init__(self, config, params, obj):
-        def make_msgs(iter_id, tc, clk_cls, stream_name):
-            def func(msg_iter):
+    def __init__(
+        self,
+        config: bt2.UserSourceComponentConfiguration,
+        params: bt2.MapValueConst,
+        obj: object,
+    ):
+        def make_msgs(
+            iter_id: int,
+            tc: bt2.TraceClass,
+            clk_cls: bt2.ClockClass,
+            stream_name: typing.Optional[str],
+        ):
+            def func(msg_iter: bt2.UserMessageIterator):
                 sc = tc.create_stream_class(
                     default_clock_class=clk_cls, assigns_automatic_stream_id=False
                 )
@@ -253,9 +345,19 @@ class _DiffStreamNameSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIte
 # Tests ordering of messages where one stream has a name and the
 # other doesn't.
 class _DiffStreamNoNameSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
-    def __init__(self, config, params, obj):
-        def make_msgs(iter_id, tc, clk_cls, stream_name):
-            def func(msg_iter):
+    def __init__(
+        self,
+        config: bt2.UserSourceComponentConfiguration,
+        params: bt2.MapValueConst,
+        obj: object,
+    ):
+        def make_msgs(
+            iter_id: int,
+            tc: bt2.TraceClass,
+            clk_cls: bt2.ClockClass,
+            stream_name: typing.Optional[str],
+        ):
+            def func(msg_iter: bt2.UserMessageIterator):
                 sc = tc.create_stream_class(
                     default_clock_class=clk_cls, assigns_automatic_stream_id=False
                 )
@@ -277,9 +379,19 @@ class _DiffStreamNoNameSrc(bt2.UserSourceComponent, message_iterator_class=_MsgI
 
 # Tests ordering of messages with different trace names.
 class _DiffTraceNameSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter):
-    def __init__(self, config, params, obj):
-        def make_msgs(iter_id, tc, clk_cls, trace_name):
-            def func(msg_iter):
+    def __init__(
+        self,
+        config: bt2.UserSourceComponentConfiguration,
+        params: bt2.MapValueConst,
+        obj: object,
+    ):
+        def make_msgs(
+            iter_id: int,
+            tc: bt2.TraceClass,
+            clk_cls: bt2.ClockClass,
+            trace_name: str,
+        ):
+            def func(msg_iter: bt2.UserMessageIterator):
                 sc = tc.create_stream_class(
                     default_clock_class=clk_cls, assigns_automatic_stream_id=False
                 )
@@ -304,8 +416,13 @@ class _DiffTraceNameSrc(bt2.UserSourceComponent, message_iterator_class=_MsgIter
 class _MultiMsgIterOrderingSrc(
     bt2.UserSourceComponent, message_iterator_class=_MsgIter
 ):
-    def __init__(self, config, params, obj):
-        def make_msgs_1(msg_iter):
+    def __init__(
+        self,
+        config: bt2.UserSourceComponentConfiguration,
+        params: bt2.MapValueConst,
+        obj: object,
+    ):
+        def make_msgs_1(msg_iter: bt2.UserMessageIterator):
             # Event, 2500 ns, trace "hello", stream class 0, stream 1
             stream_class0 = tc1.create_stream_class(
                 id=0, default_clock_class=clk_cls, assigns_automatic_stream_id=False
@@ -318,7 +435,7 @@ class _MultiMsgIterOrderingSrc(
             yield msg_iter._create_event_message(event_class, sc_0_stream_1, cs_value)
             yield msg_iter._create_stream_end_message(sc_0_stream_1, 193)
 
-        def make_msgs_2(msg_iter):
+        def make_msgs_2(msg_iter: bt2.UserMessageIterator):
             # Packet beginning, 2500 ns, trace "meow", stream class 0, stream 1
             stream_class0 = tc2.create_stream_class(
                 id=0,
@@ -337,7 +454,7 @@ class _MultiMsgIterOrderingSrc(
             yield msg_iter._create_packet_end_message(packet, 2 * 79)
             yield msg_iter._create_stream_end_message(sc_0_stream_1, 2 * 193)
 
-        def make_msgs_3(msg_iter):
+        def make_msgs_3(msg_iter: bt2.UserMessageIterator):
             # Stream beginning, 2500 ns, trace "hello", stream class 0, stream 0
             stream_class0 = tc3.create_stream_class(
                 id=0, default_clock_class=clk_cls, assigns_automatic_stream_id=False
@@ -348,7 +465,7 @@ class _MultiMsgIterOrderingSrc(
             yield msg_iter._create_stream_beginning_message(sc_0_stream_0, cs_value)
             yield msg_iter._create_stream_end_message(sc_0_stream_0, 3 * 193)
 
-        def make_msgs_4(msg_iter):
+        def make_msgs_4(msg_iter: bt2.UserMessageIterator):
             # Event, 2500 ns, trace "meow", stream class 1, stream 1
             stream_class1 = tc4.create_stream_class(
                 id=1, default_clock_class=clk_cls, assigns_automatic_stream_id=False
@@ -397,7 +514,9 @@ _TEST_CASES = [
     ["test_name", "src_comp_cls"],
     [pytest.param(name, comp_cls, id=name) for name, comp_cls in _TEST_CASES],
 )
-def test_muxer_succeed(test_name, src_comp_cls):
+def test_muxer_succeed(
+    test_name: str, src_comp_cls: typing.Type[bt2.UserSourceComponent]
+):
     btu.convert_sink_text_details_test(
         bt2.ComponentSpec(src_comp_cls),
         btu.this_src_dir(__file__) / f"{test_name}.expect",
