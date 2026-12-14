@@ -3,6 +3,8 @@
 # Copyright (C) 2026 EfficiOS Inc.
 #
 
+# pyright: strict
+
 import bt2
 
 bt2.register_plugin(

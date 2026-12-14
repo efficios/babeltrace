@@ -3,6 +3,8 @@
 # Copyright (C) 2019 EfficiOS Inc.
 #
 
+# pyright: strict
+
 import bt2
 
 
