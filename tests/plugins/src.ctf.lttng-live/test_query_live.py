@@ -1,10 +1,14 @@
 # SPDX-FileCopyrightText: 2025 EfficiOS, Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
 import bt2
 import pytest
 import faux_relayd
 import bt_tests_utils as btu
+import lttng_live_client
+from lttng_live_test_utils import BadV215SessionListReplyCase
 
 
 @pytest.mark.parametrize(
@@ -14,7 +18,7 @@ import bt_tests_utils as btu
         "babeltrace.support-info",
     ],
 )
-def test_no_params(live_comp_cls, query_name):
+def test_no_params(live_comp_cls: bt2.SourceComponentClassConst, query_name: str):
     with btu.raises_bt2_error_with_causes(
         "top-level is not a map value", first_only=True
     ):
@@ -25,9 +29,9 @@ def test_no_params(live_comp_cls, query_name):
 #
 # See bad_v215_session_list_reply_case() for the various cases.
 def test_list_sessions_bad_reply(
-    relayd,
-    client,
-    bad_v215_session_list_reply_case,
+    relayd: faux_relayd.FauxRelayd,
+    client: lttng_live_client.Client,
+    bad_v215_session_list_reply_case: BadV215SessionListReplyCase,
 ):
     relayd.max_minor_version = 15
     client.start_sessions_query(relayd.base_url)

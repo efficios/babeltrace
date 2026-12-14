@@ -1,12 +1,18 @@
 # SPDX-FileCopyrightText: 2019-2025 Philippe Proulx <pproulx@efficios.com>
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
 import re
+import typing
+import pathlib
 from typing import Tuple
 
 import pytest
 import faux_relayd
 import bt_tests_utils as btu
+import lttng_live_client
+from lttng_live_test_utils import BadV215SessionListReplyCase
 
 _TEST_DATA_DIR = btu.this_src_dir(__file__)
 
@@ -66,14 +72,14 @@ _TEST_DATA_DIR = btu.this_src_dir(__file__)
     ],
 )
 def test_list_sessions(
-    relayd,
-    client,
-    multi_domains_dir,
-    max_minor_version,
-    expected_sessions,
+    relayd: faux_relayd.FauxRelayd,
+    client: lttng_live_client.Client,
+    multi_domains_dir: pathlib.Path,
+    max_minor_version: int,
+    expected_sessions: typing.List[typing.Dict[str, typing.Union[str, int]]],
 ):
     relayd.max_minor_version = max_minor_version
-    urls = {}
+    urls: typing.Dict[str, str] = {}
 
     for name, trace_dir in (
         ("multi-domains", multi_domains_dir / "ust"),
@@ -88,7 +94,7 @@ def test_list_sessions(
         conn.serve()
 
     assert client.res == [
-        {**session, "url": urls[session["session-name"]]}
+        {**session, "url": urls[str(session["session-name"])]}
         for session in expected_sessions
     ]
 
@@ -170,14 +176,14 @@ def test_list_sessions(
     ],
 )
 def test_attach(
-    relayd,
-    client,
-    session_name,
-    trace_dirs,
-    expected_file,
-    mip_version,
-    max_minor_version,
-    max_get_pkt_reply_size,
+    relayd: faux_relayd.FauxRelayd,
+    client: lttng_live_client.Client,
+    session_name: str,
+    trace_dirs: typing.List[str],
+    expected_file: str,
+    mip_version: typing.Optional[int],
+    max_minor_version: int,
+    max_get_pkt_reply_size: typing.Optional[int],
 ):
     relayd.max_minor_version = max_minor_version
     relayd.max_get_pkt_reply_size = max_get_pkt_reply_size
@@ -222,7 +228,9 @@ def test_attach(
 # message), the LTTng live source could send a "discarded packets"
 # message that starts before the preceding "message iterator inactivity"
 # message. This would break the monotonicity constraint of the graph.
-def test_inactivity_discarded_packet(relayd, client):
+def test_inactivity_discarded_packet(
+    relayd: faux_relayd.FauxRelayd, client: lttng_live_client.Client
+):
     relayd.max_minor_version = 4
     session = relayd.add_session("7-lost-between-2-with-index")
 
@@ -266,7 +274,13 @@ def _split_metadata_before_event_cls(metadata: bytes, name: str) -> Tuple[bytes,
 # OK status and an empty chunk, like it does when the tracing session
 # was cleared (`lttng clear`) but the metadata isn't available yet. The
 # client must then ask for metadata again.
-def _attach_split_metadata(relayd, client, trace_dir, event_name, expect):
+def _attach_split_metadata(
+    relayd: faux_relayd.FauxRelayd,
+    client: lttng_live_client.Client,
+    trace_dir: pathlib.Path,
+    event_name: str,
+    expect: pathlib.Path,
+):
     relayd.max_minor_version = 4
 
     first_part, second_part = _split_metadata_before_event_cls(
@@ -297,7 +311,9 @@ def _attach_split_metadata(relayd, client, trace_dir, event_name, expect):
 
 
 # Consume a metadata stream sent in two parts.
-def test_split_metadata(relayd, client):
+def test_split_metadata(
+    relayd: faux_relayd.FauxRelayd, client: lttng_live_client.Client
+):
     _attach_split_metadata(
         relayd,
         client,
@@ -320,25 +336,19 @@ def test_split_metadata(relayd, client):
     ],
 )
 def test_compare_to_ctf_fs(
-    relayd,
-    client,
-    details_comp_cls,
-    domains,
-    tmp_path,
+    relayd: faux_relayd.FauxRelayd,
+    client: lttng_live_client.Client,
+    domains: typing.List[str],
 ):
-    details_params = {"with-trace-name": False, "with-stream-name": False}
+    details_params: btu.DetailsParams = {
+        "with-trace-name": False,
+        "with-stream-name": False,
+    }
     trace_dir = btu.CTF_TRACES_DIR / "1/succeed/multi-domains"
 
-    # Get expected output from `src.ctf.fs` by writing to a temp. file
-    output_path = tmp_path / "output.txt"
-
-    btu.convert(
-        trace_dir,
-        btu.SinkComponentSpec(
-            details_comp_cls,
-            {"path": str(output_path), "color": "never", **details_params},
-        ),
-        mip_version=0,
+    # Get expected output from `src.ctf.fs`
+    expected = btu.convert_sink_text_details(
+        trace_dir, details_params=details_params, mip_version=0
     )
 
     relayd.max_minor_version = 4
@@ -355,12 +365,14 @@ def test_compare_to_ctf_fs(
     with relayd.accept() as conn:
         conn.serve()
 
-    btu.assert_output_matches(client.output, output_path)
+    btu.assert_output_matches(client.output, expected)
 
 
 # Split metadata, where the new metadata requires additional stored
 # value slots in CTF message iterators.
-def test_stored_values(relayd, client):
+def test_stored_values(
+    relayd: faux_relayd.FauxRelayd, client: lttng_live_client.Client
+):
     _attach_split_metadata(
         relayd,
         client,
@@ -374,7 +386,9 @@ def test_stored_values(relayd, client):
 #
 # This requires the LTTng live consumer to check for new announced
 # streams when it receives inactivity beacons.
-def test_new_stream_during_inactivity(relayd, client):
+def test_new_stream_during_inactivity(
+    relayd: faux_relayd.FauxRelayd, client: lttng_live_client.Client
+):
     mctf_dir = btu.CTF_TRACES_DIR / "1/live/new-streams"
 
     first_trace_dir, second_trace_dir = (
@@ -416,7 +430,9 @@ def test_new_stream_during_inactivity(relayd, client):
 
 # Test that the component correctly handles invalid metadata sent by
 # the relay.
-def test_invalid_metadata(relayd, client):
+def test_invalid_metadata(
+    relayd: faux_relayd.FauxRelayd, client: lttng_live_client.Client
+):
     relayd.max_minor_version = 4
 
     session = relayd.add_session(
@@ -436,9 +452,9 @@ def test_invalid_metadata(relayd, client):
 #
 # See bad_v215_session_list_reply_case() for the various cases.
 def test_attach_bad_session_list_reply(
-    relayd,
-    client,
-    bad_v215_session_list_reply_case,
+    relayd: faux_relayd.FauxRelayd,
+    client: lttng_live_client.Client,
+    bad_v215_session_list_reply_case: BadV215SessionListReplyCase,
 ):
     relayd.max_minor_version = 15
     session = relayd.add_session("trace-with-index")
@@ -460,7 +476,9 @@ def test_attach_bad_session_list_reply(
 
 # Attach to a session on a relay that over-delivers data packet bytes:
 # it announces (and sends) more bytes than the client requested.
-def test_data_packet_len_too_large(relayd, client):
+def test_data_packet_len_too_large(
+    relayd: faux_relayd.FauxRelayd, client: lttng_live_client.Client
+):
     relayd.max_minor_version = 4
 
     session = relayd.add_session(
