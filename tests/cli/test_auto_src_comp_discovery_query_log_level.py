@@ -2,9 +2,13 @@
 # SPDX-FileCopyrightText: 2026 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
 # Test how log level options are applied to the `babeltrace.support-info`
 # queries made as part of the automatic source discovery process, by the
 # convert command.
+
+import typing
 
 import pytest
 import bt_tests_utils as btu
@@ -67,7 +71,7 @@ import bt_tests_cli_utils as btu_cli
         ),
     ],
 )
-def test_query_log_level(cli_args, expected):
+def test_query_log_level(cli_args: typing.List[str], expected: typing.List[str]):
     plugin_dir = btu.COMMON_DATA_DIR / "auto-src-comp-discovery/query-log-level"
     result = btu_cli.run_cli(
         cli_args,

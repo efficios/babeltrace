@@ -2,7 +2,10 @@
 # SPDX-FileCopyrightText: 2025 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
 import re
+import typing
 
 import pytest
 import bt_tests_utils as btu
@@ -13,7 +16,7 @@ import bt_tests_cli_utils as btu_cli
     "trace_name",
     ["no-lost", "no-lost-not-starting-at-0"],
 )
-def test_no_lost(trace_name):
+def test_no_lost(trace_name: str):
     result = btu_cli.run_cli(
         [btu.CTF_TRACES_DIR / "1/packet-seq-num" / trace_name],
         check=True,
@@ -29,7 +32,7 @@ def test_no_lost(trace_name):
         ("2-streams-lost-in-2", [2, 3, 1]),
     ],
 )
-def test_lost(trace_name, expected_counts):
+def test_lost(trace_name: str, expected_counts: typing.List[int]):
     result = btu_cli.run_cli(
         [btu.CTF_TRACES_DIR / "1/packet-seq-num" / trace_name],
         check=True,

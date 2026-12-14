@@ -2,18 +2,23 @@
 # SPDX-FileCopyrightText: 2025 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
+import typing
+import pathlib
+
 import pytest
 import bt_tests_utils as btu
 import bt_tests_cli_utils as btu_cli
 
 
 # Counts the number of lines in `stdout`.
-def _count_lines(stdout):
+def _count_lines(stdout: str):
     return len(stdout.strip().split("\n")) if stdout.strip() else 0
 
 
 # Runs the `babeltrace2` CLI.
-def _run_cli(trace_path, stream_intersection=False):
+def _run_cli(trace_path: pathlib.Path, stream_intersection: bool = False):
     args = [str(trace_path)]
 
     if stream_intersection:
@@ -63,10 +68,10 @@ def _run_cli(trace_path, stream_intersection=False):
     ],
 )
 def test_intersection(
-    trace_name,
-    total_event_count,
-    intersect_event_count,
-    expected_error,
+    trace_name: str,
+    total_event_count: int,
+    intersect_event_count: typing.Optional[int],
+    expected_error: typing.Optional[str],
 ):
     trace_path = btu.CTF_TRACES_DIR / "1/intersection" / trace_name
 

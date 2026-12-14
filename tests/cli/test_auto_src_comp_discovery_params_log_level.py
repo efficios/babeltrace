@@ -2,6 +2,9 @@
 # SPDX-FileCopyrightText: 2025 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
+import typing
 import textwrap
 
 import pytest
@@ -16,8 +19,8 @@ _PLUGIN_DIR = btu.COMMON_DATA_DIR / "auto-src-comp-discovery/params-log-level"
     [
         # Apply log level to two components from one non-option argument.
         pytest.param(
-            lambda plugin_dir: [
-                str(plugin_dir / "dir-ab"),
+            [
+                str(_PLUGIN_DIR / "dir-ab"),
                 "--log-level=DEBUG",
                 btu_cli.CliParams({"what": "log-level"}),
             ],
@@ -30,11 +33,11 @@ _PLUGIN_DIR = btu.COMMON_DATA_DIR / "auto-src-comp-discovery/params-log-level"
         # Apply log level to two components from two distinct non-option
         # arguments.
         pytest.param(
-            lambda plugin_dir: [
-                str(plugin_dir / "dir-a"),
+            [
+                str(_PLUGIN_DIR / "dir-a"),
                 "--log-level=DEBUG",
                 btu_cli.CliParams({"what": "log-level"}),
-                str(plugin_dir / "dir-b"),
+                str(_PLUGIN_DIR / "dir-b"),
                 "--log-level=TRACE",
                 btu_cli.CliParams({"what": "log-level"}),
             ],
@@ -47,11 +50,11 @@ _PLUGIN_DIR = btu.COMMON_DATA_DIR / "auto-src-comp-discovery/params-log-level"
         # Apply log level to one component coming from one non-option argument
         # and one component coming from two non-option arguments (1).
         pytest.param(
-            lambda plugin_dir: [
-                str(plugin_dir / "dir-a"),
+            [
+                str(_PLUGIN_DIR / "dir-a"),
                 "--log-level=DEBUG",
                 btu_cli.CliParams({"what": "log-level"}),
-                str(plugin_dir / "dir-ab"),
+                str(_PLUGIN_DIR / "dir-ab"),
                 "--log-level=TRACE",
                 btu_cli.CliParams({"what": "log-level"}),
             ],
@@ -64,11 +67,11 @@ _PLUGIN_DIR = btu.COMMON_DATA_DIR / "auto-src-comp-discovery/params-log-level"
         # Apply log level to one component coming from one non-option argument
         # and one component coming from two non-option arguments (2).
         pytest.param(
-            lambda plugin_dir: [
-                str(plugin_dir / "dir-ab"),
+            [
+                str(_PLUGIN_DIR / "dir-ab"),
                 "--log-level=DEBUG",
                 btu_cli.CliParams({"what": "log-level"}),
-                str(plugin_dir / "dir-a"),
+                str(_PLUGIN_DIR / "dir-a"),
                 "--log-level=TRACE",
                 btu_cli.CliParams({"what": "log-level"}),
             ],
@@ -80,8 +83,8 @@ _PLUGIN_DIR = btu.COMMON_DATA_DIR / "auto-src-comp-discovery/params-log-level"
         ),
         # Apply parameters to two components from one non-option argument.
         pytest.param(
-            lambda plugin_dir: [
-                str(plugin_dir / "dir-ab"),
+            [
+                str(_PLUGIN_DIR / "dir-ab"),
                 btu_cli.CliParams({"what": "test-params", "test-allo": "madame"}),
             ],
             """
@@ -93,11 +96,11 @@ _PLUGIN_DIR = btu.COMMON_DATA_DIR / "auto-src-comp-discovery/params-log-level"
         # Apply parameters to two components from two distinct
         # non-option arguments.
         pytest.param(
-            lambda plugin_dir: [
-                str(plugin_dir / "dir-a"),
+            [
+                str(_PLUGIN_DIR / "dir-a"),
                 btu_cli.CliParams({"test-allo": "madame"}),
                 btu_cli.CliParams({"what": "test-params"}),
-                str(plugin_dir / "dir-b"),
+                str(_PLUGIN_DIR / "dir-b"),
                 btu_cli.CliParams({"test-bonjour": "monsieur"}),
                 btu_cli.CliParams({"what": "test-params"}),
             ],
@@ -110,10 +113,10 @@ _PLUGIN_DIR = btu.COMMON_DATA_DIR / "auto-src-comp-discovery/params-log-level"
         # Apply parameters to one component coming from one non-option argument
         # and one component coming from two non-option arguments (1).
         pytest.param(
-            lambda plugin_dir: [
-                str(plugin_dir / "dir-a"),
+            [
+                str(_PLUGIN_DIR / "dir-a"),
                 btu_cli.CliParams({"what": "test-params", "test-allo": "madame"}),
-                str(plugin_dir / "dir-ab"),
+                str(_PLUGIN_DIR / "dir-ab"),
                 btu_cli.CliParams({"what": "test-params", "test-bonjour": "monsieur"}),
             ],
             """
@@ -125,8 +128,8 @@ _PLUGIN_DIR = btu.COMMON_DATA_DIR / "auto-src-comp-discovery/params-log-level"
         # Apply parameters to one component coming from one non-option argument
         # and one component coming from two non-option arguments (2).
         pytest.param(
-            lambda plugin_dir: [
-                str(plugin_dir / "dir-ab"),
+            [
+                str(_PLUGIN_DIR / "dir-ab"),
                 btu_cli.CliParams(
                     {
                         "what": "test-params",
@@ -134,7 +137,7 @@ _PLUGIN_DIR = btu.COMMON_DATA_DIR / "auto-src-comp-discovery/params-log-level"
                         "test-salut": "les amis",
                     }
                 ),
-                str(plugin_dir / "dir-a"),
+                str(_PLUGIN_DIR / "dir-a"),
                 btu_cli.CliParams({"what": "test-params", "test-bonjour": "monsieur"}),
             ],
             """
@@ -145,9 +148,11 @@ _PLUGIN_DIR = btu.COMMON_DATA_DIR / "auto-src-comp-discovery/params-log-level"
         ),
     ],
 )
-def test_params_log_level(cli_args, expected):
+def test_params_log_level(
+    cli_args: typing.List[typing.Union[str, btu_cli.CliParams]], expected: str
+):
     result = btu_cli.run_cli(
-        ["convert"] + cli_args(_PLUGIN_DIR),
+        ["convert", *cli_args],
         plugin_paths=[_PLUGIN_DIR],
         check=True,
     )
@@ -156,8 +161,8 @@ def test_params_log_level(cli_args, expected):
     # parameters on stdout. The order in which the lines are printed is
     # unpredictable (it depends on the order the filesystem is walked),
     # so sort before comparing.
-    actual = sorted(line for line in result.stdout.splitlines() if line.strip())
-    expected = sorted(
+    assert sorted(
+        line for line in result.stdout.splitlines() if line.strip()
+    ) == sorted(
         line.strip() for line in textwrap.dedent(expected).splitlines() if line.strip()
     )
-    assert actual == expected

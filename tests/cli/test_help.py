@@ -2,6 +2,10 @@
 # SPDX-FileCopyrightText: 2025 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
+import typing
+
 import pytest
 import bt_tests_cli_utils as btu_cli
 
@@ -60,7 +64,12 @@ import bt_tests_cli_utils as btu_cli
         ),
     ],
 )
-def test_help(args, success, expected_stdout, expected_stderr):
+def test_help(
+    args: typing.List[str],
+    success: bool,
+    expected_stdout: typing.Optional[str],
+    expected_stderr: typing.Optional[str],
+):
     result = btu_cli.run_cli(["help", *args])
 
     assert (result.returncode == 0) == success

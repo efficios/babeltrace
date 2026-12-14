@@ -2,6 +2,10 @@
 # SPDX-FileCopyrightText: 2025 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
+import typing
+
 import pytest
 import bt_tests_utils as btu
 import bt_tests_cli_utils as btu_cli
@@ -31,7 +35,11 @@ _PLUGIN_DIR = btu.this_src_dir(__file__)
         ),
     ],
 )
-def test_query_success(object_name, params, expected_output):
+def test_query_success(
+    object_name: str,
+    params: typing.List[btu_cli.CliParams],
+    expected_output: str,
+):
     result = btu_cli.run_cli(
         ["query", "src.query.SourceWithQueryThatPrintsParams", object_name] + params,
         plugin_paths=[_PLUGIN_DIR],
@@ -70,7 +78,12 @@ def test_query_success(object_name, params, expected_output):
         ),
     ],
 )
-def test_query_failure(component_class, object_name, params, expected_stderr):
+def test_query_failure(
+    component_class: str,
+    object_name: str,
+    params: typing.List[typing.Union[str, btu_cli.CliParams]],
+    expected_stderr: str,
+):
     result = btu_cli.run_cli(
         ["query", component_class, object_name] + params,
         plugin_paths=[_PLUGIN_DIR],

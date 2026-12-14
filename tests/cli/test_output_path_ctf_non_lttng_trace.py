@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: 2025 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
 # This test file verifies that generic (non-LTTng) CTF traces are output
 # with the expected directory structure.
 #
@@ -20,7 +22,7 @@ import bt_tests_cli_utils as btu_cli
 
 
 @pytest.fixture(scope="module")
-def output_dir(tmp_path_factory):
+def output_dir(tmp_path_factory: pytest.TempPathFactory) -> pathlib.Path:
     tmp_path = tmp_path_factory.mktemp("data")
     input_dir = tmp_path / "input"
 
@@ -67,5 +69,5 @@ def output_dir(tmp_path_factory):
         pytest.param(pathlib.Path("d/e/f/nointersect"), id="nointersect"),
     ],
 )
-def test_output_trace_exists(output_dir, trace_path):
+def test_output_trace_exists(output_dir: pathlib.Path, trace_path: pathlib.Path):
     assert (output_dir / trace_path / "metadata").is_file()

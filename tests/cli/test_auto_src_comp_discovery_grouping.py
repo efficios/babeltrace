@@ -2,6 +2,8 @@
 # SPDX-FileCopyrightText: 2025 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
 import bt_tests_utils as btu
 import bt_tests_cli_utils as btu_cli
 

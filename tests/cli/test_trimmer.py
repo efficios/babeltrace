@@ -2,7 +2,10 @@
 # SPDX-FileCopyrightText: 2025 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
 import re
+import typing
 
 import pytest
 import bt_tests_utils as btu
@@ -10,7 +13,7 @@ import bt_tests_cli_utils as btu_cli
 
 
 # Counts the number of non-empty lines in `stdout`.
-def _count_output_lines(stdout):
+def _count_output_lines(stdout: str):
     if not stdout.strip():
         return 0
 
@@ -26,7 +29,9 @@ _EST_ENV = {"TZ": "EST5"}
 
 # Runs the CLI on the `wk-heartbeat-u` trace with the additional
 # arguments `cli_args` and returns the number of printed events.
-def _trimmed_event_count(cli_args, extra_env=None):
+def _trimmed_event_count(
+    cli_args: typing.List[str], extra_env: typing.Optional[typing.Dict[str, str]] = None
+):
     result = btu_cli.run_cli(
         [btu.CTF_TRACES_DIR / "1/succeed/wk-heartbeat-u"] + cli_args,
         check=True,
@@ -39,6 +44,15 @@ _BEGIN = "48:17.587029529"
 _END = "48:17.588680018"
 
 
+# `--begin` or `--end` time (see the tests below).
+class _TimePair(typing.NamedTuple):
+    # GMT hour
+    hour: int
+
+    # Minutes, seconds, and fractional part (`_BEGIN` or `_END`)
+    rest: str
+
+
 # Trims with `--begin` and/or `--end`, relative (time only) or absolute
 # (date and time), with either the GMT or the EST time zone, or with the
 # time zone of `--ts-tz` (which overrides the local time zone, EST).
@@ -46,7 +60,7 @@ _END = "48:17.588680018"
 # `--trimmer-ts-format=auto` and `--trimmer-ts-format=date-time` accept
 # such times and don't change their time zone.
 #
-# `begin` and `end` are `(hour, rest)` pairs, `hour` being a GMT hour.
+# `begin` and `end` are `_TimePair` objects.
 @pytest.mark.parametrize("absolute", [False, True], ids=["relative", "absolute"])
 @pytest.mark.parametrize(
     ["tz_args", "tz_env", "hour_offset"],
@@ -84,25 +98,24 @@ _END = "48:17.588680018"
 @pytest.mark.parametrize(
     ["expected_event_count", "begin", "end"],
     [
-        pytest.param(18, (17, _BEGIN), None, id="begin"),
-        pytest.param(9, None, (17, _END), id="end"),
-        pytest.param(7, (17, _BEGIN), (17, _END), id="begin-and-end"),
-        pytest.param(0, (18, _BEGIN), None, id="begin-out-of-range"),
-        pytest.param(0, None, (16, _END), id="end-out-of-range"),
+        pytest.param(18, _TimePair(17, _BEGIN), None, id="begin"),
+        pytest.param(9, None, _TimePair(17, _END), id="end"),
+        pytest.param(7, _TimePair(17, _BEGIN), _TimePair(17, _END), id="begin-and-end"),
+        pytest.param(0, _TimePair(18, _BEGIN), None, id="begin-out-of-range"),
+        pytest.param(0, None, _TimePair(16, _END), id="end-out-of-range"),
     ],
 )
 def test_trimmer_range(
-    absolute,
-    tz_args,
-    tz_env,
-    hour_offset,
-    expected_event_count,
-    begin,
-    end,
+    absolute: bool,
+    tz_args: typing.List[str],
+    tz_env: typing.Optional[typing.Dict[str, str]],
+    hour_offset: int,
+    expected_event_count: int,
+    begin: typing.Optional[_TimePair],
+    end: typing.Optional[_TimePair],
 ):
-    def fmt_time(time):
-        hour, rest = time
-        text = f"{hour + hour_offset:02}:{rest}"
+    def fmt_time(time: _TimePair):
+        text = f"{time.hour + hour_offset:02}:{time.rest}"
         return "2012-10-29 " + text if absolute else text
 
     cli_args = list(tz_args)
@@ -120,7 +133,7 @@ def test_trimmer_range(
 # offset makes the time zone (`--clock-gmt`, EST, `--ts-tz`) irrelevant,
 # possibly requiring this format with `--trimmer-ts-format`.
 #
-# `begin` and `end` are `(hour, rest)` pairs, `hour` being a GMT hour.
+# `begin` and `end` are `_TimePair` objects.
 @pytest.mark.parametrize(
     ["tz_args", "tz_env"],
     [
@@ -151,27 +164,26 @@ def test_trimmer_range(
 @pytest.mark.parametrize(
     ["expected_event_count", "begin", "end"],
     [
-        pytest.param(18, (17, _BEGIN), None, id="begin"),
-        pytest.param(9, None, (17, _END), id="end"),
-        pytest.param(7, (17, _BEGIN), (17, _END), id="begin-and-end"),
-        pytest.param(0, (18, _BEGIN), None, id="begin-out-of-range"),
-        pytest.param(0, None, (16, _END), id="end-out-of-range"),
+        pytest.param(18, _TimePair(17, _BEGIN), None, id="begin"),
+        pytest.param(9, None, _TimePair(17, _END), id="end"),
+        pytest.param(7, _TimePair(17, _BEGIN), _TimePair(17, _END), id="begin-and-end"),
+        pytest.param(0, _TimePair(18, _BEGIN), None, id="begin-out-of-range"),
+        pytest.param(0, None, _TimePair(16, _END), id="end-out-of-range"),
     ],
 )
 def test_trimmer_rfc_3339(
-    tz_args,
-    tz_env,
-    offset,
-    hour_offset,
-    expected_event_count,
-    begin,
-    end,
+    tz_args: typing.List[str],
+    tz_env: typing.Optional[typing.Dict[str, str]],
+    offset: str,
+    hour_offset: int,
+    expected_event_count: int,
+    begin: typing.Optional[_TimePair],
+    end: typing.Optional[_TimePair],
 ):
-    def fmt_time(time):
-        hour, rest = time
-        hour += hour_offset
+    def fmt_time(time: _TimePair):
+        hour = time.hour + hour_offset
         day = 29 + hour // 24
-        return f"2012-10-{day:02}T{hour % 24:02}:{rest}{offset}"
+        return f"2012-10-{day:02}T{hour % 24:02}:{time.rest}{offset}"
 
     cli_args = list(tz_args)
 
@@ -186,7 +198,7 @@ def test_trimmer_rfc_3339(
 
 # Trims with RFC 3339 times with `--timerange`.
 @pytest.mark.parametrize("brackets", [False, True], ids=["no-brackets", "brackets"])
-def test_trimmer_rfc_3339_timerange(brackets):
+def test_trimmer_rfc_3339_timerange(brackets: bool):
     arg = f"2012-10-29T13:{_BEGIN}-04:00,2012-10-29T17:{_END}Z"
 
     if brackets:
@@ -197,7 +209,7 @@ def test_trimmer_rfc_3339_timerange(brackets):
 
 # Returns the line timestamps of `stdout` (between `[` and `]` at the
 # beginning of each line).
-def _line_timestamps(stdout):
+def _line_timestamps(stdout: str):
     return re.findall(r"^\[([^]]+)\]", stdout, re.MULTILINE)
 
 
@@ -227,7 +239,7 @@ def _line_timestamps(stdout):
         if not (fmt_args and tz_args == ["--clock-gmt"])
     ],
 )
-def test_trimmer_from_pretty(fmt_args, tz_args):
+def test_trimmer_from_pretty(fmt_args: typing.List[str], tz_args: typing.List[str]):
     _check_trimmer_from_pretty(fmt_args + tz_args)
 
 
@@ -256,7 +268,9 @@ def test_trimmer_from_pretty(fmt_args, tz_args):
         ),
     ],
 )
-def test_trimmer_from_pretty_trimmer_ts_format(args, trimmer_ts_format):
+def test_trimmer_from_pretty_trimmer_ts_format(
+    args: typing.List[str], trimmer_ts_format: str
+):
     _check_trimmer_from_pretty(
         args,
         ["--trimmer-ts-format=" + trimmer_ts_format],
@@ -268,7 +282,9 @@ def test_trimmer_from_pretty_trimmer_ts_format(args, trimmer_ts_format):
 # arguments `args`, keeps the expected lines.
 #
 # `trim_args` are additional arguments for the trimming run only.
-def _check_trimmer_from_pretty(args, trim_args=()):
+def _check_trimmer_from_pretty(
+    args: typing.List[str], trim_args: typing.Sequence[str] = ()
+):
     trace_args = [
         btu.CTF_TRACES_DIR / "1/succeed/wk-heartbeat-u",
         *args,
@@ -299,7 +315,7 @@ def _check_trimmer_from_pretty(args, trim_args=()):
 # 13:48:17.588 at UTC-04:00 is 12:48:17.588 EST (see
 # test_trimmer_formats()).
 @pytest.mark.parametrize("fmt", ["cycles", "seconds-from-origin", "metar"])
-def test_trimmer_ts_tz_with_pretty_ts_format_without_tz(fmt):
+def test_trimmer_ts_tz_with_pretty_ts_format_without_tz(fmt: str):
     assert (
         _trimmed_event_count(
             [
@@ -343,7 +359,7 @@ def test_trimmer_ts_tz_invalid():
         pytest.param("rfc-3339", "1351532897", id="rfc-3339-sec"),
     ],
 )
-def test_trimmer_ts_format_mismatch(ts_format, begin):
+def test_trimmer_ts_format_mismatch(ts_format: str, begin: str):
     result = btu_cli.run_cli(
         [
             btu.CTF_TRACES_DIR / "1/succeed/wk-heartbeat-u",
@@ -403,7 +419,7 @@ def test_trimmer_ts_format_mismatch(ts_format, begin):
         ),
     ],
 )
-def test_trimmer_formats(expected_event_count, cli_args):
+def test_trimmer_formats(expected_event_count: int, cli_args: typing.List[str]):
     assert _trimmed_event_count(cli_args, _EST_ENV) == expected_event_count
 
 
@@ -524,7 +540,7 @@ def test_trimmer_formats(expected_event_count, cli_args):
         ),
     ],
 )
-def test_trimmer_failure(cli_args):
+def test_trimmer_failure(cli_args: typing.List[str]):
     result = btu_cli.run_cli(
         [btu.CTF_TRACES_DIR / "1/succeed/wk-heartbeat-u"] + cli_args,
         check=False,
@@ -597,7 +613,7 @@ def test_trimmer_failure(cli_args):
         ),
     ],
 )
-def test_trimmer_out_of_range(cli_args, expected_msg):
+def test_trimmer_out_of_range(cli_args: typing.List[str], expected_msg: str):
     result = btu_cli.run_cli(
         [btu.CTF_TRACES_DIR / "1/succeed/wk-heartbeat-u"] + cli_args,
         check=False,

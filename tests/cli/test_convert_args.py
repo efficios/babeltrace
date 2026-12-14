@@ -2,6 +2,8 @@
 # SPDX-FileCopyrightText: 2025 EfficiOS Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
 import shlex
 
 import pytest
@@ -323,8 +325,8 @@ _PATH_TO_TRACE_2 = str(btu.CTF_TRACES_DIR / "1/succeed/succeed2")
     ],
 )
 def test_convert_run_args_success(
-    convert_args_templ,
-    expected_run_args_templ,
+    convert_args_templ: str,
+    expected_run_args_templ: str,
 ):
     # Run the CLI with `convert --run-args`
     assert btu_cli.run_cli(
@@ -614,8 +616,8 @@ def test_convert_run_args_success(
     ],
 )
 def test_convert_run_args_failure(
-    convert_args_templ,
-    expected_error_str,
+    convert_args_templ: str,
+    expected_error_str: str,
 ):
     # Run the CLI with `convert --run-args`
     result = btu_cli.run_cli(
