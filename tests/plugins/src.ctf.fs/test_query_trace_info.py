@@ -1,6 +1,10 @@
 # SPDX-FileCopyrightText: 2019-2025 Efficios, Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
+import typing
+
 import bt2
 import pytest
 import bt_tests_utils as btu
@@ -8,7 +12,52 @@ import bt_tests_utils as btu
 _QUERY_OBJECT = "babeltrace.trace-infos"
 
 
-def test_non_map_params(src_ctf_comp_cls):
+# Runs the `babeltrace.trace-infos` query on `src_ctf_comp_cls` with the
+# parameters `params`, asserts that the result contains a single trace
+# info, and returns it.
+def _query_single_trace_info(
+    src_ctf_comp_cls: bt2.SourceComponentClassConst, params: bt2.ComponentParams
+):
+    res = bt2.QueryExecutor(src_ctf_comp_cls, _QUERY_OBJECT, params).query()
+    assert isinstance(res, bt2.ArrayValueConst)
+    assert len(res) == 1
+    trace_info = res[0]
+    assert isinstance(trace_info, bt2.MapValueConst)
+    return trace_info
+
+
+# Returns the stream infos of the trace info `trace_info`.
+def _stream_infos(trace_info: bt2.MapValueConst):
+    stream_infos = trace_info["stream-infos"]
+    assert isinstance(stream_infos, bt2.ArrayValueConst)
+    maps: typing.List[bt2.MapValueConst] = []
+
+    for stream_info in stream_infos:
+        assert isinstance(stream_info, bt2.MapValueConst)
+        maps.append(stream_info)
+
+    return maps
+
+
+# Returns the stream infos of the trace info `trace_info`, sorted by
+# port name.
+def _sorted_stream_infos(trace_info: bt2.MapValueConst):
+    return sorted(_stream_infos(trace_info), key=lambda s: str(s["port-name"]))
+
+
+# Returns the beginning and end timestamps of the `range-ns` entry of
+# the stream info `stream_info`.
+def _range_ns(stream_info: bt2.MapValueConst):
+    range_ns = stream_info["range-ns"]
+    assert isinstance(range_ns, bt2.MapValueConst)
+    begin = range_ns["begin"]
+    end = range_ns["end"]
+    assert isinstance(begin, bt2.IntegerValueConst)
+    assert isinstance(end, bt2.IntegerValueConst)
+    return int(begin), int(end)
+
+
+def test_non_map_params(src_ctf_comp_cls: bt2.SourceComponentClassConst):
     with btu.raises_bt2_error_with_causes(
         "top-level is not a map value", first_only=True
     ):
@@ -29,9 +78,13 @@ _CTF_VERSIONS = [pytest.param(1, id="ctf-1.8"), pytest.param(2, id="ctf-2")]
     ],
 )
 def test_clock_class_offset(
-    src_ctf_comp_cls, ctf_version, offset_s, offset_ns, expected_offset
+    src_ctf_comp_cls: bt2.SourceComponentClassConst,
+    ctf_version: int,
+    offset_s: typing.Optional[int],
+    offset_ns: typing.Optional[int],
+    expected_offset: int,
 ):
-    params = {
+    params: typing.Dict[str, bt2.ConvertibleToValue] = {
         "inputs": [
             str(btu.CTF_TRACES_DIR / str(ctf_version) / "intersection/3eventsintersect")
         ]
@@ -43,12 +96,15 @@ def test_clock_class_offset(
     if offset_ns is not None:
         params["clock-class-offset-ns"] = offset_ns
 
-    res = bt2.QueryExecutor(src_ctf_comp_cls, _QUERY_OBJECT, params).query()
-    streams = sorted(res[0]["stream-infos"], key=lambda s: s["port-name"])
-    assert streams[0]["range-ns"]["begin"] == 13515309000000000 + expected_offset
-    assert streams[0]["range-ns"]["end"] == 13515309000000100 + expected_offset
-    assert streams[1]["range-ns"]["begin"] == 13515309000000070 + expected_offset
-    assert streams[1]["range-ns"]["end"] == 13515309000000120 + expected_offset
+    streams = _sorted_stream_infos(_query_single_trace_info(src_ctf_comp_cls, params))
+    assert _range_ns(streams[0]) == (
+        13515309000000000 + expected_offset,
+        13515309000000100 + expected_offset,
+    )
+    assert _range_ns(streams[1]) == (
+        13515309000000070 + expected_offset,
+        13515309000000120 + expected_offset,
+    )
 
 
 @pytest.mark.parametrize("ctf_version", _CTF_VERSIONS)
@@ -60,7 +116,10 @@ def test_clock_class_offset(
     ],
 )
 def test_clock_class_offset_overflow(
-    src_ctf_comp_cls, ctf_version, offset_s, offset_ns
+    src_ctf_comp_cls: bt2.SourceComponentClassConst,
+    ctf_version: int,
+    offset_s: int,
+    offset_ns: typing.Optional[int],
 ):
     params = {
         "inputs": [
@@ -90,7 +149,10 @@ def test_clock_class_offset_overflow(
     ],
 )
 def test_clock_class_offset_wrong_type(
-    src_ctf_comp_cls, ctf_version, param_name, param_value
+    src_ctf_comp_cls: bt2.SourceComponentClassConst,
+    ctf_version: int,
+    param_name: str,
+    param_value: typing.Optional[str],
 ):
     with btu.raises_bt2_error_with_causes(
         f"Error validating parameter `{param_name}`: unexpected type"
@@ -113,15 +175,12 @@ def test_clock_class_offset_wrong_type(
 
 @pytest.mark.parametrize("ctf_version", _CTF_VERSIONS)
 def test_port_name_trace_uuid_stream_class_id_no_stream_id(
-    src_ctf_comp_cls, ctf_version
+    src_ctf_comp_cls: bt2.SourceComponentClassConst, ctf_version: int
 ):
     trace_dir = btu.CTF_TRACES_DIR / str(ctf_version) / "intersection/3eventsintersect"
-    res = bt2.QueryExecutor(
-        src_ctf_comp_cls, _QUERY_OBJECT, {"inputs": [str(trace_dir)]}
-    ).query()
-
-    assert len(res) == 1
-    streams = sorted(res[0]["stream-infos"], key=lambda s: s["port-name"])
+    streams = _sorted_stream_infos(
+        _query_single_trace_info(src_ctf_comp_cls, {"inputs": [str(trace_dir)]})
+    )
     assert len(streams) == 2
 
     for i, stream in enumerate(streams):
@@ -133,14 +192,13 @@ def test_port_name_trace_uuid_stream_class_id_no_stream_id(
 
 
 # This test only applies to CTF 1.8.
-def test_port_name_trace_uuid_no_stream_class_id_no_stream_id(src_ctf_comp_cls):
+def test_port_name_trace_uuid_no_stream_class_id_no_stream_id(
+    src_ctf_comp_cls: bt2.SourceComponentClassConst,
+):
     trace_dir = btu.CTF_TRACES_DIR / "1/succeed/succeed1"
-    res = bt2.QueryExecutor(
-        src_ctf_comp_cls, _QUERY_OBJECT, {"inputs": [str(trace_dir)]}
-    ).query()
-
-    assert len(res) == 1
-    streams = sorted(res[0]["stream-infos"], key=lambda s: s["port-name"])
+    streams = _sorted_stream_infos(
+        _query_single_trace_info(src_ctf_comp_cls, {"inputs": [str(trace_dir)]})
+    )
     assert len(streams) == 1
     expected = (
         "{name: ``, uid: `2a6422d0-6cee-11e0-8c08-cb07d7b3a564`} | 0 | "
@@ -150,57 +208,51 @@ def test_port_name_trace_uuid_no_stream_class_id_no_stream_id(src_ctf_comp_cls):
 
 
 @pytest.mark.parametrize("ctf_version", _CTF_VERSIONS)
-def test_trace_no_range(src_ctf_comp_cls, ctf_version):
+def test_trace_no_range(
+    src_ctf_comp_cls: bt2.SourceComponentClassConst, ctf_version: int
+):
     # This trace has no `timestamp_begin` and `timestamp_end` in its
     # packet context. The `babeltrace.trace-infos` query should omit
     # the `range-ns` fields in the `trace` and `stream` data
     # structures.
-    res = bt2.QueryExecutor(
+    trace = _query_single_trace_info(
         src_ctf_comp_cls,
-        _QUERY_OBJECT,
         {"inputs": [str(btu.CTF_TRACES_DIR / str(ctf_version) / "succeed/succeed1")]},
-    ).query()
-
-    assert len(res) == 1
-    trace = res[0]
-    stream_infos = trace["stream-infos"]
+    )
+    stream_infos = _stream_infos(trace)
     assert len(stream_infos) == 1
     assert "range-ns" not in trace
     assert "range-ns" not in stream_infos[0]
 
 
 @pytest.mark.parametrize("ctf_version", _CTF_VERSIONS)
-def test_trace_with_tracefile_rotation(src_ctf_comp_cls, ctf_version):
-    res = bt2.QueryExecutor(
-        src_ctf_comp_cls,
-        _QUERY_OBJECT,
-        {
-            "inputs": [
-                str(
-                    btu.CTF_TRACES_DIR
-                    / str(ctf_version)
-                    / "succeed/lttng-tracefile-rotation/kernel"
-                )
-            ]
-        },
-    ).query()
-
-    assert len(res) == 1
-    streams = res[0]["stream-infos"]
+def test_trace_with_tracefile_rotation(
+    src_ctf_comp_cls: bt2.SourceComponentClassConst, ctf_version: int
+):
+    streams = _stream_infos(
+        _query_single_trace_info(
+            src_ctf_comp_cls,
+            {
+                "inputs": [
+                    str(
+                        btu.CTF_TRACES_DIR
+                        / str(ctf_version)
+                        / "succeed/lttng-tracefile-rotation/kernel"
+                    )
+                ]
+            },
+        )
+    )
     assert len(streams) == 4
 
     # NOTE: the end timestamps are not the end timestamps found in the
     # index files, because fix_index_lttng_event_after_packet_bug()
     # changes them based on the time of the last event record in the
     # data stream.
-    assert streams[0]["range-ns"]["begin"] == 1571261795455986789
-    assert streams[0]["range-ns"]["end"] == 1571261797582611840
-    assert streams[1]["range-ns"]["begin"] == 1571261795456368232
-    assert streams[1]["range-ns"]["end"] == 1571261797577754111
-    assert streams[2]["range-ns"]["begin"] == 1571261795456748255
-    assert streams[2]["range-ns"]["end"] == 1571261797577727795
-    assert streams[3]["range-ns"]["begin"] == 1571261795457285142
-    assert streams[3]["range-ns"]["end"] == 1571261797582522088
+    assert _range_ns(streams[0]) == (1571261795455986789, 1571261797582611840)
+    assert _range_ns(streams[1]) == (1571261795456368232, 1571261797577754111)
+    assert _range_ns(streams[2]) == (1571261795456748255, 1571261797577727795)
+    assert _range_ns(streams[3]) == (1571261795457285142, 1571261797582522088)
 
 
 @pytest.mark.parametrize("ctf_version", _CTF_VERSIONS)
@@ -222,24 +274,21 @@ def test_trace_with_tracefile_rotation(src_ctf_comp_cls, ctf_version):
     ],
 )
 def test_lttng_quirks(
-    src_ctf_comp_cls,
-    ctf_version,
-    trace_name,
-    expected_begin,
-    expected_end,
+    src_ctf_comp_cls: bt2.SourceComponentClassConst,
+    ctf_version: int,
+    trace_name: str,
+    expected_begin: int,
+    expected_end: int,
 ):
-    res = bt2.QueryExecutor(
-        src_ctf_comp_cls,
-        _QUERY_OBJECT,
-        {
-            "inputs": [
-                str(btu.CTF_TRACES_DIR / str(ctf_version) / "succeed" / trace_name)
-            ]
-        },
-    ).query()
-
-    assert len(res) == 1
-    streams = res[0]["stream-infos"]
+    streams = _stream_infos(
+        _query_single_trace_info(
+            src_ctf_comp_cls,
+            {
+                "inputs": [
+                    str(btu.CTF_TRACES_DIR / str(ctf_version) / "succeed" / trace_name)
+                ]
+            },
+        )
+    )
     assert len(streams) == 1
-    assert streams[0]["range-ns"]["begin"] == expected_begin
-    assert streams[0]["range-ns"]["end"] == expected_end
+    assert _range_ns(streams[0]) == (expected_begin, expected_end)

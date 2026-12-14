@@ -1,12 +1,19 @@
 # SPDX-FileCopyrightText: 2019-2025 Efficios, Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
+import pathlib
+
 import bt2
 import pytest
 import bt_tests_utils as btu
 
 
-def test_ctf_2_trace_with_mip_0(src_ctf_comp_cls, dummy_comp_cls):
+def test_ctf_2_trace_with_mip_0(
+    src_ctf_comp_cls: bt2.SourceComponentClassConst,
+    dummy_comp_cls: bt2.SinkComponentClassConst,
+):
     with btu.raises_bt2_error_with_causes(
         "CTF 2 traces are not supported with MIP version 0", first_only=True
     ):
@@ -28,7 +35,10 @@ def test_ctf_2_trace_with_mip_0(src_ctf_comp_cls, dummy_comp_cls):
     ],
 )
 def test_invalid_metadata_path_in_error(
-    tmp_path, src_ctf_comp_cls, dummy_comp_cls, metadata
+    tmp_path: pathlib.Path,
+    src_ctf_comp_cls: bt2.SourceComponentClassConst,
+    dummy_comp_cls: bt2.SinkComponentClassConst,
+    metadata: bytes,
 ):
     metadata_path = tmp_path / "metadata"
     metadata_path.write_bytes(metadata)

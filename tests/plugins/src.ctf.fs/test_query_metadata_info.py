@@ -1,6 +1,9 @@
 # SPDX-FileCopyrightText: 2019-2025 Efficios, Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
+import pathlib
 import tempfile
 
 import bt2
@@ -9,7 +12,7 @@ import normand
 import bt_tests_utils as btu
 
 
-def test_non_map_params(src_ctf_comp_cls):
+def test_non_map_params(src_ctf_comp_cls: bt2.SourceComponentClassConst):
     with btu.raises_bt2_error_with_causes(
         "top-level is not a map value", first_only=True
     ):
@@ -17,12 +20,15 @@ def test_non_map_params(src_ctf_comp_cls):
 
 
 @pytest.mark.parametrize("trace_name", ["succeed1", "lf-metadata", "crlf-metadata"])
-def test_query_metadata_info(src_ctf_comp_cls, trace_name):
+def test_query_metadata_info(
+    src_ctf_comp_cls: bt2.SourceComponentClassConst, trace_name: str
+):
     result = bt2.QueryExecutor(
         src_ctf_comp_cls,
         "metadata-info",
         {"path": str(btu.CTF_TRACES_DIR / "1/succeed" / trace_name)},
     ).query()
+    assert isinstance(result, bt2.MapValueConst)
 
     assert not result["is-packetized"]
 
@@ -34,7 +40,7 @@ def test_query_metadata_info(src_ctf_comp_cls, trace_name):
     )
 
 
-def test_non_existent_trace_dir(src_ctf_comp_cls):
+def test_non_existent_trace_dir(src_ctf_comp_cls: bt2.SourceComponentClassConst):
     with tempfile.TemporaryDirectory() as empty_dir, btu.raises_bt2_error_with_causes(
         "No such file or directory", first_only=True
     ):
@@ -43,7 +49,7 @@ def test_non_existent_trace_dir(src_ctf_comp_cls):
         ).query()
 
 
-def test_empty_metadata(src_ctf_comp_cls):
+def test_empty_metadata(src_ctf_comp_cls: bt2.SourceComponentClassConst):
     with btu.raises_bt2_error_with_causes("Metadata stream is empty", first_only=True):
         bt2.QueryExecutor(
             src_ctf_comp_cls,
@@ -52,7 +58,9 @@ def test_empty_metadata(src_ctf_comp_cls):
         ).query()
 
 
-def test_invalid_metadata_path_in_error(src_ctf_comp_cls, tmp_path):
+def test_invalid_metadata_path_in_error(
+    src_ctf_comp_cls: bt2.SourceComponentClassConst, tmp_path: pathlib.Path
+):
     metadata_path = tmp_path / "metadata"
     metadata_path.write_bytes(
         normand.parse("""

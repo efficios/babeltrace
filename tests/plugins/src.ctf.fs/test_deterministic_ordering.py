@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: 2019-2025 Efficios, Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
 import bt2
 import pytest
 import bt_tests_utils as btu
@@ -38,7 +40,11 @@ _TRACE_C_CORRUPTED = _TRACES_DIR / "c-corrupted"
 # Trace with corrupted packet comes first lexicographically: expect
 # a failure.
 @pytest.mark.parametrize("order", ["ab", "ba"])
-def test_expect_failure(src_ctf_comp_cls, dummy_comp_cls, order):
+def test_expect_failure(
+    src_ctf_comp_cls: bt2.SourceComponentClassConst,
+    dummy_comp_cls: bt2.SinkComponentClassConst,
+    order: str,
+):
     trace_a_corrupted = _TRACES_DIR / "a-corrupted"
 
     if order == "ab":
@@ -59,7 +65,7 @@ def test_expect_failure(src_ctf_comp_cls, dummy_comp_cls, order):
 # Trace with non-corrupted packet comes first lexicographically: expect
 # a success.
 @pytest.mark.parametrize("order", ["bc", "cb"])
-def test_expect_success(src_ctf_comp_cls, order):
+def test_expect_success(src_ctf_comp_cls: bt2.SourceComponentClassConst, order: str):
     if order == "bc":
         inputs = [str(_TRACE_B_NOT_CORRUPTED), str(_TRACE_C_CORRUPTED)]
     else:

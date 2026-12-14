@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: 2019-2025 Efficios, Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
 import pathlib
 import tempfile
 
@@ -11,7 +13,7 @@ import bt_tests_utils as btu
 _EXPECT_DIR = btu.this_src_dir(__file__)
 
 
-def _find_expect_file(test_name, ctf_version, mip_version):
+def _find_expect_file(test_name: str, ctf_version: int, mip_version: int):
     # Try different naming patterns in order of specificity
     candidates = [
         (_EXPECT_DIR / f"trace-{test_name}-ctf{ctf_version}-mip{mip_version}.expect"),
@@ -30,7 +32,7 @@ def _find_expect_file(test_name, ctf_version, mip_version):
 
 
 # Test for generated trace using the `gen-trace-simple` binary.
-def test_generated_trace_simple(tmp_path):
+def test_generated_trace_simple(tmp_path: pathlib.Path):
     trace_dir = tmp_path / "trace"
     trace_dir.mkdir()
 
@@ -87,7 +89,7 @@ _MULTI_CTF_VERSION_TRACE_NAMES = [
         pytest.param("def-clk-freq", 1, 1, id="def-clk-freq-ctf-1.8-mip-1"),
     ],
 )
-def test_trace(trace_name, ctf_version, mip_version):
+def test_trace(trace_name: str, ctf_version: int, mip_version: int):
     btu.convert_sink_text_details_test(
         btu.CTF_TRACES_DIR / str(ctf_version) / "succeed" / trace_name,
         _find_expect_file(trace_name, ctf_version, mip_version),
@@ -97,7 +99,9 @@ def test_trace(trace_name, ctf_version, mip_version):
 
 
 # Test for packetized metadata with trailing byte.
-def test_meta_trailing_byte(dummy_comp_cls, capfd):
+def test_meta_trailing_byte(
+    dummy_comp_cls: bt2.SinkComponentClassConst, capfd: "pytest.CaptureFixture[str]"
+):
     btu.convert(
         bt2.AutoSourceComponentSpec(
             btu.CTF_TRACES_DIR / "1/succeed/meta-trailing-byte",
@@ -116,7 +120,12 @@ def test_meta_trailing_byte(dummy_comp_cls, capfd):
 # event records occurring after the packet end timestamp.
 @pytest.mark.parametrize(["ctf_version", "mip_version"], btu.CTF_MIP_PARAMS)
 @pytest.mark.parametrize("trace_name", ["lttng-event-after-packet", "lttng-crash"])
-def test_packet_end(details_comp_cls, trace_name, ctf_version, mip_version):
+def test_packet_end(
+    details_comp_cls: bt2.SinkComponentClassConst,
+    trace_name: str,
+    ctf_version: int,
+    mip_version: int,
+):
     with tempfile.TemporaryDirectory(prefix="bt-test-packet-end-") as temp_dir:
         temp_path = pathlib.Path(temp_dir) / "output.txt"
 
@@ -169,7 +178,7 @@ def test_clock_offset_goes_back_in_time():
 # Test for packets of which the content length isn't a multiple of
 # 8 bits, but the total length is.
 @pytest.mark.parametrize(["ctf_version", "mip_version"], btu.CTF_MIP_PARAMS)
-def test_pkt_content_len_not_multiple_of_8(ctf_version, mip_version):
+def test_pkt_content_len_not_multiple_of_8(ctf_version: int, mip_version: int):
     ctf_version_str = "1.8" if ctf_version == 1 else "2"
 
     btu.convert_sink_text_details_test(
@@ -183,7 +192,7 @@ def test_pkt_content_len_not_multiple_of_8(ctf_version, mip_version):
 # Test the `force-clock-class-origin-unix-epoch` parameter with
 # two traces.
 @pytest.mark.parametrize(["ctf_version", "mip_version"], btu.CTF_MIP_PARAMS)
-def test_force_origin_unix_epoch(ctf_version, mip_version):
+def test_force_origin_unix_epoch(ctf_version: int, mip_version: int):
     btu.convert_sink_text_details_test(
         [
             bt2.AutoSourceComponentSpec(

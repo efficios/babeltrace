@@ -1,6 +1,10 @@
 # SPDX-FileCopyrightText: 2019-2025 Efficios, Inc.
 # SPDX-License-Identifier: GPL-2.0-only
 
+# pyright: strict
+
+import pathlib
+
 import bt2
 import pytest
 import bt_tests_utils as btu
@@ -9,7 +13,9 @@ _CTF_VERSIONS = [pytest.param(1, id="ctf-1.8"), pytest.param(2, id="ctf-2")]
 
 
 @pytest.mark.parametrize("ctf_version", _CTF_VERSIONS)
-def test_non_map_params(src_ctf_comp_cls, ctf_version):
+def test_non_map_params(
+    src_ctf_comp_cls: bt2.SourceComponentClassConst, ctf_version: int
+):
     with btu.raises_bt2_error_with_causes(
         "top-level is not a map value", first_only=True
     ):
@@ -52,7 +58,12 @@ def test_non_map_params(src_ctf_comp_cls, ctf_version):
         ),
     ],
 )
-def test_with_uuid(src_ctf_comp_cls, ctf_version, trace_subpath, expected_group):
+def test_with_uuid(
+    src_ctf_comp_cls: bt2.SourceComponentClassConst,
+    ctf_version: int,
+    trace_subpath: str,
+    expected_group: str,
+):
     # Test that the right group is reported for each trace
     result = bt2.QueryExecutor(
         src_ctf_comp_cls,
@@ -67,10 +78,11 @@ def test_with_uuid(src_ctf_comp_cls, ctf_version, trace_subpath, expected_group)
             "type": "directory",
         },
     ).query()
-    assert result["group"] == expected_group
+    assert isinstance(result, bt2.MapValueConst)
+    assert str(result["group"]) == expected_group
 
 
-def test_empty_metadata(src_ctf_comp_cls):
+def test_empty_metadata(src_ctf_comp_cls: bt2.SourceComponentClassConst):
     result = bt2.QueryExecutor(
         src_ctf_comp_cls,
         "babeltrace.support-info",
@@ -80,6 +92,7 @@ def test_empty_metadata(src_ctf_comp_cls):
         },
     ).query()
 
+    assert isinstance(result, bt2.MapValueConst)
     assert result["weight"] == 0.0
 
 
@@ -90,7 +103,11 @@ def test_empty_metadata(src_ctf_comp_cls):
         pytest.param(b"\x1e{\n  ,\n}\n", id="ctf-2"),
     ],
 )
-def test_invalid_metadata_path_in_error(src_ctf_comp_cls, tmp_path, metadata):
+def test_invalid_metadata_path_in_error(
+    src_ctf_comp_cls: bt2.SourceComponentClassConst,
+    tmp_path: pathlib.Path,
+    metadata: bytes,
+):
     metadata_path = tmp_path / "metadata"
     metadata_path.write_bytes(metadata)
 
