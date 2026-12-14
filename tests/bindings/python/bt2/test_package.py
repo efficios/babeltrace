@@ -690,6 +690,10 @@ def _is_class_to_check(name: str) -> bool:
 # Verify that the user can't instantiate the classes of `bt2`, other
 # than enumerations and the classes of `_INSTANTIABLE_CLASS_NAMES` and
 # of `_USER_COMPONENT_BASE_CLASS_NAMES`.
+#
+# Make an exception which the deallocator of the partially created
+# object raises fail the test.
+@pytest.mark.filterwarnings("error::pytest.PytestUnraisableExceptionWarning")
 @pytest.mark.parametrize(
     "name", [name for name in dir(bt2) if _is_class_to_check(name)]
 )

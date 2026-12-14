@@ -2,6 +2,7 @@
 #
 # Copyright (c) 2017 Philippe Proulx <pproulx@efficios.com>
 
+import abc
 import typing
 
 from bt2 import object as bt2_object
@@ -36,6 +37,11 @@ def _create_self_from_ptr_and_get_ref(ptr, port_type):
 
 
 class PortConst(bt2_object._SharedObject):
+    @staticmethod
+    @abc.abstractmethod
+    def _as_port_ptr(ptr):
+        raise NotImplementedError
+
     @classmethod
     def _get_ref(cls, ptr):
         return native_bt.port_get_ref(cls._as_port_ptr(ptr))
