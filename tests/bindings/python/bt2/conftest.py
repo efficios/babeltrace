@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # Copyright (C) 2026 EfficiOS Inc.
 
+# pyright: strict
+
 import typing
 
 import bt2
@@ -11,58 +13,56 @@ import pytest
 def stream_beginning_msg() -> bt2.StreamBeginningMessage:
     import utils
 
-    return typing.cast(bt2.StreamBeginningMessage, utils.stream_beginning_msg())
+    return utils.stream_beginning_msg()
 
 
 @pytest.fixture
 def const_stream_beginning_msg() -> bt2.StreamBeginningMessageConst:
     import utils
 
-    return typing.cast(
-        bt2.StreamBeginningMessageConst, utils.const_stream_beginning_msg()
-    )
+    return utils.const_stream_beginning_msg()
 
 
 @pytest.fixture
 def stream_end_msg() -> bt2.StreamEndMessage:
     import utils
 
-    return typing.cast(bt2.StreamEndMessage, utils.stream_end_msg())
+    return utils.stream_end_msg()
 
 
 @pytest.fixture
 def pkt_beginning_msg() -> bt2.PacketBeginningMessage:
     import utils
 
-    return typing.cast(bt2.PacketBeginningMessage, utils.pkt_beginning_msg())
+    return utils.pkt_beginning_msg()
 
 
 @pytest.fixture
 def const_pkt_beginning_msg() -> bt2.PacketBeginningMessageConst:
     import utils
 
-    return typing.cast(bt2.PacketBeginningMessageConst, utils.const_pkt_beginning_msg())
+    return utils.const_pkt_beginning_msg()
 
 
 @pytest.fixture
 def pkt_end_msg() -> bt2.PacketEndMessage:
     import utils
 
-    return typing.cast(bt2.PacketEndMessage, utils.pkt_end_msg())
+    return utils.pkt_end_msg()
 
 
 @pytest.fixture
 def ev_msg() -> bt2.EventMessage:
     import utils
 
-    return typing.cast(bt2.EventMessage, utils.ev_msg())
+    return utils.ev_msg()
 
 
 @pytest.fixture
 def const_ev_msg() -> bt2.EventMessageConst:
     import utils
 
-    return typing.cast(bt2.EventMessageConst, utils.const_ev_msg())
+    return utils.const_ev_msg()
 
 
 # Returns the MIP versions with which to run the test of `metafunc`.
@@ -143,7 +143,7 @@ def pytest_generate_tests(metafunc: pytest.Metafunc):
 
 # MIP version of the test (see pytest_generate_tests()).
 @pytest.fixture
-def mip_version(request) -> int:
+def mip_version(request: pytest.FixtureRequest) -> int:
     return request.param
 
 
