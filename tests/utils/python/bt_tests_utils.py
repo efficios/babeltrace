@@ -1202,6 +1202,11 @@ def raises_bt2_error_with_causes(
         yield exc_info
 
     msgs = [cause.message for cause in exc_info.value]
+
+    # Break the reference cycle with the traceback of the exception so
+    # that the objects of the test are released immediately.
+    del exc_info
+
     searched_msgs = msgs[:1] if first_only else msgs
 
     for expected_msg in expected_msgs:
