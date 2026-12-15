@@ -63,7 +63,9 @@ Counter::Counter(const bt2::SelfSinkComponent selfComp, const bt2::ConstMapValue
 
 Counter::~Counter()
 {
-    this->_tryPrintLast();
+    if (_mMsgIter) {
+        this->_tryPrintLast();
+    }
 }
 
 void Counter::_graphIsConfigured()
