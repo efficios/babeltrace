@@ -5,7 +5,7 @@
 
 import enum
 import pathlib
-from typing import Any, Dict, Callable, Optional
+from typing import Dict, Callable
 
 import bt2
 import pytest
@@ -17,14 +17,14 @@ class _CompClsType(enum.Enum):
     FILTER = "filter"
 
 
-_ParamsFunc = Callable[[pathlib.Path], Optional[Dict[str, Any]]]
+_ParamsFunc = Callable[[pathlib.Path], bt2.ComponentParams]
 
 
 def _no_params(tmp_path: pathlib.Path) -> None:
     return None
 
 
-def _ctf_fs_sink_params(tmp_path: pathlib.Path) -> Dict[str, Any]:
+def _ctf_fs_sink_params(tmp_path: pathlib.Path) -> Dict[str, str]:
     return {"path": str(tmp_path), "ctf-version": "1"}
 
 
