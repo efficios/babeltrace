@@ -100,6 +100,18 @@ class MessageIteratorConfiguration(bt2_object._NoPublicInit):
 # Its purpose is to feed the messages that should go out through this output
 # port.
 class UserMessageIterator(_MessageIterator):
+    # Types of the optional seeking methods which a user message
+    # iterator class may define.
+    #
+    # Those are only declarations because the presence of those methods
+    # indicates whether or not the message iterator can seek (see
+    # _bt_can_seek_beginning_from_native() and
+    # _bt_can_seek_ns_from_origin_from_native()).
+    _user_can_seek_beginning: typing.Callable[[], bool]
+    _user_seek_beginning: typing.Callable[[], None]
+    _user_can_seek_ns_from_origin: typing.Callable[[int], bool]
+    _user_seek_ns_from_origin: typing.Callable[[int], None]
+
     def _bt_init_from_native(self, bt_ptr, config_ptr, self_output_port_ptr):
         self._bt_ptr = bt_ptr
         self_output_port = bt2_port._create_self_from_ptr_and_get_ref(
@@ -131,7 +143,7 @@ class UserMessageIterator(_MessageIterator):
     def _is_interrupted(self) -> bool:
         return native_bt.self_message_iterator_is_interrupted(self._bt_ptr)
 
-    def _user_finalize(self):
+    def _user_finalize(self) -> None:
         pass
 
     def __next__(self) -> bt2_message.MessageConst:

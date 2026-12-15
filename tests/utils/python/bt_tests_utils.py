@@ -287,7 +287,7 @@ def create_const_value(raw_val: bt2.ConvertibleToValue) -> Optional[bt2.ValueCon
             cls,
             priv_query_exec: bt2.PrivateQueryExecutor,
             obj: str,
-            params: Optional[bt2.MapValueConst],
+            params: Optional[bt2.ValueConst],
             method_obj: object,
         ):
             return {"my_value": raw_val}

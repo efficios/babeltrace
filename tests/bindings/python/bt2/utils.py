@@ -265,7 +265,7 @@ class TestOutputPortMessageIterator(typing.Iterator[bt2.MessageConst]):
     def __iter__(self) -> "TestOutputPortMessageIterator":
         return self
 
-    def __next__(self) -> bt2.MessageConst:
+    def __next__(self):
         assert self._msg_list[0] is None
         self._graph.run_once()
         msg = self._msg_list[0]

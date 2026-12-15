@@ -730,6 +730,31 @@ class UserSinkComponentConfiguration(_UserComponentConfiguration):
 
 
 class UserComponent(metaclass=_UserComponentType):
+    # Types of the optional class methods which a user component class
+    # may define (as a class method or a static method).
+    #
+    # Those are only declarations, so that type checkers check the
+    # definitions of the user component classes: a class which doesn't
+    # define them uses the default implementations of
+    # `_UserComponentType`.
+    _user_get_supported_mip_versions: typing.ClassVar[
+        typing.Callable[
+            [bt2_value.MapValueConst, object, bt2_logging.LoggingLevel],
+            typing.Iterable[bt2_integer_range_set.ConvertibleToIntegerRange],
+        ]
+    ]
+    _user_query: typing.ClassVar[
+        typing.Callable[
+            [
+                bt2_query_executor.PrivateQueryExecutor,
+                str,
+                typing.Optional[bt2_value.ValueConst],
+                object,
+            ],
+            bt2_value.ConvertibleToValue,
+        ]
+    ]
+
     @property
     def name(self) -> str:
         return native_bt.component_get_name(
@@ -770,10 +795,10 @@ class UserComponent(metaclass=_UserComponentType):
     def __init__(self, config, params, obj):
         pass
 
-    def _user_finalize(self):
+    def _user_finalize(self) -> None:
         pass
 
-    def _user_port_connected(self, port, other_port):
+    def _user_port_connected(self, port, other_port) -> None:
         pass
 
     def _bt_port_connected_from_native(
@@ -1011,10 +1036,16 @@ class UserSinkComponent(UserComponent, SinkComponentConst):
     )
     _config_pycls = UserSinkComponentConfiguration
 
+    # Type of the method which a user sink component class must define.
+    #
+    # This is only a declaration so that `_UserComponentType` can still
+    # check that the user sink component class defines it.
+    _user_consume: typing.Callable[[], None]
+
     def _bt_graph_is_configured_from_native(self):
         self._user_graph_is_configured()
 
-    def _user_graph_is_configured(self):
+    def _user_graph_is_configured(self) -> None:
         pass
 
     @property
