@@ -260,11 +260,6 @@ class TestOutputPortMessageIterator(typing.Iterator[bt2.MessageConst]):
             ).input_ports["in"],
         )
 
-    # Needed for compatibility with Python 3.5 in which the typing.Iterator
-    # protocol is not implemented in the standard library.
-    def __iter__(self) -> "TestOutputPortMessageIterator":
-        return self
-
     def __next__(self):
         assert self._msg_list[0] is None
         self._graph.run_once()
