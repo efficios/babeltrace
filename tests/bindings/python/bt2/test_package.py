@@ -12,6 +12,10 @@ import pytest
     "name",
     [
         "__version__",
+        "AnyComponentClass",
+        "AnyFilterComponentClass",
+        "AnySinkComponentClass",
+        "AnySourceComponentClass",
         "ArrayField",
         "ArrayFieldClass",
         "ArrayFieldClassConst",

@@ -24,7 +24,6 @@ from typing import (
     Any,
     Dict,
     List,
-    Type,
     Tuple,
     Union,
     Iterable,
@@ -471,12 +470,9 @@ _AnyCompT = Union[
 
 # Any component class type (user class or wrapper)
 _AnyCompClsT = Union[
-    bt2.SourceComponentClassConst,
-    bt2.FilterComponentClassConst,
-    bt2.SinkComponentClassConst,
-    Type[bt2.UserSourceComponent],
-    Type[bt2.UserFilterComponent],
-    Type[bt2.UserSinkComponent],
+    bt2.AnySourceComponentClass,
+    bt2.AnyFilterComponentClass,
+    bt2.AnySinkComponentClass,
 ]
 
 
@@ -486,10 +482,7 @@ _AnyCompClsT = Union[
 class SinkComponentSpec:
     def __init__(
         self,
-        component_class: Union[
-            bt2.SinkComponentClassConst,
-            Type[bt2.UserSinkComponent],
-        ],
+        component_class: bt2.AnySinkComponentClass,
         params: bt2.ComponentParams = None,
         obj: object = None,
         logging_level: Optional[bt2.LoggingLevel] = None,
@@ -506,10 +499,7 @@ class SinkComponentSpec:
     @property
     def component_class(
         self,
-    ) -> Union[
-        bt2.SinkComponentClassConst,
-        Type[bt2.UserSinkComponent],
-    ]:
+    ) -> bt2.AnySinkComponentClass:
         return self._component_class
 
     @property

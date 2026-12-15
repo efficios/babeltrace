@@ -1065,3 +1065,26 @@ class UserSinkComponent(UserComponent, SinkComponentConst):
     @property
     def _is_interrupted(self) -> bool:
         return native_bt.self_component_sink_is_interrupted(self._bt_ptr)
+
+
+# Component class of any kind: a component class object or a user
+# component class.
+AnyComponentClass = typing.Union[ComponentClassConst, typing.Type[UserComponent]]
+
+# Source component class: a source component class object or a user
+# source component class.
+AnySourceComponentClass = typing.Union[
+    SourceComponentClassConst, typing.Type[UserSourceComponent]
+]
+
+# Filter component class: a filter component class object or a user
+# filter component class.
+AnyFilterComponentClass = typing.Union[
+    FilterComponentClassConst, typing.Type[UserFilterComponent]
+]
+
+# Sink component class: a sink component class object or a user sink
+# component class.
+AnySinkComponentClass = typing.Union[
+    SinkComponentClassConst, typing.Type[UserSinkComponent]
+]

@@ -57,10 +57,7 @@ class Graph(bt2_object._SharedObject):
     @typing.overload
     def add_component(
         self,
-        component_class: typing.Union[
-            typing.Type[bt2_component.UserSourceComponent],
-            bt2_component.SourceComponentClassConst,
-        ],
+        component_class: bt2_component.AnySourceComponentClass,
         name: str,
         params: bt2_component.ComponentParams = None,
         obj: object = None,
@@ -70,10 +67,7 @@ class Graph(bt2_object._SharedObject):
     @typing.overload
     def add_component(
         self,
-        component_class: typing.Union[
-            typing.Type[bt2_component.UserFilterComponent],
-            bt2_component.FilterComponentClassConst,
-        ],
+        component_class: bt2_component.AnyFilterComponentClass,
         name: str,
         params: bt2_component.ComponentParams = None,
         obj: object = None,
@@ -83,10 +77,7 @@ class Graph(bt2_object._SharedObject):
     @typing.overload
     def add_component(
         self,
-        component_class: typing.Union[
-            typing.Type[bt2_component.UserSinkComponent],
-            bt2_component.SinkComponentClassConst,
-        ],
+        component_class: bt2_component.AnySinkComponentClass,
         name: str,
         params: bt2_component.ComponentParams = None,
         obj: object = None,
@@ -95,10 +86,7 @@ class Graph(bt2_object._SharedObject):
 
     def add_component(
         self,
-        component_class: typing.Union[
-            bt2_component.ComponentClassConst,
-            typing.Type[bt2_component.UserComponent],
-        ],
+        component_class: bt2_component.AnyComponentClass,
         name: str,
         params: bt2_component.ComponentParams = None,
         obj: object = None,

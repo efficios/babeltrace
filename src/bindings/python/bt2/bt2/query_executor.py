@@ -52,10 +52,7 @@ class QueryExecutor(bt2_object._SharedObject, _QueryExecutorCommon):
 
     def __init__(
         self,
-        component_class: typing.Union[
-            "bt2_component.ComponentClassConst",
-            "typing.Type[bt2_component.UserComponent]",
-        ],
+        component_class: "bt2_component.AnyComponentClass",
         object_name: str,
         params: bt2_value._ConvertibleToValue = None,
         method_obj: object = None,
