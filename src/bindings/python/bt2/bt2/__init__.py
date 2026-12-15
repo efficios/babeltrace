@@ -346,8 +346,11 @@ from bt2.trace_collection_message_iterator import (
     ComponentSpec,
     FilterComponentSpec,
     SourceComponentSpec,
+    FilterComponentSpecs,
     AutoSourceComponentSpec,
     TraceCollectionMessageIterator,
+    ConvertibleToSourceComponentSpec,
+    ConvertibleToSourceComponentSpecs,
     source_component_specs_from_auto_source_component_specs,
 )
 

@@ -26,7 +26,6 @@ from typing import (
     List,
     Tuple,
     Union,
-    Iterable,
     Optional,
     Generator,
     NamedTuple,
@@ -721,10 +720,8 @@ def _materialize_mctf_comp_spec_inputs(
 #
 # Returns `spec` itself if it doesn't refer to any `.mctf` file.
 def _materialize_mctf_src_comp_spec(
-    spec: Union[
-        str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.SourceComponentSpec
-    ],
-) -> Union[str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.SourceComponentSpec]:
+    spec: bt2.ConvertibleToSourceComponentSpec,
+) -> bt2.ConvertibleToSourceComponentSpec:
     if isinstance(spec, (str, pathlib.Path)):
         if _is_mctf_path(spec):
             return _mctf_trace_dir(spec)
@@ -747,20 +744,8 @@ def _materialize_mctf_src_comp_spec(
 # files are replaced with the paths of their materialized trace
 # directories (see _materialize_mctf_src_comp_spec()).
 def _materialize_mctf_src_comp_specs(
-    src_component_specs: Union[
-        str,
-        pathlib.Path,
-        bt2.AutoSourceComponentSpec,
-        bt2.SourceComponentSpec,
-        Iterable[
-            Union[
-                str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.SourceComponentSpec
-            ]
-        ],
-    ],
-) -> List[
-    Union[str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.SourceComponentSpec]
-]:
+    src_component_specs: bt2.ConvertibleToSourceComponentSpecs,
+) -> List[bt2.ConvertibleToSourceComponentSpec]:
     if isinstance(
         src_component_specs,
         (str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.ComponentSpec),
@@ -787,21 +772,9 @@ def _materialize_mctf_src_comp_specs(
 # component specs with the paths of their materialized trace
 # directories (see _materialize_mctf_src_comp_specs()).
 def convert(
-    src_component_specs: Union[
-        str,
-        pathlib.Path,
-        bt2.AutoSourceComponentSpec,
-        bt2.SourceComponentSpec,
-        Iterable[
-            Union[
-                str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.SourceComponentSpec
-            ]
-        ],
-    ],
+    src_component_specs: bt2.ConvertibleToSourceComponentSpecs,
     sink_component_spec: SinkComponentSpec,
-    flt_component_specs: Optional[
-        Union[bt2.FilterComponentSpec, Iterable[bt2.FilterComponentSpec]]
-    ] = None,
+    flt_component_specs: Optional[bt2.FilterComponentSpecs] = None,
     mip_version: Optional[int] = None,
 ) -> None:
     _logger.info("btu.convert():")
@@ -1010,20 +983,8 @@ if typing.TYPE_CHECKING:
 #
 # `mip_version` is like its convert() equivalent.
 def convert_sink_text_details(
-    src_component_specs: Union[
-        str,
-        pathlib.Path,
-        bt2.AutoSourceComponentSpec,
-        bt2.SourceComponentSpec,
-        Iterable[
-            Union[
-                str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.SourceComponentSpec
-            ]
-        ],
-    ],
-    flt_component_specs: Optional[
-        Union[bt2.FilterComponentSpec, Iterable[bt2.FilterComponentSpec]]
-    ] = None,
+    src_component_specs: bt2.ConvertibleToSourceComponentSpecs,
+    flt_component_specs: Optional[bt2.FilterComponentSpecs] = None,
     details_params: Optional["DetailsParams"] = None,
     mip_version: Optional[int] = None,
 ) -> str:
@@ -1072,21 +1033,9 @@ def convert_sink_text_details(
 # This function asserts that the output matches the expectation with
 # assert_output_matches().
 def convert_sink_text_details_test(
-    src_component_specs: Union[
-        str,
-        pathlib.Path,
-        bt2.AutoSourceComponentSpec,
-        bt2.SourceComponentSpec,
-        Iterable[
-            Union[
-                str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.SourceComponentSpec
-            ]
-        ],
-    ],
+    src_component_specs: bt2.ConvertibleToSourceComponentSpecs,
     expect: Union[pathlib.Path, str],
-    flt_component_specs: Optional[
-        Union[bt2.FilterComponentSpec, Iterable[bt2.FilterComponentSpec]]
-    ] = None,
+    flt_component_specs: Optional[bt2.FilterComponentSpecs] = None,
     details_params: Optional["DetailsParams"] = None,
     mip_version: Optional[int] = None,
 ) -> None:
@@ -1179,20 +1128,8 @@ def materialize_mctf(path: Union[str, pathlib.Path]) -> MaterializedMctf:
 # Like with convert(), `src_component_specs` may contain paths of
 # `.mctf` files (see _materialize_mctf_src_comp_specs()).
 def tcmi_events(
-    src_component_specs: Union[
-        str,
-        pathlib.Path,
-        bt2.AutoSourceComponentSpec,
-        bt2.SourceComponentSpec,
-        Iterable[
-            Union[
-                str, pathlib.Path, bt2.AutoSourceComponentSpec, bt2.SourceComponentSpec
-            ]
-        ],
-    ],
-    flt_component_specs: Union[
-        None, bt2.FilterComponentSpec, Iterable[bt2.FilterComponentSpec]
-    ] = None,
+    src_component_specs: bt2.ConvertibleToSourceComponentSpecs,
+    flt_component_specs: Optional[bt2.FilterComponentSpecs] = None,
 ) -> List[bt2.EventConst]:
     _logger.info("btu.tcmi_events():")
 

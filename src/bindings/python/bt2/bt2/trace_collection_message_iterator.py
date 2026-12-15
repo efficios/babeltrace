@@ -350,8 +350,20 @@ SourceComponentSpec = ComponentSpec[bt2_component.AnySourceComponentClass]
 FilterComponentSpec = ComponentSpec[bt2_component.AnyFilterComponentClass]
 
 # Source component spec which TraceCollectionMessageIterator accepts.
-_ConvertibleToSourceComponentSpec = typing.Union[
+ConvertibleToSourceComponentSpec = typing.Union[
     SourceComponentSpec, AutoSourceComponentSpec, str, pathlib.Path
+]
+
+# Single source component spec or iterable of source component specs
+# which TraceCollectionMessageIterator accepts.
+ConvertibleToSourceComponentSpecs = typing.Union[
+    ConvertibleToSourceComponentSpec,
+    typing.Iterable[ConvertibleToSourceComponentSpec],
+]
+
+# Single filter component spec or iterable of filter component specs.
+FilterComponentSpecs = typing.Union[
+    FilterComponentSpec, typing.Iterable[FilterComponentSpec]
 ]
 
 
@@ -494,13 +506,8 @@ class _TraceCollectionMessageIteratorProxySink(bt2_component.UserSinkComponent):
 class TraceCollectionMessageIterator(bt2_message_iterator._MessageIterator):
     def __init__(
         self,
-        source_component_specs: typing.Union[
-            _ConvertibleToSourceComponentSpec,
-            typing.Iterable[_ConvertibleToSourceComponentSpec],
-        ],
-        filter_component_specs: typing.Union[
-            None, FilterComponentSpec, typing.Iterable[FilterComponentSpec]
-        ] = None,
+        source_component_specs: ConvertibleToSourceComponentSpecs,
+        filter_component_specs: typing.Optional[FilterComponentSpecs] = None,
         stream_intersection_mode: bool = False,
         begin: typing.Union[None, numbers.Real, datetime.datetime] = None,
         end: typing.Union[None, numbers.Real, datetime.datetime] = None,
