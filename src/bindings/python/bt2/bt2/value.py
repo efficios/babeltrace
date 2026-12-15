@@ -683,6 +683,7 @@ _ConvertibleToMapValue = typing.Union[
 ]
 _ConvertibleToValue = typing.Union[
     None,
+    ValueConst,
     _ConvertibleToBoolValue,
     _ConvertibleToSignedIntegerValue,
     _ConvertibleToUnsignedIntegerValue,
