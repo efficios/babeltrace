@@ -102,16 +102,14 @@ class IntegerRangeSetConst(bt2_object._SharedObject, collections.abc.Set):
 
 
 # Object which IntegerRangeSet.add() accepts.
-_ConvertibleToIntegerRange = typing.Union[
-    IntegerRangeConst, typing.Tuple[int, int], int
-]
+ConvertibleToIntegerRange = typing.Union[IntegerRangeConst, typing.Tuple[int, int], int]
 
 
 class IntegerRangeSet(IntegerRangeSetConst, collections.abc.MutableSet):
     # Common part of the __init__() method of
     # `SignedIntegerRangeSet` and `UnsignedIntegerRangeSet`.
     def _init_range_set(
-        self, ranges: typing.Optional[typing.Iterable[_ConvertibleToIntegerRange]]
+        self, ranges: typing.Optional[typing.Iterable[ConvertibleToIntegerRange]]
     ):
         ptr = self._create_range_set()
 
@@ -125,7 +123,7 @@ class IntegerRangeSet(IntegerRangeSetConst, collections.abc.MutableSet):
             for rg in ranges:
                 self.add(rg)
 
-    def add(self, rg: _ConvertibleToIntegerRange):
+    def add(self, rg: ConvertibleToIntegerRange):
         if type(rg) is not self._range_pycls:
             if isinstance(rg, IntegerRangeConst):
                 # Const range or range of the other signedness: convert
@@ -174,7 +172,7 @@ class SignedIntegerRangeSet(SignedIntegerRangeSetConst, IntegerRangeSet):
 
     def __init__(
         self,
-        ranges: typing.Optional[typing.Iterable[_ConvertibleToIntegerRange]] = None,
+        ranges: typing.Optional[typing.Iterable[ConvertibleToIntegerRange]] = None,
     ):
         self._init_range_set(ranges)
 
@@ -207,6 +205,6 @@ class UnsignedIntegerRangeSet(UnsignedIntegerRangeSetConst, IntegerRangeSet):
 
     def __init__(
         self,
-        ranges: typing.Optional[typing.Iterable[_ConvertibleToIntegerRange]] = None,
+        ranges: typing.Optional[typing.Iterable[ConvertibleToIntegerRange]] = None,
     ):
         self._init_range_set(ranges)

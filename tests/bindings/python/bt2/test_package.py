@@ -56,6 +56,7 @@ import pytest
         "ConnectionConst",
         "ConvertibleToArrayValue",
         "ConvertibleToBoolValue",
+        "ConvertibleToIntegerRange",
         "ConvertibleToMapValue",
         "ConvertibleToRealValue",
         "ConvertibleToSignedIntegerValue",

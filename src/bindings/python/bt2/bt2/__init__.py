@@ -345,6 +345,7 @@ from bt2.integer_range_set import (
     SignedIntegerRangeSet,
     SignedIntegerRangeConst,
     UnsignedIntegerRangeSet,
+    ConvertibleToIntegerRange,
     UnsignedIntegerRangeConst,
     SignedIntegerRangeSetConst,
     UnsignedIntegerRangeSetConst,
