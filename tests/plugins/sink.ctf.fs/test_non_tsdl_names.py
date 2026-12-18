@@ -50,7 +50,7 @@ class _Iter(bt2.UserMessageIterator):
         msg = self._create_event_message(ec, stream)
         payload = msg.event.payload_field
         assert payload is not None
-        typing.cast(bt2.BoolField, payload[next(iter(payload))]).value = True
+        typing.cast(bt2.BoolField, payload.member_at_index(0)).value = True
         yield msg
         yield self._create_stream_end_message(stream)
 

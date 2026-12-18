@@ -727,7 +727,7 @@ class StructureFieldConst(_ContainerFieldConst, typing.Mapping[str, FieldConst])
     def __getitem__(self, key) -> FieldConst:
         return self._getitem(key)
 
-    def member_at_index(self, index) -> FieldConst:
+    def _member_at_index(self, index: int):
         bt2_utils._check_uint64(index)
 
         if index >= len(self):
@@ -739,6 +739,9 @@ class StructureFieldConst(_ContainerFieldConst, typing.Mapping[str, FieldConst])
             self._owner_get_ref,
             self._owner_put_ref,
         )
+
+    def member_at_index(self, index: int) -> FieldConst:
+        return self._member_at_index(index)
 
 
 class StructureField(
@@ -758,6 +761,9 @@ class StructureField(
 
     def __getitem__(self, key) -> Field:
         return self._getitem(key)
+
+    def member_at_index(self, index: int) -> Field:
+        return self._member_at_index(index)
 
     def __setitem__(self, key: str, value):
         # raises if key is somehow invalid

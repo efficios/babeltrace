@@ -525,14 +525,11 @@ class StructureFieldClassConst(
     _borrow_member_ptr_by_name = staticmethod(
         native_bt.field_class_structure_borrow_member_by_name_const
     )
-    _structure_member_field_class_pycls = property(
-        lambda _: StructureFieldClassMemberConst
-    )
 
     def __len__(self) -> int:
         return native_bt.field_class_structure_get_member_count(self._ptr)
 
-    def __getitem__(self, key: str) -> StructureFieldClassMemberConst:
+    def _getitem(self, key: str):
         if not isinstance(key, str):
             raise TypeError(
                 f"key must be a 'str' object, got '{key.__class__.__name__}'"
@@ -543,7 +540,10 @@ class StructureFieldClassConst(
         if member_ptr is None:
             raise KeyError(key)
 
-        return self._structure_member_field_class_pycls._create(self, member_ptr)
+        return member_ptr
+
+    def __getitem__(self, key: str) -> StructureFieldClassMemberConst:
+        return StructureFieldClassMemberConst._create(self, self._getitem(key))
 
     def __iter__(self) -> typing.Iterator[str]:
         for idx in range(len(self)):
@@ -551,14 +551,17 @@ class StructureFieldClassConst(
                 self._borrow_member_ptr_by_index(self._ptr, idx)
             )
 
-    def member_at_index(self, index: int) -> StructureFieldClassMemberConst:
+    def _member_at_index(self, index: int):
         bt2_utils._check_uint64(index)
 
         if index >= len(self):
             raise IndexError
 
-        return self._structure_member_field_class_pycls._create(
-            self, self._borrow_member_ptr_by_index(self._ptr, index)
+        return self._borrow_member_ptr_by_index(self._ptr, index)
+
+    def member_at_index(self, index: int) -> StructureFieldClassMemberConst:
+        return StructureFieldClassMemberConst._create(
+            self, self._member_at_index(index)
         )
 
 
@@ -570,7 +573,12 @@ class StructureFieldClass(StructureFieldClassConst, FieldClass):
     _borrow_member_ptr_by_name = staticmethod(
         native_bt.field_class_structure_borrow_member_by_name
     )
-    _structure_member_field_class_pycls = property(lambda _: StructureFieldClassMember)
+
+    def __getitem__(self, key: str) -> StructureFieldClassMember:
+        return StructureFieldClassMember._create(self, self._getitem(key))
+
+    def member_at_index(self, index: int) -> StructureFieldClassMember:
+        return StructureFieldClassMember._create(self, self._member_at_index(index))
 
     def append_member(
         self,
